@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Locks</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype on a bridge at dusk: an iron railing over a river, hung with lovers' padlocks. The couple's brass lock is engraved with their initials and the date; every guest who replies engraves their own initials on a coloured lock, clicks it shut on the railing, then throws the key into the river.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: romantic and a little cheeky, a promise you make on a bridge.
+   IDEA: lovers' padlocks: the couple's lock is already on the railing; each guest adds one and throws away the key.
+   PICTURE: an iron railing over a river at dusk, a palace on the hill, a lamp, and a railing full of painted locks.
+   COLOUR and TYPE: dusk violet to amber, black iron, brass and painted enamel locks, lamplight; Fraunces + Figtree.
+   LAYOUT: the bridge is the first screen; the day below; then the lock you add, and the key you throw. */
+:root{color-scheme:dark;--iron:#141218;--ink:#f6efe6;--soft:#c9bfd4;--brass:#d8b25a;--dusk:#2b2346;--warm:#ffcf8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;background:#16131f;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the bridge at dusk */
+.bridge{position:relative;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#211c3d 0%,#4b3561 34%,#c0697a 56%,#f2a76e 66%,#3a2c4a 66.2%,#241d33 100%)}
+.title{position:absolute;left:0;right:0;top:calc(7vh + var(--aw-top,0px));text-align:center;padding:0 16px;z-index:2}
+.title h1{font-size:clamp(40px,8vw,86px);text-shadow:0 2px 20px #0006}
+.title h1 i{font-weight:400;color:var(--warm)}
+.title p{margin:10px auto 0;max-width:42ch;color:#f1e3ee;font-size:clamp(16px,2vw,19px);text-shadow:0 1px 8px #0008}
+.title .togo{display:block;margin-top:6px;color:var(--warm);font-family:Fraunces,serif;font-style:italic}
+.hill{position:absolute;left:0;right:0;top:40%;height:27%;width:100%}
+.river{position:absolute;left:0;right:0;top:66%;bottom:0;overflow:hidden;background:repeating-linear-gradient(180deg,#0000 0 9px,#f2a76e14 9px 10px),linear-gradient(#5b3a55,#231b31 70%)}
+.river::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 40px,#ffd09a22 40px 70px,#0000 70px 130px);mask:linear-gradient(#000 0 30%,#0000);-webkit-mask:linear-gradient(#000 0 30%,#0000);animation:shimmer 7s linear infinite}
+@keyframes shimmer{to{background-position:260px 0}}
+.river svg{position:absolute;inset:0;width:100%;height:100%}
+.lamp{position:absolute;left:6%;bottom:30%;width:clamp(44px,7vw,80px);z-index:1}
+.lamp svg{display:block;width:100%;height:auto;position:relative}
+.lamp::before{content:"";position:absolute;left:50%;top:6%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
+@keyframes hum{50%{opacity:.8}}
+/* the railing: two iron bars and the posts between them; locks hang from both bars */
+.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3}
+.rail .bar{position:absolute;left:-2%;right:-2%;height:12px;border-radius:6px;background:linear-gradient(#3a3542,#141218 60%,#000);box-shadow:0 6px 10px #0006}
+.rail .b1{top:14%}.rail .b2{top:58%}
+.rail .posts{position:absolute;left:0;right:0;top:14%;bottom:0;background:repeating-linear-gradient(90deg,#0000 0 calc(8.33% - 8px),#1a1720 calc(8.33% - 8px) 8.33%)}
+.lock{position:absolute;width:clamp(40px,6vw,62px);aspect-ratio:40/58;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 8%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);-webkit-tap-highlight-color:transparent;z-index:1}
+.lock svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 5px #0008);overflow:visible}
+.lock.big{width:clamp(70px,10vw,104px);z-index:2}
+.lock.swing{animation:swing 1.4s cubic-bezier(.3,.7,.3,1)}
+.lock.new{animation:clip 1s cubic-bezier(.3,1.4,.5,1),sway 4s 1s ease-in-out infinite}
+@keyframes sway{50%{rotate:calc(var(--tilt,0deg) + 2.5deg)}}
+@keyframes swing{15%{rotate:-22deg}40%{rotate:16deg}65%{rotate:-8deg}85%{rotate:3deg}}
+@keyframes clip{from{translate:0 -60px;scale:1.3;opacity:0}60%{translate:0 6px;opacity:1}}
+.tag{position:absolute;z-index:6;pointer-events:none;background:var(--ink);color:#1e1a26;padding:8px 13px;border-radius:10px;font-size:14px;max-width:230px;translate:-50% calc(-100% - 10px);opacity:0;transition:opacity .2s}
+.tag.on{opacity:1}
+.tag b{display:block;font-weight:600}
+.hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:14px;color:#e8dcef;z-index:4;text-shadow:0 1px 6px #000}
+/* the key you throw, and where it lands */
+.key{position:absolute;z-index:7;width:clamp(56px,9vw,80px);cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px #0009)}
+.key svg{display:block;width:100%;height:auto}
+.ripple circle{fill:none;stroke:#ffe1b8;stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
+
+/* the day */
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(34px,5vw,52px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff1f}
+li time{font-family:Fraunces,serif;font-size:24px;color:var(--warm);white-space:nowrap}
+li span{color:var(--soft)}
+/* adding your lock */
+.add{background:linear-gradient(#1c1828,#16131f)}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(24px,5vw,60px);align-items:center}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px Figtree,sans-serif;color:var(--ink);background:#ffffff0d;border:1px solid #ffffff2a;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.sw{position:relative}.sw input{position:absolute;opacity:0;inset:0;min-height:0}
+.sw span{display:block;width:44px;height:44px;border-radius:12px;background:var(--c);box-shadow:inset 0 -6px 0 #0003;cursor:pointer}
+.sw input:checked+span{box-shadow:0 0 0 3px #16131f,0 0 0 5px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--warm);outline-offset:6px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid #ffffff3a;border-radius:99px;cursor:pointer}
+.chip input:checked+span{background:var(--ink);color:#16131f}
+.chip input:focus-visible+span{outline:2px solid var(--warm);outline-offset:3px}
+button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:14px 26px;min-height:50px;background:var(--brass);color:#2a1d05;cursor:pointer;justify-self:start}
+.preview{display:grid;justify-items:center;gap:10px}
+.preview .lock{position:relative;width:min(46vw,190px);animation:none;cursor:default}
+.preview p{margin:0;color:var(--soft);font-size:14px}
+.err{color:#ffb4a8;margin:0}
+.done{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two,.maker{grid-template-columns:minmax(0,1fr)}.preview{order:-1}.lamp{display:none}}
+@media(prefers-reduced-motion:reduce){.lock,.lock.new,.lock.swing,.river::before,.lamp::before{animation:none}}
+</style>
+</head>
+<body>
+<section class="bridge" id="bridge" aria-labelledby="t">
+  <div class="title"><h1 id="t">Ana <i>&amp;</i> Leo</h1><p>are locking it in. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
+  <svg class="hill" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#fff" opacity=".7"></g>
+    <path d="M0 200V120Q120 70 240 104T470 86Q560 50 640 40L660 22H668L672 6H680L684 22H700L720 40Q800 60 900 92T1200 100V200Z" fill="#3a2b4c"/>
+    <path d="M610 44h110v8H610zM626 30h16v14h-16zM688 26h18v18h-18zM650 14h8v30h-8z" fill="#3a2b4c"/>
+    <g fill="#ffd79a"></g>
+    <path d="M0 200V150Q200 120 380 146T760 136T1200 148V200Z" fill="#2c2140"/>
+  </svg>
+  <div class="river" aria-hidden="true"><svg id="water"></svg></div>
+  <div class="lamp" aria-hidden="true"><svg viewBox="0 0 40 220"><rect x="18" y="40" width="4" height="180" fill="#0d0b11"/><path d="M8 40h24l-4-26H12z" fill="#0d0b11"/><rect x="12" y="18" width="16" height="20" fill="#ffcf8a"/><path d="M14 10h12l4 6H10z" fill="#0d0b11"/></svg></div>
+  <div class="rail" id="rail"><div class="posts"></div><div class="bar b1"></div><div class="bar b2"></div><div id="locks"></div></div>
+  <div class="tag" id="tag" role="status"></div>
+  <p class="hint">Touch a lock to see whose it is</p>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Garden-party dress; the lawn is soft, so bring flat shoes for later.</p><p>Lisbon airport is 40 minutes away; a shuttle leaves Sintra station at 15:15.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap maker">
+  <div>
+    <h2>Add your lock</h2>
+    <p style="color:var(--soft);margin:-4px 0 22px">Choose a colour, engrave it, and we'll clip it on the railing next to ours. Then you get to throw away the key.</p>
+    <form id="f">
+      <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+      <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Joyfully yes</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly no</span></label></div></div>
+      <div class="lab" id="colL">Your lock<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
+      <label>A word to engrave (optional)<input name="w" maxlength="12" placeholder="forever"></label>
+      <button class="go">Click it shut</button>
+    </form>
+  </div>
+  <div class="preview" aria-hidden="true"><div class="lock" id="pv"></div><p>Your lock, engraved</p></div>
+</div></section>
+<p class="foot">Prototype · names, place and times are sample text · your lock stays in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials=n=>String(n).trim().split(/\s+/).map(w=>[...w][0]||'').join('').slice(0,3).toUpperCase();
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks on the terrace'],['19:30','Dinner under the lamps'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('togo').textContent=window.AW_TOGO?.()||'';
+// stars over the hill, and the town's windows
+{const h=document.querySelector('.hill');let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+ h.children[0].innerHTML=Array.from({length:40},()=>`<circle cx="${r()*1200}" cy="${r()*60}" r="${.6+r()*1.1}" opacity="${.3+r()*.6}"/>`).join('');
+ h.children[3].innerHTML=Array.from({length:26},()=>`<rect x="${560+r()*200}" y="${48+r()*40}" width="3" height="4"/>`).join('')+Array.from({length:30},()=>`<rect x="${r()*1200}" y="${118+r()*30}" width="2.5" height="3" opacity=".8"/>`).join('')}
+
+const COLS={red:['#d23b4a','#8d1d2a'],coral:['#ff8a65','#b3502f'],gold:['#f0c35a','#9c7420'],teal:['#2fb7a8','#16695f'],blue:['#4a7fd6','#243f7a'],lilac:['#b493e6','#6a4c9e'],pink:['#f29bbd','#a54a72']};
+// a padlock: a steel shackle, an enamel body, a keyhole, and the engraving
+function lockSVG(c,top,bottom,brass){
+  const [a,b]=brass?['#f1d483','#8d6a22']:COLS[c]||COLS.red,id='g'+Math.random().toString(36).slice(2,8);
+  return`<svg viewBox="0 0 40 58" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#6f6b74"/><stop offset=".5" stop-color="#e9e6ee"/><stop offset="1" stop-color="#6f6b74"/></linearGradient></defs>
+<path d="M11 24V13a9 9 0 0 1 18 0v11" fill="none" stroke="url(#${id}s)" stroke-width="4.4" stroke-linecap="round"/>
+<rect x="3" y="22" width="34" height="33" rx="7" fill="url(#${id})"/><rect x="5" y="24" width="30" height="5" rx="2.5" fill="#fff" opacity=".22"/>
+<circle cx="20" cy="44" r="2.6" fill="#0008"/><rect x="19" y="45" width="2" height="5" rx="1" fill="#0008"/>
+<text x="20" y="${bottom?36:38.5}" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="${[...top].length>4?6:8}" fill="#000" fill-opacity=".55">${esc(top)}</text>
+${bottom?`<text x="20" y="53" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="3.6" fill="#000" fill-opacity=".5">${esc(bottom)}</text>`:''}</svg>`;
+}
+const C=window.COUPLE||{a:'Ana',b:'Leo'};
+const dd=(window.AW_DATE||new Date('2027-09-18T12:00'));const ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${dd.getFullYear()}`;
+// the guests' locks on the railing: [name, colour, note, bar, x%]
+const SAMPLE=[['Marta','red','Saving you the first dance!'],['Kenji','blue','Flying in from Osaka'],['Avó Rosa','gold','I knew it the first day'],['Priya','teal',''],['Tom','coral','Will there be cake?'],['Inês','lilac',''],['Sam','pink',''],['Hannah','blue','Bringing tissues'],['Omar','gold',''],['Clara','red',''],['Rui','teal','Can\'t make it, sending love'],['Lea','coral','']];
+let locks=RSVP.live?[]:SAMPLE.map(([n,c,m])=>({n,c,m,w:''}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('locks-mine'))}catch(e){}
+if(mine?.n&&!locks.some(l=>l.me))locks.push({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'red',w:String(r.extra?.w||'').slice(0,12),m:''})));draw()}).catch(()=>{});
+// slots along both bars, kept clear of the couple's lock in the middle of the top bar
+const SLOTS=[];for(const bar of [0,1])for(let k=0;k<12;k++){const x=3+k*7.7+(bar?3.6:0);if(!bar&&x>39&&x<58)continue;SLOTS.push([bar,x])}
+let fresh=null;
+function draw(){
+  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:calc(14% + 4px);--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock">${lockSVG('',`${initials(C.a)[0]}♥${initials(C.b)[0]}`,ds,true)}</button>`;
+  locks.slice(-SLOTS.length).forEach((l,i)=>{const [bar,x]=SLOTS[(i*7)%SLOTS.length];
+    h+=`<button class="lock${l===fresh?' new':''}" data-k="${i}" style="left:${x}%;top:calc(${bar?58:14}% + 4px);--tilt:${((i*37)%11-5)}deg;--d:-${(i*0.7)%4}s" aria-label="Lock from ${esc(l.n)}">${lockSVG(l.c,initials(l.n),l.w)}</button>`});
+  L.innerHTML=h;
+}
+draw();
+// touch a lock: it swings, and says whose it is
+let tagT=0;
+$('locks').addEventListener('click',e=>{const b=e.target.closest('.lock');if(!b)return;b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing');setTimeout(()=>b.classList.remove('swing'),1400);
+  const k=+b.dataset.k,l=k<0?null:locks.slice(-SLOTS.length)[k],r=b.getBoundingClientRect(),br=$('bridge').getBoundingClientRect(),tag=$('tag');
+  tag.innerHTML=k<0?`<b>${esc(C.a)} &amp; ${esc(C.b)}</b>The first lock on the railing. ${ds}`:`<b>${esc(l.n)}</b>${l.w?'“'+esc(l.w)+'” ':''}${l.m?esc(l.m):''}`;
+  tag.style.left=Math.min(Math.max(r.left-br.left+r.width/2,120),br.width-120)+'px';tag.style.top=(r.top-br.top)+'px';tag.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('on'),2600);
+  clink(k<0?520:700+Math.random()*300);navigator.vibrate?.(6)});
+// a little metal clink, made on the spot
+let ac=null;function clink(f){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;for(const [m,v] of [[1,.08],[2.76,.03],[5.4,.015]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)}}catch(e){}}
+function splash(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.6|0,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.exp(-i/x.length*6);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(300,t+.5);g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start(t)}catch(e){}}
+
+// the lock you are making
+const f=$('f');
+$('cols').innerHTML=Object.entries(COLS).map(([k,[c]],i)=>`<label class="sw"><input type="radio" name="c" value="${k}" ${i?'':'checked'} aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
+const preview=()=>{$('pv').innerHTML=lockSVG(f.c.value,initials(f.n.value||'?')||'?',f.w.value.trim())};
+f.addEventListener('input',preview);preview();
+
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',c=f.c.value,w=f.w.value.trim(),btn=f.querySelector('button');
+  if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,extra:{c,w}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const me={n,c,w,m:yes?'':'Can\'t make it, sending love',me:true};
+  locks=locks.filter(l=>!l.me);locks.push(me);fresh=me;try{localStorage.setItem('locks-mine',JSON.stringify(me))}catch(err){}
+  const done=document.createElement('p');done.className='done';done.setAttribute('role','status');done.tabIndex=-1;
+  done.textContent=yes?`It's on the railing, ${n}. Now throw away the key.`:`We've clipped one on for you anyway, ${n}. Throw the key for luck.`;
+  f.replaceWith(done);done.focus({preventScroll:true});
+  $('bridge').scrollIntoView({behavior:reduce?'auto':'smooth'});
+  setTimeout(()=>{draw();clink(880);setTimeout(()=>clink(1320),120);navigator.vibrate?.([10,60,10]);giveKey(n,yes)},reduce?0:900);
+});
+
+// the key: drag it and let go towards the river, or just tap it, and it arcs into the water
+function giveKey(n,yes){
+  const br=$('bridge'),k=document.createElement('div');k.className='key';k.setAttribute('role','button');k.tabIndex=0;k.setAttribute('aria-label','Throw the key into the river');
+  k.innerHTML='<svg viewBox="0 0 80 30" aria-hidden="true"><defs><linearGradient id="kb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#9c7420"/></linearGradient></defs><circle cx="14" cy="15" r="11" fill="none" stroke="url(#kb)" stroke-width="5"/><path d="M14 9a6 6 0 0 1 0 12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/><rect x="24" y="12" width="50" height="6" rx="2" fill="url(#kb)"/><path d="M60 18h5v8h-5zM69 18h5v6h-5z" fill="url(#kb)"/></svg>';
+  const bw=br.clientWidth,bh=br.clientHeight;k.style.left=(bw/2-30)+'px';k.style.top=(bh*.36)+'px';br.append(k);
+  const hint=br.querySelector('.hint');hint.textContent='Throw the key in the river: flick it, or just tap it';
+  k.animate([{transform:'translateY(-30px) rotate(-30deg)',opacity:0},{transform:'none',opacity:1}],{duration:reduce?0:600,easing:'cubic-bezier(.3,1.4,.5,1)'});
+  let d=null;
+  const toss=(vx=0)=>{if(k.dataset.gone)return;k.dataset.gone=1;const x0=parseFloat(k.style.left),y0=parseFloat(k.style.top),tx=Math.min(Math.max(x0+vx*260+(Math.random()-.5)*120,40),bw-80),ty=bh*(.74+Math.random()*.12);
+    const a=k.animate([{transform:'none'},{transform:`translate(${(tx-x0)*.5}px,${-bh*.16}px) rotate(320deg) scale(.8)`,offset:.45},{transform:`translate(${tx-x0}px,${ty-y0}px) rotate(720deg) scale(.32)`,opacity:.9}],{duration:reduce?0:1300,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'});
+    a.finished.then(()=>{k.remove();ripple(tx+30,ty);splash();hint.textContent=yes?`Gone. That's a promise, ${n}: see you on the bridge.`:`Gone, for luck. We'll think of you, ${n}.`})};
+  k.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,t:e.timeStamp,l:parseFloat(k.style.left),tp:parseFloat(k.style.top)};k.setPointerCapture(e.pointerId)});
+  k.addEventListener('pointermove',e=>{if(!d)return;k.style.left=(d.l+e.clientX-d.x)+'px';k.style.top=(d.tp+e.clientY-d.y)+'px'});
+  k.addEventListener('pointerup',e=>{if(!d)return;const vx=(e.clientX-d.x)/Math.max(1,e.timeStamp-d.t);d=null;toss(vx)});
+  k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toss()}});
+  setTimeout(()=>k.focus({preventScroll:true}),reduce?0:1100);
+}
+function ripple(x,y){
+  const w=$('water'),r=w.getBoundingClientRect(),br=$('bridge').getBoundingClientRect(),cx=x-(r.left-br.left),cy=y-(r.top-br.top);
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ripple');
+  for(let i=0;i<3;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',2);g.append(c);
+    c.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(36)',opacity:0}],{duration:reduce?0:1800,delay:i*280,easing:'ease-out',fill:'forwards'})}
+  w.append(g);setTimeout(()=>g.remove(),2800);
+}
+}
+</script>
+</body>
+</html>

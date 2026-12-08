@@ -212,7 +212,7 @@ ${grain('a10g', .07)}`);
 <radialGradient id="a11w" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c84655"/><stop offset=".6" stop-color="#8e1f2c"/><stop offset="1" stop-color="#4f0d17"/></radialGradient>
 <filter id="a11s" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
 <rect width="100" height="125" fill="url(#a11d)"/>
-${lav}
+<g transform="translate(0 -12)">${lav}
 <g transform="rotate(-6 50 46)">
 <rect x="15" y="28" width="70" height="45" rx="1.5" fill="#000" opacity=".45" filter="url(#a11s)"/>
 <rect x="14" y="24" width="72" height="45" rx="1.5" fill="url(#a11p)"/>
@@ -223,9 +223,28 @@ ${lav}
 <circle cx="50" cy="52.5" r="6.2" fill="none" stroke="#4f0d17" stroke-opacity=".6" stroke-width=".6"/>
 <path d="M50 56c-2.6-2-4.6-3.4-4.6-5.4 0-1.4 1-2.3 2.2-2.3 1 0 1.8.6 2.4 1.5.6-.9 1.4-1.5 2.4-1.5 1.2 0 2.2.9 2.2 2.3 0 2-2 3.4-4.6 5.4z" fill="#5a0f19" opacity=".85"/>
 <ellipse cx="47" cy="47.6" rx="2.2" ry="1" fill="#fff" opacity=".22" transform="rotate(-30 47 47.6)"/>
-</g>
+</g></g>
 ${grain('a11g', .08)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope];
+  // 12 Love Locks: an iron railing at dusk hung with painted padlocks, a brass one in the middle with a heart, the river below
+  const locks = (() => {
+    const lock = (x, y, c1, c2, s = 1, heart = false) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${r(-8, 8).toFixed(1)})"><path d="M-3.4 0v-3.4a3.4 3.4 0 0 1 6.8 0V0" fill="none" stroke="#cfcad6" stroke-width="1.3"/><rect x="-5" y="-.6" width="10" height="9.4" rx="2" fill="${c1}"/><rect x="-5" y="5.4" width="10" height="3.4" rx="1.4" fill="${c2}" opacity=".55"/><circle cx="0" cy="5" r=".8" fill="#0007"/>${heart ? '<path d="M0 3.4c-1-.8-1.9-1.4-1.9-2.2 0-.6.4-.9.9-.9.4 0 .8.3 1 .6.2-.3.6-.6 1-.6.5 0 .9.3.9.9 0 .8-.9 1.4-1.9 2.2z" fill="#7a5416"/>' : ''}</g>`;
+    return sv(`<defs><linearGradient id="a12s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231d40"/><stop offset=".38" stop-color="#5a3c66"/><stop offset=".55" stop-color="#d07a7a"/><stop offset=".62" stop-color="#f3ad70"/><stop offset=".62" stop-color="#4a3450"/><stop offset="1" stop-color="#1c1626"/></linearGradient>
+<linearGradient id="a12b" x1="0" x2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#9c7420"/></linearGradient>${glow('a12l', '#ffcf8a', .7)}</defs>
+<rect width="100" height="125" fill="url(#a12s)"/>
+${Array.from({ length: 22 }, () => `<circle cx="${r(0, 100).toFixed(1)}" cy="${r(0, 36).toFixed(1)}" r="${r(.15, .4).toFixed(2)}" fill="#fff" opacity="${r(.3, .9).toFixed(2)}"/>`).join('')}
+<path d="M0 78V64Q18 56 32 60T58 55L62 50H63L64 46H66L67 50H70L74 54Q86 58 100 60V78Z" fill="#3a2b4c"/>
+${Array.from({ length: 12 }, () => `<rect x="${r(54, 74).toFixed(1)}" y="${r(54, 62).toFixed(1)}" width=".7" height=".9" fill="#ffd79a"/>`).join('')}
+<rect x="0" y="77.5" width="100" height="47.5" fill="#211a2e"/><path d="M0 80h100M0 84h100M0 89h100" stroke="#f3ad70" stroke-opacity=".18" stroke-width=".5"/>
+<circle cx="12" cy="44" r="12" fill="url(#a12l)"/><rect x="11.4" y="44" width="1.2" height="36" fill="#0d0b11"/><rect x="10" y="41" width="4" height="4" fill="#ffcf8a"/>
+<rect x="-2" y="58" width="104" height="2.6" rx="1.3" fill="#141218"/><rect x="-2" y="74" width="104" height="2.2" rx="1.1" fill="#141218"/>
+${Array.from({ length: 9 }, (_, k) => `<rect x="${(4 + k * 11.5).toFixed(1)}" y="60" width="1.2" height="20" fill="#141218"/>`).join('')}
+${lock(14, 63, '#d23b4a', '#8d1d2a')}${lock(27, 64, '#2fb7a8', '#16695f')}${lock(39, 63, '#b493e6', '#6a4c9e')}${lock(62, 64, '#4a7fd6', '#243f7a')}${lock(74, 63, '#ff8a65', '#b3502f')}${lock(87, 64, '#f29bbd', '#a54a72')}
+${lock(50, 63, 'url(#a12b)', '#9c7420', 1.45, true)}
+${lock(20, 78, '#f0c35a', '#9c7420', .9)}${lock(45, 78, '#d23b4a', '#8d1d2a', .9)}${lock(68, 78, '#2fb7a8', '#16695f', .9)}
+${grain('a12g', .07)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks];
 })();
