@@ -292,5 +292,19 @@ ${Array.from({ length: 70 }, () => { const a = r(0, 6.28), d = Math.sqrt(r()) * 
 <rect x="40" y="68" width="20" height="3.6" rx=".6" fill="#e9c26a"/>
 ${grain('a15g', .06)}`))();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe];
+  // 16 The Dandelion: a dandelion clock at golden hour, a few seeds already drifting away on the breeze
+  const dandelion = (() => {
+    const seed = (x, y, a, l, o = 1) => { const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; let t = `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#fff" stroke-width=".25" opacity="${o}"/>`;
+      for (let k = 0; k < 7; k++) { const b = a + (k / 6 - .5) * 2.2; t += `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}l${(Math.cos(b) * 3.2).toFixed(2)} ${(Math.sin(b) * 3.2).toFixed(2)}" stroke="#fff" stroke-width=".18" opacity="${(o * .9).toFixed(2)}"/>` } return t };
+    let head = ''; for (let i = 0; i < 90; i++) { const a = r(0, 6.28); head += seed(50, 44, a, r(11, 18), r(.55, 1)) }
+    let fly = ''; for (let i = 0; i < 9; i++) { const x = r(60, 96), y = r(10, 44), a = r(0, 6.28); fly += seed(x, y, a, 3.5, .9) }
+    return sv(`<defs><linearGradient id="a16s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a25e"/><stop offset=".55" stop-color="#f3c08a"/><stop offset=".62" stop-color="#bccb8f"/><stop offset="1" stop-color="#6f8f4e"/></linearGradient>${glow('a16g', '#fff', .55)}</defs>
+<rect width="100" height="125" fill="url(#a16s)"/>
+<path d="M51 125Q46 90 50 46" stroke="#7d9a58" stroke-width="1.1" fill="none"/>
+<circle cx="50" cy="44" r="22" fill="url(#a16g)"/>${head}<circle cx="50" cy="44" r="1.8" fill="#9c8a62"/>
+${fly}
+${grain('a16n', .06)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion];
 })();
