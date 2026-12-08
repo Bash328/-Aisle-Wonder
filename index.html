@@ -171,6 +171,7 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 // the walk plays once per visit; skipped for reduced motion and for links straight to a section. ?walk forces it.
 try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('aw-walked')||location.hash))document.documentElement.classList.add('no-aisle')}catch(e){}
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="aisle.js"></script>
 </head>
 <body>

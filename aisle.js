@@ -1,4 +1,4 @@
-// Walk down the aisle into the gallery: scrolling drives the camera.
+// Walk down the aisle into the gallery: scrolling drives the camera through a tunnel of lit trees.
 // Any failure (no WebGL, CDN down) hides the intro and the page works as before.
 const root = document.documentElement, sec = document.getElementById('aisle');
 
@@ -13,7 +13,14 @@ if (sec && !root.classList.contains('no-aisle')) {
 }
 
 async function start(done) {
-  const T = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+  const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }] = await Promise.all([
+    import('three'),
+    import('three/addons/postprocessing/EffectComposer.js'),
+    import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),
+    import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+  ]);
   await Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"')]).catch(() => {});
 
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
@@ -22,78 +29,120 @@ async function start(done) {
 
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
-  R.toneMapping = T.ACESFilmicToneMapping;
-  R.toneMappingExposure = 1.15;
+  // no tone mapping: the red beyond the doors must come out exactly as the title wall's red
 
   const S = new T.Scene();
   S.background = sky(T);
-  S.fog = new T.Fog('#3a2328', 9, 34);
+  S.fog = new T.Fog('#0b0f10', 11, 36);
   const cam = new T.PerspectiveCamera(55, 1, .1, 90);
 
   const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .85, ...o });
   const add = (geo, mat, x, y, z, parent = S) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m };
-  const box = new T.BoxGeometry(1, 1, 1), o = new T.Object3D();
-  const pick = a => a[Math.random() * a.length | 0];
-  const PETAL = ['#f3c6c4', '#e9a3a6', '#fbf3ee', '#b5333f', '#f6d6cb'];
-  const BLOOM = ['#f2c4c2', '#e8a0a5', '#fbf2ea', '#b3323d', '#f7d9c8', '#4d6145', '#4d6145'];
+  const box = new T.BoxGeometry(1, 1, 1), o = new T.Object3D(), V = (x, y, z) => new T.Vector3(x, y, z);
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+  const glow = glowTex(T);
 
-  // light: dusk sky plus warm lamps over the aisle
-  S.add(new T.HemisphereLight('#f6d9c4', '#1c1712', .75));
-  for (const [z, i] of [[-2.4, 16], [4, 15], [11, 15]]) { const l = new T.PointLight('#ffcf98', i, 16, 1.4); l.position.set(0, 3.4, z); S.add(l) }
+  // night light: a dim sky, warm pools under the canopy, a wash on the gallery front
+  S.add(new T.HemisphereLight('#7d8db0', '#0b0d09', .35));
+  for (const z of [12, 8, 4, 0]) { const l = new T.PointLight('#ffc98a', 7, 9, 1.3); l.position.set(0, 3.1, z); S.add(l) }
+  const wash = new T.PointLight('#ffd3a0', 12, 11, 1.4); wash.position.set(0, 3.8, -2.6); S.add(wash);
 
-  // lawn, runner, hedges
-  add(new T.PlaneGeometry(60, 70), std('#2b3524'), 0, 0, 2).rotation.x = -Math.PI / 2;
-  add(new T.PlaneGeometry(1.5, 21.6), std('#efe6da', { roughness: 1 }), 0, .012, 4.6).rotation.x = -Math.PI / 2;
-  for (const s of [-1, 1]) add(box, std('#1f2a1b'), s * 5.6, .7, 4).scale.set(1, 1.4, 22);
+  // ground: lawn either side of a glossy tiled floor that reflects the lights
+  for (const s of [-1, 1]) add(new T.PlaneGeometry(30, 70), std('#1b2716'), s * 16.2, 0, 2).rotation.x = -Math.PI / 2;
+  const tile = document.createElement('canvas'); tile.width = tile.height = 256;
+  { const g = tile.getContext('2d'); g.fillStyle = '#f2eee7'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#c9c2b6'; g.fillRect(0, 0, 256, 3); g.fillRect(126, 0, 3, 256) }
+  const tt = new T.CanvasTexture(tile); tt.colorSpace = T.SRGBColorSpace; tt.wrapS = tt.wrapT = T.RepeatWrapping; tt.repeat.set(1, 18); tt.anisotropy = 8;
+  const floor = add(new T.PlaneGeometry(2.4, 22.4), std('#ffffff', { map: tt, roughness: .15, transparent: true, opacity: .58 }), 0, .01, 4.9);
+  floor.rotation.x = -Math.PI / 2;
 
-  // chairs: every seat, back and leg is one instance of a single box mesh
-  const rows = [12.6, 11, 9.4, 7.8, 6.2, 4.6, 3, 1.4], cols = [1.25, 1.9, 2.55, 3.2];
-  const parts = [[0, .46, 0, .48, .05, .46], [0, .8, .22, .48, .62, .04], [-.2, .22, -.2, .035, .44, .035], [.2, .22, -.2, .035, .44, .035], [-.2, .22, .2, .035, .44, .035], [.2, .22, .2, .035, .44, .035]];
-  const chairs = new T.InstancedMesh(box, std('#f1ebe2', { roughness: .55 }), rows.length * cols.length * 2 * parts.length);
-  const flowers = [], glows = [], lanterns = [];
-  const bloom = (x, y, z, r, k = 1) => flowers.push([x + (Math.random() - .5) * r, y + (Math.random() - .5) * r, z + (Math.random() - .5) * r * .6, (.05 + Math.random() * .07) * k, pick(BLOOM)]);
-  let n = 0;
-  for (const z of rows) for (const c of cols) for (const s of [-1, 1]) {
-    for (const [px, py, pz, sx, sy, sz] of parts) { o.position.set(s * c + px, py, z + pz); o.scale.set(sx, sy, sz); o.updateMatrix(); chairs.setMatrixAt(n++, o.matrix) }
-    if (c === 1.25) for (let i = 0; i < 8; i++) bloom(s * (c - .2), 1.1, z + .24, .14, .6); // posy on each aisle seat
+  // the tunnel: pairs of trees whose trunks lean in and meet overhead, each wrapped in fairy lights
+  const ARCH = [14.2, 12.25, 10.3, 8.35, 6.4, 4.45, 2.5, .55];
+  const wood = [], bulbs = [], leaves = [];
+  const limb = (pts, r0, r1, density, turns, segs = 40) => {
+    const curve = new T.CatmullRomCurve3(pts.map(p => V(...p)));
+    const g = new T.TubeGeometry(curve, segs, 1, 7, false), pos = g.attributes.position, c = V(), v = V();
+    for (let j = 0; j <= segs; j++) {
+      curve.getPointAt(j / segs, c); const r = r0 + (r1 - r0) * j / segs;
+      for (let k = 0; k <= 7; k++) { const i = j * 8 + k; v.fromBufferAttribute(pos, i).sub(c).multiplyScalar(r).add(c); pos.setXYZ(i, v.x, v.y, v.z) }
+    }
+    wood.push(g);
+    const L = curve.getLength(), n = Math.round(L * density);
+    for (let i = 0; i < n; i++) {   // lights spiral round the limb, following its own frame
+      const t = i / (n - 1), j = Math.round(t * segs), p = curve.getPointAt(t), r = r0 + (r1 - r0) * t + .02, a = t * L * turns * Math.PI * 2;
+      const N = g.normals[j], B = g.binormals[j];
+      bulbs.push(p.x + r * (Math.cos(a) * N.x + Math.sin(a) * B.x), p.y + r * (Math.cos(a) * N.y + Math.sin(a) * B.y), p.z + r * (Math.cos(a) * N.z + Math.sin(a) * B.z));
+    }
+    return curve;
+  };
+  for (const z of ARCH) for (const s of [-1, 1]) {
+    const j = () => rnd(-.22, .22), lean = rnd(-.25, .25), tr = rnd(.14, .2);
+    const trunk = limb([[s * 2.5, 0, z], [s * (2.55 + j()), 1.1, z + j()], [s * (2.4 + lean + j()), 2.3, z + j()], [s * (1.65 + j()), 3.25 + j(), z + j()], [s * (.5 + j()), 3.8 + j() * .5, z + j()], [-s * .35, 3.95, z + j()]], tr, .045, small ? 16 : 26, 3.2, 48);
+    for (let b = 0; b < 3; b++) {
+      const t = rnd(.42, .72), p = trunk.getPointAt(t), out = b === 2;
+      const dz = rnd(.6, 1.1) * (Math.random() < .5 ? -1 : 1);
+      const end = out ? [s * rnd(3.2, 3.8), rnd(3, 3.6), z + dz * .6] : [s * rnd(-.2, 1.3), rnd(3.7, 4.25), z + dz];
+      limb([[p.x, p.y, p.z], [(p.x + end[0]) / 2 + s * .25, (p.y + end[1]) / 2 + .3, (p.z + end[2]) / 2], end], .07, .025, small ? 14 : 22, 2.6, 20);
+      for (let i = 0; i < 18; i++) leaves.push([end[0] + rnd(-.55, .55), end[1] + rnd(-.15, .5), end[2] + rnd(-.55, .55)]);
+    }
+    for (let i = 0; i < 16; i++) { const p = trunk.getPointAt(rnd(.62, 1)); leaves.push([p.x + rnd(-.4, .4), p.y + rnd(0, .4), p.z + rnd(-.5, .5)]) }
   }
-  S.add(chairs);
-  for (const z of rows) for (const s of [-1, 1]) { lanterns.push([s * .98, .09, z - .3]); glows.push([s * .98, .2, z - .3]) }
+  const woodGeo = mergeGeometries(wood);
+  const bark = std('#8c7559', { emissive: '#3a2410', emissiveIntensity: .45 });
+  S.add(new T.Mesh(woodGeo, bark));
+  // the floor's reflection: the same trees and lights mirrored below it, seen through the gloss
+  const mirror = new T.Mesh(woodGeo, std('#5a4532', { emissive: '#2a180a', emissiveIntensity: .6 })); mirror.scale.y = -1; S.add(mirror);
 
-  // the arch, flowers gathered on its upper left and at its right foot
-  const AZ = -3.2, AR = 1.55, AY = 2.35, cream = std('#ece2d2', { roughness: .5 });
-  add(new T.TorusGeometry(AR, .055, 10, 56, Math.PI), cream, 0, AY, AZ);
-  for (const s of [-1, 1]) add(new T.CylinderGeometry(.055, .055, AY, 10), cream, s * AR, AY / 2, AZ);
-  for (let i = 0; i < 70; i++) { const a = Math.PI * (.62 + Math.random() * .36); bloom(Math.cos(a) * AR, AY + Math.sin(a) * AR, AZ, .3) }
-  for (let i = 0; i < 26; i++) bloom(AR + .05, .15 + Math.random() * .6, AZ, .35);
-
-  const fl = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), std('#ffffff', { roughness: .7 }), flowers.length);
-  flowers.forEach(([x, y, z, r, c], i) => {
-    const leaf = c === '#4d6145';
-    o.position.set(x, y, z); o.rotation.set(Math.random() * 3, Math.random() * 3, 0);
-    leaf ? o.scale.set(r * 1.5, r * .45, r * .9) : o.scale.setScalar(r);
-    o.updateMatrix(); fl.setMatrixAt(i, o.matrix); fl.setColorAt(i, new T.Color(c));
+  const leaf = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), std('#ffffff', { roughness: .9 }), leaves.length);
+  leaves.forEach(([x, y, z], i) => {
+    o.position.set(x, y, z); o.rotation.set(rnd(0, 3), rnd(0, 3), 0); const r = rnd(.08, .17); o.scale.set(r * 1.4, r * .55, r); o.updateMatrix();
+    leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, new T.Color(pick(['#1f3517', '#2a4520', '#183012', '#35552a'])));
   });
-  S.add(fl);
+  S.add(leaf);
 
-  // the couple's names hang in the arch once they have typed them; otherwise the studio's own
+  const bulbGeo = new T.BufferGeometry(); bulbGeo.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3));
+  const lights = (size, opacity, order, mirrored) => {
+    const p = new T.Points(bulbGeo, new T.PointsMaterial({ map: glow, color: '#ffd796', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+    p.renderOrder = order; if (mirrored) p.scale.y = -1; S.add(p);
+  };
+  lights(small ? .2 : .13, 1, 2);
+  lights(small ? 1.1 : .8, .12, 2);          // warm haze round the branches
+  lights(.3, .42, -1, true);                // blurred reflections in the floor
+  floor.renderOrder = 0;
+
+  // pools of light where each trunk meets the grass
+  const pools = new T.InstancedMesh(new T.PlaneGeometry(1.6, 1.6), new T.MeshBasicMaterial({ map: glow, color: '#ffb766', transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }), ARCH.length * 2 + 2);
+  let pi = 0;
+  for (const z of ARCH) for (const s of [-1, 1]) { o.position.set(s * 2.5, .02, z); o.rotation.set(-Math.PI / 2, 0, 0); o.scale.setScalar(1); o.updateMatrix(); pools.setMatrixAt(pi++, o.matrix) }
+  for (const s of [-1, 1]) { o.position.set(s * 2.4, .02, -4.4); o.scale.setScalar(1.6); o.updateMatrix(); pools.setMatrixAt(pi++, o.matrix) }
+  S.add(pools);
+
+  // flower beds and hedges along the edges of the garden
+  const fb = [];
+  for (let i = 0; i < (small ? 260 : 460); i++) {
+    const s = Math.random() < .5 ? -1 : 1, bush = Math.random() < .3;
+    fb.push([s * rnd(3.1, 5), bush ? rnd(.15, .4) : rnd(.25, .75), rnd(-3, 16), bush ? rnd(.25, .5) : rnd(.05, .11), bush ? pick(['#1f3319', '#29411f']) : pick(['#d98aa6', '#8d6bb0', '#efe6f0', '#c44d6e', '#efe6f0'])]);
+  }
+  const beds = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), std('#ffffff', { roughness: .8 }), fb.length);
+  fb.forEach(([x, y, z, r, c], i) => { o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.scale.setScalar(r); o.updateMatrix(); beds.setMatrixAt(i, o.matrix); beds.setColorAt(i, new T.Color(c)) });
+  S.add(beds);
+  for (const s of [-1, 1]) add(box, std('#121c10'), s * 6, .9, 5).scale.set(1.2, 1.8, 26);
+
+  // the couple's names title the exhibition once they have typed them; otherwise the studio's own
   let C = {}; try { C = JSON.parse(localStorage.getItem('aw-couple') || '{}') } catch (e) {}
   const named = C.a && C.b;
   const date = C.d && new Date(C.d + 'T12:00');
   const when = named && date && !isNaN(date) ? ' · ' + date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-  // gallery facade with a doorway; the doors swing inward as you arrive
+  // gallery front with a doorway; the doors swing inward as you arrive
   const WZ = -6.2, DW = 2.4, DH = 3.3, plaster = std('#d9d1c5', { roughness: .95 }), trim = std('#2a1714', { roughness: .6 });
   for (const s of [-1, 1]) add(box, plaster, s * (DW / 2 + 7), 4.5, WZ).scale.set(14, 9, .4);
   add(box, plaster, 0, DH + (9 - DH) / 2, WZ).scale.set(DW, 9 - DH, .4);
   for (const s of [-1, 1]) add(box, trim, s * (DW / 2 + .06), DH / 2, WZ + .21).scale.set(.12, DH + .12, .06);
   add(box, trim, 0, DH + .06, WZ + .21).scale.set(DW + .24, .12, .06);
-  // the exhibition over the door is titled with the couple's names once they have typed them
-  sign(named ? `${C.a} & ${C.b}` : 'Aisle & Wonder', { family: '"Instrument Serif",serif', color: '#3a1518', over: (named ? 'NOW SHOWING' + when : 'NOW SHOWING: TEN WEDDINGS').toUpperCase(), width: 5 }, 0, DH + 1.7, WZ + .21);
-  add(box, std('#c3b7a6'), 0, 8.85, WZ + .1).scale.set(30, .35, .7);   // cornice
-  for (const s of [-1, 1]) add(box, std('#a99c8a'), s * (DW / 2 + 7.15), .25, WZ + .05).scale.set(14, .5, .5); // plinth, open at the door
-  for (const s of [-1, 1]) banner(s * 4.3, 4.6, WZ + .24);
-  for (const s of [-1, 1]) { add(box, std('#c9a25c', { roughness: .3, metalness: .8 }), s * (DW / 2 + .75), 2.55, WZ + .25).scale.set(.12, .28, .1); glows.push([s * (DW / 2 + .75), 2.78, WZ + .35]) }
+  sign(named ? `${C.a} & ${C.b}` : 'Aisle & Wonder', { family: '"Instrument Serif",serif', color: '#3a1518', over: (named ? 'NOW SHOWING' + when : 'NOW SHOWING: TEN WEDDINGS').toUpperCase(), width: 4.6 }, 0, DH + 1, WZ + .21);
+  add(box, std('#c3b7a6'), 0, 8.85, WZ + .1).scale.set(30, .35, .7);
+  for (const s of [-1, 1]) add(box, std('#a99c8a'), s * (DW / 2 + 7.15), .25, WZ + .05).scale.set(14, .5, .5);
+  for (const s of [-1, 1]) banner(s * 5.6, 4.6, WZ + .24);
 
   const doorMat = std('#5e1a1f', { roughness: .55 }), panelMat = std('#6c2127', { roughness: .5 }), brass = std('#c9a25c', { roughness: .3, metalness: .8 });
   const doors = [-1, 1].map(s => {
@@ -109,104 +158,71 @@ async function start(done) {
   add(new T.PlaneGeometry(4, 3), std('#4a1217'), 0, .01, -7.6).rotation.x = -Math.PI / 2;
   const inside = new T.PointLight('#ffb0a0', 0, 8, 1.5); inside.position.set(0, 2, -7.4); S.add(inside);
 
-  // string lights swagged across the aisle
-  const wire = [];
-  for (const z of [12.5, 9, 5.5, 2]) {
-    let prev;
-    for (let i = 0; i <= 18; i++) {
-      const t = i / 18, p = [-4.4 + 8.8 * t, 3.95 - Math.sin(Math.PI * t) * .7, z];
-      if (i && i < 18) glows.push(p);
-      if (prev) wire.push(...prev, ...p);
-      prev = p;
-    }
-    for (const s of [-1, 1]) add(new T.CylinderGeometry(.04, .05, 4.1, 6), trim, s * 4.4, 2.05, z);
-  }
-  const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wire, 3));
-  S.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: '#140d0d' })));
+  // two wire sculptures stand either side of the doors like the first works in the show
+  for (const s of [-1, 1]) sculpture(s * 2.45, -4.5, s);
 
-  const lan = new T.InstancedMesh(new T.CylinderGeometry(.07, .08, .18, 10), new T.MeshBasicMaterial({ color: '#ffd8a0' }), lanterns.length);
-  lanterns.forEach(([x, y, z], i) => { o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.position.set(x, y, z); o.updateMatrix(); lan.setMatrixAt(i, o.matrix) });
-  S.add(lan);
+  // fireflies drifting through the tunnel
+  const FN = small ? 60 : 130, fly = new Float32Array(FN * 3), F = [];
+  for (let i = 0; i < FN; i++) F.push({ x: (Math.random() < .5 ? -1 : 1) * rnd(1.4, 3.2), y: rnd(.4, 3.4),  // off the centre line, so none drifts into the lens
+    z: rnd(-3, 16), ph: rnd(0, 7), sp: rnd(.2, .5) });
+  const flyGeo = new T.BufferGeometry(); flyGeo.setAttribute('position', new T.BufferAttribute(fly, 3));
+  const flies = new T.Points(flyGeo, new T.PointsMaterial({ map: glow, color: '#fff0c0', size: .09, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  flies.renderOrder = 2; S.add(flies);
 
-  const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(glows.flat(), 3));
-  S.add(new T.Points(gg, new T.PointsMaterial({ map: glowTex(T), size: .55, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })));
-
-  // petals: some drifting down, some already lying along the runner
-  const pet = new T.CircleGeometry(.034, 8), petMat = std('#ffffff', { side: T.DoubleSide, roughness: .7 });
-  const PN = small ? 110 : 240, fall = new T.InstancedMesh(pet, petMat, PN), P = [];
-  for (let i = 0; i < PN; i++) {
-    P.push({ x: (Math.random() - .5) * 7, y: Math.random() * 5, z: -2.5 + Math.random() * 18.5, v: .22 + Math.random() * .3, ph: Math.random() * 6.3, sp: .6 + Math.random() * 1.6 });
-    fall.setColorAt(i, new T.Color(pick(PETAL)));
-  }
-  S.add(fall);
-  const lie = new T.InstancedMesh(pet, petMat, small ? 90 : 170);
-  for (let i = 0; i < lie.count; i++) {
-    const edge = Math.random() < .8 ? .45 + Math.random() * .4 : Math.random() * .4;
-    o.position.set((Math.random() < .5 ? -1 : 1) * edge, .018, -5.5 + Math.random() * 20.5);
-    o.rotation.set(-Math.PI / 2, 0, Math.random() * 6.3); o.scale.setScalar(1); o.updateMatrix();
-    lie.setMatrixAt(i, o.matrix); lie.setColorAt(i, new T.Color(pick(PETAL)));
-  }
-  S.add(lie);
-
-  function banner(x, y, z) {
-    const c = document.createElement('canvas'); c.width = 300; c.height = 1000;
-    const g = c.getContext('2d'); g.fillStyle = '#7a1f26'; g.fillRect(0, 0, 300, 1000);
-    g.fillStyle = '#fbefe2'; g.textAlign = 'center';
-    const fit = (t, y, font, px, sp) => { do { g.font = font.replace('#', px); g.letterSpacing = sp * px + 'px' } while (g.measureText(t).width > 250 && --px > 10); if (y) g.fillText(t, 150 + sp * px / 2, y); return px };
-    fit('NOW SHOWING', 96, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
-    const big = fit('weddings', 0, '400 #px "Instrument Serif",serif', 110, 0); // widest line sets one size for all three
-    ['Ten', 'weddings', 'on show'].forEach((t, i) => fit(t, 380 + i * big * 1.05, '400 #px "Instrument Serif",serif', big, 0));
-    fit('AISLE & WONDER', 920, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
-    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
-    add(new T.PlaneGeometry(1.2, 4), std('#ffffff', { map: tex, roughness: .9 }), x, y, z);
-    add(new T.CylinderGeometry(.025, .025, 1.4, 6), std('#2a1714'), x, y + 2.05, z + .02).rotation.z = Math.PI / 2;
+  // glow: real bloom where the device can afford it; the haze layer stands in on phones
+  let comp = null;
+  if (!small) {
+    comp = new EffectComposer(R);
+    comp.addPass(new RenderPass(S, cam));
+    comp.addPass(new UnrealBloomPass(new T.Vector2(512, 512), .7, .5, .82));
+    comp.addPass(new OutputPass());
   }
 
-  // sizing
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
-    R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 72 : 55; cam.updateProjectionMatrix();
+    R.setSize(w, h, false); comp?.setSize(w, h);
+    cam.aspect = w / h; cam.fov = w / h < .8 ? 72 : 55; cam.updateProjectionMatrix();
   };
   size(); addEventListener('resize', size);
 
-  // scroll → progress through the walk
+  // scroll → progress; the path walks the tunnel, holds on the names, then goes in
   const prog = () => { const r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1 };
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
-  // arrive, hold on the names over the door, then go in: a fifth of the scroll covers only a few steps
-  const walk = p => p < .4 ? p * 1.05 : p < .6 ? .42 + (p - .4) * .25 : .47 + (p - .6) * 1.325;
-  let cur = walk(prog()), px = 0, pxT = 0, last = performance.now(), running = false, visible = true;
+  const pathZ = p => p < .5 ? 16.5 - 10.9 * p / .5 : p < .68 ? 5.6 - .8 * (p - .5) / .18 : 4.8 - 12.5 * (p - .68) / .32;
+  let cur = prog(), px = 0, pxT = 0, last = performance.now(), running = false, visible = true;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pxT = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 
   const tick = now => {
     if (!visible) { running = false; return }
     const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
-    const p = prog(), tgt = walk(p), k = 1 - Math.exp(-dt * 6);
-    cur += (tgt - cur) * k; px += (pxT - px) * k;
+    const p = prog(), k = 1 - Math.exp(-dt * 6);
+    cur += (p - cur) * k; px += (pxT - px) * k;
     if (p > .98) done();
 
-    const z = 15.5 - 23.2 * cur;
+    const z = pathZ(cur);
     cam.position.set(px * .3 * (1 - cur), 1.62 + Math.sin(z * 2.3) * .012, z);
-    cam.lookAt(px * .2 * (1 - cur), 1.9, z - 8);
+    cam.lookAt(px * .2 * (1 - cur), 1.9 + .25 * ss(.45, .58, cur) - .25 * ss(.74, .9, cur), z - 8);
 
-    const d = ss(.58, .84, cur);
+    const d = ss(.74, .88, cur);
     doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5; inside.intensity = d * 8;
 
-    for (let i = 0; i < PN; i++) {
-      const p = P[i]; p.y -= p.v * dt; if (p.y < .03) p.y = 4.6 + Math.random();
-      o.position.set(p.x + Math.sin(t * .7 + p.ph) * .35, p.y, p.z);
-      o.scale.setScalar(o.position.distanceToSquared(cam.position) < 1.2 ? 0 : 1);
-      o.rotation.set(t * p.sp + p.ph, t * p.sp * .7, p.ph); o.updateMatrix(); fall.setMatrixAt(i, o.matrix);
+    for (let i = 0; i < FN; i++) {
+      const f = F[i];
+      fly[i * 3] = f.x + Math.sin(t * f.sp + f.ph) * .6;
+      fly[i * 3 + 1] = f.y + Math.sin(t * f.sp * 1.3 + f.ph * 2) * .3;
+      fly[i * 3 + 2] = f.z + Math.cos(t * f.sp * .8 + f.ph) * .6;
     }
-    fall.instanceMatrix.needsUpdate = true;
+    flyGeo.attributes.position.needsUpdate = true;
 
-    fade.style.opacity = ss(.86, .97, cur);
+    fade.style.opacity = ss(.9, .98, cur);
     hint.style.opacity = 1 - ss(.1, .16, p); // stays through the idle nudge so the link to scrolling is clear
     skip.style.opacity = 1 - ss(.84, .92, cur);
     skip.style.visibility = cur > .95 ? 'hidden' : '';
 
-    R.render(S, cam);
+    comp ? comp.render(dt) : R.render(S, cam);
     requestAnimationFrame(tick);
   };
+
   // nobody scrolling? take a few slow steps on their behalf, then hand control back
   const idle = setTimeout(() => {
     if (scrollY > 0 || document.hidden) return;
@@ -228,6 +244,24 @@ async function start(done) {
     if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(tick) }
   }).observe(sec);
 
+  // a sheet of parallel steel wires swept up into a flame-like curl
+  function sculpture(cx, cz, flip) {
+    const W = small ? 56 : 90, SEG = 28, pts = [];
+    for (let i = 0; i < W; i++) {
+      const u = i / (W - 1), h = .7 + 3.6 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 2.2) * (.75 + .25 * u);
+      const bx = cx + flip * (u - .5) * 1.5, bz = cz + .3 * Math.sin(u * Math.PI * 1.3);
+      let prev;
+      for (let j = 0; j <= SEG; j++) {
+        const v = j / SEG, y = v * h;
+        const p = [bx + flip * (.55 * Math.sin(v * 2.4 + u * 1.7) * v - .25 * v * v), y, bz + .55 * Math.sin(v * 3 + u * 2.2) * v];
+        if (prev) pts.push(...prev, ...p);
+        prev = p;
+      }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    S.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: '#ece6dc', transparent: true, opacity: .85 })));
+  }
+
   function sign(text, { family, color, over, width }, x, y, z) {
     const w = 1600, h = 440, c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); let s = 240;
@@ -238,21 +272,35 @@ async function start(done) {
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     add(new T.PlaneGeometry(width, width * h / w), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }), x, y, z);
   }
+
+  function banner(x, y, z) {
+    const c = document.createElement('canvas'); c.width = 300; c.height = 1000;
+    const g = c.getContext('2d'); g.fillStyle = '#7a1f26'; g.fillRect(0, 0, 300, 1000);
+    g.fillStyle = '#fbefe2'; g.textAlign = 'center';
+    const fit = (t, y, font, px, sp) => { do { g.font = font.replace('#', px); g.letterSpacing = sp * px + 'px' } while (g.measureText(t).width > 250 && --px > 10); if (y) g.fillText(t, 150 + sp * px / 2, y); return px };
+    fit('NOW SHOWING', 96, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
+    const big = fit('weddings', 0, '400 #px "Instrument Serif",serif', 110, 0); // widest line sets one size for all three
+    ['Ten', 'weddings', 'on show'].forEach((t, i) => fit(t, 380 + i * big * 1.05, '400 #px "Instrument Serif",serif', big, 0));
+    fit('AISLE & WONDER', 920, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
+    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+    add(new T.PlaneGeometry(1.2, 4), std('#ffffff', { map: tex, roughness: .9 }), x, y, z);
+    add(new T.CylinderGeometry(.025, .025, 1.4, 6), std('#2a1714'), x, y + 2.05, z + .02).rotation.z = Math.PI / 2;
+  }
 }
 
 function sky(T) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, '#0e0b19'); gr.addColorStop(.45, '#2a1a2b'); gr.addColorStop(.62, '#5c3433'); gr.addColorStop(1, '#3a2328');
+  gr.addColorStop(0, '#05060d'); gr.addColorStop(.5, '#0d1322'); gr.addColorStop(.7, '#1a1d2a'); gr.addColorStop(1, '#07090b');
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,244,230,${Math.random() * .6})`; g.fillRect(Math.random() * 1024, Math.random() * 220, 1, 1) }
+  for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,244,230,${Math.random() * .7})`; g.fillRect(Math.random() * 1024, Math.random() * 260, 1, 1) }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
 
 function glowTex(T) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,244,220,1)'); r.addColorStop(.14, 'rgba(255,214,150,.9)'); r.addColorStop(.42, 'rgba(255,176,96,.16)'); r.addColorStop(1, 'rgba(255,170,90,0)');
+  r.addColorStop(0, 'rgba(255,248,230,1)'); r.addColorStop(.16, 'rgba(255,214,150,.9)'); r.addColorStop(.42, 'rgba(255,176,96,.16)'); r.addColorStop(1, 'rgba(255,170,90,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new T.CanvasTexture(c);
 }
