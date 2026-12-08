@@ -386,17 +386,18 @@ const W=[
  // works hung only in the collection (the 3D hall keeps the first ten)
  {f:'envelope.html',t:'Sealed with Love',m:'A letter sealed in wax; guests seal their reply with their own initial',p:'Guests break your seal, the letter rises out and unfolds, and every reply comes back sealed, tied into a bundle.',bg:'#1d382f',fg:'#f7f1e6',font:'Pinyon Script',s:1.05,r:'4/5'},
  {f:'love-locks.html',t:'Love Locks',m:'A railing of padlocks at dusk; guests clip one on and throw away the key',p:'Your lock hangs in the middle, engraved. Every guest engraves their own, clicks it shut beside yours, and throws the key in the river.',bg:'#211a2e',fg:'#f6efe6',font:'DM Serif Display',r:'4/5'},
- {f:'music-box.html',t:'The Music Box',m:'A wind-up music box plays your waltz; every guest pins a note on its cylinder',p:'Guests wind the key and a tiny couple dances to your tune. Each reply adds a note, so by the day the tune has everyone in it.',bg:'#e2c1c2',fg:'#3a2326',font:'Italiana',r:'4/5'}
+ {f:'music-box.html',t:'The Music Box',m:'A wind-up music box plays your waltz; every guest pins a note on its cylinder',p:'Guests wind the key and a tiny couple dances to your tune. Each reply adds a note, so by the day the tune has everyone in it.',bg:'#e2c1c2',fg:'#3a2326',font:'Italiana',r:'4/5'},
+ {f:'cranes.html',t:'A Thousand Cranes',m:'Strings of paper cranes; every guest folds one with a wish inside',p:'An old story says a thousand folded cranes grant a wish. Guests choose a paper, write a wish for you and fold a crane that joins the strings.',bg:'#efe8dc',fg:'#1d1b19',font:'Young Serif',s:.9,r:'4/5'}
 ];
 W.forEach((w,i)=>w.art=window.awArt[i]);   // the paintings live in art.js
 window.awWorks=W; // the sunset walk puts these on easels
 // frame style and hanging width per work (index matches W)
-const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300],['gold',300],['black',300],['oak',300]];
+const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300],['gold',300],['black',300],['oak',300],['white',300]];
 // each work's frame, cut from a photograph: [file, width, height, opening left, top, right, bottom] in px; the 3D hall hangs the same ones
-const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730],['f3',925,1448,143,254,763,1213],['f6',508,786,64,70,444,730],['f2',619,849,81,88,536,770]];
+const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730],['f3',925,1448,143,254,763,1213],['f6',508,786,64,70,444,730],['f2',619,849,81,88,536,770],['f4',838,1114,62,60,770,1052]];
 window.awFrames=FRAMES;
 const ROOMS=[
- {id:'new',t:'Just hung',s:'New in the studio, and only here: works you won\'t find in the hall yet.',works:[10,11,12],wall:'#e6d5cc',ink:'#2a1d1a',soft:'#5e4a44',beam:'#ffc96ef0',blend:'soft-light',beamo:.4,skirt:'#cdb7ae'},
+ {id:'new',t:'Just hung',s:'New in the studio, and only here: works you won\'t find in the hall yet.',works:[10,11,12,13],wall:'#e6d5cc',ink:'#2a1d1a',soft:'#5e4a44',beam:'#ffc96ef0',blend:'soft-light',beamo:.4,skirt:'#cdb7ae'},
  {id:'met',t:'How we met',s:'Stories that wander before they find each other.',works:[8,5,6],wall:'#c3cdc0',ink:'#1b231e',soft:'#3d4a41',beam:'#ffc95af2',blend:'soft-light',beamo:.38,skirt:'#a9b4a6'},
  {id:'dark',t:'After dark',s:'Flames, cards and sparks: works that glow when the lights go down.',works:[3,7,9],wall:'#1e2b2a',ink:'#eef3f1',soft:'#b9c6c2',beam:'#ffc65a80',blend:'screen',beamo:.8,skirt:'#151f1e'},
  {id:'play',t:'Come and play',s:'Spin it, plant it, stir it. Your guests will want to touch everything.',works:[2,1,4],wall:'#35546b',ink:'#f2f6f9',soft:'#cfdbe4',beam:'#ffcf6e8c',blend:'screen',beamo:.65,skirt:'#28414f'}

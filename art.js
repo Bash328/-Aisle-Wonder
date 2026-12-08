@@ -262,5 +262,19 @@ ${grain('a12g', .07)}`);
 <g fill="#6b3a3e" font-family="Georgia,serif" opacity=".7"><text x="70" y="34" font-size="6">♪</text><text x="80" y="22" font-size="5">♫</text><text x="15" y="30" font-size="5">♩</text><text x="86" y="40" font-size="4">♪</text></g>
 ${grain('a13n', .06)}`))();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox];
+  // 14 A Thousand Cranes: strings of folded paper cranes in vermilion, indigo and gold, hanging over washi paper
+  const cranes = (() => {
+    const cr = (x, y, c, f) => `<path transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1) scale(.32)" d="M-18 -5-6 5 0-15 4 5 16-9 18-8 8 7 2 13-8 10-14 1Z" fill="${c}"/>`;
+    const C = ['#d8432b', '#2b3a67', '#d4a84a', '#3a6ea5', '#e8768f', '#d8432b'];
+    let h = '';
+    for (let k = 0; k < 7; k++) { const x = 10 + k * 13.3, n = 3 + (k % 3); h += `<path d="M${x} 0V${8 + n * 10}" stroke="#1d1b19" stroke-opacity=".28" stroke-width=".3"/>`; for (let j = 0; j < n; j++) h += cr(x, 9 + j * 10, C[(k + j) % C.length], (k + j) % 2) }
+    return sv(`<defs><linearGradient id="a14b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#e9e0d0"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a14b)"/>
+${Array.from({ length: 30 }, () => `<path d="M0 ${r(0, 125).toFixed(1)}h100" stroke="#a89a82" stroke-opacity="${r(.04, .12).toFixed(2)}" stroke-width="${r(.2, .8).toFixed(2)}"/>`).join('')}
+<circle cx="74" cy="70" r="10" fill="#d8432b" opacity=".9"/>
+${h}
+${grain('a14g', .07)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes];
 })();
