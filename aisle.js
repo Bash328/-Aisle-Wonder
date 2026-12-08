@@ -44,7 +44,7 @@ async function start(done) {
 
   // night light: a dim sky, warm pools under the canopy, a wash on the gallery front
   S.add(new T.HemisphereLight('#7d8db0', '#0b0d09', .35));
-  for (const z of [12, 8, 4, 0]) { const l = new T.PointLight('#ffc98a', 7, 9, 1.3); l.position.set(0, 3.1, z); S.add(l) }
+  for (const z of small ? [11, 3] : [12, 8, 4, 0]) { const l = new T.PointLight('#ffc98a', small ? 11 : 7, small ? 13 : 9, 1.3); l.position.set(0, 3.1, z); S.add(l) }
   const wash = new T.PointLight('#ffd3a0', 12, 11, 1.4); wash.position.set(0, 3.8, -2.6); S.add(wash);
 
   // ground: lawn either side of a glossy tiled floor that reflects the lights
@@ -111,7 +111,7 @@ async function start(done) {
     g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(32, 122); g.lineTo(32, 10);
     for (let y = 28; y < 108; y += 15) { g.moveTo(32, y + 9); g.lineTo(15, y); g.moveTo(32, y + 9); g.lineTo(49, y) } g.stroke() }
   const lt = new T.CanvasTexture(leafC); lt.colorSpace = T.SRGBColorSpace;
-  const PER = small ? 2 : 3;
+  const PER = small ? 1 : 3;
   const leaf = new T.InstancedMesh(new T.PlaneGeometry(.55, 1), std('#ffffff', { map: lt, alphaTest: .5, side: T.DoubleSide, roughness: .75 }), leaves.length * PER);
   leaves.forEach(([x, y, z], i) => {
     for (let k = 0; k < PER; k++) {
@@ -142,7 +142,7 @@ async function start(done) {
   S.add(pools);
 
   // the garden: clipped box shrubs built leaf by leaf, flowers among them, and leafy box hedges along the edges
-  const BX = [], CORE = [], FL = [], DENS = small ? 110 : 210, nrm = V();
+  const BX = [], CORE = [], FL = [], DENS = small ? 70 : 210, nrm = V();
   const boxwood = (cx, cy, cz, r) => {
     CORE.push([cx, cy, cz, r * .9]);
     for (let i = 0, n = Math.round(4 * Math.PI * r * r * DENS); i < n; i++) {
@@ -352,7 +352,7 @@ async function start(done) {
 
   // the page's own form hangs on the red wall, drawn in perspective but still a real form
   const title = document.querySelector('.wall-red .title'), home = title.parentNode, after = title.nextSibling;
-  const wallForm = document.createElement('div'); wallForm.className = 'onwall'; wallForm.append(title);
+  const wallForm = document.createElement('div'); wallForm.className = 'onwall'; wallForm.innerHTML = '<p class="wordmark"><span>Aisle <i>&amp;</i></span> <span>Wonder</span></p>'; wallForm.append(title);
   restore = () => home.insertBefore(title, after);
   const css = new CSS3DRenderer(); css.domElement.className = 'css3d'; stage.append(css.domElement);
   const CS = new T.Scene(), panel = new CSS3DObject(wallForm); CS.add(panel);
@@ -406,7 +406,7 @@ async function start(done) {
     const t = Math.tan(cam.fov * Math.PI / 360);
     // the form view: walk right up to the red wall and face it square, so the wall fills the screen and reads as a page
     const hv = Math.max(3.3, Math.min(3.7, 5.95 / cam.aspect)), d = hv / t, Zf = RZ + d;
-    const top = small ? 5.3 : 5.65, hpx = wallForm.offsetHeight, sc = Math.min(small ? .0095 : .011, (top - .4) / hpx);
+    const top = 7, hpx = wallForm.offsetHeight, sc = Math.min(small ? .0095 : .011, (top - .4) / hpx);
     panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
     // in front of a work: close enough that it fills the screen, level with it so the frame stays square
     const dH = WS * Math.max(1.62 / t, 1.02 / (t * cam.aspect)), xw = RW / 2 - dH, yW = WY - .2 * WS;   // the whole gilt frame in view
@@ -436,7 +436,7 @@ async function start(done) {
 
   skip.addEventListener('click', () => {
     done(); scrollTo({ top: sec.offsetTop + FORM * H, behavior: 'instant' }); curS = FORM * H; nudge = 0;
-    wallForm.style.visibility = ''; wallForm.style.opacity = 1;
+    panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
     title.querySelector('#a').focus({ preventScroll: true });
   });
 
@@ -457,7 +457,7 @@ async function start(done) {
   const tick = now => {
     if (!visible) { running = false; return }
     const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
-    const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * 5);
+    const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * 11);
     if (frozen && !wallForm.contains(document.activeElement)) frozen = false;
     if (!frozen) curS += (raw - curS) * k;
     px += (pxT - px) * k;
@@ -476,7 +476,8 @@ async function start(done) {
 
     // the form shows through the open doors and fades once you turn away from the wall
     const op = frozen ? 1 : ss(2.7, 3.5, s) * ss(.2, .5, Math.cos(yaw));
-    wallForm.style.opacity = op; wallForm.style.visibility = op > .02 ? '' : 'hidden';
+    // hidden means out of layout: seen edge-on its projection is thousands of px wide, and Safari would let the page pan sideways
+    wallForm.style.opacity = op; panel.visible = op > .02;
 
     for (let i = 0; i < FN; i++) {
       const f = F[i];
@@ -537,7 +538,7 @@ async function start(done) {
     if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(tick) }
   }).observe(sec);
 
-  // the title wall: the page's red, a little lighter where the ceiling spots fall, the studio's name across the top
+  // the title wall: the page's red, a little lighter where the ceiling spots fall (the name is real text, on the form panel)
   function titleWall(w, h) {
     const W = 1536, H = Math.round(W * h / w), c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), m = W / w; g.fillStyle = '#7a1f26'; g.fillRect(0, 0, W, H);
@@ -545,16 +546,6 @@ async function start(done) {
       const r = g.createRadialGradient(W / 2 + x * m, .8 * m, 0, W / 2 + x * m, .8 * m, 3.5 * m);
       r.addColorStop(0, '#ffd2b01c'); r.addColorStop(1, '#ffd2b000'); g.fillStyle = r; g.fillRect(0, 0, W, H);
     }
-    g.textBaseline = 'alphabetic'; g.shadowColor = '#0000004d'; g.shadowBlur = .03 * m; g.shadowOffsetY = .02 * m;   // gilt letters set a little proud of the wall
-    g.fillStyle = '#f2e3c6';
-    // the name in a fashion serif, its ampersand in italic; a phone sees a narrow wall, so two lines there
-    const line = (parts, size, y) => {
-      const fonts = parts.map(([, it]) => `${it ? 'italic 400' : '500'} ${size * m}px "Bodoni Moda",serif`);
-      const ws = parts.map(([t], i) => (g.font = fonts[i], g.measureText(t).width)); let x = W / 2 - ws.reduce((a, b) => a + b) / 2;
-      parts.forEach(([t], i) => { g.font = fonts[i]; g.fillText(t, x, y * m); x += ws[i] });
-    };
-    if (small) { line([['Aisle ', 0], ['&', 1]], .72, h - 6.5); line([['Wonder', 0]], .72, h - 5.72) }
-    else line([['Aisle ', 0], ['&', 1], [' Wonder', 0]], .92, h - 6.2);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
 
