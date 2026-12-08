@@ -172,7 +172,7 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('aw-walked')||location.hash))document.documentElement.classList.add('no-aisle')}catch(e){}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="aisle.js"></script>
+<script type="module">import(/[?&]walk=sunset/.test(location.search)?'./aisle-sunset.js':'./aisle.js')</script>
 </head>
 <body>
 <section id="aisle" aria-label="Welcome">
@@ -288,6 +288,7 @@ const W=[
  {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5',
   art:sv(Array.from({length:22},(_,i)=>{const a=i/22*6.283,l=10+(i*7%9);return`<line x1="${50+Math.cos(a)*4}" y1="${40+Math.sin(a)*4}" x2="${50+Math.cos(a)*l*1.6}" y2="${40+Math.sin(a)*l*1.6}" stroke="#ffd36e" stroke-width=".7" stroke-linecap="round"/>`}).join('')+'<circle cx="50" cy="40" r="3" fill="#fffbe8"/>')}
 ];
+window.awWorks=W; // the sunset walk puts these on easels
 // frame style and hanging width per work (index matches W)
 const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300]];
 const ROOMS=[
