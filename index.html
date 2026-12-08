@@ -267,10 +267,17 @@ try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
-// when the walk will play, fetch its engine alongside aisle.js instead of after it (after the import map, which must come first)
-if(!document.documentElement.classList.contains('no-aisle'))for(const f of['build/three.module.min.js','examples/jsm/postprocessing/EffectComposer.js','examples/jsm/postprocessing/UnrealBloomPass.js','examples/jsm/renderers/CSS3DRenderer.js','examples/jsm/objects/Reflector.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:'https://cdn.jsdelivr.net/npm/three@0.170.0/'+f}));
+// when the walk will play: fetch its engine and the three pictures of its first view while the page is still being read,
+// then the walk itself. When it won't (seen already this visit), none of it is downloaded at all.
+if(!document.documentElement.classList.contains('no-aisle')){
+  const L=o=>document.head.append(Object.assign(document.createElement('link'),o));
+  // every module at once, not one after another as each is found; phones skip the glow pass (they never use it)
+  const glow=matchMedia('(max-width: 700px)').matches?[]:['postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/UnrealBloomPass','postprocessing/OutputPass','postprocessing/Pass','postprocessing/ShaderPass','postprocessing/MaskPass','shaders/CopyShader','shaders/LuminosityHighPassShader','shaders/OutputShader'];
+  for(const f of['build/three.module.min','examples/jsm/renderers/CSS3DRenderer','examples/jsm/objects/Reflector','examples/jsm/utils/BufferGeometryUtils',...glow.map(g=>'examples/jsm/'+g)])L({rel:'modulepreload',href:'https://cdn.jsdelivr.net/npm/three@0.170.0/'+f+'.js'});
+  for(const f of['entrance','canopy','bark'])L({rel:'preload',as:'image',href:'img/'+f+'.webp',fetchPriority:'high'});
+  L({rel:'modulepreload',href:'aisle.js'}); // started at the end of the page, once everything it hangs on the walls is there
+}
 </script>
-<script type="module" src="aisle.js" onerror="document.documentElement.classList.add('no-aisle')"></script>
 </head>
 <body>
 <section id="aisle" aria-label="Welcome">
@@ -497,5 +504,6 @@ $('of').addEventListener('submit',e=>{
 });
 }
 </script>
+<script>if(!document.documentElement.classList.contains('no-aisle'))document.body.append(Object.assign(document.createElement('script'),{type:'module',src:'aisle.js',onerror:()=>document.documentElement.classList.add('no-aisle')}))</script>
 </body>
 </html>

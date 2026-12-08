@@ -20,12 +20,13 @@ async function start(done) {
   // the first view needs only the sign's faces; the label faces (seen in the hall) redraw their tags when they land
   const fonts = Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"')]).catch(() => {});
   const labelFonts = Promise.all([document.fonts.load('400 20px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
+  const glowy = !matchMedia('(max-width: 700px)').matches, none = Promise.resolve({});   // phones never use the glow pass: not even downloaded
   const mods = Promise.all([
     import('three'),
-    import('three/addons/postprocessing/EffectComposer.js'),
-    import('three/addons/postprocessing/RenderPass.js'),
-    import('three/addons/postprocessing/UnrealBloomPass.js'),
-    import('three/addons/postprocessing/OutputPass.js'),
+    glowy ? import('three/addons/postprocessing/EffectComposer.js') : none,
+    glowy ? import('three/addons/postprocessing/RenderPass.js') : none,
+    glowy ? import('three/addons/postprocessing/UnrealBloomPass.js') : none,
+    glowy ? import('three/addons/postprocessing/OutputPass.js') : none,
     import('three/addons/utils/BufferGeometryUtils.js'),
     import('three/addons/renderers/CSS3DRenderer.js'),
     import('three/addons/objects/Reflector.js'),
