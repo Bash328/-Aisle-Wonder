@@ -65,7 +65,18 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 #tip b{display:block}#tip i{font-family:"Courier Prime",monospace;font-style:normal;color:var(--soft)}
 .foot{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--soft);padding:10px 16px 34px}
 @media(max-width:700px){.post{grid-template-columns:minmax(0,1fr)}.post>div+div{border-left:0;padding-left:0;border-top:1px solid #d8d2c4;padding-top:18px}.pm{top:8%;opacity:.5}}
-@media(prefers-reduced-motion:reduce){#letter{transition:none}}
+/* the stamp, franked when you touch it */
+.stamp{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;border:0;padding:0;border-radius:0;min-height:0}
+.stamp::after{content:"";position:absolute;left:-26px;top:22px;width:86px;height:86px;border-radius:50%;border:2.5px solid #1d3fa3cc;
+  background:repeating-linear-gradient(0deg,#0000 0 9px,#1d3fa399 9px 11px) 60px 0/40px 100% no-repeat;opacity:0;transform:scale(1.6) rotate(-18deg);pointer-events:none}
+.stamp.franked::after{animation:frank .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes frank{to{opacity:.9;transform:scale(1) rotate(-18deg)}}
+.togo{display:block;margin-top:10px;font-family:"Courier Prime",monospace;color:var(--red);font-weight:700}
+.sealed{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:15px;color:var(--soft);text-align:left;max-width:420px}
+.sealed svg{flex:none;width:58px;height:42px}
+.pm{cursor:pointer;pointer-events:auto;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.pm:active{transform:rotate(-4deg) scale(.94)}
+@media(prefers-reduced-motion:reduce){#letter{transition:none}.stamp.franked::after{animation:none;opacity:.9;transform:scale(1) rotate(-18deg)}}
 </style>
 </head>
 <body>
@@ -82,11 +93,12 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
     <div class="card post">
       <div>
         <h2>Wish you were here. (You will be.)</h2>
+        <span class="togo" id="togo"></span>
         <p>We met on a wrong train to Sintra in 2019. On 18 September 2027 we're going back, on purpose this time, to get married in an orange orchard above the town.</p>
         <ol id="sched"></ol>
       </div>
       <div class="addr">
-        <div class="stamp"><span><b>18</b>IX 2027</span></div>
+        <button type="button" class="stamp" aria-label="Frank the stamp"><span><b>18</b>IX 2027</span></button>
         <p>The Orchard House</p><p>Rua das Laranjeiras</p><p>2710 Sintra</p><p>Portugal</p>
         <p style="border:0;color:var(--soft);font-family:'Instrument Sans',sans-serif;font-size:15px;padding-top:14px">Lisbon airport is 40 minutes away. A shuttle leaves Sintra station at 15:15.</p>
       </div>
@@ -129,9 +141,13 @@ function drawPlane(p){
   if(p.me){cx.fillStyle='#14213d';cx.font='600 13px Instrument Sans,sans-serif';cx.textAlign='center';cx.fillText(p.n,p.x,p.y+26)}
 }
 function step(p,t){
+  if(p.hw){ // writing a heart: the plane follows the curve, a white trail behind it
+    const h=p.hw;h.t0=h.t0||t;h.t=Math.min(1,(t-h.t0)/3600);const u=h.t*Math.PI*2,x=h.cx+16*Math.sin(u)**3*h.r,y=h.cy-(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))*h.r;
+    p.a=Math.atan2(y-p.y,x-p.x);p.x=x;p.y=y;trail.push({x,y,t});if(h.t>=1){p.hw=null;p.sp=1.2}return}
+  if(p.loop>0){p.a+=.09;p.loop-=.09;p.x+=Math.cos(p.a)*p.sp*1.6;p.y+=Math.sin(p.a)*p.sp*1.6;return} // a loop-the-loop when touched
   if(p.th){ // just thrown: ballistic, then settles into cruising
     p.vy+=.06;p.x+=p.vx;p.y+=p.vy;p.a=Math.atan2(p.vy,p.vx);p.vx*=.995;
-    if(--p.th<=0){p.sp=Math.min(Math.hypot(p.vx,p.vy),1.4);p.th=0}
+    if(--p.th<=0){p.sp=Math.min(Math.hypot(p.vx,p.vy),1.4);p.th=0;if(p.me&&!reduce)skyHeart(p)}
   }else{
     p.a+=Math.sin(t/2400+p.w)*.006;
     if(p.y<60)p.a+=.01*Math.sign(Math.cos(p.a)||1);if(p.y>H-60)p.a-=.01*Math.sign(Math.cos(p.a)||1);
@@ -139,8 +155,26 @@ function step(p,t){
   }
   const m=40;if(p.x<-m)p.x=W+m;if(p.x>W+m)p.x=-m;if(p.y<-m)p.y=H+m;if(p.y>H+m)p.y=-m;
 }
-function frame(t){cx.clearRect(0,0,W,H);for(const p of planes){if(!reduce||p.th)step(p,t);drawPlane(p)}requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+// clouds: drawn once each, then only moved; they drift slower than the planes and rise as you scroll, for depth
+const clouds=Array.from({length:6},(_,k)=>{const c=document.createElement('canvas'),w=220+rnd()*160,h=w*.42;c.width=w;c.height=h;const g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,.75)';for(let j=0;j<9;j++){g.beginPath();g.arc(w*(.18+.64*rnd()),h*(.55+.2*(rnd()-.5)),h*(.22+.18*rnd()),0,7);g.fill()}
+  return{c,x:rnd()*(W+300)-150,y:rnd()*H*.9,v:.08+rnd()*.12,d:.05+rnd()*.15}});
+// skywriting: a thrown reply draws a heart in the sky before it settles into cruising
+const trail=[];
+function skyHeart(p){const cxh=Math.min(Math.max(p.x,W*.3),W*.7),cyh=Math.min(Math.max(p.y,H*.25),H*.45);p.hw={t:0,cx:cxh,cy:cyh,r:Math.min(W,H)*.0125}}
+function frame(t){
+  if(document.hidden){running=false;return}
+  cx.clearRect(0,0,W,H);
+  for(const c of clouds){if(!reduce)c.x+=c.v;if(c.x>W+200)c.x=-c.c.width-50;let y=(c.y-scrollY*c.d)%(H+200);if(y<-150)y+=H+200;cx.drawImage(c.c,c.x,y)}
+  // the trail fades as it ages
+  if(trail.length){cx.lineCap='round';for(let k=1;k<trail.length;k++){const a=1-(t-trail[k].t)/9000;if(a<=0)continue;cx.strokeStyle=`rgba(255,255,255,${a*.9})`;cx.lineWidth=5*a+1;cx.beginPath();cx.moveTo(trail[k-1].x,trail[k-1].y);cx.lineTo(trail[k].x,trail[k].y);cx.stroke()}
+    while(trail.length&&t-trail[0].t>9000)trail.shift()}
+  for(const p of planes){if(!reduce||p.th||p.hw)step(p,t);drawPlane(p)}
+  requestAnimationFrame(frame);
+}
+let running=false;const wake=()=>{if(!running&&!document.hidden){running=true;requestAnimationFrame(frame)}};
+document.addEventListener('visibilitychange',wake);wake();
+
 
 // tap a plane to read it
 const tip=$('tip');
@@ -148,13 +182,18 @@ addEventListener('click',e=>{
   if(e.target.closest('.card,#aim,button'))return;
   let best=null,bd=40*40;for(const p of planes){const d=(p.x-e.clientX)**2+(p.y-e.clientY)**2;if(d<bd){bd=d;best=p}}
   if(!best){tip.style.display='none';return}
+  if(!reduce&&!best.th&&!best.hw)best.loop=Math.PI*2;
   tip.innerHTML='';const b=document.createElement('b');b.textContent='From '+best.n;tip.append(b);
   if(best.m){const i=document.createElement('i');i.textContent=best.m;tip.append(i)}
   tip.style.display='block';tip.style.left=Math.min(e.clientX+12,W-280)+'px';tip.style.top=Math.max(e.clientY-70,14)+'px';
 });
 
 // fold, aim, throw
-const L=$('letter');let mine=null,drag=null;
+const L=$('letter');let mine=null,drag=null,sealed=false;
+// the stamp: touch it and it is franked, with a soft thud
+document.querySelector('.stamp').addEventListener('click',e=>{const st=e.currentTarget;if(st.classList.contains('franked'))return;st.classList.add('franked');navigator.vibrate?.(15);
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}catch(err){}});
+$('togo').textContent=window.AW_TOGO?.('until we fly')||'';
 L.addEventListener('submit',async e=>{
   e.preventDefault();const fold=L.querySelector('button[type=submit],button:not([type])');if(L.classList.contains('folded')||fold.disabled)return;
   if(!L.n.value.trim()){L.n.focus();L.n.setAttribute('aria-invalid','true');L.n.placeholder='Your name, please';return}
@@ -163,7 +202,7 @@ L.addEventListener('submit',async e=>{
   try{await RSVP.send({name:L.n.value.trim(),attending:yes,note,extra:{sealed:!!note}})}
   catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;L.append(p);return}
   finally{fold.disabled=false}
-  mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for the anniversary ✉':''),me:true,sz:1.3,w:0};
+  sealed=!!note;mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for the anniversary ✉':''),me:true,sz:1.3,w:0};
   L.classList.add('folded');$('aim').classList.add('on');$('throw').focus({preventScroll:true});
 });
 function launch(vx,vy){
@@ -172,6 +211,9 @@ function launch(vx,vy){
   planes.push(mine);L.classList.add('gone');
   $('aim').innerHTML='';const h=document.createElement('h2');h.style.fontSize='34px';
   h.textContent=`Off it goes, ${mine.n}. Look up.`;h.setAttribute('role','status');h.tabIndex=-1;$('aim').append(h);h.focus({preventScroll:true});
+  if(sealed){const an=new Date(window.AW_DATE||'2027-09-18T12:00');an.setFullYear(an.getFullYear()+1);const n=Math.max(0,Math.round((an-new Date())/864e5)),d=document.createElement('p');d.className='sealed';
+    d.innerHTML=`<svg viewBox="0 0 58 42" aria-hidden="true"><rect x="1" y="1" width="56" height="40" rx="3" fill="#fffdf8" stroke="#1d3fa3"/><path d="M1 3l28 20L57 3" fill="none" stroke="#1d3fa3"/><circle cx="29" cy="24" r="7" fill="#cc2936"/><path d="M26 24l2 2 4-4" stroke="#fff" fill="none" stroke-width="1.5"/></svg><span></span>`;
+    d.querySelector('span').textContent=`Your letter is sealed. They'll open it on their first anniversary, ${n.toLocaleString()} days from now.`;$('aim').append(d)}
   scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 L.addEventListener('pointerdown',e=>{if(!L.classList.contains('folded'))return;drag=[e.clientX,e.clientY];L.setPointerCapture(e.pointerId)});
