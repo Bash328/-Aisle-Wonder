@@ -13,7 +13,7 @@ if (sec && !root.classList.contains('no-aisle')) {
 async function start(done) {
   // every picture starts downloading at once, while three.js loads; plain <img> fetches share the cache with the page's CSS frames
   const pic = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src });
-  const pics = { bark: pic('img/bark.webp'), canopy: pic('img/canopy.webp'), entrance: pic('img/entrance.webp'), frames: window.awFrames.map(f => pic(`img/${f[0]}.webp`)) };
+  const pics = { bark: pic('img/bark.webp'), canopy: pic('img/canopy.webp'), entrance: pic('img/entrance.webp'), frames: window.awFrames.slice(0, 10).map(f => pic(`img/${f[0]}.webp`)) };   // the hall hangs the first ten; newer works hang only in the collection
   Object.values(pics).flat().forEach(p => p.catch(() => {}));   // a failure surfaces where it is awaited
   let loadEl = sec.querySelector('.load');
   const tally = list => { let got = 0; list.forEach(p => p.then(() => loadEl?.style.setProperty('--p', .04 + .96 * ++got / list.length), () => {})) };   // the doorway fills as each piece arrives

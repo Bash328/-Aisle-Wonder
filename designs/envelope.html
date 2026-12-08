@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed with Love</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype shaped like a real letter: a cream envelope on a green leather desk, sealed with oxblood wax and the couple's initials. Guests press and hold the seal to break it; the flap opens, a pressed flower slips out, and the letter rises and unfolds with the story, the day and the place. The reply card is sealed with the guest's own initial in a wax colour they choose, then joins a bundle of replies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, unhurried, a letter you keep in a drawer.
+   IDEA: the invitation arrives as a real letter, sealed with wax; each guest seals their reply with their own initial.
+   PICTURE: the envelope itself on a writing desk: a seal to break, a flap that opens, a letter that rises and unfolds.
+   COLOUR and TYPE: deep green leather desk, cream laid paper, oxblood wax, navy ink; Cormorant Garamond + Pinyon Script.
+   LAYOUT: the sealed envelope is the first screen; then the letter, the reply card, and the bundle of replies. */
+:root{color-scheme:light;--desk:#1f3a33;--deep:#142722;--paper:#f7f1e6;--paper2:#efe6d6;--ink:#22304a;--soft:#5d5a57;--wax:#8e1f2c;--gold:#c8a35a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:19px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip;
+  background:radial-gradient(ellipse 90% 60% at 50% 30%,#2a4d44,var(--desk) 60%,var(--deep)) fixed,var(--desk)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.script{font-family:"Pinyon Script",cursive;font-weight:400}
+h1,h2{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* the desk and the sealed envelope */
+.desk{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:22px;padding:calc(48px + var(--aw-top,0px)) 16px 40px;color:var(--paper);text-align:center}
+.from{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.1;color:#f3e6cc}
+.from small{display:block;font:italic 400 18px "Cormorant Garamond",serif;color:#cfdcd4;margin-bottom:4px}
+.env{position:relative;width:min(560px,88vw);aspect-ratio:1.55;perspective:1400px;margin-top:clamp(40px,12vh,120px)}
+.env>*{position:absolute}
+.body{inset:0;border-radius:5px;background:var(--paper);box-shadow:0 34px 50px -26px #000c,0 3px 0 #0000001f}
+.sheet{left:5%;right:5%;top:5%;height:90%;z-index:1;border-radius:2px;background:#fffdf8;box-shadow:0 1px 3px #0003;padding:6% 7%;text-align:left;color:var(--ink);overflow:hidden;transition:transform 1.2s cubic-bezier(.3,.7,.2,1)}
+.sheet .script{font-size:clamp(24px,5vw,34px)}
+.sheet p{margin:6px 0 0;font-size:clamp(13px,2.6vw,17px);color:var(--soft)}
+.open .sheet{transform:translateY(-64%);transition-delay:.55s}
+.pocket{inset:0;z-index:2;pointer-events:none;border-radius:5px;overflow:hidden}
+.pocket i{position:absolute;inset:0}
+.pocket .l{background:linear-gradient(100deg,#e8dfcd,#f1e9da);clip-path:polygon(0 0,51% 56%,0 100%)}
+.pocket .r{background:linear-gradient(260deg,#e8dfcd,#f1e9da);clip-path:polygon(100% 0,49% 56%,100% 100%)}
+.pocket .b{background:linear-gradient(0deg,#f6efe2,#ece3d2);clip-path:polygon(0 100%,50% 46%,100% 100%)}
+.flap{left:0;right:0;top:0;height:62%;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
+.flap i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden}
+.flap .o{background:linear-gradient(180deg,#ede4d3,#f4ecde 70%,#e9dfcc)}
+.flap .in{transform:rotateX(180deg);background:radial-gradient(circle at 25% 25%,#c8a35a 1.2px,#0000 1.6px) 0 0/14px 14px,radial-gradient(circle at 75% 75%,#c8a35a88 1px,#0000 1.4px) 0 0/14px 14px,#22304a}
+.open .flap{transform:rotateX(178deg)}
+.flat .flap{z-index:0}
+/* the wax seal: hold it to break it */
+.seal{left:50%;top:62%;width:24%;aspect-ratio:1;z-index:4;translate:-50% -50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0006)}
+.seal .h1{clip-path:polygon(0 0,54% 0,46% 38%,56% 62%,48% 100%,0 100%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
+.seal .h2{clip-path:polygon(54% 0,100% 0,100% 100%,48% 100%,56% 62%,46% 38%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
+.broken .h1{transform:translate(-40%,90%) rotate(-28deg);opacity:0}
+.broken .h2{transform:translate(45%,100%) rotate(24deg);opacity:0}
+.seal .ring{inset:-14%;width:128%;height:128%;filter:none;pointer-events:none}
+.seal .ring circle{fill:none;stroke:#f3e6cc;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;transform:rotate(-90deg);transform-origin:50% 50%}
+.seal:active svg:not(.ring){scale:.97}
+.seal .ring{transition:opacity .5s}.broken .ring{opacity:0}
+.nudge{animation:nudge .5s}
+@keyframes nudge{20%{rotate:-8deg}50%{rotate:7deg}80%{rotate:-3deg}}
+.hint{margin:0;font-style:italic;font-size:18px;color:#cfdcd4;min-height:1.6em}
+.petal{position:fixed;z-index:5;width:28px;height:28px;pointer-events:none}
+
+/* the letter, unfolded */
+.read{padding:10px 16px 40px}
+.read[hidden]{display:none}
+.letter{position:relative;max-width:640px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(22px,6vw,64px);color:var(--ink);rotate:-.4deg;
+  background:linear-gradient(#0000 calc(33.3% - 1px),#00000012 33.3%,#ffffff60 calc(33.3% + 1px),#0000 calc(33.3% + 2px),#0000 calc(66.6% - 1px),#00000012 66.6%,#ffffff60 calc(66.6% + 1px),#0000 calc(66.6% + 2px)),
+    repeating-linear-gradient(90deg,#0000 0 3px,#00000006 3px 4px),#fffdf8;box-shadow:0 30px 60px -30px #000d,0 2px 4px #0003;transform-origin:50% 0}
+.unfold{animation:unfold 1.3s cubic-bezier(.3,.7,.2,1) both}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-80deg) scaleY(.34);opacity:0}40%{opacity:1}100%{transform:none}}
+.letter .dear{font-size:clamp(34px,6vw,48px);margin:0 0 10px}
+.letter p{margin:0 0 14px}
+.letter .day{font-size:clamp(30px,5vw,40px);font-weight:500;margin:22px 0 2px;line-height:1.1}
+.letter .where{color:var(--soft);font-style:italic;margin:0 0 6px}
+.letter .togo{color:var(--wax);font-style:italic;margin:0 0 18px}
+.letter ol{list-style:none;padding:0;margin:0 0 20px}
+.letter li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid #22304a1f}
+.letter li b{font-weight:600}
+.letter .sign{font-size:clamp(34px,6vw,46px);margin:4px 0 0;line-height:1.1}
+.letter .ps{margin-top:22px;font-style:italic;color:var(--soft)}
+.doodle{position:absolute;right:7%;top:clamp(26px,5vw,58px);width:clamp(46px,9vw,70px);height:auto;pointer-events:none}
+.doodle path{fill:none;stroke:var(--wax);stroke-width:2;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200}
+.drawn .doodle path{transition:stroke-dashoffset 2.4s ease-in-out .6s;stroke-dashoffset:0}
+
+/* the reply card */
+.reply{max-width:900px;margin:0 auto;padding:30px 16px 20px;display:grid;justify-items:center;gap:26px}
+.card{width:min(460px,100%);background:#fffdf8;padding:28px clamp(20px,5vw,34px) 30px;border-radius:3px;box-shadow:0 24px 40px -26px #000d;color:var(--ink);display:grid;gap:14px;text-align:left;rotate:.6deg}
+.card h2{font-family:"Pinyon Script",cursive;font-weight:400;font-size:42px;text-align:center}
+.card p.k{margin:-8px 0 0;text-align:center;color:var(--soft);font-style:italic;font-size:17px}
+label,.lab{display:grid;gap:4px;font-size:16px;color:var(--soft)}
+input,textarea{font:19px "Cormorant Garamond",serif;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid #22304a66;padding:8px 2px;min-height:44px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:none;border-bottom-color:var(--ink)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:16px;color:var(--soft);margin-bottom:6px;padding:0}
+.choice{display:flex;gap:10px;align-items:center;font-size:19px;color:var(--ink);cursor:pointer;min-height:40px}
+.choice input{appearance:none;width:22px;height:22px;min-height:0;border:1.5px solid var(--ink);border-radius:50%;padding:0;margin:0;display:grid;place-items:center;flex:none}
+.choice input:checked::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--wax)}
+.choice input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.waxes{display:flex;gap:10px;flex-wrap:wrap}
+.waxes label{position:relative;display:block}
+.waxes input{position:absolute;opacity:0;inset:0;min-height:0}
+.waxes span{display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--l),var(--c) 60%,var(--d));box-shadow:0 2px 3px #0004;cursor:pointer}
+.waxes input:checked+span{box-shadow:0 0 0 3px #fffdf8,0 0 0 5px var(--ink)}
+.waxes input:focus-visible+span{outline:2px solid var(--gold);outline-offset:6px}
+button.go{font:600 19px "Cormorant Garamond",serif;letter-spacing:.02em;border:0;border-radius:99px;padding:13px 24px;min-height:50px;background:var(--wax);color:#fff6ef;cursor:pointer;justify-self:center}
+button.go:hover{background:#731824}
+.err{color:#a3161f;margin:0;font-size:17px}
+/* sealing the reply: a small envelope, a drop of wax, the seal pressed into it */
+.post{position:relative;width:min(300px,76vw);aspect-ratio:1.55;display:none}
+.post.on{display:block}
+.post .mini{position:absolute;inset:0}
+.post .stamp{position:absolute;left:50%;top:-90%;width:22%;translate:-50% 0;z-index:6}
+.post .drop{position:absolute;left:50%;top:62%;width:26%;aspect-ratio:1;translate:-50% -50%;z-index:5}
+.post .drop svg,.post .stamp svg{width:100%;height:auto;display:block}
+.status{margin:0;text-align:center;color:#f3e6cc;font-size:22px;font-style:italic;min-height:1.6em;max-width:30ch}
+/* the bundle of replies */
+.bundle{width:100%;text-align:center;color:var(--paper)}
+.bundle h2{font-family:"Pinyon Script",cursive;font-weight:400;font-size:clamp(38px,6vw,52px);color:#f3e6cc}
+.bundle p{margin:4px 0 18px;color:#cfdcd4;font-style:italic}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;padding:6px 0 10px}
+.mini-env{position:relative;width:132px;aspect-ratio:1.55;border:0;padding:0;cursor:pointer;background:none;rotate:var(--r);transition:translate .3s,rotate .3s}
+.mini-env:hover,.mini-env:focus-visible,.mini-env.lift{translate:0 -6px;rotate:0deg}
+.mini-env .bd{position:absolute;inset:0;border-radius:3px;background:var(--paper);box-shadow:0 10px 16px -10px #000c}
+.mini-env .fl{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(#e9dfcc,#f3ebdd);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mini-env .wx{position:absolute;left:50%;top:60%;width:32%;translate:-50% -50%}
+.mini-env .wx svg{display:block;width:100%;height:auto}
+.mini-env.fresh{animation:land .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes land{from{translate:0 -60px;scale:1.3;opacity:0}}
+.note{min-height:3.4em;margin:14px auto 0;max-width:34ch;color:#f3e6cc;font-size:20px;font-style:italic}
+.note b{font-style:normal;font-weight:600}
+.foot{text-align:center;color:#cfdcd4;font-size:14px;padding:26px 16px 36px}
+@media(prefers-reduced-motion:reduce){.sheet,.flap,.seal .h1,.seal .h2,.mini-env{transition:none}.unfold,.nudge,.mini-env.fresh{animation:none}.drawn .doodle path{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="desk" aria-labelledby="from">
+    <h1 class="from script" id="from"><small>A letter for you, with love from</small>Ana &amp; Leo</h1>
+    <div class="env" id="env">
+      <div class="body"></div>
+      <div class="sheet" aria-hidden="true"><div class="script">Dearest friend,</div><p>We have news, and we wanted you to hear it in a letter.</p></div>
+      <div class="pocket" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+      <div class="flap" aria-hidden="true"><i class="o"></i><i class="in"></i></div>
+      <button class="seal" id="seal" type="button" aria-label="Break the seal and open the letter"></button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite">Press and hold the seal to open</p>
+  </section>
+
+  <section class="read" id="read" hidden aria-label="The letter">
+    <article class="letter" id="letter">
+      <svg class="doodle" viewBox="0 0 70 62" aria-hidden="true"><path d="M35 56C20 44 6 34 6 20 6 10 14 4 22 4c6 0 11 4 13 9 2-5 7-9 13-9 8 0 16 6 16 16 0 14-14 24-29 36z"/></svg>
+      <p class="dear script" id="dear">Dearest friend,</p>
+      <p>We have news, and we wanted you to hear it in a letter, the old-fashioned way, because some things deserve paper.</p>
+      <p>After a borrowed library book, a wrong train to Sintra and seven years of everything in between, we are getting married. It would not be the same day without you in it.</p>
+      <p class="day">Saturday 18 September 2027</p>
+      <p class="where">The Orchard House, Rua das Laranjeiras, Sintra</p>
+      <p class="togo" id="togo"></p>
+      <ol>
+        <li><b>15:30</b><span>Arrive, and find a glass of something cold under the orange trees</span></li>
+        <li><b>16:00</b><span>The ceremony, in the orchard</span></li>
+        <li><b>19:30</b><span>Dinner at one long table on the lawn</span></li>
+        <li><b>22:00</b><span>Dancing, until the band gives up</span></li>
+      </ol>
+      <p>Dress for a garden party; heels sink in the lawn, so bring flat shoes for later. Lisbon airport is forty minutes away, and we will happily help with rooms.</p>
+      <p>With all our love,</p>
+      <p class="sign script">Ana &amp; Leo</p>
+      <p class="ps">P.S. There is a reply card tucked into the back of the envelope. Seal it with your initial, and it will come straight to us.</p>
+    </article>
+  </section>
+
+  <section class="reply" id="reply" hidden>
+    <form class="card" id="f">
+      <h2>Kindly reply</h2>
+      <p class="k">We'll keep every one of these.</p>
+      <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+      <fieldset><legend>Will you come?</legend>
+        <label class="choice"><input type="radio" name="a" value="y" checked>Accepts with pleasure</label>
+        <label class="choice"><input type="radio" name="a" value="n">Declines with regret</label>
+      </fieldset>
+      <label>A line for us (optional)<textarea name="m" rows="2" maxlength="300"></textarea></label>
+      <div class="lab" id="waxL">Your wax<div class="waxes" id="waxes" role="radiogroup" aria-labelledby="waxL"></div></div>
+      <button class="go">Seal it with your initial</button>
+    </form>
+    <div class="post" id="post" aria-hidden="true"></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="bundle">
+      <h2>The bundle of replies</h2>
+      <p>Every reply arrives sealed. Touch one to read who sent it.</p>
+      <div class="pile" id="pile"></div>
+      <p class="note" id="note" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<p class="foot">Prototype · names, notes, place and times are sample text · your reply is kept only in this browser</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=window.COUPLE||{a:'Ana',b:'Leo'},ini=s=>[...String(s).trim()][0]||'';
+// wax colours: [body, highlight, shadow]
+const WAX={oxblood:['#8e1f2c','#c2414f','#4f0d17'],forest:['#2f5d43','#5a9a72','#163323'],navy:['#24365e','#5068a6','#111a33'],gold:['#b8892e','#e9c26a','#6e4d12'],blush:['#c3707e','#eeaab4','#7f3a47']};
+let wid=0;
+// a seal of wax: an uneven pool, a pressed ring, and the letters embossed in it
+function wax(col,txt){
+  const c=WAX[col]||WAX.oxblood,id='w'+(wid++),fs=[...txt].length>2?26:[...txt].length>1?34:44;
+  return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${c[1]}"/><stop offset=".58" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient></defs>
+<path d="M50 3c9 0 13 6 21 8s15 4 18 12 0 13 4 21 7 12 2 20-12 9-16 15-8 13-17 15-14-3-22-4-15-1-20-9-1-14-6-21-9-11-5-20 10-10 13-17 6-14 14-16 9-4 18-4z" fill="url(#${id})"/>
+<circle cx="50" cy="51" r="30" fill="none" stroke="${c[2]}" stroke-opacity=".6" stroke-width="2.4"/><circle cx="49.2" cy="50.2" r="30" fill="none" stroke="${c[1]}" stroke-opacity=".55" stroke-width="1"/>
+<text x="50.8" y="${51+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${c[2]}" opacity=".9">${esc(txt)}</text>
+<text x="49.6" y="${50+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${c[1]}" opacity=".7">${esc(txt)}</text>
+<ellipse cx="38" cy="30" rx="9" ry="4" fill="#fff" opacity=".18" transform="rotate(-30 38 30)"/></svg>`;
+}
+// a tiny pop, a crack and a thud, made on the spot (only after a touch: no sound plays by itself)
+let ac=null;const sfx=(kind)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=kind==='crack'?.09:.05,b=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**(kind==='crack'?2:5);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=kind==='thud'?'lowpass':'bandpass';f.frequency.value=kind==='thud'?380:2200;g.gain.value=kind==='thud'?.9:.45;s.connect(f).connect(g).connect(ac.destination);s.start(t)}catch(e){}};
+
+// the couple's seal on the envelope, in two halves so it can break
+const mono=`${ini(C.a)}&${ini(C.b)}`;
+$('seal').innerHTML=wax('oxblood',mono).replace('<svg ','<svg class="h1" ')+wax('oxblood',mono).replace('<svg ','<svg class="h2" ')+'<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
+
+// hold the seal to break it (a quick tap only wiggles it); Enter or Space opens at once
+const seal=$('seal'),ring=seal.querySelector('.ring circle'),env=$('env');let holdT=0,holdStart=0,raf=0,opened=false;
+const fill=()=>{const k=Math.min(1,(performance.now()-holdStart)/750);ring.style.strokeDashoffset=302*(1-k);if(k<1)raf=requestAnimationFrame(fill)};
+seal.addEventListener('contextmenu',e=>e.preventDefault());
+seal.addEventListener('pointerdown',e=>{if(opened)return;holdStart=performance.now();cancelAnimationFrame(raf);fill();try{seal.setPointerCapture(e.pointerId)}catch(err){}holdT=setTimeout(openLetter,reduce?0:750)});
+const let_go=()=>{if(opened)return;clearTimeout(holdT);cancelAnimationFrame(raf);ring.style.strokeDashoffset=302;
+  if(performance.now()-holdStart<700){seal.classList.remove('nudge');void seal.offsetWidth;seal.classList.add('nudge');$('hint').textContent='Hold it a moment longer'}};
+seal.addEventListener('pointerup',let_go);seal.addEventListener('pointercancel',let_go);
+seal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}});
+seal.addEventListener('click',e=>{if(e.detail===0)openLetter()}); // keyboard and assistive tech
+
+function openLetter(){
+  if(opened)return;opened=true;cancelAnimationFrame(raf);ring.style.strokeDashoffset=0;
+  seal.classList.add('broken');seal.setAttribute('aria-hidden','true');seal.tabIndex=-1;sfx('crack');navigator.vibrate?.([10,40,18]);
+  env.classList.add('open');setTimeout(()=>env.classList.add('flat'),reduce?0:520);
+  $('hint').textContent='';
+  // a pressed flower slips out as the letter comes up
+  if(!reduce)setTimeout(()=>{const r=env.getBoundingClientRect(),p=document.createElement('div');p.className='petal';
+    p.innerHTML='<svg viewBox="0 0 28 28"><g fill="#e6a6b4" opacity=".95">'+[0,72,144,216,288].map(a=>`<ellipse cx="14" cy="7" rx="4.5" ry="6.5" transform="rotate(${a} 14 14)"/>`).join('')+'</g><circle cx="14" cy="14" r="3" fill="#e9c26a"/></svg>';
+    p.style.left=(r.left+r.width*.62)+'px';p.style.top=(r.top+r.height*.2)+'px';document.body.append(p);
+    p.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${r.width*.18}px,${innerHeight-r.top}px) rotate(260deg)`}],{duration:3600,easing:'cubic-bezier(.3,.1,.5,1)',fill:'forwards'}).finished.then(()=>p.remove())},900);
+  // then the whole letter, unfolding below
+  setTimeout(()=>{$('read').hidden=false;$('reply').hidden=false;const L=$('letter');L.classList.add('unfold');
+    $('read').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});L.tabIndex=-1;L.focus({preventScroll:true})},reduce?0:2000);
+}
+// the little heart in the margin draws itself once the letter is in view
+new IntersectionObserver((es,o)=>{for(const e of es)if(e.isIntersecting){$('letter').classList.add('drawn');o.disconnect()}},{threshold:.4}).observe($('letter'));
+$('togo').textContent=window.AW_TOGO?.('from today')||'';
+
+// the reply card's wax colours
+const WN={oxblood:'Oxblood',forest:'Forest green',navy:'Navy',gold:'Gold',blush:'Blush'};
+$('waxes').innerHTML=Object.entries(WAX).map(([k,c],i)=>`<label><input type="radio" name="w" value="${k}" ${i?'':'checked'} aria-label="${WN[k]}"><span style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"></span></label>`).join('');
+
+// the bundle: sample guests (a real site shows its own), and this browser's own reply on top
+const SAMPLE=[['Marta','oxblood','Saving you the first dance!'],['Kenji','navy','Flying in from Osaka, the real kind of plane.'],['Avó Rosa','gold','I knew it the first day.'],['Priya','forest',''],['Tom','blush','Will there be cake?'],['Hannah','navy','Bringing tissues.'],['Rui','forest','Sorry I can\'t make it. Sending all my love instead.']];
+let replies=RSVP.live?[]:SAMPLE.map(([n,w,m])=>({n,w,m,y:!/can't/.test(m)}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('envelope-mine'))}catch(e){}
+if(mine?.n){replies.unshift(mine);$('dear').textContent=`Dearest ${mine.n},`}   // back again: the letter knows who you are
+if(RSVP.live)RSVP.list().then(rs=>{replies=replies.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,w:WAX[r.extra?.w]?r.extra.w:'oxblood',m:'',y:r.attending})));pile()}).catch(()=>{});
+let fresh=null;
+function pile(){
+  $('pile').innerHTML=replies.map((r,i)=>`<button type="button" class="mini-env${r===fresh?' fresh':''}" data-i="${i}" style="--r:${((i*37)%9-4)}deg" aria-label="Reply from ${esc(r.n)}"><span class="bd"></span><span class="fl"></span><span class="wx">${wax(r.w,ini(r.n))}</span></button>`).join('');
+}
+pile();
+$('pile').addEventListener('click',e=>{const b=e.target.closest('.mini-env');if(!b)return;const r=replies[+b.dataset.i];
+  $('pile').querySelectorAll('.lift').forEach(x=>x.classList.remove('lift'));b.classList.add('lift');
+  $('note').innerHTML=`<b>From ${esc(r.n)}</b>${r.y?'':' · sends love from afar'}<br>${r.m?'“'+esc(r.m)+'”':'<span style="opacity:.75">Sealed with a '+esc(WN[r.w].toLowerCase())+' seal, and no words needed.</span>'}`});
+
+// sealing your reply: a drop of wax, your initial pressed into it, and into the bundle it goes
+const f=$('f');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=f.n.value.trim(),yes=f.a.value==='y',note=f.m.value.trim(),w=f.w.value,btn=f.querySelector('button');
+  if(!name){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name,attending:yes,note,extra:{w}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const post=$('post');
+  post.innerHTML=`<div class="mini"><span class="bd" style="position:absolute;inset:0;border-radius:3px;background:var(--paper);box-shadow:0 18px 26px -16px #000c"></span><span style="position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(#e9dfcc,#f3ebdd);clip-path:polygon(0 0,100% 0,50% 100%)"></span></div>
+    <div class="drop">${wax(w,ini(name))}</div>
+    <div class="stamp"><svg viewBox="0 0 60 120" aria-hidden="true"><defs><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a5a24"/><stop offset=".5" stop-color="#e8c873"/><stop offset="1" stop-color="#7a5a24"/></linearGradient><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#3b2416"/><stop offset=".5" stop-color="#7a4b2e"/><stop offset="1" stop-color="#3b2416"/></linearGradient></defs><rect x="18" y="0" width="24" height="70" rx="12" fill="url(#wd)"/><rect x="14" y="68" width="32" height="10" rx="3" fill="url(#br)"/><rect x="20" y="76" width="20" height="26" fill="url(#br)"/><rect x="8" y="100" width="44" height="12" rx="4" fill="url(#br)"/></svg></div>`;
+  f.style.display='none';post.classList.add('on');post.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  const drop=post.querySelector('.drop'),stamp=post.querySelector('.stamp'),inside=drop.querySelector('svg').innerHTML;
+  drop.querySelector('svg').innerHTML=inside.replace(/<text[\s\S]*?<\/text>/g,''); // a plain drop of wax first
+  if(!reduce){
+    await new Promise(r=>setTimeout(r,500));
+    await drop.animate([{scale:0,opacity:0},{scale:1.18,opacity:1,offset:.6},{scale:1}],{duration:520,easing:'cubic-bezier(.3,1.4,.5,1)'}).finished;
+    await stamp.animate([{top:'-90%'},{top:'-12%'}],{duration:520,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished;
+    sfx('thud');navigator.vibrate?.(20);drop.querySelector('svg').innerHTML=inside; // pressed: your initial in the wax
+    await stamp.animate([{top:'-12%',scale:'1 .94'},{top:'-12%',scale:'1 1'}],{duration:160,fill:'forwards'}).finished;
+    await stamp.animate([{top:'-12%'},{top:'-110%'}],{duration:600,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'}).finished;
+    await new Promise(r=>setTimeout(r,500));
+    await post.animate([{transform:'none',opacity:1},{transform:'translateY(160px) scale(.45) rotate(-8deg)',opacity:0}],{duration:800,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).finished;
+  }else drop.querySelector('svg').innerHTML=inside;
+  post.classList.remove('on');
+  const r={n:name,w,m:note,y:yes,me:true};
+  const old=replies.findIndex(x=>x.me);if(old>-1)replies.splice(old,1);replies.unshift(r);fresh=r;pile();
+  try{localStorage.setItem('envelope-mine',JSON.stringify(r))}catch(err){}
+  $('dear').textContent=`Dearest ${name},`;
+  $('status').textContent=yes?`Sealed and sent, ${name}. It's in the bundle, right on top.`:`Sealed with love, ${name}. We'll miss you, and we'll keep your letter.`;
+});
+}
+</script>
+</body>
+</html>

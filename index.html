@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <!-- the walk and page type first; the eight faces only the work cards use load without holding up the first paint -->
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Instrument+Serif&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Serif+Display&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Serif+Display&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&family=Pinyon+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
   --wall:light-dark(#e9e9e6,#1f1f1d);--ink:light-dark(#1c1b19,#ecebe7);--soft:light-dark(#55534e,#b3b0a8);
@@ -304,7 +304,7 @@ if(!document.documentElement.classList.contains('no-aisle')){
       <p class="err" id="err" role="status"></p>
     </form>
   </div>
-  <div class="in"><div class="foot-line"><span><b>Ten works</b> on show</span><span>Signature <b>$299</b> · Bespoke from <b>$1,500</b></span></div></div>
+  <div class="in"><div class="foot-line"><span><b class="nwT">Ten</b><b> works</b> on show</span><span>Signature <b>$299</b> · Bespoke from <b>$1,500</b></span></div></div>
 </section>
 
 <section id="works">
@@ -327,7 +327,7 @@ if(!document.documentElement.classList.contains('no-aisle')){
 <section class="band in" id="prices">
   <h2>Price list</h2>
   <div class="prices">
-    <div class="price"><h3>Signature</h3><span class="amt">$299</span><ul><li>Any of the ten works, made with your names, date and story</li><li>Your schedule, venue and travel details</li><li>The design's own RSVP, with every reply sent to you</li></ul></div>
+    <div class="price"><h3>Signature</h3><span class="amt">$299</span><ul><li>Any of the <span class="nw">ten</span> works, made with your names, date and story</li><li>Your schedule, venue and travel details</li><li>The design's own RSVP, with every reply sent to you</li></ul></div>
     <div class="price"><h3>Bespoke</h3><span class="amt"><small>from</small> $1,500</span><ul><li>A new interactive world designed around your story</li><li>Everything in Signature</li><li>Quoted after a first conversation</li></ul></div>
   </div>
   <p class="note">Prices in US dollars.</p>
@@ -382,16 +382,19 @@ const W=[
  {f:'pop-up-book.html',t:'The Pop-up Book',m:'Your story stands up off the page; pull the tab to reply',p:'A cloth-bound pop-up book of how you met, page by page, ending in the orchard.',bg:'#124b4b',fg:'#fff4e6',font:'Chango',s:.72,r:'3/4'},
  {f:'lovers-deck.html',t:'The Lovers\' Deck',m:'A five-card tarot reading; The World holds the RSVP',p:'Guests shuffle and turn the cards. The Lovers tells your story, The Star gives the date.',bg:'#3a0f19',fg:'#f6ece4',font:'Italiana',r:'4/5'},
  {f:'wrong-train.html',t:'The Wrong Train',m:'A choose-your-own-adventure of how you met',p:'Guests play as either of you on the day you met, and every path ends at your wedding.',bg:'#5b1a24',fg:'#fff',font:'Literata',r:'1/1'},
- {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5'}
+ {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5'},
+ // works hung only in the collection (the 3D hall keeps the first ten)
+ {f:'envelope.html',t:'Sealed with Love',m:'A letter sealed in wax; guests seal their reply with their own initial',p:'Guests break your seal, the letter rises out and unfolds, and every reply comes back sealed, tied into a bundle.',bg:'#1d382f',fg:'#f7f1e6',font:'Pinyon Script',s:1.15,r:'4/5'}
 ];
 W.forEach((w,i)=>w.art=window.awArt[i]);   // the paintings live in art.js
 window.awWorks=W; // the sunset walk puts these on easels
 // frame style and hanging width per work (index matches W)
-const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300]];
+const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300],['gold',300]];
 // each work's frame, cut from a photograph: [file, width, height, opening left, top, right, bottom] in px; the 3D hall hangs the same ones
-const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730]];
+const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730],['f3',925,1448,143,254,763,1213]];
 window.awFrames=FRAMES;
 const ROOMS=[
+ {id:'new',t:'Just hung',s:'New in the studio, and only here: works you won\'t find in the hall yet.',works:[10],wall:'#e6d5cc',ink:'#2a1d1a',soft:'#5e4a44',beam:'#ffc96ef0',blend:'soft-light',beamo:.4,skirt:'#cdb7ae'},
  {id:'met',t:'How we met',s:'Stories that wander before they find each other.',works:[8,5,6],wall:'#c3cdc0',ink:'#1b231e',soft:'#3d4a41',beam:'#ffc95af2',blend:'soft-light',beamo:.38,skirt:'#a9b4a6'},
  {id:'dark',t:'After dark',s:'Flames, cards and sparks: works that glow when the lights go down.',works:[3,7,9],wall:'#1e2b2a',ink:'#eef3f1',soft:'#b9c6c2',beam:'#ffc65a80',blend:'screen',beamo:.8,skirt:'#151f1e'},
  {id:'play',t:'Come and play',s:'Spin it, plant it, stir it. Your guests will want to touch everything.',works:[2,1,4],wall:'#35546b',ink:'#f2f6f9',soft:'#cfdbe4',beam:'#ffcf6e8c',blend:'screen',beamo:.65,skirt:'#28414f'}
@@ -405,6 +408,12 @@ try{Object.assign(C,JSON.parse(localStorage.getItem('aw-couple')||'{}'))}catch(e
 const nameA=()=>C.a||'Ana',nameB=()=>C.b||'Leo';
 const fmtDate=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
 const whenTxt=()=>C.d?fmtDate(C.d):(C.a||C.b?'Date to come':'18 September 2027 · sample');
+// the counts in the copy follow the works actually hung
+const NUM=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'][n]||String(n),CAP=t=>t[0].toUpperCase()+t.slice(1);
+function counts(){
+  document.querySelectorAll('.nw').forEach(e=>e.textContent=NUM(W.length));document.querySelectorAll('.nwT').forEach(e=>e.textContent=CAP(NUM(W.length)));
+  const hs=$('hangS');hs.textContent=hs.textContent.replace(/^A centrepiece and \w+ rooms, \w+ works in all\./,`A centrepiece and ${NUM(ROOMS.length)} rooms, ${NUM(W.length)} works in all.`);
+}
 function render(){
   const work=i=>{const w=W[i],[,wd]=LOOK[i],[fi,fw,fh,l,t,r,b]=FRAMES[i];return`<article class="work" style="--w:${wd}px"><button type="button" class="fix" aria-pressed="true" aria-label="Picture light over ${w.t}"><i></i></button><div class="frame" style="--fi:url(img/${fi}.webp);--sl:${t} ${fw-r} ${fh-b} ${l};--bt:${t/fw};--br:${(fw-r)/fw};--bb:${(fh-b)/fw};--bl:${l/fw};--ma:${r-l}/${b-t}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
     <div class="label"><h4>${w.t}</h4><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`};
@@ -412,11 +421,11 @@ function render(){
   $('feature').innerHTML=work(0);
   document.querySelectorAll('.work').forEach(w=>io?io.observe(w):w.classList.add('lit'));
   const own=C.a||C.b;
-  $('hangT').textContent=own?`${nameA()} & ${nameB()}: ten weddings, all of them yours.`:'Ten weddings, one of them yours.';
+  $('hangT').textContent=own?`${nameA()} & ${nameB()}: ${NUM(W.length)} weddings, all of them yours.`:`${CAP(NUM(W.length))} weddings, one of them yours.`;
   $('design').innerHTML=W.map((w,i)=>`<option value="${i}">${w.t}</option>`).join('')+'<option value="bespoke">Something bespoke</option>';
   $('oa').value=C.a;$('ob').value=C.b;$('od').value=C.d;
 }
-$('a').value=C.a;$('b').value=C.b;$('d').value=C.d;render();
+$('a').value=C.a;$('b').value=C.b;$('d').value=C.d;render();counts();
 
 const save=()=>{try{localStorage.setItem('aw-couple',JSON.stringify(C))}catch(e){}dispatchEvent(new Event('aw-couple'))}; // aisle.js re-titles the preview on the wall
 $('who').addEventListener('submit',e=>{

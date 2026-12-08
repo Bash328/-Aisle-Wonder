@@ -203,5 +203,29 @@ ${Array.from({ length: 28 }, () => { const a = r(0, Math.PI * 2), l = r(2, 7); r
 ${grain('a10g', .07)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks];
+  // 11 Sealed with Love: a cream envelope on a green leather desk, sealed with a heart in oxblood wax, a sprig of lavender beside it
+  const envelope = (() => {
+    const blob = 'M50 41c3 0 4.5 2 7 2.6s5 1.4 6 4 0 4.4 1.4 7-1 5-3.4 6.6-3 3.4-5.6 4.6-5 .8-7.4-.2-5-.2-6.8-2.4-1.6-4.4-2.6-6.8.4-4.6 1.4-6.8 2.2-3.4 4.6-4.4 3.4-1.4 6.4-1.4z';
+    const lav = Array.from({ length: 3 }, (_, k) => { const x0 = 74 + k * 4, y0 = 92 - k * 3; return `<path d="M${x0} ${y0} Q${x0 + 6} ${y0 - 26} ${x0 + 12 - k * 2} ${y0 - 52}" fill="none" stroke="#6f7f5a" stroke-width=".7"/>` + Array.from({ length: 9 }, (_, j) => { const t = .45 + j * .06, x = x0 + 12 * t * t + 6 * 2 * t * (1 - t) - k * 2 * t * t, y = y0 - 52 * t; return `<ellipse cx="${(x + (j % 2 ? 1.2 : -1.2)).toFixed(1)}" cy="${y.toFixed(1)}" rx="1.1" ry="1.9" fill="${j % 3 ? '#9b86c4' : '#b6a3dc'}" transform="rotate(${j % 2 ? 25 : -25} ${x.toFixed(1)} ${y.toFixed(1)})"/>` }).join('') }).join('');
+    return sv(`<defs><radialGradient id="a11d" cx=".5" cy=".32" r=".8"><stop offset="0" stop-color="#2f5549"/><stop offset=".7" stop-color="#1d382f"/><stop offset="1" stop-color="#132620"/></radialGradient>
+<linearGradient id="a11p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f3e8"/><stop offset="1" stop-color="#ebe1cf"/></linearGradient>
+<radialGradient id="a11w" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c84655"/><stop offset=".6" stop-color="#8e1f2c"/><stop offset="1" stop-color="#4f0d17"/></radialGradient>
+<filter id="a11s" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<rect width="100" height="125" fill="url(#a11d)"/>
+${lav}
+<g transform="rotate(-6 50 46)">
+<rect x="15" y="28" width="70" height="45" rx="1.5" fill="#000" opacity=".45" filter="url(#a11s)"/>
+<rect x="14" y="24" width="72" height="45" rx="1.5" fill="url(#a11p)"/>
+<path d="M14 69 L50 44 L86 69" fill="none" stroke="#d6c9b2" stroke-width=".5"/><path d="M14 24 L45 47 M86 24 L55 47" fill="none" stroke="#e2d7c3" stroke-width=".4"/>
+<path d="M14 24 L86 24 L50 52 Z" fill="#efe6d5" stroke="#d3c5ab" stroke-width=".4"/>
+<path d="${blob}" transform="translate(0 1)" fill="#000" opacity=".35"/>
+<path d="${blob}" fill="url(#a11w)"/>
+<circle cx="50" cy="52.5" r="6.2" fill="none" stroke="#4f0d17" stroke-opacity=".6" stroke-width=".6"/>
+<path d="M50 56c-2.6-2-4.6-3.4-4.6-5.4 0-1.4 1-2.3 2.2-2.3 1 0 1.8.6 2.4 1.5.6-.9 1.4-1.5 2.4-1.5 1.2 0 2.2.9 2.2 2.3 0 2-2 3.4-4.6 5.4z" fill="#5a0f19" opacity=".85"/>
+<ellipse cx="47" cy="47.6" rx="2.2" ry="1" fill="#fff" opacity=".22" transform="rotate(-30 47 47.6)"/>
+</g>
+${grain('a11g', .08)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope];
 })();
