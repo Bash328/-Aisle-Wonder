@@ -31,6 +31,9 @@ async function start(done) {
 
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
   const hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
+  // at the end of the walk: the whole collection carries on below
+  const more = Object.assign(document.createElement('p'), { className: 'hint more', innerHTML: 'Keep scrolling for the whole collection<svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg>' });
+  more.setAttribute('aria-hidden', 'true');
   const small = matchMedia('(max-width: 700px)').matches;
 
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -430,6 +433,12 @@ async function start(done) {
   tip.innerHTML = 'Scroll inside <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; stage.append(tip);
   let peeked = false;
   const held = () => want >= 0;
+  // the gallery scrolls the preview itself: Safari will not scroll a scaled-down frame reliably, and a swipe meant for the
+  // preview must never walk you on to the next work. A tap on the preview opens the work, as a tap on any picture does.
+  let liveSc = 1, fling = 0, dragged = false;
+  const overLive = (x, y) => { if (!held() || !live.classList.contains('on')) return false; const r = live.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom };
+  const scrollLive = dy => { try { live.contentWindow.scrollBy(0, dy) } catch (e) {} };   // in the preview's own pixels
+  const coast = v => { cancelAnimationFrame(fling); const step = () => { if (Math.abs(v) < .02) return; scrollLive(v * 16); v *= .94; fling = requestAnimationFrame(step) }; fling = requestAnimationFrame(step) };
   live.addEventListener('load', () => {
     peeked = false;
     try {
@@ -446,7 +455,7 @@ async function start(done) {
     ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(arts)[0];
     return h && h.distance < 9 ? arts.indexOf(h.object) : -1;
   };
-  canvas.addEventListener('click', e => { const i = hit(e); if (i >= 0) window.awShow?.(i) });
+  canvas.addEventListener('click', e => { if (dragged) return; const i = hit(e); if (i >= 0) window.awShow?.(i) });
   canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') canvas.style.cursor = hit(e) >= 0 ? 'pointer' : '' }, { passive: true });
 
   // the walk, in screens of scroll. Each key: [s, x, y, z, yaw, look height, look distance, ease]
@@ -536,13 +545,23 @@ async function start(done) {
   const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   nav.innerHTML = `<button type="button" class="prev" aria-label="Previous work">${chev('M15 5l-7 7 7 7')}</button><button type="button" class="next" aria-label="Next work">${chev('M9 5l7 7-7 7')}</button>`;
   nav.querySelector('.prev').addEventListener('click', () => go(-1)); nav.querySelector('.next').addEventListener('click', () => go(1));
-  stage.append(nav);
-  let tx = 0, ty = 0, heldT = false;
-  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; heldT = held() }, { passive: true });
-  addEventListener('touchmove', e => { if (heldT && e.cancelable) e.preventDefault() }, { passive: false });
+  stage.append(nav, more);
+  let tx = 0, ty = 0, heldT = false, inF = false, ly = 0, lmt = 0, vy = 0;
+  addEventListener('touchstart', e => {
+    tx = e.touches[0].clientX; ty = ly = e.touches[0].clientY; lmt = e.timeStamp; vy = 0; heldT = held(); inF = overLive(tx, ty); dragged = false; cancelAnimationFrame(fling);
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (heldT && e.cancelable) e.preventDefault();
+    if (!inF) return;
+    const t = e.touches[0], dy = ly - t.clientY, dt = e.timeStamp - lmt;
+    if (Math.abs(t.clientY - ty) > 8 || Math.abs(t.clientX - tx) > 8) dragged = true;
+    if (Math.abs(t.clientX - tx) > 1.4 * Math.abs(t.clientY - ty)) return;   // a sideways swipe: that changes works
+    scrollLive(dy / liveSc); peeked = true; if (dt > 0) vy = dy / liveSc / dt; ly = t.clientY; lmt = e.timeStamp;
+  }, { passive: false });
   addEventListener('touchend', e => {
     const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
     if (!frozen && inGallery() && Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);   // swipe left for the next picture
+    else if (inF) { if (e.timeStamp - lmt < 80) coast(vy) }   // let the preview glide on a little, as a page does
     else if (heldT && Math.abs(dy) > 45 && Math.abs(dy) > 1.4 * Math.abs(dx)) go(dy < 0 ? 1 : -1);   // outside the frame, up and down still step along
   }, { passive: true });
   addEventListener('keydown', e => {
@@ -560,6 +579,7 @@ async function start(done) {
     if (target != null && performance.now() - wheelT < 1500) { e.preventDefault(); return }   // let a stepping glide finish
     if (!held()) { target = null; return }
     e.preventDefault();
+    if (overLive(e.clientX, e.clientY)) { cancelAnimationFrame(fling); scrollLive(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY); peeked = true; return }   // over the preview: scroll it
     if (Math.abs(e.deltaY) > 4 && performance.now() - wheelT > 1500) { wheelT = performance.now(); go(e.deltaY > 0 ? 1 : -1) }
   }, { passive: false });
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
@@ -643,7 +663,7 @@ async function start(done) {
       shown = want;
     }
     if (shown >= 0) {
-      const r = rectOf(STOPS[shown].art), sc = r.w / 390;
+      const r = rectOf(STOPS[shown].art), sc = liveSc = r.w / 390;
       live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
       for (const d of fx) { d.style.transform = live.style.transform; d.style.height = live.style.height }
       tip.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 12}px) translate(-50%,-100%)`;
@@ -653,6 +673,7 @@ async function start(done) {
 
     nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
     hint.style.opacity = 1 - ss(.08, .3, s);
+    more.style.opacity = ss(LAST - .3, LAST - .05, s);
     skip.style.opacity = 1 - ss(3.2, 3.9, s);
     skip.style.visibility = s > 4 ? 'hidden' : '';
     stage.style.setProperty('--vig', s < FORM + .2 ? 1 - ss(2.9, 3.6, s) : .5 * ss(FORM + .2, 5.2, s));   // no dark corners behind the form

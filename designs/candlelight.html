@@ -32,10 +32,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .hero p{max-width:30ch;margin:18px auto 0;color:var(--soft);font-size:clamp(17px,2vw,21px)}
 .hint{font-size:14px;color:var(--soft);margin-top:26px!important;position:relative;z-index:6} /* above the dark: the one line you must read to find the light */
 .candle{display:grid;justify-items:center}
-.candle .f{width:18px;height:32px;margin-bottom:-2px}
-.candle .w{width:22px;height:70px;background:linear-gradient(90deg,#d9ccb8,var(--wax) 40%,#fffaf0 60%,#d9ccb8);border-radius:4px 4px 2px 2px;position:relative}
-.candle .w::before{content:"";position:absolute;left:3px;top:-1px;width:7px;height:16px;background:var(--wax);border-radius:0 0 4px 4px}
-.candle.big .f{width:34px;height:60px}.candle.big .w{width:46px;height:180px}
+.candle .f{width:18px;height:32px;margin-bottom:-5px;position:relative;z-index:1}
+.candle .w{display:block;width:auto;height:84px} /* carved candles cut from photos */
+.candle.big .f{width:40px;height:72px;margin-bottom:-12px}.candle.big .w{height:clamp(260px,42svh,380px);filter:drop-shadow(0 18px 30px #0009)}
 .f{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
 .f.out{visibility:hidden}
 .f.new{animation:ignite 1.2s ease-out,flick 1.6s 1.2s ease-in-out infinite alternate}
@@ -78,7 +77,7 @@ input,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:#1b1310;
 <main>
   <section class="hero">
     <div>
-      <div class="candle big" aria-hidden="true"><svg class="f lit"><use href="#fl"/></svg><div class="w"></div></div>
+      <div class="candle big" aria-hidden="true"><svg class="f lit"><use href="#fl"/></svg><img class="w" src="candles/floral.webp" width="305" height="760" alt=""></div>
       <h1>Ana <i>&amp;</i> Leo</h1>
       <p>request the pleasure of your company for a long dinner by candlelight, and a marriage.</p>
       <p class="hint">Move your light across the page to read it</p>
@@ -110,7 +109,8 @@ const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-moti
 const sched=[['18:00','Ceremony','In the chapel garden, as the sun goes down'],['19:00','Aperitif','Port and olives on the terrace'],['20:00','Dinner','One long table, two hundred candles'],['22:30','Dancing','In the old cellar, until late']];
 $('sched').innerHTML=sched.map(([t,h,s])=>`<li><time>${t}</time><div><b>${h}</b><br><span>${s}</span></div></li>`).join('');
 const guests=['Marta','João','Priya','Sam','Inês','Tom','Clara','Rui','Aisha','Ben','Sofia','Avó Rosa','Hannah','Duarte','Lea','Omar'];
-const candle=(name,lit,cls='')=>`<figure class="${cls}"><div class="candle"><svg class="f ${lit?'lit':'out'} ${cls?'new':''}"><use href="#fl"/></svg><div class="w"></div></div><figcaption></figcaption></figure>`;
+const wax=['swirl','wave','crest'];let k=0; // the three carved candles in turn; the waiting ones are never-lit wax
+const candle=(name,lit,cls='')=>`<figure class="${cls}"><div class="candle"><svg class="f ${lit?'lit':'out'} ${cls?'new':''}"><use href="#fl"/></svg><img class="w" src="candles/${lit?wax[k++%3]:['swirl','crest'][k++%2]}.webp" alt=""></div><figcaption></figcaption></figure>`;
 const wall=$('wall');
 const fill=names=>{wall.innerHTML=names.map(g=>candle(g,true)).join('')+candle('',false)+candle('',false);
   [...wall.querySelectorAll('figcaption')].forEach((c,i)=>c.textContent=names[i]||'waiting for you')};
