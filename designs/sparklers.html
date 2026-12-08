@@ -47,15 +47,21 @@ li span{color:var(--soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 36px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.date{top:50%}}
+.wish{position:absolute;left:0;right:0;top:18%;text-align:center;margin:0;font:clamp(34px,6vw,60px) "Mrs Saint Delafield",cursive;color:var(--spark);text-shadow:0 0 18px #ffb84d99;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.wish.on{opacity:1}
+.date{transition:top .8s cubic-bezier(.3,.7,.3,1)}
+.guested .date{top:65%}
+@media(max-width:700px){.guested .date{top:57%}}
 </style>
 </head>
 <body>
 <section class="hero">
   <h1 class="sr">Ana &amp; Leo</h1>
   <canvas id="c" aria-label="Night sky. The couple's names are written in sparkler light; draw your own signature by dragging."></canvas>
-  <p class="date">Saturday 18 September 2027 · Sintra · we end the night with sparklers</p>
+  <p class="date">Saturday 18 September 2027 · Sintra · we end the night with sparklers<br><span id="togo"></span></p>
+  <p class="wish" id="wish" aria-live="polite"></p>
   <div class="panel">
-    <p><b>Sign the night sky.</b> Drag your finger or mouse to write with a sparkler, then send it with your reply.</p>
+    <p><b>Sign the night sky.</b> Drag your finger or mouse to write with a sparkler, then send it with your reply. Double-tap the sky for a heart.</p>
     <form id="f">
       <input name="n" placeholder="Your name" aria-label="Your name" required maxlength="40" autocomplete="name">
       <button name="a" value="y">I'll be there</button>
@@ -81,42 +87,78 @@ const cv=$('c'),cx=cv.getContext('2d');
 const names=document.createElement('canvas'),nx=names.getContext('2d'); // names: permanent exposure
 const exp=document.createElement('canvas'),ex=exp.getContext('2d');     // guest strokes: slow fade
 let W,H,D,pts=[],pi=0,tip=null,sparks=[],down=false,last=null;
-function size(){D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;for(const c of [cv,names,exp]){c.width=W*D;c.height=H*D;c.getContext('2d').setTransform(D,0,0,D,0,0)}sample()}
+let guestName='',bg=null;
+function size(){D=Math.min(devicePixelRatio||1,matchMedia('(pointer: coarse)').matches?1.5:2);W=cv.clientWidth;H=cv.clientHeight;for(const c of [cv,names,exp]){c.width=W*D;c.height=H*D;c.getContext('2d').setTransform(D,0,0,D,0,0)}stars();sample();wake()}
+// the sky: a field of stars drawn once; a few of them twinkle
+let tw=[];function stars(){bg=document.createElement('canvas');bg.width=W*D;bg.height=H*D;const b=bg.getContext('2d');b.setTransform(D,0,0,D,0,0);b.fillStyle='#07080f';b.fillRect(0,0,W,H);
+  let q=11;const r=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<W*H/2600;i++){b.fillStyle=`rgba(230,235,255,${.15+r()*.55})`;b.fillRect(r()*W,r()*H*.85,r()<.1?1.6:1,r()<.1?1.6:1)}
+  tw=Array.from({length:14},()=>({x:r()*W,y:r()*H*.7,p:r()*6.28,s:.6+r()*1.4}))}
 function sample(){
   if(!W||!H){pts=[];return}  // laid out at zero size (a hidden preview frame): nothing to write yet
   // rasterise the names offscreen, then visit the lit pixels left to right so the "sparkler" writes them
   const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
   const C=window.COUPLE||{a:'Ana',b:'Leo'};let L=[C.a+' & '+C.b],fs=Math.min(W/4.2,190);ox.font=`${fs}px "Mrs Saint Delafield"`;
   if(ox.measureText(L[0]).width>W*1.5)L=[C.a+' &',C.b]; // very long names: two lines, so they stay big enough to read
-  const tw=Math.max(...L.map(t=>ox.measureText(t).width));if(tw>W*.9){fs*=W*.9/tw;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';L.forEach((t,i)=>ox.fillText(t,W/2,H*.42+(i+1-L.length)*fs*.85));
+  const tw0=Math.max(...L.map(t=>ox.measureText(t).width));if(tw0>W*.9){fs*=W*.9/tw0;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';L.forEach((t,i)=>ox.fillText(t,W/2,H*.42+(i+1-L.length)*fs*.85));
+  nameY=H*.42+fs*.5;nameFs=fs*.5;
   const d=ox.getImageData(0,0,W,H).data,step=W<600?2:3;pts=[];
   for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step)if(d[(y*W+x)*4+3]>140)pts.push([x,y]);
   pi=0;nx.clearRect(0,0,W,H);if(reduce){pts.forEach(p=>dot(nx,p[0],p[1],1.6));pi=pts.length}
+  if(guestName)writeGuest(guestName);
+}
+// a guest who replies yes is written into the sky too, under the couple, in the same light
+let nameY=0,nameFs=60;
+function writeGuest(n){
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');let fs=nameFs;ox.font=`${fs}px "Mrs Saint Delafield"`;
+  const w=ox.measureText('with '+n).width;if(w>W*.8){fs*=W*.8/w;ox.font=`${fs}px "Mrs Saint Delafield"`}
+  ox.textAlign='center';ox.fillStyle='#fff';ox.fillText('with '+n,W/2,Math.min(nameY,H*.56));cv.parentElement.classList.add('guested');
+  const d=ox.getImageData(0,0,W,H).data,step=W<600?2:3,add=[];
+  for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step)if(d[(y*W+x)*4+3]>140)add.push([x,y]);
+  if(reduce){add.forEach(p=>dot(nx,p[0],p[1],1.4));return}
+  pts=pts.concat(add);wake(); // after whatever is still being written
 }
 function dot(c,x,y,r){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'rgba(255,250,230,.9)');g.addColorStop(.3,'rgba(255,200,90,.35)');g.addColorStop(1,'rgba(255,160,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}
 function burst(x,y,n){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*4;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:14+Math.random()*24})}}
-function frame(){
+let shoot=null,nextShoot=performance.now()+5000,visible=true,running=false;
+function frame(t){
+  if(!visible||document.hidden){running=false;return}
   // names: write a chunk of points per frame
   if(pi<pts.length){const n=Math.ceil(pts.length/150);for(let k=0;k<n&&pi<pts.length;k++,pi++){const [x,y]=pts[pi];dot(nx,x,y,1.4);tip=[x,y]}burst(tip[0],tip[1],6)}
   else if(!down)tip=null;
   ex.globalCompositeOperation='destination-out';ex.fillStyle='rgba(0,0,0,.006)';ex.fillRect(0,0,W,H);
-  cx.globalCompositeOperation='source-over';cx.fillStyle='#07080f';cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='source-over';if(bg)cx.drawImage(bg,0,0,W,H);else{cx.fillStyle='#07080f';cx.fillRect(0,0,W,H)}
+  if(!reduce)for(const s of tw){const a=.25+.75*Math.max(0,Math.sin(t/900*s.s+s.p));cx.fillStyle=`rgba(255,250,235,${a})`;cx.fillRect(s.x-.6,s.y-2.4*a,1.2,4.8*a);cx.fillRect(s.x-2.4*a,s.y-.6,4.8*a,1.2)}
+  // now and then a shooting star; touch it to make a wish
+  if(!reduce&&!shoot&&t>nextShoot){const l=Math.random()<.5;shoot={x:l?W*(.1+Math.random()*.3):W*(.6+Math.random()*.3),y:H*(.05+Math.random()*.2),vx:(l?1:-1)*(7+Math.random()*4),vy:2.5+Math.random()*2,t0:t}}
+  if(shoot){const a=(t-shoot.t0)/1100;if(a>=1){shoot=null;nextShoot=t+7000+Math.random()*9000}else{shoot.x+=shoot.vx;shoot.y+=shoot.vy;
+    const g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.vx*12,shoot.y-shoot.vy*12);g.addColorStop(0,`rgba(255,255,245,${1-a})`);g.addColorStop(1,'rgba(255,255,245,0)');cx.strokeStyle=g;cx.lineWidth=2;cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(shoot.x-shoot.vx*12,shoot.y-shoot.vy*12);cx.stroke()}}
   cx.drawImage(names,0,0,W,H);cx.drawImage(exp,0,0,W,H);
   cx.globalCompositeOperation='lighter';cx.lineCap='round';
-  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.vy+=.12;s.vx*=.97;s.x+=s.vx;s.y+=s.vy;if(--s.l<=0){sparks.splice(i,1);continue}
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.vy+=s.g??.12;s.vx*=.97;s.x+=s.vx;s.y+=s.vy;if(--s.l<=0){sparks.splice(i,1);continue}
     cx.strokeStyle=`rgba(255,${190+Math.random()*60|0},${90+Math.random()*80|0},${Math.min(1,s.l/16)})`;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x-s.vx*2.2,s.y-s.vy*2.2);cx.stroke()}
   if(tip){const g=cx.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],26);g.addColorStop(0,'rgba(255,255,240,1)');g.addColorStop(.25,'rgba(255,210,110,.5)');g.addColorStop(1,'rgba(255,170,50,0)');cx.fillStyle=g;cx.beginPath();cx.arc(tip[0],tip[1],26,0,7);cx.fill()}
   requestAnimationFrame(frame);
 }
+function wake(){if(visible&&!running&&!document.hidden&&W){running=true;requestAnimationFrame(frame)}}
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(cv);document.addEventListener('visibilitychange',wake);
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let sig=[]; // the guest's strokes in px, null = pen lifted; sent tiny with the reply
-cv.addEventListener('pointerdown',e=>{down=true;last=pos(e);sig.push(null,last);tip=last;cv.setPointerCapture(e.pointerId)});
+let lastTap=0,lastTapAt=[0,0];
+cv.addEventListener('pointerdown',e=>{const p=pos(e),now=performance.now();
+  if(shoot&&Math.hypot(p[0]-shoot.x,p[1]-shoot.y)<70){wishFor();shoot=null;nextShoot=now+9000;return}
+  if(now-lastTap<320&&Math.hypot(p[0]-lastTapAt[0],p[1]-lastTapAt[1])<40){heart(p[0],p[1]);lastTap=0;if(sig[sig.length-1]&&sig[sig.length-2]===null)sig.splice(-2);return}
+  lastTap=now;lastTapAt=p;down=true;last=p;sig.push(null,last);tip=last;cv.setPointerCapture(e.pointerId)});
+// a heart of sparks, hanging in the air for a moment
+function heart(x,y){if(reduce)return;const k=Math.min(W,H)*.009;for(let i=0;i<70;i++){const u=i/70*Math.PI*2,hx=16*Math.sin(u)**3,hy=-(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u));
+  sparks.push({x:x+hx*k,y:y+hy*k,vx:hx*.03+(Math.random()-.5)*.3,vy:hy*.03+(Math.random()-.5)*.3,l:46+Math.random()*20,g:.015})}navigator.vibrate?.(10)}
+let wishT=0;function wishFor(){const w=$('wish');w.textContent='Make a wish';w.classList.add('on');clearTimeout(wishT);wishT=setTimeout(()=>w.classList.remove('on'),2600);navigator.vibrate?.([8,60,8])}
 cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e),dx=p[0]-last[0],dy=p[1]-last[1],n=Math.max(1,Math.hypot(dx,dy)/2);
   for(let i=1;i<=n;i++)dot(ex,last[0]+dx*i/n,last[1]+dy*i/n,1.5);last=p;sig.push(p);tip=p;burst(p[0],p[1],5)});
 const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 $('clr').addEventListener('click',()=>{ex.clearRect(0,0,W,H);sig=[]});
 new ResizeObserver(size).observe(cv);
-document.fonts.load('100px "Mrs Saint Delafield"').finally(()=>{size();requestAnimationFrame(frame)});
+document.fonts.load('100px "Mrs Saint Delafield"').finally(()=>{size();wake()});
+$('togo').textContent=window.AW_TOGO?.('until the send-off')||'';
 
 // signature <-> short text: 2 chars a point on a 64-step grid over its own bounding box, '.' lifts the pen (fits the 500-char extra)
 const B='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
@@ -142,7 +184,9 @@ $('f').addEventListener('submit',async e=>{
   btns.forEach(b=>b.disabled=false);sent=true;
   kept.unshift({n,y,img:t.toDataURL('image/jpeg',.8)});if(!RSVP.live)kept=kept.slice(0,12);
   if(!RSVP.live)try{localStorage.setItem('sparkler-kept',JSON.stringify(kept))}catch(err){} // preview only: a live site keeps everyone's signatures on the server
-  strip();ex.clearRect(0,0,W,H);sig=[];f.n.value='';$('strip').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  strip();ex.clearRect(0,0,W,H);sig=[];f.n.value='';
+  if(y){guestName=n;writeGuest(n);f.closest('.panel').querySelector('p').innerHTML='';const b=document.createElement('b');b.textContent=`Look up, ${n}: your name is in the sky now.`;f.closest('.panel').querySelector('p').append(b,' Your signature is kept below, in tonight\'s sky.')}
+  else $('strip').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 });
 }
 </script>
