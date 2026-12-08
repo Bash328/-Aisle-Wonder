@@ -17,7 +17,9 @@ async function start(done) {
   Object.values(pics).flat().forEach(p => p.catch(() => {}));   // a failure surfaces where it is awaited
   let loadEl = sec.querySelector('.load');
   const tally = list => { let got = 0; list.forEach(p => p.then(() => loadEl?.style.setProperty('--p', .04 + .96 * ++got / list.length), () => {})) };   // the doorway fills as each piece arrives
-  const fonts = Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
+  // the first view needs only the sign's faces; the label faces (seen in the hall) redraw their tags when they land
+  const fonts = Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"')]).catch(() => {});
+  const labelFonts = Promise.all([document.fonts.load('400 20px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
   const mods = Promise.all([
     import('three'),
     import('three/addons/postprocessing/EffectComposer.js'),
@@ -28,7 +30,7 @@ async function start(done) {
     import('three/addons/renderers/CSS3DRenderer.js'),
     import('three/addons/objects/Reflector.js'),
   ]);
-  tally([mods, fonts, ...Object.values(pics).flat()]);
+  tally([mods, fonts, pics.bark, pics.canopy, pics.entrance]);   // the ten frames hang in the hall: they finish arriving while you walk the garden
   const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }, { CSS3DRenderer, CSS3DObject }] = await mods;
   const { Reflector } = await import('three/addons/objects/Reflector.js');
   await fonts;
@@ -39,6 +41,7 @@ async function start(done) {
   const more = Object.assign(document.createElement('p'), { className: 'hint more', innerHTML: '<svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg>' });   // just the arrows: more below
   more.setAttribute('aria-hidden', 'true');
   const small = matchMedia('(max-width: 700px)').matches;
+  const touchUI = matchMedia('(pointer: coarse)').matches;   // phones and tablets: their browser bars come and go as you scroll
   // drawing on demand: what was last drawn, and whether something (a picture arriving, a resize) needs a fresh frame
   const drawn = { s: -1, px: 0, t: 0, w: 0, h: 0 }; let redraw = true;
   const afterFirst = [];   // downloads that can wait until the first frame is on screen
@@ -334,6 +337,22 @@ async function start(done) {
   add(box, teak, 0, RH - .16, RZ + .16).scale.set(RW, .32, .32);
   { const sh = new T.Shape(); sh.moveTo(-RW / 2, RH); for (let k = 0; k <= 24; k++) { const [x, y] = onVault(-VA + 2 * VA * k / 24); sh.lineTo(x, y) } sh.lineTo(-RW / 2, RH);   // the lunette over the red wall
     add(new T.ShapeGeometry(sh), lunMat, 0, 0, RZ + .01) }
+  // the hall's side of the entrance wall: the same damask and panelling round the doorway, with a teak frame to it, so
+  // the turn across the room passes a finished wall (it was bare stone) and frames the lit tunnel through the open doors
+  { const sh = new T.Shape(); sh.moveTo(-RW / 2, 0); sh.lineTo(-RW / 2, RH); for (let k = 0; k <= 24; k++) { const [x, y] = onVault(-VA + 2 * VA * k / 24); sh.lineTo(x, y) } sh.lineTo(RW / 2, 0); sh.lineTo(-RW / 2, 0);
+    sh.holes.push(new T.Path([V2(-AR, 0), V2(AR, 0), ...arc(0, SPRING, AR, 0, Math.PI)]));
+    add(new T.ShapeGeometry(sh, 24), lunMat, 0, 0, Z0 - .01).rotation.y = Math.PI;
+    const pw = RW / 2 - AR - .08, ptx = pt.clone(); ptx.repeat.set(pw / 1.2, 1); ptx.needsUpdate = true;
+    const bays = std('#ffffff', { map: ptx, roughness: .45 });
+    for (const s of [-1, 1]) {
+      const cx = s * (RW / 2 - pw / 2);
+      add(new T.PlaneGeometry(pw, WAIN), bays, cx, WAIN / 2, Z0 - .03).rotation.y = Math.PI;
+      add(box, teak, cx, WAIN, Z0 - .06).scale.set(pw, .06, .08);   // the rail
+      add(box, teak, cx, .11, Z0 - .05).scale.set(pw, .22, .06);    // skirting
+      add(box, teak, s * (AR + .07), SPRING / 2, Z0 - .06).scale.set(.14, SPRING, .1);   // the frame's posts
+    }
+    add(new T.TorusGeometry(AR + .07, .07, 6, 32, Math.PI), teak, 0, SPRING, Z0 - .06);   // and its arch
+  }
   // the vault, bayed to the pictures: an arch between each pair of works, and each bay's row of downlights right over its work
   const ZW = [-21.9, -18.9, -15.9, -12.9, -9.9], pins = [];   // where the works hang, both walls
   const vlt = add(new T.CylinderGeometry(VR, VR, RL, 48, 1, true, Math.PI - VA, 2 * VA), vault, 0, VY, RM); vlt.rotation.x = Math.PI / 2;
@@ -357,7 +376,8 @@ async function start(done) {
   const works = (window.awWorks || []).slice(0, 10);
   const WS = 1.1, WY = 2.45;
   const FR = window.awFrames;   // each work's frame, shared with the page below (index.html)
-  const frames = await Promise.all(pics.frames.map(p => load(p)));
+  // the frames are not waited for: each hangs (its meshes appear) the moment its picture arrives, long before you reach the hall
+  const frames = pics.frames.map(p => { const t = new T.Texture(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.ready = p.then(im => { t.image = im; t.needsUpdate = true; redraw = true }); t.ready.catch(() => {}); return t });
   const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
   // each work's picture light: a brass gallery spot hung from the vault, aimed at the frame, and a real light that warms up as you arrive
   // (phones: one real light, moved to the work you are at, as lights cost a lot there)
@@ -384,8 +404,9 @@ async function start(done) {
     const k = Math.max(1.16 / (r - l), 1.42 / (b - t)), mw = (r - l) * k + .02, mh = (b - t) * k + .02;   // the opening, just wide enough round the art; the mat tucks under its lip
     const fg = new T.PlaneGeometry(fw * k, fh * k), fx = (fw / 2 - (l + r) / 2) * k, fy = ((t + b) / 2 - fh / 2) * k;
     add(new T.PlaneGeometry(3.6, 4.4), pm, 0, .5, .004, g);
-    add(fg, new T.MeshBasicMaterial({ map: tex, color: '#000000', transparent: true, opacity: .45, depthWrite: false }), fx + .05, fy - .09, .01, g);   // its shadow on the wall
-    add(fg, std('#ffffff', { map: tex, alphaTest: .4, roughness: .45, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .22 }), fx, fy, .05, g);
+    const fs = [add(fg, new T.MeshBasicMaterial({ map: tex, color: '#000000', transparent: true, opacity: .45, depthWrite: false }), fx + .05, fy - .09, .01, g),   // its shadow on the wall
+      add(fg, std('#ffffff', { map: tex, alphaTest: .4, roughness: .45, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .22 }), fx, fy, .05, g)];
+    if (!tex.image) { fs.forEach(m => m.visible = false); tex.ready.then(() => fs.forEach(m => m.visible = true), () => {}) }
     add(new T.PlaneGeometry(mw, mh), new T.MeshBasicMaterial({ color: '#e2e0da', fog: false }), 0, 0, .04, g);
     const art = add(new T.PlaneGeometry(1.04, 1.3), new T.MeshBasicMaterial({ map: artTex(w), color: '#e4e4e4', fog: false }), 0, 0, .042, g);   // a shade under white, so the glow pass leaves it crisp
     add(new T.PlaneGeometry(.42, .26), new T.MeshBasicMaterial({ map: label(w, i), color: '#e6e4de', fog: false }), fw * k / 2 + .28, -.5, .005, g);
@@ -425,15 +446,22 @@ async function start(done) {
   wallForm.addEventListener('focusout', e => { if (!e.relatedTarget?.matches?.('.onwall input')) frozen = false });
   title.querySelector('form').addEventListener('submit', () => { if (title.querySelector('#a').value || title.querySelector('#b').value) document.activeElement?.blur?.() });
 
-  // the live preview sits over the framed art; the caption names the work and opens it full size
-  const live = Object.assign(document.createElement('iframe'), { className: 'live', tabIndex: -1, title: 'Live preview' }); live.setAttribute('aria-hidden', 'true');
+  // the live preview sits over the framed art; the caption names the work and opens it full size.
+  // Each work gets a fresh frame: pointing one frame at work after work gave the browser a history entry per work, so the
+  // phone's back button walked the hidden preview back through them (slow, and nothing seemed to happen). It is made only
+  // once the camera has come to rest (the frame already shows the site's snapshot) and dropped as you leave, so a
+  // design's own animation never runs while you walk.
+  let live = null, liveFor = '', liveAt = 0, liveT = '';
   const cap = document.createElement('div'); cap.className = 'cap';
   cap.innerHTML = '<p class="n"></p><h3></h3><p class="m"></p><button type="button">Step inside</button>';
   // over the live site: the canvas it is painted on (weave, aged edges) and the light and glass in front of it; clicks pass through
   const fx = ['canvas', 'glass'].map(k => { const d = document.createElement('div'); d.className = 'fx ' + k; d.setAttribute('aria-hidden', 'true'); return d });
-  stage.append(live, ...fx, cap);
+  stage.append(...fx, cap);
   let shown = -1, want = -1;
-  addEventListener('aw-couple', () => { shown = -2 });   // names changed: reload the preview in the frame, even if we haven't moved
+  const coupleHash = () => { let c = {}; try { c = JSON.parse(localStorage.getItem('aw-couple') || '{}') } catch (e) {} const h = new URLSearchParams(); for (const n of ['a', 'b', 'd']) if (c[n]) h.set(n, c[n]); return h.toString() };
+  let hash = coupleHash();
+  const liveUrl = i => `designs/${works[i].f}${hash ? '#' + hash : ''}`;
+  addEventListener('aw-couple', () => { hash = coupleHash(); shown = -2 });   // names changed: reload the preview in the frame, even if we haven't moved
   cap.querySelector('button').addEventListener('click', () => { if (cap.dataset.i) window.awShow?.(+cap.dataset.i) });
   // at a work the page holds still: a swipe or wheel in the frame scrolls that design's own page
   const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');
@@ -443,17 +471,28 @@ async function start(done) {
   // the gallery scrolls the preview itself: Safari will not scroll a scaled-down frame reliably, and a swipe meant for the
   // preview must never walk you on to the next work. A tap on the preview opens the work, as a tap on any picture does.
   let liveSc = 1, fling = 0, dragged = false;
-  const overLive = (x, y) => { if (!held() || !live.classList.contains('on')) return false; const r = live.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom };
-  const scrollLive = dy => { try { live.contentWindow.scrollBy(0, dy) } catch (e) {} };   // in the preview's own pixels
+  const liveOn = () => !!live && live.classList.contains('on');
+  const overLive = (x, y) => { if (!held() || !liveOn()) return false; const r = live.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom };
+  const scrollLive = dy => { try { live?.contentWindow.scrollBy(0, dy) } catch (e) {} };   // in the preview's own pixels
   const coast = v => { cancelAnimationFrame(fling); const step = () => { if (Math.abs(v) < .02) return; scrollLive(v * 16); v *= .94; fling = requestAnimationFrame(step) }; fling = requestAnimationFrame(step) };
-  live.addEventListener('load', () => {
-    peeked = false;
-    try {
-      const de = live.contentDocument.documentElement; de.style.scrollbarWidth = 'none'; de.style.overscrollBehavior = 'none';   // the end of the preview never scrolls the gallery
-      live.contentWindow.addEventListener('scroll', () => { peeked = true }, { once: true, passive: true });
-    } catch (e) {}
-    if (want >= 0 && live.dataset.i == want) live.classList.add('on');
-  });
+  const dropLive = () => { cancelAnimationFrame(fling); live?.remove(); live = null; liveFor = '' };
+  const makeLive = i => {
+    dropLive();
+    const f = Object.assign(document.createElement('iframe'), { className: 'live', tabIndex: -1, title: 'Live preview' });
+    f.setAttribute('aria-hidden', 'true'); f.style.transform = liveT;
+    f.addEventListener('load', () => {
+      if (live !== f) return;
+      peeked = false;
+      try {
+        const de = f.contentDocument.documentElement; de.style.scrollbarWidth = 'none'; de.style.overscrollBehavior = 'none';   // the end of the preview never scrolls the gallery
+        f.contentWindow.addEventListener('scroll', () => { peeked = true }, { once: true, passive: true });
+      } catch (e) {}
+      f.dataset.ready = 1;
+      if (want === i) f.classList.add('on');
+    });
+    liveFor = f.src = liveUrl(i);   // a new frame's first page replaces its blank one: no history entry
+    stage.insertBefore(f, fx[0]); live = f;
+  };
 
   // tap a work on the wall to step inside it
   const ray = new T.Raycaster(), ndc = new T.Vector2(), arts = STOPS.map(st => st.art);
@@ -473,17 +512,25 @@ async function start(done) {
     for (let i = 1; i < K.length; i++) if (s <= K[i][0]) { const A = K[i - 1], B = K[i], f = EASE[B[7]]((s - A[0]) / (B[0] - A[0])); return A.map((v, j) => v + (B[j] - v) * f) }
     return K[K.length - 1];
   };
-  const SIGN = 1.8, FORM = 4.2, LAST = 15.8, END = LAST + .05;   // no dead stretch after the last stop: the walk scrolls away at once, like a page
-  const stops = [0, SIGN, FORM, ...STOPS.map((st, i) => st.s = i < 5 ? 5.4 + i : 5.6 + i), LAST].map((s, i) => {
+  // crossing the hall (the fifth work to the sixth) has the longest stretch: a half turn wants room, so it never feels hurried
+  const SIGN = 1.8, FORM = 4.2, LAST = 16.4, END = LAST + .05;   // no dead stretch after the last stop: the walk scrolls away at once, like a page
+  const stops = [0, SIGN, FORM, ...STOPS.map((st, i) => st.s = i < 5 ? 5.4 + i : 6.2 + i), LAST].map((s, i) => {
     const el = document.createElement('div'); el.className = 'stop'; if (i === 3) el.id = 'walls'; sec.append(el); return { s, el };
   });
-  let H, K;
+  // H: the stage's height, for drawing. U: pixels of scroll per screen of walk. On phones U is measured once per width
+  // (a turn of the phone), never again as the browser's bars slide in and out: each change in U moves everything below
+  // the walk by 17 times as much, which is what shook the first works of the collection on a phone.
+  let H, U = 0, K, size = '';
   const layout = () => {
     const w = stage.clientWidth; H = stage.clientHeight;
-    R.setSize(w, H, false); comp?.setSize(w, H); css.setSize(w, H);
+    if (!U || !touchUI || w !== layout.w) U = H;
+    layout.w = w;
+    if (size !== w + 'x' + H) {   // resizing the canvas clears it: only when its size really changed, and draw again at once
+      size = w + 'x' + H; R.setSize(w, H, false); comp?.setSize(w, H); css.setSize(w, H); redraw = true;
+    }
     cam.aspect = w / H; cam.fov = w / H < .8 ? 72 : 55; cam.updateProjectionMatrix();
-    sec.style.height = (END + 1) * H + 'px';
-    for (const st of stops) st.el.style.top = st.s * H + 'px';
+    sec.style.height = (END + 1) * U + 'px';
+    for (const st of stops) st.el.style.top = st.s * U + 'px';
     const t = Math.tan(cam.fov * Math.PI / 360);
     // the form view: walk right up to the red wall and face it square, so the wall fills the screen and reads as a page
     const hv = Math.max(3.3, Math.min(3.7, 5.95 / cam.aspect)), d = hv / t, Zf = RZ + d;
@@ -504,50 +551,79 @@ async function start(done) {
       [FORM - .15, ...form(0), 3],
       [FORM + .15, ...form(0), 0],
     ];
+    // a turn from one wall to another: one smooth curve, finely sampled. The heading eases over the whole move (no jolt at
+    // either end), the eye stays level the whole way (it used to dip towards the floor mid-turn), and the path can bow
+    // back into the room (via), so the camera steps back as it turns rather than spinning on the spot
+    const turn = (B, s1, bow = 0) => {
+      const q = K[K.length - 1], s0 = q[0], A = q.slice(1, 7), N = 36;
+      const via = A.map((a, j) => (a + B[j]) / 2); via[2] -= bow;
+      for (let n = 1; n <= N; n++) {
+        const u = n / N, e = u * u * u * (u * (u * 6 - 15) + 10);
+        const b = j => (1 - e) * (1 - e) * A[j] + 2 * (1 - e) * e * via[j] + e * e * B[j];
+        K.push([s0 + (s1 - s0) * u, b(0), b(1), b(2), A[3] + (B[3] - A[3]) * e, A[4] + (B[4] - A[4]) * e, A[5] + (B[5] - A[5]) * e, 0]);
+      }
+    };
     STOPS.forEach((st, i) => {
-      const p = at(st), q = K[K.length - 1];
-      // along one wall: a plain sideways glide, square-on to the pictures (the scroll glide does the easing).
-      // Only the turns from the red wall (i 0) and across the hall (i 5) still step back and turn.
-      if (i !== 0 && i !== 5) { K.push([st.s - .15, ...p, 0], [st.s + .15, ...p, 0]); return }
-      const mid = i === 5 ? [0, yW, st.z, -Math.PI, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
-      K.push([(q[0] + st.s - .15) / 2, ...mid, 2], [st.s - .15, ...p, 3], [st.s + .15, ...p, 0]);
+      const p = at(st);
+      // along one wall: a plain sideways glide, square-on to the pictures (the glide paces it).
+      // From the red wall to the first work (i 0) and across the hall (i 5): a turn, the crossing stepping back a metre
+      if (i === 0 || i === 5) turn(p, st.s - .15, i === 5 ? 1.2 : 0);
+      else K.push([st.s - .15, ...p, 0]);
+      K.push([st.s + .15, ...p, 0]);
     });
-    const q = K[K.length - 1], f = form(-2 * Math.PI);   // the end: a quarter turn back to the red wall (-2π faces it, like 0)
-    K.push([(q[0] + LAST - .15) / 2, (q[1] + f[0]) / 2 * .8, (q[2] + f[1]) / 2, (q[3] + f[2]) / 2, (q[4] + f[3]) / 2, Math.min((q[5] + f[4]) / 2, q[5] + .2), Math.max(1, (q[6] + f[5]) / 2 - 1.5), 2], [LAST - .15, ...f, 3], [END, ...f, 0]);
+    turn(form(-2 * Math.PI), LAST - .15);   // the end: a quarter turn back to the red wall (-2π faces it, like 0)
+    K.push([END, ...form(-2 * Math.PI), 0]);
+    measure();
   };
+  // how much the view changes along the walk (metres moved, plus turning), so that every glide is paced by what you see
+  // rather than by scroll: a half turn across the hall takes about three seconds, a step along a wall a little over one,
+  // and the still stretch at each picture takes no time at all (it used to eat half of every glide, so the move between
+  // happened in a rush in the middle)
+  const VS = .004; let VT = null;
+  const measure = () => {
+    const n = Math.ceil(END / VS) + 2; VT = new Float32Array(n); let p = path(0);
+    for (let i = 1; i < n; i++) { const q = path(i * VS); VT[i] = VT[i - 1] + Math.hypot(q[1] - p[1], q[2] - p[2], q[3] - p[3]) + 1.6 * Math.abs(q[4] - p[4]) + .25 * Math.abs(q[5] - p[5]) + 1e-4; p = q }
+  };
+  const vAt = s => { const x = Math.min(Math.max(s / VS, 0), VT.length - 1), i = Math.min(x | 0, VT.length - 2), f = x - i; return VT[i] + (VT[i + 1] - VT[i]) * f };
+  const sAt = v => { let lo = 0, hi = VT.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (VT[m] < v) lo = m; else hi = m } return (lo + Math.min(1, Math.max(0, (v - VT[lo]) / (VT[hi] - VT[lo] || 1)))) * VS };
   layout();
   let lastW = innerWidth;
   addEventListener('resize', () => { if (frozen && innerWidth === lastW) return; lastW = innerWidth; layout() });   // a phone keyboard is not a resize
 
   // among the works a swipe lands on a picture: once the scrolling comes to rest, glide on to the stop it was heading for,
   // so the preview always shows. The garden and the doors stay free.
-  let from = null, target = null, idleT, touching = false;
+  let from = null, target = null, idleT, touching = false, leaving = false;   // leaving: on the way out to the collection, nothing pulls the page back
   const REST = () => [FORM, ...STOPS.map(st => st.s), LAST];
   const away = () => document.querySelector('dialog[open]');   // a design is open over the gallery: leave everything as it is
+  const sNow = () => (scrollY - sec.offsetTop) / U;
   const settle = () => {
-    if (away() || touching || frozen || target != null) return;
-    const s = (scrollY - sec.offsetTop) / H, R = REST();
+    if (away() || touching || frozen || target != null || leaving) return;
+    const s = sNow(), R = REST();
     if (s < FORM - .02 || s > LAST + .02) { from = null; return }
     let to = R.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
-    if (from != null && Math.abs(s - from) > .08) to = s > from ? R.find(r => r >= s - .001) : R.findLast(r => r <= s + .001);   // keep going the way you swiped
-    if (Math.abs(to - s) * H < 2) { from = to; return }
+    if (from != null && Math.abs(s - from) > .08) to = (s > from ? R.find(r => r >= s - .001) : R.findLast(r => r <= s + .001)) ?? to;   // keep going the way you swiped
+    if (Math.abs(to - s) * U < 2) { from = to; return }
     glide(to);
   };
-  // our own glide, frame by frame: a new touch or wheel takes over at once
+  // our own glide, frame by frame, paced by how much the view changes (see measure): it sets off gently, moves evenly and
+  // settles gently, however far it goes. A new wheel, tap of an arrow or a drag takes over at once
   const glide = to => {
-    const y0 = scrollY, y1 = sec.offsetTop + to * H, t0 = performance.now(), dur = Math.min(1400, 450 + Math.abs(y1 - y0) / H * 850);   // about 1.3 s from one work to the next: a walk, not a jump
+    if (to == null || !isFinite(to) || leaving) return;
+    const s0 = sNow(), v0 = vAt(s0), v1 = vAt(to), t0 = performance.now();
+    const dur = Math.min(3400, 600 + Math.abs(v1 - v0) * 240);   // ~1.3 s along a wall, ~3 s across the hall
     target = to;
     const step = now => {
       if (target !== to) return;
-      const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2));
+      const k = Math.min(1, (now - t0) / dur), e = (1 - Math.cos(Math.PI * k)) / 2;
+      scrollTo(0, sec.offsetTop + (k < 1 ? sAt(v0 + (v1 - v0) * e) : to) * U);
       if (k < 1) requestAnimationFrame(step); else { from = to; target = null }
     };
     requestAnimationFrame(step);
   };
   // in the gallery, left and right: the arrows, a sideways swipe, or the arrow keys move one picture at a time
-  const inGallery = () => { const s = (scrollY - sec.offsetTop) / H; return s > FORM - .05 && s < LAST + .05 };
+  const inGallery = () => { const s = sNow(); return s > FORM - .05 && s < LAST + .05 };
   const go = d => {
-    const s = target ?? (scrollY - sec.offsetTop) / H, R = REST();
+    const s = target ?? sNow(), R = REST();
     const to = d > 0 ? R.find(r => r > s + .05) : R.findLast(r => r < s - .05);
     if (to != null) glide(to);
   };
@@ -565,6 +641,8 @@ async function start(done) {
   const leaveForm = () => { if (!frozen) return; document.activeElement?.blur?.(); frozen = false };
   addEventListener('touchmove', e => {
     if (frozen && Math.abs(e.touches[0].clientY - ty) > 60) leaveForm();
+    // a finger dragging the page up or down takes over from a glide; a tap or a sideways swipe lets it carry on
+    if (!heldT && target != null && Math.abs(e.touches[0].clientY - ty) > 10) { target = null; clearTimeout(idleT) }
     if (heldT && e.cancelable) e.preventDefault();
     if (!inF) return;
     const t = e.touches[0], dy = ly - t.clientY, dt = e.timeStamp - lmt;
@@ -587,7 +665,7 @@ async function start(done) {
     if (target != null) return;
     clearTimeout(idleT); idleT = setTimeout(settle, 140);
   }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; target = null; clearTimeout(idleT) }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; clearTimeout(idleT) }, { passive: true });
   // the wheel (mouse or trackpad): in the gallery one gesture moves one picture, however long a trackpad coasts on;
   // at the red wall going up, or past the last picture going down, the page scrolls on as usual
   let wheelT = 0, wheeled = -1e9;
@@ -596,25 +674,43 @@ async function start(done) {
     leaveForm();
     wheeled = performance.now();   // the camera follows a little more softly after a wheel, so notches blend into one glide
     if (!inGallery() || Math.abs(e.deltaY) < 1) return;
-    const s = (scrollY - sec.offsetTop) / H, d = e.deltaY > 0 ? 1 : -1;
+    const s = sNow(), d = e.deltaY > 0 ? 1 : -1;
     if (target == null && ((d < 0 && s <= FORM + .02) || (d > 0 && s >= LAST - .02))) return;
     e.preventDefault();
     if (overLive(e.clientX, e.clientY)) { cancelAnimationFrame(fling); scrollLive(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY); peeked = true; return }   // over the preview: scroll it
     const fresh = wheeled - wheelT > 220; wheelT = wheeled;
     if (fresh) go(d);
   }, { passive: false });
-  addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
+  addEventListener('touchend', () => { touching = false; clearTimeout(idleT); if (target == null) idleT = setTimeout(settle, 140) }, { passive: true });
 
   skip.addEventListener('click', () => {
     // skip to the end of the walk: the red wall with the names form, and the whole collection one scroll below
-    const y = sec.offsetTop + LAST * H;
-    done(); scrollTo(0, y); curS = LAST * H; nudge = 0; from = LAST;
+    const y = sec.offsetTop + LAST * U;
+    done(); target = null; scrollTo(0, y); curS = LAST * U; nudge = 0; from = LAST;
     panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
     // iOS scrolls to a field as it focuses it: wait until the wall is drawn there, and put the page back if anything moved it
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = LAST * H }
+      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = LAST * U }
       title.querySelector('#a').focus({ preventScroll: true });
     }));
+  });
+
+  // a way out at any moment: straight to the whole collection hung below the walk. The walk fades to the collection's
+  // own wall colour, the page jumps (no rush back through the hall), and the collection is simply there
+  const exit = Object.assign(document.createElement('button'), { type: 'button', className: 'exit' });
+  exit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><span class="l">See the collection</span><span class="s">Collection</span>';
+  exit.setAttribute('aria-label', 'Leave the walk and see the whole collection');
+  const veil = document.createElement('div'); veil.className = 'veil'; veil.setAttribute('aria-hidden', 'true');
+  stage.append(exit, veil);
+  exit.addEventListener('click', () => {
+    done(); leaveForm(); target = null; clearTimeout(idleT); leaving = true;
+    const works = document.getElementById('works'), jump = () => {
+      target = null; clearTimeout(idleT); scrollTo({ top: sec.offsetTop + sec.offsetHeight, behavior: 'instant' });
+      const h = document.getElementById('hangT'); h?.setAttribute('tabindex', '-1'); h?.focus({ preventScroll: true });
+      requestAnimationFrame(() => { stage.classList.remove('leaving'); leaving = false });
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !works) return jump();
+    stage.classList.add('leaving'); setTimeout(jump, 320);
   });
 
   const sRaw = () => -sec.getBoundingClientRect().top;
@@ -631,85 +727,104 @@ async function start(done) {
     return Object.assign(box2, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   };
 
+  // the live preview, the canvas weave and glass over it, and the scroll tip all ride on the art: placed in the very frame
+  // the walk is drawn, never in between, so they cannot slide against the picture (on 90 and 120 Hz phones they used to
+  // move twice for each time the picture did, which made the frame look as if it shook)
+  const placeLive = () => {
+    if (shown < 0) return;
+    const r = rectOf(STOPS[shown].art), sc = liveSc = r.w / 390;
+    liveT = `translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px) scale(${sc.toFixed(5)})`;
+    if (live) live.style.transform = liveT;
+    for (const d of fx) d.style.transform = liveT;
+    tip.style.transform = `translate(${(r.x + r.w / 2).toFixed(1)}px,${(r.y + r.h - 12).toFixed(1)}px) translate(-50%,-100%)`;
+  };
+  // the screen's own refresh interval, learned as we go: 120 Hz screens draw every other frame (60 a second), 60 and 90 Hz every frame
+  let fi = 16.7, fN = 0;
+  const wake = () => { if (visible && !away() && !running) { running = true; last = performance.now(); redraw = true; requestAnimationFrame(tick) } };
+  // a design opened full size: the walk stops drawing and its own preview goes (it would run a second copy of that design); closed again: carry on
+  addEventListener('aw-view', () => { if (away()) dropLive(); else wake() });
+
   const tick = now => {
-    if (!visible) { running = false; return }
-    const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
+    if (!visible || away()) { running = false; return }
+    const gap = now - last; if (gap > 4 && gap < 40) fi += (gap - fi) * .05;
+    const dt = Math.min(.1, gap / 1000), t = now / 1000; last = now;
     const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * (now - wheeled < 600 ? 6 : 11));   // softer after a wheel: its notches come in steps
     if (frozen && !wallForm.contains(document.activeElement)) frozen = false;
     if (!frozen) curS += (raw - curS) * k;
     px += (pxT - px) * k;
-    let s = curS / H;
+    let s = curS / U;
     if (s >= nudge) nudge = 0; else s = nudge;
     if (s >= FORM - .1) done();
 
-    const [, x, y, z, yaw, ly, D] = path(s), tw = 1 - ss(2.5, 3.2, s);   // the hand-held sway belongs to the garden
-    cam.position.set(x + px * .3 * tw, y + Math.sin(z * 2.3) * .012 * tw, z);
-    cam.lookAt(x + px * .2 * tw - Math.sin(yaw) * D, ly, z - Math.cos(yaw) * D);
-
-    const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
-    doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
-    if (gloss) gloss.visible = d > .01;
-    hallSky.intensity = hall * 1.7; for (const l of lamps) l.intensity = hall * 12;
-    // picture lights: low as you pass, full on the work you stop at
-    for (const st of STOPS) st.pm.opacity = .1 + .1 * hall * (.4 + .6 * (1 - ss(.25, .9, Math.abs(s - st.s))));
-    // the moving picture lights go to the nearest works; each fades out before it is handed on, so nothing pops
-    const byNear = [...STOPS].sort((a, b) => Math.abs(s - a.s) - Math.abs(s - b.s));
-    spots.forEach((l, j) => { const st = byNear[j], d = Math.abs(s - st.s); l.position.copy(st.lamp.c); l.target.position.copy(st.lamp.aim); l.intensity = 22 * hall * (small ? 1 - ss(.25, .9, d) : (.4 + .6 * (1 - ss(.25, .9, d))) * (1 - ss(.9, 1.45, d))) });
-    S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
-
-    // the form shows through the open doors and fades once you turn away from the wall
-    const op = frozen ? 1 : ss(2.7, 3.5, s) * ss(.2, .5, Math.cos(yaw));
-    // hidden means out of layout: seen edge-on its projection is thousands of px wide, and Safari would let the page pan sideways
-    wallForm.style.opacity = op; panel.visible = op > .02;
-
-    for (let i = 0; i < FN; i++) {
-      const f = F[i];
-      fly[i * 3] = f.x + Math.sin(t * f.sp + f.ph) * .6;
-      fly[i * 3 + 1] = f.y + Math.sin(t * f.sp * 1.3 + f.ph * 2) * .3;
-      fly[i * 3 + 2] = f.z + Math.cos(t * f.sp * .8 + f.ph) * .6;
-    }
-    flyGeo.attributes.position.needsUpdate = true;
-
-    // at rest in front of a work: its live preview in the frame, and its caption
+    // at rest in front of a work: its caption at once, its live site once the camera has stopped
     want = -1;
-    if (Math.abs(raw - curS) < H * .03) for (const st of STOPS) if (Math.abs(s - st.s) < .3) want = st.i;
+    if (Math.abs(raw - curS) < U * .03) for (const st of STOPS) if (Math.abs(s - st.s) < .3) want = st.i;
     if (want !== shown) {
-      live.classList.remove('on'); cap.classList.toggle('on', want >= 0);
+      live?.classList.remove('on'); cap.classList.toggle('on', want >= 0);
       if (want >= 0) {
-        const w = works[want], h = new URLSearchParams();
-        let c = {}; try { c = JSON.parse(localStorage.getItem('aw-couple') || '{}') } catch (e) {}
-        for (const n of ['a', 'b', 'd']) if (c[n]) h.set(n, c[n]);
-        if (live.dataset.i != want || live.dataset.h != h) { live.dataset.i = want; live.dataset.h = h; live.src = `designs/${w.f}${h.toString() ? '#' + h : ''}` }
-        else live.classList.add('on');
+        const w = works[want];
         cap.querySelector('.n').textContent = `Work ${want + 1} of ${works.length}`;
         cap.querySelector('h3').textContent = w.t; cap.querySelector('.m').textContent = w.m;
         cap.querySelector('button').setAttribute('aria-label', `Step inside ${w.t}`); cap.dataset.i = want;
       }
-      shown = want;
+      shown = want; liveAt = now; redraw = true;
     }
     if (shown >= 0) {
-      const r = rectOf(STOPS[shown].art), sc = liveSc = r.w / 390;
-      live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
-      for (const d of fx) { d.style.transform = live.style.transform; d.style.height = live.style.height }
-      tip.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 12}px) translate(-50%,-100%)`;
-    }
-    tip.classList.toggle('on', held() && live.classList.contains('on') && !peeked);
-    for (const d of fx) d.classList.toggle('on', shown >= 0 && live.classList.contains('on'));
+      if (liveFor !== liveUrl(shown)) { if (target == null && Math.abs(raw - curS) < 1.5 && now - liveAt > 200) { placeLive(); makeLive(shown) } }
+      else if (live.dataset.ready && !live.classList.contains('on')) live.classList.add('on');
+    } else if (live && now - liveAt > 400) dropLive();   // once it has faded out over the snapshot
+    tip.classList.toggle('on', held() && liveOn() && !peeked);
+    for (const d of fx) d.classList.toggle('on', shown >= 0 && liveOn());
 
-    nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
-    hint.style.opacity = 1 - ss(.08, .3, s);
-    more.style.opacity = ss(LAST - .3, LAST - .05, s);
-    skip.style.opacity = 1 - ss(3.2, 3.9, s);
-    skip.style.visibility = s > 4 ? 'hidden' : '';
-    stage.style.setProperty('--vig', s < FORM + .2 ? 1 - ss(2.9, 3.6, s) : .5 * ss(FORM + .2, 5.2, s));   // no dark corners behind the form
+    // draw only when something changed. At rest in the hall nothing moves, so nothing is drawn; in the garden the
+    // fireflies get 30 frames a second
+    const still = Math.abs(s - drawn.s) < 1e-5 && Math.abs(px - drawn.px) < 1e-4 && !redraw && frozen === drawn.fz;
+    fN++;
+    if (still ? s < 3.6 && now - drawn.t > 33 : fN % (fi < 9.5 ? 2 : 1) === 0) {
+      const [, x, y, z, yaw, ly, D] = path(s), tw = 1 - ss(2.5, 3.2, s);   // the hand-held sway belongs to the garden
+      cam.position.set(x + px * .3 * tw, y + Math.sin(z * 2.3) * .012 * tw, z);
+      cam.lookAt(x + px * .2 * tw - Math.sin(yaw) * D, ly, z - Math.cos(yaw) * D);
 
-    // draw only when something changed, at most 60 times a second (120 Hz screens would double the work). At rest in
-    // the hall nothing moves, so nothing is drawn; in the garden the fireflies get 30 frames a second
-    const still = Math.abs(s - drawn.s) < 1e-5 && Math.abs(px - drawn.px) < 1e-4 && !redraw && drawn.w === innerWidth && drawn.h === H;
-    if (now - drawn.t > (still ? (s < 3.4 ? 33 : 1e9) : 12)) {   // 12 ms: every frame at 60 Hz, every other at 120 Hz
+      const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
+      doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
+      if (gloss) gloss.visible = d > .01;
+      hallSky.intensity = hall * 1.7; for (const l of lamps) l.intensity = hall * 12;
+      // picture lights: low as you pass, full on the work you stop at
+      for (const st of STOPS) st.pm.opacity = .1 + .1 * hall * (.4 + .6 * (1 - ss(.25, .9, Math.abs(s - st.s))));
+      // the moving picture lights go to the nearest works; each fades out before it is handed on, so nothing pops
+      if (hall > 0) {
+        const byNear = [...STOPS].sort((a, b) => Math.abs(s - a.s) - Math.abs(s - b.s));
+        spots.forEach((l, j) => { const st = byNear[j], d = Math.abs(s - st.s); l.position.copy(st.lamp.c); l.target.position.copy(st.lamp.aim); l.intensity = 22 * hall * (small ? 1 - ss(.25, .9, d) : (.4 + .6 * (1 - ss(.25, .9, d))) * (1 - ss(.9, 1.45, d))) });
+      }
+      S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
+
+      if (s < 3.6) {   // fireflies live in the tunnel: nothing to move once you are indoors
+        for (let i = 0; i < FN; i++) {
+          const f = F[i];
+          fly[i * 3] = f.x + Math.sin(t * f.sp + f.ph) * .6;
+          fly[i * 3 + 1] = f.y + Math.sin(t * f.sp * 1.3 + f.ph * 2) * .3;
+          fly[i * 3 + 2] = f.z + Math.cos(t * f.sp * .8 + f.ph) * .6;
+        }
+        flyGeo.attributes.position.needsUpdate = true;
+      }
+
+      // the form shows through the open doors and fades once you turn away from the wall
+      const op = frozen ? 1 : ss(2.7, 3.5, s) * ss(.2, .5, Math.cos(yaw));
+      // hidden means out of layout: seen edge-on its projection is thousands of px wide, and Safari would let the page pan sideways
+      wallForm.style.opacity = op; panel.visible = op > .02;
+
       comp ? comp.render(Math.max(dt, (now - drawn.t) / 1000)) : R.render(S, cam);
       css.render(CS, cam);
-      drawn.s = s; drawn.px = px; drawn.t = now; drawn.w = innerWidth; drawn.h = H; redraw = false;
+      placeLive();
+
+      nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
+      hint.style.opacity = 1 - ss(.08, .3, s);
+      more.style.opacity = ss(LAST - .3, LAST - .05, s);
+      skip.style.opacity = 1 - ss(3.2, 3.9, s);
+      skip.style.visibility = s > 4 ? 'hidden' : '';
+      exit.classList.toggle('lit', s > FORM - .3);   // in the gallery the way out reads a little stronger
+      stage.style.setProperty('--vig', s < FORM + .2 ? 1 - ss(2.9, 3.6, s) : .5 * ss(FORM + .2, 5.2, s));   // no dark corners behind the form
+      drawn.s = s; drawn.px = px; drawn.t = now; drawn.fz = frozen; redraw = false;
     }
     if (loadEl) { stage.classList.add('ready'); loadEl.removeAttribute('role'); loadEl.setAttribute('aria-hidden', 'true'); loadEl = null; afterFirst.splice(0).forEach(f => f()) }   // first frame drawn: fade the doorway away, then fetch what can wait
     requestAnimationFrame(tick);
@@ -729,10 +844,13 @@ async function start(done) {
   }, 2200);
   addEventListener('scroll', () => clearTimeout(idle), { once: true, passive: true });
 
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(tick) }
-  }).observe(sec);
+  // compile every shader before the first frame (in parallel where the browser can): otherwise the hall's materials
+  // compile the moment the doors open, and the walk stalls right there. Frames still waiting for their picture count too.
+  { const hid = []; S.traverse(m => { if (m.isMesh && !m.visible) { hid.push(m); m.visible = true } });
+    try { await (R.compileAsync ? R.compileAsync(S, cam) : R.compile(S, cam)) } catch (e) {}
+    for (const m of hid) m.visible = !(m.material.map && !m.material.map.image) }
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake() }).observe(sec);
 
   // the title wall: the page's red, a little lighter where the ceiling spots fall (the name is real text, on the form panel)
   function titleWall(w, h) {
@@ -759,7 +877,12 @@ async function start(done) {
   // the name tag beside a work: number, title, what guests do, and the way in
   function label(w, i) {
     const c = document.createElement('canvas'); c.width = 420; c.height = 260;
-    const g = c.getContext('2d'); g.fillStyle = '#fbfaf8'; g.fillRect(0, 0, 420, 260);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    const draw = () => { paint(c.getContext('2d')); t.needsUpdate = true; redraw = true };
+    draw(); labelFonts.then(draw);   // set again in the gallery's own faces once they arrive
+    return t;
+    function paint(g) {
+    g.fillStyle = '#fbfaf8'; g.fillRect(0, 0, 420, 260);
     g.fillStyle = '#7a1f26'; g.font = '700 20px "Schibsted Grotesk",sans-serif'; g.letterSpacing = '3px'; g.fillText(`NO. ${i + 1}`, 28, 46);
     g.letterSpacing = '0px'; g.fillStyle = '#1b1718'; let px = 40;
     do g.font = `500 ${px}px "Bodoni Moda",serif`; while (g.measureText(w.t).width > 364 && (px -= 2) > 22);
@@ -772,7 +895,7 @@ async function start(done) {
     }
     g.fillText(line.trim(), 28, y);
     g.fillStyle = '#7a1f26'; g.font = '700 19px "Schibsted Grotesk",sans-serif'; g.fillText('Step inside →', 28, 236);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+    }
   }
 
   function sign(text, { family, color, over, width }, x, y, z) {
