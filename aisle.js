@@ -327,7 +327,12 @@ async function start(done) {
   const ZW = [-21.9, -18.9, -15.9, -12.9, -9.9], pins = [];   // where the works hang, both walls
   const vlt = add(new T.CylinderGeometry(VR, VR, RL, 48, 1, true, Math.PI - VA, 2 * VA), vault, 0, VY, RM); vlt.rotation.x = Math.PI / 2;
   for (const z of [RZ + .2, ...ZW.map(z => z - 1.5), ZW[4] + 1.5, Z0 - .2]) { const arch = add(new T.TorusGeometry(VR - .12, .16, 6, 40, 2 * VA), teak, 0, VY, z); arch.rotation.z = Math.PI / 2 - VA }
-  for (const z of ZW) for (const a of [-5, -3, -1, 1, 3, 5]) { const [x, y] = onVault(a * VA / 6, .04); pins.push(x, y, z) }
+  // the downlights in each row are recessed, in brass trim rings; the outermost pair are the works' own picture lights (below)
+  for (const z of ZW) for (const a of [-3, -1, 1, 3]) { const [x, y] = onVault(a * VA / 6, .04); pins.push(x, y, z) }
+  const brass = std('#b8904f', { metalness: .7, roughness: .3, emissive: '#3a2610' });
+  { const trim = new T.InstancedMesh(new T.TorusGeometry(.075, .018, 6, 18), brass, pins.length / 3);
+    for (let k = 0; k < pins.length / 3; k++) { o.position.set(pins[k * 3], pins[k * 3 + 1], pins[k * 3 + 2]); o.lookAt(0, VY, pins[k * 3 + 2]); o.updateMatrix(); trim.setMatrixAt(k, o.matrix) }
+    S.add(trim) }
   for (const a of [-2, -1, 0, 1, 2]) { const [x, y] = onVault(a * VA / 3, .05); const r = add(box, teak, x, y, RM); r.scale.set(.12, .08, RL); r.rotation.z = -a * VA / 3 }
   // a bench in the middle of the room, as galleries have
   for (const [x, y, z, w, h, d] of [[0, .46, -14.4, 2.8, .1, .62], [-1.25, .21, -14.4, .1, .42, .5], [1.25, .21, -14.4, .1, .42, .5]]) add(box, teak, x, y, z).scale.set(w, h, d);
@@ -343,20 +348,41 @@ async function start(done) {
   const FR = window.awFrames;   // each work's frame, shared with the page below (index.html)
   const frames = await Promise.all(pics.frames.map(p => load(p)));
   const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
+  // each work's picture light: a brass gallery spot hung from the vault, aimed at the frame, and a real light that warms up as you arrive
+  // (phones: one real light, moved to the work you are at, as lights cost a lot there)
+  const canGeo = new T.CylinderGeometry(.07, .095, .28, 20).rotateX(Math.PI / 2), lipGeo = new T.TorusGeometry(.095, .014, 6, 20);
+  const lensGeo = new T.CircleGeometry(.08, 20), roseGeo = new T.CylinderGeometry(.1, .1, .035, 20).rotateX(Math.PI / 2), stemGeo = new T.CylinderGeometry(.016, .016, 1, 8).rotateX(Math.PI / 2);
+  const lensMat = new T.MeshBasicMaterial({ color: '#fff1d2' }), lensPts = [];
+  const spot = () => { const l = new T.SpotLight('#ffe0b0', 0, 11, .2, .65, 1.2); S.add(l, l.target); return l };
+  const spots = small ? [spot()] : [];
+  const fitting = (side, z) => {
+    const [x, y] = onVault(side * 5 * VA / 6, .02), at = V(x, y, z), aim = V(side * (RW / 2 - .03), WY + .05, z);
+    const n = V(-x, VY - y, 0).normalize(), c = at.clone().addScaledVector(n, .3);
+    const rose = add(roseGeo, brass, x, y, z); rose.lookAt(at.clone().add(n));
+    const stem = add(stemGeo, brass, (x + c.x) / 2, (y + c.y) / 2, z); stem.lookAt(c); stem.scale.z = .3;
+    const g = new T.Group(); g.position.copy(c); g.lookAt(aim); S.add(g);
+    add(canGeo, brass, 0, 0, 0, g); add(lipGeo, brass, 0, 0, .14, g); add(lensGeo, lensMat, 0, 0, .142, g);
+    lensPts.push(...g.localToWorld(V(0, 0, .17)).toArray());
+    const light = small ? null : spot(); light?.position.copy(c); light?.target.position.copy(aim);
+    return { c, aim, light };
+  };
   const STOPS = works.map((w, i) => {
     const side = i < 5 ? 1 : -1, z = ZW[i < 5 ? i : 9 - i];   // right wall from the red wall back to the doors, then the left wall back again
+    const lamp = fitting(side, z), pm = pool.clone();
     const g = new T.Group(); g.position.set(side * (RW / 2 - .03), WY, z); g.rotation.y = -side * Math.PI / 2; g.scale.setScalar(WS); S.add(g);
     const [, fw, fh, l, t, r, b] = FR[i % 10], tex = frames[i % 10];
     const k = Math.max(1.16 / (r - l), 1.42 / (b - t)), mw = (r - l) * k + .02, mh = (b - t) * k + .02;   // the opening, just wide enough round the art; the mat tucks under its lip
     const fg = new T.PlaneGeometry(fw * k, fh * k), fx = (fw / 2 - (l + r) / 2) * k, fy = ((t + b) / 2 - fh / 2) * k;
-    add(new T.PlaneGeometry(3.6, 4.4), pool, 0, .5, .004, g);
+    add(new T.PlaneGeometry(3.6, 4.4), pm, 0, .5, .004, g);
     add(fg, new T.MeshBasicMaterial({ map: tex, color: '#000000', transparent: true, opacity: .45, depthWrite: false }), fx + .05, fy - .09, .01, g);   // its shadow on the wall
     add(fg, std('#ffffff', { map: tex, alphaTest: .4, roughness: .45, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .22 }), fx, fy, .05, g);
     add(new T.PlaneGeometry(mw, mh), new T.MeshBasicMaterial({ color: '#e2e0da', fog: false }), 0, 0, .04, g);
     const art = add(new T.PlaneGeometry(1.04, 1.3), new T.MeshBasicMaterial({ map: artTex(w), color: '#e4e4e4', fog: false }), 0, 0, .042, g);   // a shade under white, so the glow pass leaves it crisp
     add(new T.PlaneGeometry(.42, .26), new T.MeshBasicMaterial({ map: label(w, i), color: '#e6e4de', fog: false }), fw * k / 2 + .28, -.5, .005, g);
-    return { i, side, z, art, s: 0 };
+    return { i, side, z, art, s: 0, lamp, pm };
   });
+  { const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lensPts, 3));   // the lenses' glow
+    for (const [size, opacity] of [[.22, 1], [.9, .3]]) S.add(Object.assign(new T.Points(lg, new T.PointsMaterial({ map: glow, color: '#ffe9c4', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 })) }
 
 
   // fireflies drifting through the tunnel
@@ -382,6 +408,7 @@ async function start(done) {
   restore = () => home.insertBefore(title, after);
   const css = new CSS3DRenderer(); css.domElement.className = 'css3d'; stage.append(css.domElement);
   const CS = new T.Scene(), panel = new CSS3DObject(wallForm); CS.add(panel);
+  wallForm.style.opacity = 0;   // until the walk places the camera, it would be seen from behind: mirrored and upside down
   css.render(CS, cam);   // puts the form in the document so it can be measured
   let frozen = false;    // typing: hold the camera still, whatever the keyboard does to the page
   wallForm.addEventListener('focusin', e => { if (e.target.matches('input')) frozen = true });
@@ -392,7 +419,9 @@ async function start(done) {
   const live = Object.assign(document.createElement('iframe'), { className: 'live', tabIndex: -1, title: 'Live preview' }); live.setAttribute('aria-hidden', 'true');
   const cap = document.createElement('div'); cap.className = 'cap';
   cap.innerHTML = '<p class="n"></p><h3></h3><p class="m"></p><button type="button">Step inside</button>';
-  stage.append(live, cap);
+  // over the live site: the canvas it is painted on (weave, aged edges) and the light and glass in front of it; clicks pass through
+  const fx = ['canvas', 'glass'].map(k => { const d = document.createElement('div'); d.className = 'fx ' + k; d.setAttribute('aria-hidden', 'true'); return d });
+  stage.append(live, ...fx, cap);
   let shown = -1, want = -1;
   addEventListener('aw-couple', () => { shown = -2 });   // names changed: reload the preview in the frame, even if we haven't moved
   cap.querySelector('button').addEventListener('click', () => { if (cap.dataset.i) window.awShow?.(+cap.dataset.i) });
@@ -487,11 +516,11 @@ async function start(done) {
   };
   // our own glide, frame by frame: a new touch or wheel takes over at once
   const glide = to => {
-    const y0 = scrollY, y1 = sec.offsetTop + to * H, t0 = performance.now(), dur = Math.min(700, 280 + Math.abs(y1 - y0) / H * 600);
+    const y0 = scrollY, y1 = sec.offsetTop + to * H, t0 = performance.now(), dur = Math.min(1400, 450 + Math.abs(y1 - y0) / H * 850);   // about 1.3 s from one work to the next: a walk, not a jump
     target = to;
     const step = now => {
       if (target !== to) return;
-      const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * (1 - (1 - k) ** 3));
+      const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2));
       if (k < 1) requestAnimationFrame(step); else { from = to; target = null }
     };
     requestAnimationFrame(step);
@@ -528,10 +557,10 @@ async function start(done) {
   let wheelT = 0;
   addEventListener('wheel', e => {
     if (!held() && target == null) return;
-    if (target != null && performance.now() - wheelT < 900) { e.preventDefault(); return }   // let a stepping glide finish
+    if (target != null && performance.now() - wheelT < 1500) { e.preventDefault(); return }   // let a stepping glide finish
     if (!held()) { target = null; return }
     e.preventDefault();
-    if (Math.abs(e.deltaY) > 4 && performance.now() - wheelT > 900) { wheelT = performance.now(); go(e.deltaY > 0 ? 1 : -1) }
+    if (Math.abs(e.deltaY) > 4 && performance.now() - wheelT > 1500) { wheelT = performance.now(); go(e.deltaY > 0 ? 1 : -1) }
   }, { passive: false });
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
 
@@ -573,6 +602,14 @@ async function start(done) {
     const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
     doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
     hallSky.intensity = hall * 1.7; for (const l of lamps) l.intensity = hall * 12;
+    // picture lights: low as you pass, full on the work you stop at
+    let near = STOPS[0];
+    for (const st of STOPS) {
+      const on = hall * (.4 + .6 * (1 - ss(.25, .9, Math.abs(s - st.s))));
+      if (Math.abs(s - st.s) < Math.abs(s - near.s)) near = st;
+      st.pm.opacity = .1 + .1 * on; if (st.lamp.light) st.lamp.light.intensity = 22 * on;
+    }
+    if (small) { const l = spots[0]; l.position.copy(near.lamp.c); l.target.position.copy(near.lamp.aim); l.intensity = 22 * hall * (1 - ss(.25, .9, Math.abs(s - near.s))) }
     S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
 
     // the form shows through the open doors and fades once you turn away from the wall
@@ -608,9 +645,11 @@ async function start(done) {
     if (shown >= 0) {
       const r = rectOf(STOPS[shown].art), sc = r.w / 390;
       live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
+      for (const d of fx) { d.style.transform = live.style.transform; d.style.height = live.style.height }
       tip.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 12}px) translate(-50%,-100%)`;
     }
     tip.classList.toggle('on', held() && live.classList.contains('on') && !peeked);
+    for (const d of fx) d.classList.toggle('on', shown >= 0 && live.classList.contains('on'));
 
     nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
     hint.style.opacity = 1 - ss(.08, .3, s);
