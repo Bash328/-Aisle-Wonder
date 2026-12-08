@@ -6,9 +6,13 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>Aisle &amp; Wonder</title>
 <meta name="claude:search" content="Storefront prototype for Aisle & Wonder, a studio that makes interactive wedding websites. Visitors type their names and date onto a gallery title wall, the ten designs hang as framed works retitled with their names, and each opens full-screen as their own personalised wedding site; prices and an order form follow. Gallery exhibition look: oxblood title wall, pale plaster walls, framed works with museum labels.">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Instrument+Serif&family=Young+Serif&family=DM+Serif+Display&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- the walk and page type first; the eight faces only the work cards use load without holding up the first paint -->
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Instrument+Serif&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Serif+Display&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
   --wall:light-dark(#e9e9e6,#1f1f1d);--ink:light-dark(#1c1b19,#ecebe7);--soft:light-dark(#55534e,#b3b0a8);
@@ -231,6 +235,10 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('aw-walked')||location.hash))document.documentElement.classList.add('no-aisle')}catch(e){}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+// when the walk will play, fetch its engine alongside aisle.js instead of after it (after the import map, which must come first)
+if(!document.documentElement.classList.contains('no-aisle'))for(const f of['build/three.module.min.js','examples/jsm/postprocessing/EffectComposer.js','examples/jsm/postprocessing/UnrealBloomPass.js','examples/jsm/renderers/CSS3DRenderer.js','examples/jsm/objects/Reflector.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:'https://cdn.jsdelivr.net/npm/three@0.170.0/'+f}));
+</script>
 <script type="module" src="aisle.js" onerror="document.documentElement.classList.add('no-aisle')"></script>
 </head>
 <body>

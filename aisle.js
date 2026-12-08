@@ -39,9 +39,12 @@ async function start(done) {
   const more = Object.assign(document.createElement('p'), { className: 'hint more', innerHTML: '<svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg>' });   // just the arrows: more below
   more.setAttribute('aria-hidden', 'true');
   const small = matchMedia('(max-width: 700px)').matches;
+  // drawing on demand: what was last drawn, and whether something (a picture arriving, a resize) needs a fresh frame
+  const drawn = { s: -1, px: 0, t: 0, w: 0, h: 0 }; let redraw = true;
+  const afterFirst = [];   // downloads that can wait until the first frame is on screen
 
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 1.75));   // phones: fewer pixels, smoother frames
+  R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 1.5));   // fewer pixels on phones and retina screens: smoother frames, less power
   // no tone mapping: the 3D title wall must come out exactly as the page's red
 
   const S = new T.Scene();
@@ -283,9 +286,10 @@ async function start(done) {
     }
     g.strokeStyle = 'rgba(90,76,60,.35)'; g.lineWidth = 2; for (let k = 0; k <= 1024; k += 512) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1024); g.moveTo(0, k); g.lineTo(1024, k); g.stroke() } }   // 1.2 m slabs
   const mt = new T.CanvasTexture(mc); mt.colorSpace = T.SRGBColorSpace; mt.wrapS = mt.wrapT = T.RepeatWrapping; mt.repeat.set(RW / 2.4, RL / 2.4); mt.anisotropy = 8;
+  let gloss = null;   // the polished floor redraws the whole scene from below: only worth it once the doors open
   if (!small) {
-    const mirror = new Reflector(new T.PlaneGeometry(RW, RL), { textureWidth: innerWidth * .6 | 0, textureHeight: innerHeight * .6 | 0, color: '#b8b2aa' });
-    mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, .002, RM); S.add(mirror);
+    gloss = new Reflector(new T.PlaneGeometry(RW, RL), { textureWidth: innerWidth * .6 | 0, textureHeight: innerHeight * .6 | 0, color: '#b8b2aa' });
+    gloss.rotation.x = -Math.PI / 2; gloss.position.set(0, .002, RM); S.add(gloss);
   }
   add(new T.PlaneGeometry(RW, RL), std('#ffffff', { map: mt, roughness: .15, transparent: !small, opacity: small ? 1 : .72, depthWrite: small }), 0, .006, RM).rotation.x = -Math.PI / 2;
   // walls: forest-green damask, tone on tone, above dark panelled wood to a rail at waist height
@@ -361,7 +365,7 @@ async function start(done) {
   const lensGeo = new T.CircleGeometry(.08, 20), roseGeo = new T.CylinderGeometry(.1, .1, .035, 20).rotateX(Math.PI / 2), stemGeo = new T.CylinderGeometry(.016, .016, 1, 8).rotateX(Math.PI / 2);
   const lensMat = new T.MeshBasicMaterial({ color: '#fff1d2' }), lensPts = [];
   const spot = () => { const l = new T.SpotLight('#ffe0b0', 0, 11, .2, .65, 1.2); S.add(l, l.target); return l };
-  const spots = small ? [spot()] : [];
+  const spots = small ? [spot()] : [spot(), spot()];   // they follow you to the nearest works; one light per work made every pixel pay for ten
   const fitting = (side, z) => {
     const [x, y] = onVault(side * 5 * VA / 6, .02), at = V(x, y, z), aim = V(side * (RW / 2 - .03), WY + .05, z);
     const n = V(-x, VY - y, 0).normalize(), c = at.clone().addScaledVector(n, .3);
@@ -370,8 +374,7 @@ async function start(done) {
     const g = new T.Group(); g.position.copy(c); g.lookAt(aim); S.add(g);
     add(canGeo, brass, 0, 0, 0, g); add(lipGeo, brass, 0, 0, .14, g); add(lensGeo, lensMat, 0, 0, .142, g);
     lensPts.push(...g.localToWorld(V(0, 0, .17)).toArray());
-    const light = small ? null : spot(); light?.position.copy(c); light?.target.position.copy(aim);
-    return { c, aim, light };
+    return { c, aim };
   };
   const STOPS = works.map((w, i) => {
     const side = i < 5 ? 1 : -1, z = ZW[i < 5 ? i : 9 - i];   // right wall from the red wall back to the doors, then the left wall back again
@@ -645,15 +648,13 @@ async function start(done) {
 
     const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
     doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
+    if (gloss) gloss.visible = d > .01;
     hallSky.intensity = hall * 1.7; for (const l of lamps) l.intensity = hall * 12;
     // picture lights: low as you pass, full on the work you stop at
-    let near = STOPS[0];
-    for (const st of STOPS) {
-      const on = hall * (.4 + .6 * (1 - ss(.25, .9, Math.abs(s - st.s))));
-      if (Math.abs(s - st.s) < Math.abs(s - near.s)) near = st;
-      st.pm.opacity = .1 + .1 * on; if (st.lamp.light) st.lamp.light.intensity = 22 * on;
-    }
-    if (small) { const l = spots[0]; l.position.copy(near.lamp.c); l.target.position.copy(near.lamp.aim); l.intensity = 22 * hall * (1 - ss(.25, .9, Math.abs(s - near.s))) }
+    for (const st of STOPS) st.pm.opacity = .1 + .1 * hall * (.4 + .6 * (1 - ss(.25, .9, Math.abs(s - st.s))));
+    // the moving picture lights go to the nearest works; each fades out before it is handed on, so nothing pops
+    const byNear = [...STOPS].sort((a, b) => Math.abs(s - a.s) - Math.abs(s - b.s));
+    spots.forEach((l, j) => { const st = byNear[j], d = Math.abs(s - st.s); l.position.copy(st.lamp.c); l.target.position.copy(st.lamp.aim); l.intensity = 22 * hall * (small ? 1 - ss(.25, .9, d) : (.4 + .6 * (1 - ss(.25, .9, d))) * (1 - ss(.9, 1.45, d))) });
     S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
 
     // the form shows through the open doors and fades once you turn away from the wall
@@ -702,9 +703,15 @@ async function start(done) {
     skip.style.visibility = s > 4 ? 'hidden' : '';
     stage.style.setProperty('--vig', s < FORM + .2 ? 1 - ss(2.9, 3.6, s) : .5 * ss(FORM + .2, 5.2, s));   // no dark corners behind the form
 
-    comp ? comp.render(dt) : R.render(S, cam);
-    css.render(CS, cam);
-    if (loadEl) { stage.classList.add('ready'); loadEl.removeAttribute('role'); loadEl.setAttribute('aria-hidden', 'true'); loadEl = null }   // first frame drawn: fade the doorway away
+    // draw only when something changed, at most 60 times a second (120 Hz screens would double the work). At rest in
+    // the hall nothing moves, so nothing is drawn; in the garden the fireflies get 30 frames a second
+    const still = Math.abs(s - drawn.s) < 1e-5 && Math.abs(px - drawn.px) < 1e-4 && !redraw && drawn.w === innerWidth && drawn.h === H;
+    if (now - drawn.t > (still ? (s < 3.4 ? 33 : 1e9) : 12)) {   // 12 ms: every frame at 60 Hz, every other at 120 Hz
+      comp ? comp.render(Math.max(dt, (now - drawn.t) / 1000)) : R.render(S, cam);
+      css.render(CS, cam);
+      drawn.s = s; drawn.px = px; drawn.t = now; drawn.w = innerWidth; drawn.h = H; redraw = false;
+    }
+    if (loadEl) { stage.classList.add('ready'); loadEl.removeAttribute('role'); loadEl.setAttribute('aria-hidden', 'true'); loadEl = null; afterFirst.splice(0).forEach(f => f()) }   // first frame drawn: fade the doorway away, then fetch what can wait
     requestAnimationFrame(tick);
   };
 
@@ -744,8 +751,8 @@ async function start(done) {
     const c = document.createElement('canvas'); c.width = 600; c.height = 750;
     const g = c.getContext('2d'); g.fillStyle = w.bg; g.fillRect(0, 0, 600, 750);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 600, 750); t.needsUpdate = true };
-    im.src = `img/site/${w.f.replace('.html', '')}.webp`;
+    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 600, 750); t.needsUpdate = true; redraw = true };
+    afterFirst.push(() => { im.src = `img/site/${w.f.replace('.html', '')}.webp` });   // not needed until the gallery: let the garden load first
     return t;
   }
 
