@@ -11,6 +11,11 @@ if (sec && !root.classList.contains('no-aisle')) {
 }
 
 async function start(done) {
+  // every picture starts downloading at once, while three.js loads; plain <img> fetches share the cache with the page's CSS frames
+  const pic = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src });
+  const pics = { bark: pic('img/bark.webp'), canopy: pic('img/canopy.webp'), entrance: pic('img/entrance.webp'), frames: window.awFrames.map(f => pic(`img/${f[0]}.webp`)) };
+  Object.values(pics).flat().forEach(p => p.catch(() => {}));   // a failure surfaces where it is awaited
+  const fonts = Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
   const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }, { CSS3DRenderer, CSS3DObject }] = await Promise.all([
     import('three'),
     import('three/addons/postprocessing/EffectComposer.js'),
@@ -19,9 +24,10 @@ async function start(done) {
     import('three/addons/postprocessing/OutputPass.js'),
     import('three/addons/utils/BufferGeometryUtils.js'),
     import('three/addons/renderers/CSS3DRenderer.js'),
+    import('three/addons/objects/Reflector.js'),
   ]);
   const { Reflector } = await import('three/addons/objects/Reflector.js');
-  await Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
+  await fonts;
 
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
   const hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
@@ -98,8 +104,8 @@ async function start(done) {
     for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(45,28,12,${rnd(.12, .45)})`; g.lineWidth = rnd(1, 3.5); g.beginPath(); let x = rnd(-40, 256), y = rnd(0, 64); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rnd(8, 22); y += rnd(-3, 3); g.lineTo(x, y) } g.stroke() } }
   const bt = new T.CanvasTexture(barkC); bt.colorSpace = T.SRGBColorSpace; bt.wrapS = bt.wrapT = T.RepeatWrapping; bt.repeat.set(5, 2);
   // the real thing over the fissures: bark from the photographed tunnel, wrapped in its own fairy lights
-  const load = async (src, rx = 1, ry = 1) => { const t = await new T.TextureLoader().loadAsync(src); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t };
-  const pb = await load('img/bark.jpg', 2, 1);
+  const load = async (p, rx = 1, ry = 1) => { const t = new T.Texture(await p); t.needsUpdate = true; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t };
+  const pb = await load(pics.bark, 2, 1);
   const bark = std('#ffffff', { map: pb, emissive: '#ffffff', emissiveMap: pb, emissiveIntensity: .4, bumpMap: bt, bumpScale: 2 });
   S.add(new T.Mesh(woodGeo, bark));
   // the floor's reflection: the same trees and lights mirrored below it, seen through the gloss
@@ -121,7 +127,7 @@ async function start(done) {
   });
   S.add(leaf);
   // over it all, the photographed canopy: leaves and lit branches seen through the 3D ones, so the roof is never bare
-  const canopy = add(new T.CylinderGeometry(3.9, 3.9, 14.6, 40, 1, true, Math.PI - .85, 1.7), new T.MeshBasicMaterial({ map: await load('img/canopy.webp', 2, 10), color: '#c9c3b4', transparent: true, depthWrite: false, side: T.DoubleSide }), 0, .75, 6.8);
+  const canopy = add(new T.CylinderGeometry(3.9, 3.9, 14.6, 40, 1, true, Math.PI - .85, 1.7), new T.MeshBasicMaterial({ map: await load(pics.canopy, 2, 10), color: '#c9c3b4', transparent: true, depthWrite: false, side: T.DoubleSide }), 0, .75, 6.8);
   canopy.rotation.x = Math.PI / 2; canopy.renderOrder = 1;
 
   const bulbGeo = new T.BufferGeometry(); bulbGeo.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3));
@@ -168,7 +174,7 @@ async function start(done) {
 
   // gallery front: a photograph of a real stone entrance, cut out so its two arched iron doors swing inward as you arrive.
   // Measured on the photo (px): door centre x 599, arch centre y 360, radius 258, threshold y 883.
-  const ent = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'img/entrance.jpg' });
+  const ent = await pics.entrance;
   const DX = 599, DY = 360, DR = 258, DB = 883, FRM = 14, PX = 2 * DR / 2.8;
   const WZ = -6.2, AR = DR / PX, DW = 2 * AR, SPRING = (DB - DY) / PX, DH = SPRING + AR, FW = ent.width / PX, FH = ent.height / PX;
   const V2 = (x, y) => new T.Vector2(x, y);
@@ -335,7 +341,7 @@ async function start(done) {
   const works = (window.awWorks || []).slice(0, 10);
   const WS = 1.1, WY = 2.45;
   const FR = window.awFrames;   // each work's frame, shared with the page below (index.html)
-  const frames = await Promise.all(FR.map(f => load(`img/${f[0]}.webp`)));
+  const frames = await Promise.all(pics.frames.map(p => load(p)));
   const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
   const STOPS = works.map((w, i) => {
     const side = i < 5 ? 1 : -1, z = ZW[i < 5 ? i : 9 - i];   // right wall from the red wall back to the doors, then the left wall back again
