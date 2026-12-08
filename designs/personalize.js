@@ -6,6 +6,9 @@
   // the wedding day (the couple's, or the sample's) and the days left until it, for designs that count down
   { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00') : null; window.AW_DATE = t && !isNaN(t) ? t : new Date('2027-09-18T12:00'); }
   window.AW_DAYS = () => { const n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((window.AW_DATE - n) / 864e5); };
+  // a guest's own link (…#g=Marta, or ?g=Marta): every design fills in their name on the reply, and may greet them
+  { const g = (p.get('g') || new URLSearchParams(location.search).get('g') || '').trim().slice(0, 40);
+    if (g) { window.GUEST = g; document.addEventListener('DOMContentLoaded', () => { for (const i of document.querySelectorAll('input[name=n]')) if (!i.value) { i.value = g; i.dispatchEvent(new Event('input', { bubbles: true })) } }) } }
   window.AW_TOGO = (until = 'to go') => { const n = window.AW_DAYS(); return n > 1 ? `${n.toLocaleString()} days ${until}` : n === 1 ? 'Tomorrow!' : n === 0 ? 'Today is the day' : 'Married, and happily so'; };
   if (!a && !b && !d) return;
   window.COUPLE = { a: a || 'Ana', b: b || 'Leo' };

@@ -260,6 +260,7 @@ const SAMPLE=[['Marta','oxblood','Saving you the first dance!'],['Kenji','navy',
 let replies=RSVP.live?[]:SAMPLE.map(([n,w,m])=>({n,w,m,y:!/can't/.test(m)}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('envelope-mine'))}catch(e){}
 if(mine?.n){replies.unshift(mine);$('dear').textContent=`Dearest ${mine.n},`}   // back again: the letter knows who you are
+else if(window.GUEST){$('dear').textContent=`Dearest ${window.GUEST},`;document.querySelector('.sheet .script').textContent=`Dearest ${window.GUEST},`;document.querySelector('.from small').textContent=`A letter for ${window.GUEST}, with love from`}   // a guest's own link
 if(RSVP.live)RSVP.list().then(rs=>{replies=replies.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,w:WAX[r.extra?.w]?r.extra.w:'oxblood',m:'',y:r.attending})));pile()}).catch(()=>{});
 let fresh=null;
 function pile(){

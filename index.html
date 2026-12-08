@@ -70,6 +70,9 @@ nav ul a:hover{text-decoration:underline}
   position:relative;color:var(--rink);background:var(--plaster),radial-gradient(ellipse 120% 70% at 50% 0%,#ffffff14,#0000 60%),var(--rwall);overflow:hidden}
 .room::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(#111,#2a2a2a);box-shadow:0 3px 6px #0005}
 .room-in{max-width:1240px;margin:auto;padding:clamp(64px,8vw,110px) max(5vw,16px) 0}
+/* rooms out of sight are not drawn until you come near them: seventeen framed prints cost a phone nothing until then */
+.room{content-visibility:auto;contain-intrinsic-size:auto 1250px}
+@media(max-width:860px){.room{contain-intrinsic-size:auto 2300px}}
 .room h3{font-size:clamp(40px,6.4vw,88px);letter-spacing:-.035em;line-height:.95;margin:0;opacity:.94}
 .room .rs{margin:12px 0 0;max-width:46ch;color:var(--rsoft);font-size:clamp(16px,1.5vw,19px)}
 .hangline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(110px,10vw,140px) clamp(40px,5vw,72px);padding:clamp(130px,12vw,170px) 0 clamp(64px,7vw,96px)}
