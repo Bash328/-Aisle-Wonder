@@ -76,15 +76,11 @@ nav ul a:hover{text-decoration:underline}
 .fix::before{content:"";position:absolute;left:13px;top:-8px;width:4px;height:8px;background:#222}
 .lit .work::before{opacity:1}
 .work:hover::before,.work:focus-within::before{opacity:1;filter:brightness(1.25)}
-.frame{position:relative;width:100%;padding:var(--fw);background:var(--fb);box-shadow:var(--fx,0 0 #0000),0 34px 40px -22px #000000a0,0 8px 14px -4px #00000055}
+.frame{--fw:0px;position:relative;width:100%;border-style:solid;border-width:calc(var(--w)*var(--bt)) calc(var(--w)*var(--br)) calc(var(--w)*var(--bb)) calc(var(--w)*var(--bl));border-image:var(--fi) var(--sl) stretch;filter:drop-shadow(0 18px 14px #0000008c) drop-shadow(0 4px 4px #00000059)}
 .frame::after{content:"";position:absolute;inset:var(--fw);pointer-events:none;box-shadow:inset 0 0 0 1px #00000080,inset 4px 5px 9px #00000059}
 .frame::before{content:"";position:absolute;inset:var(--fw);z-index:2;pointer-events:none;background:linear-gradient(115deg,#fff0 34%,#ffffff26 44%,#fff0 54%,#fff0 70%,#ffffff12 76%,#fff0 82%)}
-.f-black{--fw:12px;--fb:linear-gradient(145deg,#353535,#0c0c0c 42%,#202020 70%,#080808)}
-.f-gold{--fw:24px;--fb:linear-gradient(135deg,#7d5715,#e9c870 16%,#a87a22 33%,#f6e2a0 50%,#9c711f 67%,#e3bf62 84%,#6f4d12);--fx:inset 0 0 0 3px #5a3c0a99,inset 0 0 0 6px #ffebaa66,inset 0 0 0 10px #8a611a66}
-.f-oak{--fw:18px;--fb:repeating-linear-gradient(90deg,#0000000d 0 2px,#0000 2px 7px,#ffffff0a 7px 9px,#0000 9px 15px),linear-gradient(135deg,#a8764a,#d2a476 40%,#b17d4f 70%,#8f5f37);--fx:inset 0 0 0 1px #5a3a1e80}
-.f-white{--fw:16px;--fb:linear-gradient(145deg,#fff,#ecece8);--fx:inset 0 0 0 1px #0000001a}
-.f-silver{--fw:11px;--fb:linear-gradient(135deg,#7f858c,#e6e9ec 25%,#8d939a 50%,#d5d9dd 75%,#6f757c)}
-.mat{background:#fbfbf9;padding:var(--mp,9%)}
+.mat{background:#fbfbf9;padding:8%;aspect-ratio:var(--ma);display:grid;place-items:center}
+.mat>.art{width:100%}
 .art{position:relative;aspect-ratio:var(--r,4/5);background:var(--bg);color:var(--fg);overflow:hidden;display:grid;place-items:end center;padding:9% 8%;text-align:center;box-shadow:0 0 0 4px #fff,0 0 0 5px #00000024}
 .art svg{position:absolute;inset:0 0 auto;width:100%;height:64%}
 .art .who{position:relative;display:block;font-family:var(--f);font-size:calc(clamp(22px,2.3vw,30px)*var(--s,1));line-height:1.08;overflow-wrap:break-word;hyphens:auto}
@@ -311,7 +307,9 @@ const W=[
 window.awWorks=W; // the sunset walk puts these on easels
 // frame style and hanging width per work (index matches W)
 const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300]];
-window.awLook=LOOK;
+// each work's frame, cut from a photograph: [file, width, height, opening left, top, right, bottom] in px; the 3D hall hangs the same ones
+const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730]];
+window.awFrames=FRAMES;
 const ROOMS=[
  {id:'met',t:'How we met',s:'Stories that wander before they find each other.',works:[8,5,6],wall:'#c3cdc0',ink:'#1b231e',soft:'#3d4a41',beam:'#fff6e0d9',blend:'soft-light',skirt:'#a9b4a6'},
  {id:'dark',t:'After dark',s:'Flames, cards and sparks: works that glow when the lights go down.',works:[3,7,9],wall:'#1e2b2a',ink:'#eef3f1',soft:'#b9c6c2',beam:'#ffe6b259',blend:'screen',skirt:'#151f1e'},
@@ -326,7 +324,7 @@ const nameA=()=>C.a||'Ana',nameB=()=>C.b||'Leo';
 const fmtDate=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
 const whenTxt=()=>C.d?fmtDate(C.d):(C.a||C.b?'Date to come':'18 September 2027 · sample');
 function render(){
-  const work=i=>{const w=W[i],[fr,wd]=LOOK[i];return`<article class="work" style="--w:${wd}px"><span class="fix" aria-hidden="true"></span><div class="frame f-${fr}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
+  const work=i=>{const w=W[i],[,wd]=LOOK[i],[fi,fw,fh,l,t,r,b]=FRAMES[i];return`<article class="work" style="--w:${wd}px"><span class="fix" aria-hidden="true"></span><div class="frame" style="--fi:url(img/${fi}.webp);--sl:${t} ${fw-r} ${fh-b} ${l};--bt:${t/fw};--br:${(fw-r)/fw};--bb:${(fh-b)/fw};--bl:${l/fw};--ma:${r-l}/${b-t}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
     <div class="label"><h4>${w.t}</h4><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`};
   $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><svg class="bench" viewBox="0 0 280 40" aria-hidden="true"><rect x="0" y="0" width="280" height="12" rx="2" fill="#2a2420"/><rect x="18" y="12" width="10" height="28" fill="#1a1613"/><rect x="252" y="12" width="10" height="28" fill="#1a1613"/></svg></div></section>`).join('');
   $('feature').innerHTML=work(0);

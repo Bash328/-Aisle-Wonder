@@ -275,15 +275,39 @@ async function start(done) {
     mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, .002, RM); S.add(mirror);
   }
   add(new T.PlaneGeometry(RW, RL), std('#ffffff', { map: mt, roughness: .15, transparent: !small, opacity: small ? 1 : .6, depthWrite: small }), 0, .006, RM).rotation.x = -Math.PI / 2;
-  // walls: the entrance's stone, warmed to the greige of an old gallery; dark teak below and above
-  const ash = document.createElement('canvas'); ash.width = ash.height = 512;   // 2.4 m of limestone: large slabs 0.8 m high, staggered, fine joints
-  { const g = ash.getContext('2d'); g.fillStyle = '#e8e2d7'; g.fillRect(0, 0, 512, 512);
-    for (let r = 0; r < 3; r++) for (let x = -(r % 2) * 128; x < 512; x += 256) { const v = 246 + Math.random() * 9 | 0; g.fillStyle = `rgb(${v},${v - 1},${v - 4})`; g.fillRect(x + 1.5, r * 171 + 1.5, 253, 168) }
-    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(120,100,80,${Math.random() * .05})`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3) } }
-  const at = new T.CanvasTexture(ash); at.colorSpace = T.SRGBColorSpace; at.wrapS = at.wrapT = T.RepeatWrapping; at.repeat.set(RL / 2.4, RH / 2.4); at.anisotropy = 8;
-  const wallMat = std('#c9bba2', { map: at, roughness: .9 }), teak = std('#3a281c', { roughness: .55 }), vault = std('#a7825c', { roughness: .8, side: T.DoubleSide });
+  // walls: forest-green damask, tone on tone, above dark panelled wood to a rail at waist height
+  const DK = .72, WAIN = .92;   // one damask repeat is 0.72 m square; the panelling stops at 0.92 m
+  const dam = document.createElement('canvas'); dam.width = dam.height = 512;
+  { const g = dam.getContext('2d'); g.fillStyle = '#1d3327'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '120,150,120'},${Math.random() * .035})`; g.fillRect(Math.random() * 512, Math.random() * 512, 1, rnd(2, 9)) }   // the weave
+    // one motif, mirrored left and right: a crowned medallion with scrolls and a leafy tail
+    const half = () => { g.beginPath();
+      g.moveTo(0, -150); g.bezierCurveTo(26, -126, 30, -96, 12, -78); g.bezierCurveTo(50, -92, 70, -60, 44, -40);   // crown petals
+      g.bezierCurveTo(78, -40, 96, -4, 70, 18); g.bezierCurveTo(98, 34, 92, 74, 58, 78);                            // the scroll
+      g.bezierCurveTo(70, 104, 50, 130, 22, 126); g.bezierCurveTo(30, 150, 14, 170, 0, 186); g.lineTo(0, -150); g.fill();
+      g.beginPath(); g.moveTo(62, -12); g.bezierCurveTo(118, -40, 150, 4, 128, 40); g.bezierCurveTo(116, 58, 92, 52, 96, 34); g.bezierCurveTo(110, 30, 112, 12, 96, 10); g.fill();   // side curl
+      g.beginPath(); g.ellipse(110, -96, 10, 26, .6, 0, 7); g.fill(); g.beginPath(); g.ellipse(84, 128, 9, 24, -.7, 0, 7); g.fill() };
+    const motif = (x, y, s) => { for (const m of [1, -1]) { g.save(); g.translate(x, y); g.scale(m * s, s); half(); g.restore() } };
+    g.fillStyle = '#284534'; for (const [x, y] of [[256, 256], [0, 0], [512, 0], [0, 512], [512, 512]]) motif(x, y, .8);   // half-drop repeat
+    g.fillStyle = '#1d3327'; for (const [x, y] of [[256, 256], [0, 0], [512, 0], [0, 512], [512, 512]]) { g.beginPath(); g.ellipse(x, y - 10, 19, 28, 0, 0, 7); g.fill() }   // the medallion's eye
+    g.fillStyle = '#233c2d'; for (const [x, y] of [[256, 0], [0, 256], [512, 256], [256, 512]]) motif(x, y, .36) }   // and a small sprig between
+  const dmTex = (rx, ry) => { const t = new T.CanvasTexture(dam); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t };
+  const damask = o => std('#ffffff', { roughness: .55, emissive: '#0c140f', ...o });   // a little sheen, as silk damask has
+  const wallMat = damask({ map: dmTex(RL / DK, RH / DK) }), lunMat = damask({ map: dmTex(1 / DK, 1 / DK) });
+  const pan = document.createElement('canvas'); pan.width = 512; pan.height = 392;   // one panel bay: 1.2 m wide, 0.92 m high
+  { const g = pan.getContext('2d'); g.fillStyle = '#3b271a'; g.fillRect(0, 0, 512, 392);
+    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${Math.random() < .5 ? '20,10,4' : '110,74,46'},${rnd(.12, .35)})`; g.lineWidth = rnd(.6, 2); g.beginPath(); let y = rnd(0, 392); g.moveTo(0, y); for (let x = 0; x <= 512; x += 64) g.lineTo(x, y += rnd(-3, 3)); g.stroke() }   // grain
+    const r = [56, 60, 400, 272];   // the raised panel: lit along its top and left edges, shadowed along the others
+    g.fillStyle = 'rgba(150,100,60,.18)'; g.fillRect(...r);
+    g.fillStyle = 'rgba(230,180,120,.32)'; g.fillRect(r[0], r[1], r[2], 5); g.fillRect(r[0], r[1], 5, r[3]);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(r[0], r[1] + r[3] - 5, r[2], 5); g.fillRect(r[0] + r[2] - 5, r[1], 5, r[3]);
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, 4, 392) }   // the joint between bays
+  const pt = new T.CanvasTexture(pan); pt.colorSpace = T.SRGBColorSpace; pt.wrapS = T.RepeatWrapping; pt.repeat.set(RL / 1.2, 1); pt.anisotropy = 8;
+  const teak = std('#3a281c', { roughness: .55 }), vault = std('#a7825c', { roughness: .8, side: T.DoubleSide }), panels = std('#ffffff', { map: pt, roughness: .45 });
   for (const s of [-1, 1]) {
     add(new T.PlaneGeometry(RL, RH), wallMat, s * RW / 2, RH / 2, RM).rotation.y = -s * Math.PI / 2;
+    add(new T.PlaneGeometry(RL, WAIN), panels, s * (RW / 2 - .02), WAIN / 2, RM).rotation.y = -s * Math.PI / 2;
+    add(box, teak, s * (RW / 2 - .04), WAIN, RM).scale.set(.08, .06, RL);             // the rail
     add(box, teak, s * (RW / 2 - .03), .11, RM).scale.set(.06, .22, RL);              // skirting
     add(box, teak, s * (RW / 2 - .16), RH - .16, RM).scale.set(.32, .32, RL);         // cornice
     add(box, teak, s * (RW / 2 - .05), RH - .5, RM).scale.set(.1, .07, RL);           // and its moulding
@@ -292,7 +316,7 @@ async function start(done) {
   add(box, teak, 0, .11, RZ + .03).scale.set(RW, .22, .06);
   add(box, teak, 0, RH - .16, RZ + .16).scale.set(RW, .32, .32);
   { const sh = new T.Shape(); sh.moveTo(-RW / 2, RH); for (let k = 0; k <= 24; k++) { const [x, y] = onVault(-VA + 2 * VA * k / 24); sh.lineTo(x, y) } sh.lineTo(-RW / 2, RH);   // the lunette over the red wall
-    add(new T.ShapeGeometry(sh), wallMat, 0, 0, RZ + .01) }
+    add(new T.ShapeGeometry(sh), lunMat, 0, 0, RZ + .01) }
   // the vault, its transverse arches every bay and ribs along its length
   const vlt = add(new T.CylinderGeometry(VR, VR, RL, 48, 1, true, Math.PI - VA, 2 * VA), vault, 0, VY, RM); vlt.rotation.x = Math.PI / 2;
   const BAY = RL / 7, pins = [];
@@ -311,10 +335,8 @@ async function start(done) {
 
   // the ten works: five down each side wall in gilt frames, each in its own pool of light with a museum label to its right
   const works = (window.awWorks || []).slice(0, 10);
-  const WS = 1.1, WY = 2, ZW = [-21.9, -18.9, -15.9, -12.9, -9.9];
-  // a different frame for every work, each cut from a photograph: [file, width, height, opening left, top, right, bottom] in px
-  const FR = [['f1', 631, 893, 121, 141, 508, 746], ['f2', 619, 849, 81, 88, 536, 770], ['f5', 754, 998, 68, 68, 688, 928], ['f3', 925, 1448, 143, 254, 763, 1213], ['f4', 838, 1114, 62, 60, 770, 1052],
-    ['f6', 508, 786, 64, 70, 444, 730], ['f7', 619, 849, 81, 88, 536, 770], ['f10', 754, 998, 68, 68, 688, 928], ['f8', 631, 893, 121, 141, 508, 746], ['f9', 508, 786, 64, 70, 444, 730]];
+  const WS = 1.1, WY = 2.45, ZW = [-21.9, -18.9, -15.9, -12.9, -9.9];
+  const FR = window.awFrames;   // each work's frame, shared with the page below (index.html)
   const frames = await Promise.all(FR.map(f => load(`img/${f[0]}.webp`)));
   const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
   const STOPS = works.map((w, i) => {
@@ -327,7 +349,7 @@ async function start(done) {
     add(fg, new T.MeshBasicMaterial({ map: tex, color: '#000000', transparent: true, opacity: .45, depthWrite: false }), fx + .05, fy - .09, .01, g);   // its shadow on the wall
     add(fg, std('#ffffff', { map: tex, alphaTest: .4, roughness: .45, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .22 }), fx, fy, .05, g);
     add(new T.PlaneGeometry(mw, mh), new T.MeshBasicMaterial({ color: '#e2e0da', fog: false }), 0, 0, .04, g);
-    const art = add(new T.PlaneGeometry(1.04, 1.3), new T.MeshBasicMaterial({ map: artTex(w), color: '#e4e4e4', fog: false }), 0, Math.min(.1, (mh - 1.44) / 4), .042, g);   // a shade under white, so the glow pass leaves it crisp
+    const art = add(new T.PlaneGeometry(1.04, 1.3), new T.MeshBasicMaterial({ map: artTex(w), color: '#e4e4e4', fog: false }), 0, 0, .042, g);   // a shade under white, so the glow pass leaves it crisp
     add(new T.PlaneGeometry(.42, .26), new T.MeshBasicMaterial({ map: label(w, i), color: '#e6e4de', fog: false }), fw * k / 2 + .28, -.5, .005, g);
     return { i, side, z, art, s: 0 };
   });
@@ -406,8 +428,9 @@ async function start(done) {
     const t = Math.tan(cam.fov * Math.PI / 360);
     // the form view: walk right up to the red wall and face it square, so the wall fills the screen and reads as a page
     const hv = Math.max(3.3, Math.min(3.7, 5.95 / cam.aspect)), d = hv / t, Zf = RZ + d;
-    const top = 7, hpx = wallForm.offsetHeight, sc = Math.min(small ? .0095 : .011, (top - .4) / hpx);
-    panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
+    const was = wallForm.style.display; wallForm.style.display = '';
+    const top = 7, hpx = wallForm.offsetHeight || 700, sc = Math.min(small ? .0095 : .011, (top - .4) / hpx);
+    wallForm.style.display = was; panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
     // in front of a work: close enough that it fills the screen, level with it so the frame stays square
     const dH = WS * Math.max(1.62 / t, 1.02 / (t * cam.aspect)), xw = RW / 2 - dH, yW = WY - .2 * WS;   // the whole gilt frame in view
     const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : -1.5 * Math.PI, yW, 1];
