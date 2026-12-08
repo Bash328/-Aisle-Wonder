@@ -52,6 +52,8 @@ button.no{background:transparent;color:var(--ink)}
 .foot{position:relative;z-index:1;text-align:center;font-size:13px;padding:0 16px 32px}
 .foot span{background:var(--water);padding:8px 16px;border-radius:99px}
 @media(max-width:600px){.sec,.sec.r{justify-content:center;padding-block:16vh}}
+.dl{position:fixed;left:0;top:0;z-index:5;pointer-events:none;background:var(--ink);color:var(--water);font:600 14px Manrope,sans-serif;padding:8px 14px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.dl.on{opacity:1}
 </style>
 </head>
 <body>
@@ -59,7 +61,7 @@ button.no{background:transparent;color:var(--ink)}
 <main>
   <section class="hero">
     <h1>Ana<br>&amp; Leo</h1>
-    <p>18 September 2027 · Sintra · stir the water</p>
+    <p>18 September 2027 · Sintra · <span id="togo"></span> · stir the water</p>
   </section>
   <section class="sec"><div class="panel">
     <h2>Two colours, one water.</h2>
@@ -74,7 +76,7 @@ button.no{background:transparent;color:var(--ink)}
   </div></section>
   <section class="sec"><div class="panel" id="reply">
     <h2>Add your colour</h2>
-    <p>Every guest who replies drops a little ink into the water. By the wedding, the pattern will be made of all of you, and we'll print it on the menus.</p>
+    <p>Every guest who replies drops a little ink into the water. By the wedding, the pattern will be made of all of you, and we'll print it on the menus. Touch a colour in the water to see whose it is.</p>
     <form id="f">
       <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
       <div class="lab">Your colour<div class="sw" id="sw"></div></div>
@@ -83,6 +85,7 @@ button.no{background:transparent;color:var(--ink)}
   </div></section>
 </main>
 <p class="foot"><span>Prototype · names, story, place and times are sample text</span></p>
+<div class="dl" id="dl" aria-hidden="true"></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -93,15 +96,19 @@ $('sw').innerHTML=COLS.map((c,i)=>`<label style="--c:${c}"><input type="radio" n
 
 const cv=$('c'),gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MAXD=12,drops=[];let sent=false;
+const MAXD=12,drops=[];let sent=false,placing=null;
+const lab=$('dl');
+const nameOf=c=>CN[COLS.indexOf(c)]||'colour';
 if(!gl){document.body.style.background='linear-gradient(120deg,#1f4fd1,#eef1f4 50%,#ff4f2e)'}else{
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 const fs=`precision highp float;
-uniform vec2 R;uniform float T,MIX,STIR;uniform vec2 M,MV;uniform vec4 D[${MAXD}];uniform vec3 DC[${MAXD}];
+uniform vec2 R;uniform float T,MIX,STIR,HEART;uniform vec2 M,MV,HC;uniform vec4 D[${MAXD}];uniform vec3 DC[${MAXD}];
 float h(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);} // sin-free hash: sin() of big numbers loses precision on phone GPUs and the ink turns blocky
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+17.1;a*=.5;}return v;}
+float dot2(vec2 v){return dot(v,v);}
+float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-sqrt(2.)/4.;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
   vec2 d=uv-M;float s=exp(-dot(d,d)*7.)*STIR;float c=cos(s),si=sin(s);
@@ -118,6 +125,14 @@ void main(){
   float bands=smoothstep(.35,.62,f)*(.55+.45*sin(f*40.+r.x*6.));
   float dens=clamp(bands*(.55+.45*MIX)+smoothstep(.55,.7,f)*.4,0.,1.);
   vec3 col=mix(vec3(.933,.945,.957),ink,dens*.92);
+  // at the end the two inks are combed into one heart: rings of cobalt and vermilion, marbled by the water
+  if(HEART>.001){
+    vec2 hp=(uv-HC)/.34+vec2(0.,.62);float hd=heart(hp)+(f-.5)*.22;
+    float ring=smoothstep(.2,.5,abs(fract(hd*7.)-.5)*2.);
+    vec3 hc=mix(A,B,step(.5,fract(hd*3.5)));
+    float inside=smoothstep(.06,-.04,hd);
+    col=mix(col,mix(hc,vec3(.95,.93,.92),ring*.55),inside*HEART*.9);
+  }
   for(int i=0;i<${MAXD};i++){vec4 k=D[i];if(k.w<.5)continue;
     float age=T-k.z;float rad=.28*(1.-exp(-age*.5));
     float dd=length(uv-k.xy)+(f-.5)*.25;float m=smoothstep(rad,rad*.3,dd)*(.6+.4*sin(dd*60.-age));
@@ -127,39 +142,64 @@ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const U=k=>gl.getUniformLocation(pr,k);
-let W,H,mx=0,my=0,vx=0,vy=0,stir=0,mix=0;
-function size(){const d=Math.min(devicePixelRatio||1,1.5)*.75;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;gl.viewport(0,0,cv.width,cv.height)} // render below native res: ink is soft anyway
+const U={};for(const k of['R','T','MIX','STIR','HEART','M','MV','HC','D','DC'])U[k]=gl.getUniformLocation(pr,k); // looked up once, not every frame
+const Dv=new Float32Array(MAXD*4),DCv=new Float32Array(MAXD*3);
+let W,H,mx=0,my=0,vx=0,vy=0,stir=0,mix=0,heartK=0;
+// the ink is soft anyway: draw it at a fraction of the screen's pixels, less on phones, and less again if frames run slow
+let q=matchMedia('(pointer: coarse)').matches?.6:.75,slow=0;
+function size(){const d=Math.min(devicePixelRatio||1,1.5)*q;W=innerWidth;H=innerHeight;cv.width=W*d|0;cv.height=H*d|0;gl.viewport(0,0,cv.width,cv.height)}
 addEventListener('resize',size);size();
-addEventListener('pointermove',e=>{const x=(e.clientX-W/2)/H,y=(H/2-e.clientY)/H;vx=x-mx;vy=y-my;mx=x;my=y;stir=Math.min(stir+Math.hypot(vx,vy)*6,2.5)},{passive:true});
-addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest('input,button,label,a,textarea'))return;mx=(e.clientX-W/2)/H;my=(H/2-e.clientY)/H;vx=vy=0;stir=2.5},{passive:true}); // a phone can't hover: a tap swirls the water where it lands
-window.__addDrop=(c)=>{drops.push({x:(Math.random()-.5)*W/H*.8,y:(Math.random()-.5)*.6,t:performance.now()/1000,c:hex(c)});if(drops.length>MAXD)drops.shift()};
-// sample guests' drops already in the water
-if(!RSVP.live)['#0f9d76','#ffb000','#00a3d9','#e83e8c'].forEach((c,i)=>drops.push({x:[-.6,.5,-.2,.7][i],y:[.25,-.2,-.35,.3][i],t:-30,c:hex(c)}));
-else RSVP.list().then(rs=>{if(sent)return;rs.filter(r=>/^#[0-9a-f]{6}$/i.test(r.extra?.c)).slice(-MAXD).forEach((r,i)=>drops.push({x:((i*.618+.3)%1-.5)*1.4,y:((i*.382+.2)%1-.5)*.7,t:-30,c:hex(r.extra.c)}))}).catch(()=>{});
-const t0=performance.now();
+const toUV=e=>[(e.clientX-W/2)/H,(H/2-e.clientY)/H];
+addEventListener('pointermove',e=>{const [x,y]=toUV(e);vx=x-mx;vy=y-my;mx=x;my=y;stir=Math.min(stir+Math.hypot(vx,vy)*6,2.5)},{passive:true});
+addEventListener('pointerdown',e=>{
+  if(e.target.closest('input,button,label,a,textarea,.panel'))return;
+  const [x,y]=toUV(e);
+  if(placing){window.__addDrop(placing.c,placing.n,x,y);show(placing.n+"'s "+nameOf(placing.c).toLowerCase(),e.clientX,e.clientY,3500);placing.done?.();placing=null;navigator.vibrate?.(14);return}
+  // a touch on someone's colour says whose it is
+  let best=null,bd=.16;for(const d of drops){const k=Math.hypot(d.x-x,d.y-y);if(k<bd&&d.n){bd=k;best=d}}
+  if(best){show(best.n+"'s "+best.cn.toLowerCase(),e.clientX,e.clientY,2200);return}
+  if(e.pointerType==='mouse')return;mx=x;my=y;vx=vy=0;stir=2.5; // a phone can't hover: a tap swirls the water where it lands
+},{passive:true});
+window.__addDrop=(c,n='',x=(Math.random()-.5)*W/H*.8,y=(Math.random()-.5)*.6)=>{drops.push({x,y,t:performance.now()/1000,c:hex(c),n,cn:nameOf(c)});if(drops.length>MAXD)drops.shift();wake()};
+// sample guests' drops already in the water, each with its guest
+if(!RSVP.live)[['#0f9d76','Marta'],['#ffb000','Kenji'],['#00a3d9','Priya'],['#e83e8c','Tom']].forEach(([c,n],i)=>drops.push({x:[-.6,.5,-.2,.7][i],y:[.25,-.2,-.35,.3][i],t:-30,c:hex(c),n,cn:nameOf(c)}));
+else RSVP.list().then(rs=>{if(sent)return;rs.filter(r=>/^#[0-9a-f]{6}$/i.test(r.extra?.c)).slice(-MAXD).forEach((r,i)=>drops.push({x:((i*.618+.3)%1-.5)*1.4,y:((i*.382+.2)%1-.5)*.7,t:-30,c:hex(r.extra.c),n:r.name,cn:nameOf(r.extra.c)}))}).catch(()=>{});
+const t0=performance.now();let last=t0,running=false;
 function frame(now){
+  if(document.hidden){running=false;return}
+  const dt=now-last;last=now;
+  if(dt>0&&dt<200){slow=slow*.95+(dt>24?1:0)*.05;if(slow>.6&&q>.4){q-=.1;slow=0;size()}} // keeps dropping a little until it keeps up
   const T=reduce?20:(now-t0)/1000;
   const max=document.documentElement.scrollHeight-innerHeight;mix+=((max>0?scrollY/max:0)-mix)*.06;
+  heartK+=((mix>.82?1:0)-heartK)*.02; // the heart is combed in as you reach the reply
   stir*=.95;vx*=.9;vy*=.9;
-  gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform1f(U('T'),T);gl.uniform1f(U('MIX'),mix);gl.uniform1f(U('STIR'),reduce?0:stir);
-  gl.uniform2f(U('M'),mx,my);gl.uniform2f(U('MV'),reduce?0:vx,reduce?0:vy);
-  const D=new Float32Array(MAXD*4),DC=new Float32Array(MAXD*3);
-  drops.forEach((d,i)=>{D.set([d.x,d.y,d.t<0?d.t:(reduce?-30:d.t-t0/1000),1],i*4);DC.set(d.c,i*3)});
-  gl.uniform4fv(U('D'),D);gl.uniform3fv(U('DC'),DC);
+  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,T);gl.uniform1f(U.MIX,mix);gl.uniform1f(U.STIR,reduce?0:stir);gl.uniform1f(U.HEART,heartK);
+  gl.uniform2f(U.HC,W>H*1.1?W/H*.24:0,W>H*1.1?.04:.2);
+  gl.uniform2f(U.M,mx,my);gl.uniform2f(U.MV,reduce?0:vx,reduce?0:vy);
+  Dv.fill(0);DCv.fill(0);
+  drops.forEach((d,i)=>{Dv.set([d.x,d.y,d.t<0?d.t:(reduce?-30:d.t-t0/1000),1],i*4);DCv.set(d.c,i*3)});
+  gl.uniform4fv(U.D,Dv);gl.uniform3fv(U.DC,DCv);
   gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+function wake(){if(!running&&!document.hidden){running=true;last=performance.now();requestAnimationFrame(frame)}}
+document.addEventListener('visibilitychange',wake);wake();
 }
+// a small label that floats up where you touched
+let labT=0;function show(t,x,y,ms){lab.textContent=t;lab.style.transform=`translate(${x}px,${y}px) translate(-50%,-140%)`;lab.classList.add('on');clearTimeout(labT);labT=setTimeout(()=>lab.classList.remove('on'),ms)}
+$('togo').textContent=window.AW_TOGO?.()||'';
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',name=f.n.value.trim();
   const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);f.querySelector('.err')?.remove();
   try{await RSVP.send({name,attending:yes,extra:{c:f.c.value}})}
   catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btns.forEach(b=>b.disabled=false);return}
   sent=true;
-  if(yes&&window.__addDrop)window.__addDrop(f.c.value);
-  const p=document.createElement('p');p.className='thanks';
-  p.textContent=yes?`Thank you, ${name}. Your colour is in the water now.`:`We'll miss you, ${name}. Thank you for letting us know.`;
+  const p=document.createElement('p');p.className='thanks';p.setAttribute('role','status');
+  if(yes&&window.__addDrop){
+    // you choose where your ink goes: the next touch on the water drops it there (or it finds its own place)
+    const c=f.c.value;p.textContent=`Thank you, ${name}. Now touch the water anywhere to drop your colour in.`;
+    const auto=setTimeout(()=>{if(placing){window.__addDrop(c,name);placing=null;p.textContent=`Thank you, ${name}. Your colour is in the water now.`}},12000);
+    placing={c,n:name,done:()=>{clearTimeout(auto);p.textContent=`There you are, ${name}: your colour is in the water now, with everyone else's.`}};
+  }else p.textContent=`We'll miss you, ${name}. Thank you for letting us know.`;
   p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true}); // the button that had focus is gone
 });
 }
