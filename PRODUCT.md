@@ -1,0 +1,59 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Static HTML/CSS/JS, no framework (user's choice). The ten wedding designs live in `designs/` as standalone HTML files.
+
+## Users
+
+Engaged couples anywhere in the world, usually in the months after the engagement, comparing ways to tell guests about their wedding and collect RSVPs. They arrive from social media videos, search, or a planner's recommendation, mostly on phones. Secondary: wedding planners and stationers who might refer couples.
+
+## Product Purpose
+
+Aisle & Wonder is a done-for-you studio that makes interactive wedding websites. The couple picks one of the studio's signature designs (or commissions a new one), sends their details, and receives a finished site for their guests: story, day schedule, travel, and RSVP built into the design's interaction. The storefront's job is to let a couple see their own names and date inside each design within seconds, so they want it, then order.
+
+Success for the storefront: a visitor personalises a preview, explores at least one design end to end, and requests a site.
+
+## Positioning
+
+Free builders (Joy, Zola, The Knot) give every couple the same templates; bespoke studios cost thousands. Aisle & Wonder sells a finished interactive world per wedding, where the RSVP itself is the experience (a planted flower, a lit candle, a thrown paper plane), made for the couple rather than assembled by them.
+
+## Operating Context
+
+- Worldwide: no single country, currency, or language assumed.
+- Done-for-you: the studio builds each site; couples do not use an editor.
+- The storefront is a calm frame; the interactive wow belongs to the designs being sold (user decision).
+
+## Capabilities and Constraints
+
+- Ten signature designs exist as working prototypes: The Red Thread, The Garden of Yes, Side A / Side B, By Candlelight, Two Inks, Par Avion, The Pop-up Book, The Lovers' Deck, The Wrong Train, Sparklers.
+- Designs currently use sample content (Ana & Leo, 18 September 2027, Sintra) and keep guest replies only in the guest's browser; a shared backend does not exist yet.
+- Tiers confirmed for display: Signature $299 (an existing design with the couple's details) and Bespoke from $1,500 (a new design from the couple's story). Currency handling for other countries is undecided.
+- No payments, accounts, or order backend yet; the prototype order form cannot send anything.
+- Undecided: turnaround time, languages offered, hosting duration, add-on prices, domain availability for the name.
+
+## Brand Commitments
+
+- Name: Aisle & Wonder (chosen by the user; trademark and domain availability not yet checked).
+
+## Evidence on Hand
+
+- The ten design prototypes in `designs/`.
+- No customers, testimonials, reviews, press, or sales figures exist. None may be invented.
+
+## Product Principles
+
+1. The couple sees themselves first: personalisation happens before any selling.
+2. The designs are the show; the storefront frames them and gets out of the way.
+3. Honest and plain about price, what's included, and what happens after ordering.
+4. Works on a phone first; every design preview must be explorable on a small screen.
+
+## Accessibility & Inclusion
+
+WCAG 2.2 AA for the storefront. Names of any length, script, and order; couples of any genders; dates optional (many couples haven't set one).

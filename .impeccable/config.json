@@ -1,0 +1,59 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-08T07:39:40.218Z",
+        "reason": "Claude: deliberate editorial serif for a wedding invitation"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "wedding-prototypes/red-thread.html"
+        ],
+        "createdAt": "2026-12-08T07:39:40.609Z",
+        "reason": "Claude: italic is only the second partner's name, paired against roman first name as the design idea"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "candlelight.html"
+        ],
+        "createdAt": "2026-12-08T07:52:33.210Z",
+        "reason": "Claude: only the ampersand between the names is italic, roman names; intentional"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "wrong-train.html"
+        ],
+        "createdAt": "2026-12-08T07:59:15.874Z",
+        "reason": "Claude: the glow is the literal sun in the train-window sky, on a light background"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "wrong-train.html"
+        ],
+        "createdAt": "2026-12-08T08:00:38.764Z",
+        "reason": "Claude: the moving element is the landscape passing a train window (decorative, aria-hidden, off under reduced motion), not scrolling content"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T08:26:12.410Z",
+        "reason": "Claude: rendered screenshots (.impeccable/review/desktop.png, mobile.png) show 16px+ insets from .in/.band padding; dialog is an intentional full-bleed iframe"
+      }
+    ]
+  }
+}

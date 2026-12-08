@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wrong Train</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype that is a short choose-your-own-adventure story. Visitors play as either partner on the train where the couple met, make choices as the countryside slides past a train window, and every path ends at the wedding invitation and RSVP. Burgundy carriage, animated landscape window, typed story text, yellow choice buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Work+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: funny, affectionate, a story told at the rehearsal dinner.
+   IDEA: interactive fiction: you replay the day they met, and every path ends at the wedding.
+   PICTURE: a train window with the landscape sliding past, stopping when the story stops.
+   COLOUR and TYPE: burgundy carriage, white page, sunflower-yellow choices; Literata + Work Sans.
+   LAYOUT: the window on top, the story page beneath, choices as big buttons, a skip link for the practical. */
+:root{color-scheme:light;--car:#5b1a24;--deep:#3f1018;--page:#fbfbf9;--ink:#1f1a1b;--soft:#5c5254;--yel:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--car);color:var(--ink);font:18px/1.65 Literata,Georgia,serif;min-height:100svh;overflow-x:clip}
+.wrap{max-width:820px;margin:auto;padding:clamp(14px,3vw,32px) max(4vw,12px) 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#f4dfe2;font:500 14px "Work Sans",sans-serif;margin-bottom:12px}
+.top b{font:600 18px Literata,serif;color:#fff}
+.skip{color:#fff;text-underline-offset:3px;padding:10px 0}
+.win{position:relative;aspect-ratio:16/7;border-radius:36px;overflow:hidden;background:linear-gradient(#9fd3ff,#d9f0ff 70%);box-shadow:0 0 0 14px var(--deep),0 0 0 16px #7a2a36,inset 0 0 40px #0004}
+.win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff26 38%,#fff0 46%);pointer-events:none}
+.layer{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:slide linear infinite}
+.layer svg{width:100%;height:100%;display:block}
+@keyframes slide{to{transform:translateX(-50%)}}
+.far{animation-duration:60s}.mid{animation-duration:24s}.near{animation-duration:6s}
+.stopped .layer{animation-play-state:paused}
+.sun{position:absolute;right:12%;top:14%;width:9%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 40px #ffd23f}
+.orchard .mid circle{display:block}.mid circle{display:none}
+.sign{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);background:#1d4e89;color:#fff;font:600 clamp(11px,2vw,16px) "Work Sans",sans-serif;padding:6px 14px;border-radius:4px;border:2px solid #fff;display:none;white-space:nowrap}
+.stopped .sign{display:block}
+.page{background:var(--page);border-radius:16px;margin-top:34px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 40px -20px #0008}
+.loc{font:600 14px "Work Sans",sans-serif;color:var(--car)}
+#txt{min-height:7.5em;margin:6px 0 20px;font-size:clamp(18px,2.2vw,21px)}
+#txt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 10px;font-weight:600;text-wrap:balance}
+#txt ol{list-style:none;padding:0;margin:10px 0 0;font-size:17px}
+#txt li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid #e7e3e3}
+#txt li b{white-space:nowrap}
+.ch{display:grid;gap:10px}
+button{font:600 17px "Work Sans",sans-serif;text-align:left;border:0;border-radius:12px;padding:14px 18px;min-height:52px;background:var(--yel);color:#2b2100;cursor:pointer;transition:transform .15s}
+button:hover{transform:translateX(4px)}
+button.alt{background:transparent;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+:focus-visible{outline:3px solid var(--car);outline-offset:3px}
+.skip:focus-visible{outline-color:#fff}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font:500 14px "Work Sans",sans-serif;color:var(--soft)}
+input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);padding:8px 2px;min-height:44px;background:transparent;color:var(--ink)}
+.trail{font:500 13px "Work Sans",sans-serif;color:var(--soft);margin-top:18px}
+.foot{text-align:center;color:#f4dfe2;font:13px "Work Sans",sans-serif;padding:8px 16px 26px}
+@media(prefers-reduced-motion:reduce){.layer{animation:none}button{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>Ana &amp; Leo</b><a class="skip" href="#" id="skip">Skip the story, just the details</a></div>
+  <div class="win" id="win" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="layer far"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 Q50 40 100 62 T200 58 T300 60 T400 70 V100H0Z" fill="#8fb996"/></svg></div>
+    <div class="layer mid"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 80 Q30 60 70 75 T150 72 T230 78 T310 70 T400 80 V100H0Z" fill="#4f8a5b"/><g id="trees"></g></svg></div>
+    <div class="layer near"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><rect y="88" width="400" height="12" fill="#3b3b3b"/><g fill="#5a4636"><rect x="40" y="30" width="2.5" height="60"/><rect x="240" y="30" width="2.5" height="60"/></g><path d="M0 34 Q100 40 200 34 T400 34" stroke="#333" stroke-width=".6" fill="none"/></svg></div>
+    <div class="sign">MIRA SINTRA-MELEÇAS</div>
+  </div>
+  <div class="page">
+    <div class="loc" id="loc"></div>
+    <div id="txt" aria-live="polite"></div>
+    <div class="ch" id="ch"></div>
+    <div class="trail" id="trail"></div>
+  </div>
+</div>
+<p class="foot">Prototype · names, story, place and times are sample text</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// trees on the middle hills (orange trees appear at the end)
+$('trees').innerHTML=Array.from({length:16},(_,i)=>{const x=i*25+8;return`<rect x="${x-.8}" y="66" width="1.6" height="8" fill="#5a4636"/><ellipse cx="${x}" cy="64" rx="5" ry="6" fill="#2f6b3c"/><circle cx="${x-2}" cy="63" r="1.2" fill="#ff9f1c"/><circle cx="${x+2}" cy="66" r="1.2" fill="#ff9f1c"/>`}).join('');
+const S={
+ start:['Lisbon · Rossio station · September 2019','The 10:11 to Sintra leaves in three minutes. It is a Saturday, it is warm, and two people who have never met are about to sit opposite each other.<br><br>Who are you?',[['Play as Ana','a1'],['Play as Leo','l1']]],
+ a1:['Carriage 3 · Ana','You are Ana. You have lived in Porto your whole life and you are in Lisbon for one weekend. You have a coffee, a paperback and a plan.',[['Read the paperback','a2'],['Look out of the window','a3']]],
+ l1:['Carriage 3 · Leo','You are Leo, three weeks into a year in Portugal. Your Portuguese is mostly apologies. The woman opposite is reading a book you recognise. You know that book. You <i>own</i> that book.',[['Mention the book','meet'],['Say nothing, like a normal person','l2']]],
+ a2:['Carriage 3 · Ana','It is the same novel you once returned to a library in Porto. Someone had written in the margin of that copy. You never found out who.',[['Keep reading','doze'],['Notice the man opposite is staring at it','a3']]],
+ a3:['Carriage 3 · Ana','Hills, washing lines, a dog on a balcony. The man opposite is also looking out of the window, and also very obviously not looking at your book.',[['Ask him what he is staring at','meet'],['Go back to reading','doze']]],
+ l2:['Carriage 3 · Leo','You last four stops. Then she laughs out loud at something on page 212, and you cannot help yourself.',[['Ask what is so funny','meet']]],
+ doze:['Somewhere after Queluz','The carriage is warm. The rhythm of the rails is very persuasive. You close your eyes for one second.',[['Open your eyes','missed']]],
+ meet:['Somewhere after Queluz','It turns out you have both read it. It turns out you both hated the ending. It turns out one of you wrote in the margin of a library copy in Porto in 2015.<br><br>It turns out you have been talking for forty minutes.',[['Check where you are','missed']]],
+ missed:['Mira Sintra-Meleças','The train has stopped. The sign says Mira Sintra-Meleças. That is not Sintra. The next train back is in ninety minutes.',[['Wait on the platform','wait'],['Walk it','walk']],'stop'],
+ wait:['Platform 2','Ninety minutes is a long time to spend with a stranger. Except, somehow, it isn\'t. The train comes. You let it go.',[['Walk it after all','walk']],'stop'],
+ walk:['The long way','It is six kilometres. Neither of you will remember any of the scenery. Somewhere around kilometre four, someone suggests dinner.',[['Say yes','years'],['Play it cool','cool']],'stop'],
+ cool:['Kilometre four','You last eleven seconds. Then you say yes.',[['Continue','years']],'stop'],
+ years:['Seven years later','One flat. Two cities. One very confused cat. And a beach not far from that wrong station, where someone kneels in the sand and very nearly drops a ring into the sea.',[['Say yes','end'],['Say YES','end']]],
+};
+let trail=[];
+function type(el,html){
+  el.innerHTML=html;if(reduce)return;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push([w.currentNode,w.currentNode.textContent]);
+  nodes.forEach(([n])=>n.textContent='');let i=0,j=0;
+  const tick=()=>{if(i>=nodes.length)return;const [n,t]=nodes[i];n.textContent=t.slice(0,j+=3);if(j>=t.length){i++;j=0}el._t=setTimeout(tick,14)};
+  clearTimeout(el._t);tick();el.onclick=()=>{clearTimeout(el._t);nodes.forEach(([n,t])=>n.textContent=t)};
+}
+function go(id){
+  trail.push(id);$('trail').textContent=trail.length>1?`Your route: ${trail.length-1} choice${trail.length>2?'s':''} so far`:'';
+  if(id==='end')return end();
+  const [loc,text,choices,state]=S[id];
+  $('win').classList.toggle('stopped',state==='stop');$('win').classList.remove('orchard');
+  $('loc').textContent=loc;type($('txt'),text);
+  $('ch').innerHTML=choices.map(([l,n])=>`<button data-n="${n}">${l}</button>`).join('');
+  $('ch').querySelector('button')?.focus({preventScroll:true});
+}
+function end(){
+  $('win').classList.remove('stopped');$('win').classList.add('orchard');
+  $('loc').textContent='Saturday 18 September 2027';
+  type($('txt'),`<h1>And now it's your turn to get on the train.</h1>We're getting married at The Orchard House, Rua das Laranjeiras, Sintra. The right station this time, we promise.<ol><li><b>15:15</b><span>Shuttle from Sintra station</span></li><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until the last train</span></li></ol>`);
+  $('ch').innerHTML=`<form id="f"><label>Your name<input name="n" required maxlength="40" autocomplete="name"></label><button name="a" value="y">I'll be on that train</button><button name="a" value="n" class="alt">I'll miss this one, sadly</button></form>`;
+  $('f').addEventListener('submit',e=>{e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',n=f.n.value.trim();
+    const p=document.createElement('p');p.style.fontSize='22px';p.textContent=yes?`Ticket booked, ${n}. Don't fall asleep before Sintra.`:`We'll save you a seat on the next one, ${n}.`;f.replaceWith(p)});
+}
+$('ch').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)go(b.dataset.n)});
+$('skip').addEventListener('click',e=>{e.preventDefault();trail=['skip'];end();$('trail').textContent='You skipped the story. It\'s still there if you reload.'});
+go('start');
+}
+</script>
+</body>
+</html>

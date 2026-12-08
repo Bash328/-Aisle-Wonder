@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Red Thread</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tying into a knot at the wedding date; visitors can pluck the threads and RSVP at the knot. Minimal paper-white editorial look with one red accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, sure of itself; lots of air.
+   IDEA: the red thread of fate: two threads that wander apart and end in one knot.
+   PICTURE: the thread itself, live on canvas, pluckable, passing under the paper cards.
+   COLOUR and TYPE: paper white, ink, one thread red; at night ink paper with a glowing thread. Instrument Serif + Karla.
+   LAYOUT: names wide apart at the top, story cards alternating sides, knot and reply card at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#141113);--ink:light-dark(#1b1718,#efe9e6);--soft:light-dark(#6d6466,#a99fa0);--red:light-dark(#d1253a,#ff4a5c);--card:light-dark(#fbfaf8,#141113);--line:light-dark(#e6e0dd,#2c2628)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
+main{position:relative;z-index:1;pointer-events:none}
+main a,main button,main input,main textarea,main label,main fieldset{pointer-events:auto}
+h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto 1fr;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.names{display:flex;justify-content:space-between;align-items:end;gap:16px}
+.names h1{margin:0;font-size:clamp(56px,13vw,180px);line-height:.9;letter-spacing:-.02em}
+.names h1:last-child{text-align:right;font-style:italic}
+.legend{align-self:start;max-width:34ch;margin:clamp(24px,5vh,64px) auto 0;text-align:center;color:var(--soft)}
+.legend em{color:var(--ink);font-family:"Instrument Serif",serif;font-size:1.3em;font-style:italic}
+.hint{align-self:end;text-align:center;color:var(--soft);font-size:13px}
+.ch{display:flex;padding:18vh max(5vw,16px)}
+.ch:nth-child(even){justify-content:flex-end}
+.card{background:var(--card);max-width:400px;padding:22px 26px;box-shadow:0 0 0 1px var(--line)}
+.card .when{color:var(--red);font-size:14px;font-weight:500}
+.card h2{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 10px;text-wrap:balance}
+.card p{margin:0;color:var(--soft)}
+.end{min-height:100svh;display:grid;place-items:center;padding:30vh max(5vw,16px) 12vh;text-align:center}
+.date{font-family:"Instrument Serif",serif;font-size:clamp(44px,8vw,96px);line-height:1;margin:0}
+.place{color:var(--soft);margin:10px 0 40px}
+form{background:var(--card);box-shadow:0 0 0 1px var(--line);padding:28px;width:min(440px,100%);text-align:left;display:grid;gap:16px}
+form h2{margin:0;font-size:34px;line-height:1.05}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input,textarea{font:16px Karla,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:44px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}
+fieldset legend{font-size:14px;color:var(--soft);margin-bottom:6px;width:100%}
+.opt{position:relative}.opt input{position:absolute;opacity:0}
+.opt span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--ink)}
+.opt input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.opt input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
+button{font:500 16px Karla,sans-serif;background:var(--ink);color:var(--bg);border:0;padding:14px;min-height:48px;cursor:pointer}
+.done{font-family:"Instrument Serif",serif;font-size:26px;text-align:center;margin:0}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:24px}
+@media(max-width:600px){.ch,.ch:nth-child(even){justify-content:center;padding-block:14vh}.legend{margin-top:32px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <section class="hero">
+    <div class="names"><h1 id="nA">Ana</h1><h1 id="nB">Leo</h1></div>
+    <p class="legend">An old story says an <em>invisible red thread</em> ties together two people who are meant to meet. It may tangle and stretch, but it never breaks.</p>
+    <p class="hint">Scroll to follow the thread · touch it to pluck</p>
+  </section>
+  <div id="story"></div>
+  <section class="end" id="end">
+    <div style="display:grid;justify-items:center;width:100%">
+      <div id="knot" style="height:140px"></div>
+      <p class="date">18 · 09 · 2027</p>
+      <p class="place">The Orchard House, Sintra · ceremony at four</p>
+      <form id="f">
+        <h2>Will you be there when we tie it?</h2>
+        <label>Your name<input name="n" required autocomplete="name"></label>
+        <fieldset><legend>Coming?</legend>
+          <label class="opt"><input type="radio" name="a" value="y" required><span>Joyfully yes</span></label>
+          <label class="opt"><input type="radio" name="a" value="n"><span>Sadly no</span></label>
+        </fieldset>
+        <label>A word for us (optional)<textarea name="m" rows="2"></textarea></label>
+        <button>Send my reply</button>
+      </form>
+      <p class="note">Prototype · names, dates and story are sample text</p>
+    </div>
+  </section>
+</main>
+<script>
+{
+const story=[
+  ["1996","Born 9,000 km apart","One in Porto, one in Toronto. Neither had heard of the other. The thread didn't mind."],
+  ["2015","The same borrowed book","A library copy of the same novel, returned by one and checked out by the other the next morning."],
+  ["2019","A wrong train to Sintra","Two strangers, one missed stop and a very long walk back, talking the whole way."],
+  ["2026","The question","On the beach where we missed the stop, seven years later, with the tide coming in."]
+];
+document.getElementById('story').innerHTML=story.map(([w,h,p])=>`<section class="ch"><div class="card"><div class="when">${w}</div><h2>${h}</h2><p>${p}</p></div></section>`).join('');
+
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STEP=6;let W,H,docH,dpr,A=[],B=[],knotY,startY,ax0,bx0;
+const probe=document.createElement('i');probe.style.color='var(--red)';document.body.append(probe);
+const red=()=>getComputedStyle(probe).color; // resolves light-dark(), which canvas can't parse
+let col=red();
+function layout(){
+  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  docH=document.documentElement.scrollHeight;
+  const ra=document.getElementById('nA').getBoundingClientRect(),rb=document.getElementById('nB').getBoundingClientRect(),k=document.getElementById('knot').getBoundingClientRect();
+  startY=ra.bottom+scrollY+6;ax0=ra.left+ra.width/2;bx0=rb.left+rb.width/2;knotY=k.top+scrollY+70;
+  const n=Math.ceil((knotY-startY)/STEP)+1;
+  // keep plucks across resizes only if sample count is unchanged
+  if(A.length!==n){A=mk(n);B=mk(n)}
+}
+const mk=n=>Array.from({length:n},()=>({d:0,v:0}));
+// base path: wander apart, cross near each chapter, converge on the knot
+function base(i,which){
+  const y=startY+i*STEP,t=(y-startY)/(knotY-startY),m=W/2;
+  const spread=(1-t)**1.2*Math.min(W*.42,520);
+  const s=which?1:-1,x0=which?bx0:ax0;
+  const wob=Math.sin(t*Math.PI*(which?4.5:3.5))*spread;
+  const x=m+s*wob*Math.cos(t*2.2)+(x0-m)*(1-Math.min(t*6,1))*(1-Math.min(t*6,1));
+  return[x,y];
+}
+function step(arr){
+  const n=arr.length;
+  for(let i=1;i<n-1;i++){const p=arr[i];p.v+=(arr[i-1].d+arr[i+1].d-2*p.d)*.22-p.d*.004;p.v*=.965}
+  for(const p of arr)p.d+=p.v;
+}
+let lastPt=null;
+function pluck(x,y){
+  if(lastPt){
+    const dx=x-lastPt[0];
+    for(const [arr,w] of [[A,0],[B,1]]){
+      const i=Math.round((y+scrollY-startY)/STEP);
+      if(i>2&&i<arr.length-3){const [bx]=base(i,w);
+        if(Math.abs(bx+arr[i].d-x)<18)for(let j=-3;j<=3;j++)arr[i+j].v+=dx*.35*(1-Math.abs(j)/4)}
+    }
+  }
+  lastPt=[x,y];
+}
+addEventListener('pointermove',e=>pluck(e.clientX,e.clientY),{passive:true});
+addEventListener('pointerleave',()=>lastPt=null);
+addEventListener('pointerdown',e=>lastPt=[e.clientX,e.clientY]);
+function draw(time){
+  cx.clearRect(0,0,W,H);
+  const reach=reduce?knotY:scrollY+H*.8;
+  cx.lineWidth=2.2;cx.lineCap='round';cx.strokeStyle=col;cx.shadowColor=col;
+  cx.shadowBlur=matchMedia('(prefers-color-scheme: dark)').matches||document.documentElement.dataset.theme==='dark'?8:0;
+  for(const [arr,w] of [[A,0],[B,1]]){
+    cx.beginPath();let first=true;
+    for(let i=0;i<arr.length;i++){
+      const [bx,by]=base(i,w);if(by>reach)break;
+      const y=by-scrollY;if(y<-20||y>H+20){first=true;continue}
+      const sway=reduce?0:Math.sin(time/1400+i*.05+w)*1.2;
+      first?cx.moveTo(bx+arr[i].d+sway,y):cx.lineTo(bx+arr[i].d+sway,y);first=false;
+    }
+    cx.stroke();
+  }
+  // the knot: a trefoil, each thread drawing half, once the reader arrives
+  const kp=Math.max(0,Math.min(1,(reach-knotY+60)/200));
+  if(kp>0){
+    const ky=knotY-scrollY-70,kx=W/2,r=22;
+    for(const w of [0,1]){
+      cx.beginPath();
+      for(let t=0;t<=kp*Math.PI+.001;t+=.04){
+        const u=t+w*Math.PI,x=Math.sin(u)+2*Math.sin(2*u),y=Math.cos(u)-2*Math.cos(2*u);
+        t===0?cx.moveTo(kx+x*r,ky+y*r):cx.lineTo(kx+x*r,ky+y*r);
+      }
+      cx.stroke();
+    }
+  }
+}
+function loop(t){step(A);step(B);draw(t);requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>{layout();col=red()});ro.observe(document.body);
+new MutationObserver(()=>col=red()).observe(document.documentElement,{attributes:true});
+layout();requestAnimationFrame(loop);
+
+const f=document.getElementById('f');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const yes=f.a.value==='y',name=f.n.value.trim();
+  // celebratory pluck along both threads
+  for(const arr of [A,B])for(let i=arr.length-60;i<arr.length-2;i+=7)arr[i].v+=(Math.random()-.5)*14;
+  const p=document.createElement('p');p.className='done';
+  p.textContent=yes?`Thank you, ${name}. Your thread is tied in with ours.`:`We'll miss you, ${name}. Thank you for telling us.`;
+  f.replaceWith(p);
+});
+}
+</script>
+</body>
+</html>

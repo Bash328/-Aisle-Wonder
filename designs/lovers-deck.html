@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lovers' Deck</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype presented as a tarot reading. Visitors shuffle a custom deck, deal five cards and turn them over one by one; The Lovers tells the couple's story, The Star gives the date, the Wheel explains travel, The Sun the celebration, and The World holds the RSVP. Oxblood velvet table, ivory cards with fine black and gold line art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mysterious but warm, a wink rather than a séance.
+   IDEA: a tarot reading: the invitation is a five-card spread, and the outcome card asks for your answer.
+   PICTURE: the deck and the dealt spread on velvet, each card a fine line drawing that flips in 3D.
+   COLOUR and TYPE: oxblood velvet to the edges, ivory card stock, ink line, one gold; Italiana + Jost.
+   LAYOUT: title, deck with shuffle and draw, the five-card row, the reading panel beneath. */
+:root{color-scheme:dark;--velvet:#3a0f19;--deep:#270810;--card:#f6f2ea;--ink:#1c1416;--gold:#d4ad4f;--text:#f6ece4;--soft:#d9bfc3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#55182a,var(--velvet) 55%,var(--deep));color:var(--text);font:17px/1.6 Jost,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
+h1,h2{font-family:Italiana,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+header{text-align:center;padding:clamp(24px,4vw,48px) 16px 8px}
+header h1{font-size:clamp(40px,7vw,80px)}
+header p{color:var(--soft);margin:8px auto 0;max-width:46ch}
+.table{max-width:1000px;margin:auto;padding:16px max(4vw,12px)}
+.deckrow{display:flex;justify-content:center;align-items:center;gap:clamp(16px,4vw,40px);flex-wrap:wrap;margin:10px 0 26px}
+.deck{position:relative;width:clamp(80px,12vw,110px);aspect-ratio:2/3}
+.deck .c{position:absolute;inset:0;transition:transform .35s}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:500 16px Jost,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#2a1a05}
+button.ghost{background:transparent;color:var(--text)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.spread{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2vw,22px);perspective:1200px}
+.slot{aspect-ratio:2/3;border:1px dashed #d4ad4f55;border-radius:10px;position:relative}
+.slot>button{all:unset;position:absolute;inset:0;cursor:pointer;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.3,.5,1);border-radius:10px}
+.slot>button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.slot.deal>button{animation:deal .6s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d)}
+@keyframes deal{from{transform:translateY(-160px) rotate(-12deg) scale(.7);opacity:0}}
+.slot.open>button{transform:rotateY(180deg)}
+.c,.face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden}
+.back{background:#4d1222;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 5px var(--gold)}
+.back svg,.face svg{width:100%;height:100%;display:block}
+.face{transform:rotateY(180deg);background:var(--card);box-shadow:0 10px 30px -10px #000a}
+.slot .pos{position:absolute;top:calc(100% + 8px);left:0;right:0;text-align:center;font-size:13px;color:var(--soft)}
+.reading{margin:56px auto 0;max-width:620px;text-align:center;min-height:220px}
+.reading .k{color:var(--gold);font-size:14px;font-weight:500}
+.reading h2{font-size:clamp(34px,5vw,50px);margin:4px 0 10px}
+.reading p{color:var(--soft);margin:0 0 10px}
+.reading ol{list-style:none;padding:0;margin:10px auto;max-width:360px;text-align:left}
+.reading li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid #ffffff22}
+.reading li b{color:var(--gold);font-weight:500;white-space:nowrap}
+form{display:grid;gap:12px;max-width:380px;margin:14px auto 0;text-align:left}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1px solid #d4ad4f66;border-radius:10px;padding:12px 14px;min-height:46px}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:30px 16px}
+@media(max-width:560px){.slot .pos{font-size:11px}.reading{margin-top:44px}}
+@media(prefers-reduced-motion:reduce){.slot>button,.deck .c{transition:none}.slot.deal>button{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>The Lovers' Deck</h1><p>Ana &amp; Leo are getting married. Shuffle, draw five cards, and turn them over to read your future. (It involves cake.)</p></header>
+<div class="table">
+  <div class="deckrow">
+    <div class="deck" id="deck" aria-hidden="true"></div>
+    <div class="btns"><button class="ghost" id="shuf">Shuffle</button><button id="draw">Draw five cards</button></div>
+  </div>
+  <div class="spread" id="spread"></div>
+  <section class="reading" id="reading" aria-live="polite"><p class="k">Your reading</p><h2>The cards are waiting.</h2><p>Shuffle if you like, then draw. Turn each card over in any order. The fifth card is your outcome.</p></section>
+</div>
+<p class="foot">Prototype · names, story, place and times are sample text · no actual fortunes were told</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G='#b8902f',K='#1c1416',R='#a8243a';
+const frame=(num,name,art)=>`<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="5" y="5" width="90" height="140" rx="4" fill="none" stroke="${K}" stroke-width=".8"/><rect x="8" y="8" width="84" height="134" rx="3" fill="none" stroke="${G}" stroke-width=".6"/><text x="50" y="21" text-anchor="middle" font-family="Italiana" font-size="10" fill="${K}">${num}</text>${art}<line x1="20" y1="126" x2="80" y2="126" stroke="${G}" stroke-width=".6"/><text x="50" y="137" text-anchor="middle" font-family="Italiana" font-size="9" fill="${K}">${name}</text></svg>`;
+const rays=(cx,cy,r1,r2,n)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283;return`<line x1="${cx+Math.cos(a)*r1}" y1="${cy+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*r2}" y2="${cy+Math.sin(a)*r2}"/>`}).join('');
+const star=(cx,cy,r,n=8)=>'<polygon points="'+Array.from({length:n*2},(_,i)=>{const a=i/(n*2)*6.283-1.5708,rr=i%2?r*.42:r;return`${cx+Math.cos(a)*rr},${cy+Math.sin(a)*rr}`}).join(' ')+'"/>';
+const CARDS={
+  lovers:{num:'VI',name:'THE LOVERS',pos:'The past',art:`<g fill="none" stroke="${K}" stroke-width=".9"><circle cx="40" cy="78" r="20"/><circle cx="60" cy="78" r="20"/><circle cx="50" cy="40" r="7" stroke="${G}"/><g stroke="${G}">${rays(50,40,10,16,12)}</g></g><path d="M50 72c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="${R}"/>`,
+    k:'VI · The Lovers · the past',h:'How it began',body:'<p>A borrowed library book in 2015, a wrong train to Sintra in 2019, and a question on a beach in 2026. The cards say this was always going to happen. We agree.</p>'},
+  star:{num:'XVII',name:'THE STAR',pos:'The day',art:`<g fill="none" stroke="${K}" stroke-width=".9">${star(50,70,26)}<g stroke="${G}">${star(26,40,6,4)}${star(76,38,5,4)}${star(74,100,4,4)}${star(26,102,5,4)}</g></g><circle cx="50" cy="70" r="4" fill="${R}"/>`,
+    k:'XVII · The Star · the day',h:'Saturday 18 September 2027',body:'<p>Ceremony at four in the afternoon, The Orchard House, Rua das Laranjeiras, Sintra. A clear sky is in the forecast, according to the cards and nobody else.</p>'},
+  wheel:{num:'X',name:'WHEEL OF FORTUNE',pos:'The journey',art:`<g fill="none" stroke="${K}" stroke-width=".9"><circle cx="50" cy="72" r="30"/><circle cx="50" cy="72" r="22" stroke="${G}"/><circle cx="50" cy="72" r="5"/>${rays(50,72,5,30,8)}</g><circle cx="50" cy="42" r="3" fill="${R}"/>`,
+    k:'X · Wheel of Fortune · the journey',h:'Getting there',body:'<p>Fly into Lisbon; Sintra is 40 minutes by car or train. A shuttle leaves Sintra station at 15:15 and returns at midnight and 01:30. We have a few rooms held nearby; ask us.</p>'},
+  sun:{num:'XIX',name:'THE SUN',pos:'The night',art:`<g fill="none" stroke="${K}" stroke-width=".9"><circle cx="50" cy="70" r="18"/><g stroke="${G}">${rays(50,70,22,34,16)}</g><path d="M43 74q7 6 14 0"/><circle cx="44" cy="66" r="1.2" fill="${K}"/><circle cx="56" cy="66" r="1.2" fill="${K}"/></g><circle cx="50" cy="70" r="3" fill="${R}" opacity=".0"/>`,
+    k:'XIX · The Sun · the night',h:'The celebration',body:'<ol><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>17:30</b><span>Drinks and garden games</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until late</span></li></ol>'},
+  world:{num:'XXI',name:'THE WORLD',pos:'Your outcome',art:`<g fill="none" stroke="${K}" stroke-width=".9"><ellipse cx="50" cy="72" rx="24" ry="36"/><ellipse cx="50" cy="72" rx="20" ry="32" stroke="${G}"/>${Array.from({length:18},(_,i)=>{const a=i/18*6.283;return`<path d="M${50+Math.cos(a)*24} ${72+Math.sin(a)*36}l${Math.cos(a+1)*4} ${Math.sin(a+1)*4}"/>`}).join('')}</g><path d="M50 62c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="${R}"/>`,
+    k:'XXI · The World · your outcome',h:'The cards see you at our wedding.',body:'rsvp'}
+};
+const back=`<svg viewBox="0 0 100 150" aria-hidden="true"><g fill="none" stroke="#d4ad4f" stroke-width=".7">${star(50,75,22,8)}<circle cx="50" cy="75" r="30"/><circle cx="50" cy="75" r="36" stroke-dasharray="1 2.5"/>${star(50,24,5,4)}${star(50,126,5,4)}</g><text x="50" y="79" text-anchor="middle" font-family="Italiana" font-size="10" fill="#f6f2ea">A &amp; L</text></svg>`;
+$('deck').innerHTML=Array.from({length:6},(_,i)=>`<div class="c back" style="transform:translate(${i*1.5}px,${-i*1.5}px)">${back}</div>`).join('');
+let order=['lovers','star','wheel','sun'],opened=new Set();
+$('shuf').addEventListener('click',()=>{
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  if(reduce)return;[...$('deck').children].forEach((c,i)=>{c.style.transform=`translate(${(i%2?1:-1)*(30+i*6)}px,${-i*2}px) rotate(${(i%2?1:-1)*8}deg)`;setTimeout(()=>c.style.transform=`translate(${i*1.5}px,${-i*1.5}px)`,350)});
+});
+$('draw').addEventListener('click',()=>{
+  opened.clear();
+  const hand=[...order,'world'];
+  $('spread').innerHTML=hand.map((k,i)=>`<div class="slot deal" style="--d:${i*.12}s"><button data-k="${k}" aria-label="Card ${i+1}, ${CARDS[k].pos}, face down. Turn it over."><div class="c back">${back}</div><div class="face">${frame(CARDS[k].num,CARDS[k].name,CARDS[k].art)}</div></button><span class="pos">${CARDS[k].pos}</span></div>`).join('');
+  $('draw').textContent='Draw again';
+  read(null);
+});
+$('spread').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const slot=b.parentElement,k=b.dataset.k;
+  slot.classList.add('open');b.setAttribute('aria-label',`${CARDS[k].name}, ${CARDS[k].pos}`);opened.add(k);read(k);
+});
+function read(k){
+  const r=$('reading');
+  if(!k){r.innerHTML='<p class="k">Your reading</p><h2>Turn the cards over.</h2><p>Any order you like. Save the outcome for last, if you can bear it.</p>';return}
+  const c=CARDS[k];
+  r.innerHTML=`<p class="k">${c.k}</p><h2>${c.h}</h2>`+(c.body==='rsvp'?`<p>${opened.size<5?'You peeked at the outcome first. Bold. ':''}The only thing left is for you to make it true.</p><form id="f"><label>Your name<input name="n" required maxlength="40" autocomplete="name"></label><div class="btns"><button name="a" value="y">Fate accepted</button><button name="a" value="n" class="ghost">Fate declined, sadly</button></div></form>`:c.body);
+  const f=$('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();const yes=e.submitter?.value!=='n',n=f.n.value.trim();const h=document.createElement('h2');h.style.fontSize='30px';h.textContent=yes?`It is written, ${n}. See you in the orchard.`:`The cards will miss you, ${n}. So will we.`;f.replaceWith(h)});
+  if(innerWidth<700)r.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+}
+}
+</script>
+</body>
+</html>

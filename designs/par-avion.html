@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Par Avion</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="An airmail-themed wedding website prototype: a sky full of paper planes, each a guest's reply. Visitors read the wedding details on a postcard, write their reply and a note to be opened on the first anniversary, fold it into a paper plane and throw it into the sky; tapping any plane shows who sent it. Sky blue with airmail red and blue stripes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Instrument+Sans:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, light-hearted, a postcard from someone you love.
+   IDEA: airmail: replies travel by paper plane; the sky fills with them; some carry letters for the first anniversary.
+   PICTURE: a live sky of paper planes behind everything, a postcard, a letter that folds itself.
+   COLOUR and TYPE: open sky blue, airmail red and blue stripes, paper white; Abril Fatface + Instrument Sans, Courier Prime for handwriting-by-machine.
+   LAYOUT: postmarked title in the sky, a postcard with the details, the letter to fold and throw. */
+:root{color-scheme:light;--sky:#bfe0ff;--paper:#fffdf8;--ink:#14213d;--soft:#41506e;--red:#cc2936;--blue:#1d3fa3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),#e6f2ff 120vh,var(--sky));color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:10px;z-index:4;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 24px,var(--blue) 24px 38px,var(--paper) 38px 48px)}
+body::before{top:0}body::after{bottom:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;pointer-events:none}
+.card,form,button,a,#plane,#tip{pointer-events:auto}
+h1,h2{font-family:"Abril Fatface",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+.hero{min-height:92svh;display:grid;align-content:center;padding:60px max(5vw,16px);max-width:1240px;margin:auto;position:relative}
+.hero h1{font-size:clamp(60px,12vw,168px);color:var(--blue)}
+.hero h1 span{color:var(--red)}
+.hero p{font-size:clamp(18px,2.2vw,24px);max-width:30ch;margin:14px 0 0}
+.hero small{display:block;margin-top:18px;color:var(--soft);font-size:14px}
+.pm{position:absolute;right:max(5vw,16px);top:18%;width:clamp(110px,16vw,170px);transform:rotate(-12deg);opacity:.85}
+.band{padding:clamp(40px,7vw,100px) max(5vw,16px)}
+.card{background:var(--paper);max-width:980px;margin:auto;box-shadow:0 24px 50px -24px #1d3fa355;position:relative}
+.post{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:clamp(20px,3vw,40px);gap:clamp(20px,3vw,40px);border:10px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--paper) 12px 20px,var(--blue) 20px 32px,var(--paper) 32px 40px) 10}
+.post>div+div{border-left:1px solid #d8d2c4;padding-left:clamp(20px,3vw,40px)}
+.post h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.post p{margin:0 0 10px;color:var(--soft)}
+.addr p{font-family:"Courier Prime",monospace;color:var(--ink);border-bottom:1px solid #d8d2c4;padding:8px 0;margin:0}
+.stamp{float:right;width:84px;height:100px;margin:0 0 12px 12px;background:var(--red);color:var(--paper);display:grid;place-items:center;text-align:center;font:600 13px/1.2 "Instrument Sans",sans-serif;outline:3px dotted var(--paper);outline-offset:-6px;transform:rotate(3deg)}
+.stamp b{font:28px "Abril Fatface",serif;display:block}
+ol{list-style:none;margin:16px 0 0;padding:0}
+li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px;padding:6px 0}
+li time{font-family:"Courier Prime",monospace;white-space:nowrap;color:var(--red);font-weight:700}
+.letter-wrap{display:grid;justify-items:center;gap:18px}
+#letter{width:min(520px,100%);background:var(--paper) repeating-linear-gradient(transparent 0 33px,#d9e4f5 33px 34px);padding:28px clamp(18px,4vw,34px);box-shadow:0 24px 50px -24px #1d3fa355;transition:clip-path .9s cubic-bezier(.6,0,.3,1),transform .9s cubic-bezier(.6,0,.3,1);clip-path:polygon(0 0,50% 0,100% 0,100% 100%,50% 100%,0 100%)}
+#letter h2{font-size:clamp(30px,4vw,40px);margin-bottom:6px}
+#letter.folded{clip-path:polygon(50% 0,50% 0,50% 0,100% 100%,50% 82%,0 100%);transform:scale(.32);cursor:grab;touch-action:none}
+#letter.folded>*{opacity:0;transition:opacity .3s}
+#letter.gone{visibility:hidden}
+label,.lab{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft);margin-top:14px}
+input,textarea{font:17px "Courier Prime",monospace;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:8px 2px;min-height:44px;resize:vertical}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid var(--ink);border-radius:99px;cursor:pointer;font-weight:500;color:var(--ink)}
+.chip input:checked+span{background:var(--ink);color:var(--paper)}
+.chip input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
+button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;padding:14px 24px;min-height:48px;background:var(--red);color:#fff;cursor:pointer}
+#letter button{margin-top:20px}
+#aim{display:none;text-align:center;font-weight:500}
+#aim.on{display:grid;gap:10px;justify-items:center}
+#tip{position:fixed;z-index:3;background:var(--paper);padding:14px 18px;max-width:260px;box-shadow:0 12px 30px -12px #14213d66;font-size:15px;display:none}
+#tip b{display:block}#tip i{font-family:"Courier Prime",monospace;font-style:normal;color:var(--soft)}
+.foot{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--soft);padding:10px 16px 34px}
+@media(max-width:700px){.post{grid-template-columns:minmax(0,1fr)}.post>div+div{border-left:0;padding-left:0;border-top:1px solid #d8d2c4;padding-top:18px}.pm{top:8%;opacity:.5}}
+@media(prefers-reduced-motion:reduce){#letter{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="tip" role="status"></div>
+<main>
+  <section class="hero">
+    <svg class="pm" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#1d3fa3" stroke-width="2.5"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/></g><text x="60" y="56" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="13" fill="#1d3fa3">SINTRA</text><text x="60" y="73" text-anchor="middle" font-family="Courier Prime" font-size="11" fill="#1d3fa3">18 IX 2027</text></svg>
+    <h1>Par avion<span>.</span></h1>
+    <p>Ana &amp; Leo are getting married, and we'd love your reply by air.</p>
+    <small>Every plane in this sky is a guest's reply. Tap one to see who sent it.</small>
+  </section>
+  <section class="band">
+    <div class="card post">
+      <div>
+        <h2>Wish you were here. (You will be.)</h2>
+        <p>We met on a wrong train to Sintra in 2019. On 18 September 2027 we're going back, on purpose this time, to get married in an orange orchard above the town.</p>
+        <ol id="sched"></ol>
+      </div>
+      <div class="addr">
+        <div class="stamp"><span><b>18</b>IX 2027</span></div>
+        <p>The Orchard House</p><p>Rua das Laranjeiras</p><p>2710 Sintra</p><p>Portugal</p>
+        <p style="border:0;color:var(--soft);font-family:'Instrument Sans',sans-serif;font-size:15px;padding-top:14px">Lisbon airport is 40 minutes away. A shuttle leaves Sintra station at 15:15.</p>
+      </div>
+    </div>
+  </section>
+  <section class="band letter-wrap">
+    <form id="letter" class="card" novalidate>
+      <h2>Your reply</h2>
+      <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+      <div class="lab">Coming?<div class="row">
+        <label class="chip"><input type="radio" name="a" value="y" checked><span>With bells on</span></label>
+        <label class="chip"><input type="radio" name="a" value="n"><span>Can't, sadly</span></label></div></div>
+      <label>A letter for our first anniversary (we won't read it until 18.09.2028)<textarea name="m" rows="3" maxlength="400"></textarea></label>
+      <button>Fold it into a plane</button>
+    </form>
+    <div id="aim"><span>Drag the plane back, then let go to throw it</span><button type="button" id="throw">Or just throw it</button></div>
+  </section>
+</main>
+<p class="foot">Prototype · names, notes, place and times are sample text</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('sched').innerHTML=[['16:00','Ceremony among the trees'],['17:30','Drinks and port tasting'],['19:30','Dinner under strings of lights'],['22:00','Dancing until the last train']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+const cv=$('sky'),cx=cv.getContext('2d');let W,H;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const sample=[['Marta','Saving you the first dance'],['Kenji','Flying in from Osaka, the real kind of plane'],['Avó Rosa','I knew it the first day'],['Priya',''],['Tom','Will there be cake?'],['Inês','Sealed for 2028 ✉'],['Sam',''],['Hannah','Bringing tissues'],['Omar','Sealed for 2028 ✉'],['Clara',''],['Rui','Sorry, I can\'t make it. Sending love instead.'],['Lea','']];
+let s=3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const planes=sample.map(([n,m])=>({n,m,x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5}));
+function drawPlane(p){
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(p.sz*1.3,p.sz*1.3);
+  cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-9);cx.lineTo(-5,0);cx.closePath();cx.fill();
+  cx.fillStyle='#dfe7f3';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,7);cx.lineTo(-5,0);cx.closePath();cx.fill();
+  cx.strokeStyle='#9fb2cf';cx.lineWidth=.6;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-5,0);cx.stroke();
+  if(p.me){cx.fillStyle='#cc2936';cx.beginPath();cx.moveTo(-6,-5);cx.lineTo(-10,-9);cx.lineTo(-8,-4);cx.fill()}
+  cx.restore();
+  if(p.me){cx.fillStyle='#14213d';cx.font='600 13px Instrument Sans,sans-serif';cx.textAlign='center';cx.fillText(p.n,p.x,p.y+26)}
+}
+function step(p,t){
+  if(p.th){ // just thrown: ballistic, then settles into cruising
+    p.vy+=.06;p.x+=p.vx;p.y+=p.vy;p.a=Math.atan2(p.vy,p.vx);p.vx*=.995;
+    if(--p.th<=0){p.sp=Math.min(Math.hypot(p.vx,p.vy),1.4);p.th=0}
+  }else{
+    p.a+=Math.sin(t/2400+p.w)*.006;
+    if(p.y<60)p.a+=.01*Math.sign(Math.cos(p.a)||1);if(p.y>H-60)p.a-=.01*Math.sign(Math.cos(p.a)||1);
+    p.x+=Math.cos(p.a)*p.sp;p.y+=Math.sin(p.a)*p.sp;
+  }
+  const m=40;if(p.x<-m)p.x=W+m;if(p.x>W+m)p.x=-m;if(p.y<-m)p.y=H+m;if(p.y>H+m)p.y=-m;
+}
+function frame(t){cx.clearRect(0,0,W,H);for(const p of planes){if(!reduce||p.th)step(p,t);drawPlane(p)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// tap a plane to read it
+const tip=$('tip');
+addEventListener('click',e=>{
+  if(e.target.closest('.card,#aim,button'))return;
+  let best=null,bd=40*40;for(const p of planes){const d=(p.x-e.clientX)**2+(p.y-e.clientY)**2;if(d<bd){bd=d;best=p}}
+  if(!best){tip.style.display='none';return}
+  tip.innerHTML='';const b=document.createElement('b');b.textContent='From '+best.n;tip.append(b);
+  if(best.m){const i=document.createElement('i');i.textContent=best.m;tip.append(i)}
+  tip.style.display='block';tip.style.left=Math.min(e.clientX+12,W-280)+'px';tip.style.top=Math.max(e.clientY-70,14)+'px';
+});
+
+// fold, aim, throw
+const L=$('letter');let mine=null,drag=null;
+L.addEventListener('submit',e=>{
+  e.preventDefault();if(L.classList.contains('folded'))return;
+  if(!L.n.value.trim()){L.n.focus();L.n.setAttribute('aria-invalid','true');L.n.placeholder='Your name, please';return}
+  const yes=L.a.value==='y',note=L.m.value.trim();
+  mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for 2028 ✉':''),me:true,sz:1.3,w:0};
+  L.classList.add('folded');$('aim').classList.add('on');
+});
+function launch(vx,vy){
+  if(!mine||mine.th!==undefined)return;
+  const r=L.getBoundingClientRect();Object.assign(mine,{x:r.left+r.width/2,y:r.top+r.height/2,vx,vy,a:Math.atan2(vy,vx),th:reduce?1:90,sp:1});
+  planes.push(mine);L.classList.add('gone');
+  $('aim').innerHTML='';const h=document.createElement('h2');h.style.fontSize='34px';
+  h.textContent=`Off it goes, ${mine.n}. Look up.`;$('aim').append(h);
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+L.addEventListener('pointerdown',e=>{if(!L.classList.contains('folded'))return;drag=[e.clientX,e.clientY];L.setPointerCapture(e.pointerId)});
+L.addEventListener('pointermove',e=>{if(drag)L.style.transform=`scale(.32) translate(${(e.clientX-drag[0])*2}px,${(e.clientY-drag[1])*2}px)`});
+L.addEventListener('pointerup',e=>{if(!drag)return;const dx=drag[0]-e.clientX,dy=drag[1]-e.clientY;drag=null;L.style.transform='';
+  const k=Math.hypot(dx,dy)<20?null:.09;k?launch(dx*k,dy*k):0});
+$('throw').addEventListener('click',()=>launch(6,-9));
+}
+</script>
+</body>
+</html>

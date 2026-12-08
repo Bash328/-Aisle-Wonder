@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparklers</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype set in a night sky where the couple's names write themselves in sparkler light, like a long-exposure photograph. Visitors draw their own sparkler signature with a finger or mouse, showering sparks, and keep it with their RSVP in a strip of night-sky snapshots. Near-black sky, white-hot gold sparks, light script lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: euphoric, end-of-the-night, a little bit of magic.
+   IDEA: the sparkler send-off and the long-exposure photo of it: light that writes.
+   PICTURE: a full-screen night sky where names and signatures are drawn in sparks.
+   COLOUR and TYPE: near-black night, white-hot gold light, cool grey text; Mrs Saint Delafield for the light-writing, Outfit for words.
+   LAYOUT: sky as the first screen with a small signing panel, then the night's plan, then the strip of kept signatures. */
+:root{color-scheme:dark;--sky:#07080f;--ink:#eef0f6;--soft:#a6abbd;--spark:#ffd36e;--line:#23273a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+h2{font-weight:300;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
+.hero{position:relative;height:100svh;min-height:560px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.date{position:absolute;left:0;right:0;top:clamp(54%,58%,62%);text-align:center;color:var(--soft);font-weight:300;letter-spacing:.02em;pointer-events:none;margin:0;padding:0 16px}
+.panel{position:absolute;left:50%;bottom:clamp(14px,3vh,28px);transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#0e1120d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.panel p{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.panel p b{color:var(--ink);font-weight:500}
+form{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+input{flex:1 1 160px;font:16px Outfit,sans-serif;color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+button{font:500 15px Outfit,sans-serif;border-radius:99px;padding:11px 18px;min-height:46px;cursor:pointer;border:1px solid var(--spark);background:var(--spark);color:#2a1d00}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--spark);outline-offset:3px}
+.band{padding:clamp(48px,8vw,110px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+li time{font-size:22px;font-weight:300;white-space:nowrap;color:var(--spark)}
+li span{color:var(--soft)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.strip figure{margin:0;background:#0c0e18;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.strip figcaption{padding:8px 12px;font-size:14px;color:var(--soft)}
+.empty{color:var(--soft)}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 36px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.date{top:50%}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <canvas id="c" aria-label="Night sky. The couple's names are written in sparkler light; draw your own signature by dragging."></canvas>
+  <p class="date">Saturday 18 September 2027 · Sintra · we end the night with sparklers</p>
+  <div class="panel">
+    <p><b>Sign the night sky.</b> Drag your finger or mouse to write with a sparkler, then send it with your reply.</p>
+    <form id="f">
+      <input name="n" placeholder="Your name" aria-label="Your name" required maxlength="40" autocomplete="name">
+      <button name="a" value="y">I'll be there</button>
+      <button name="a" value="n" class="ghost">Can't come</button>
+      <button type="button" class="ghost" id="clr">Clear</button>
+    </form>
+  </div>
+</section>
+<section class="band"><div class="wrap two">
+  <div><h2>The night</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. When the band stops, we'll walk out under the orange trees with a sparkler each.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Tonight's sky</h2>
+  <div class="strip" id="strip"><p class="empty" id="empty">Your signature will appear here, in the guests' strip.</p></div>
+</div></section>
+<p class="foot">Prototype · names, place and times are sample text · signatures stay in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['19:30','Dinner on the lawn'],['22:00','Dancing'],['00:30','Sparkler send-off']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+const cv=$('c'),cx=cv.getContext('2d');
+const names=document.createElement('canvas'),nx=names.getContext('2d'); // names: permanent exposure
+const exp=document.createElement('canvas'),ex=exp.getContext('2d');     // guest strokes: slow fade
+let W,H,D,pts=[],pi=0,tip=null,sparks=[],down=false,last=null;
+function size(){D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;for(const c of [cv,names,exp]){c.width=W*D;c.height=H*D;c.getContext('2d').setTransform(D,0,0,D,0,0)}sample()}
+function sample(){
+  // rasterise the names offscreen, then visit the lit pixels left to right so the "sparkler" writes them
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
+  const txt=window.COUPLE?COUPLE.a+' & '+COUPLE.b:'Ana & Leo';let fs=Math.min(W/4.2,190);ox.font=`${fs}px "Mrs Saint Delafield"`;const tw=ox.measureText(txt).width;if(tw>W*.9){fs*=W*.9/tw;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';ox.fillText(txt,W/2,H*.42);
+  const d=ox.getImageData(0,0,W,H).data,step=W<600?2:3;pts=[];
+  for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step)if(d[(y*W+x)*4+3]>140)pts.push([x,y]);
+  pi=0;nx.clearRect(0,0,W,H);if(reduce){pts.forEach(p=>dot(nx,p[0],p[1],1.6));pi=pts.length}
+}
+function dot(c,x,y,r){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'rgba(255,250,230,.9)');g.addColorStop(.3,'rgba(255,200,90,.35)');g.addColorStop(1,'rgba(255,160,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}
+function burst(x,y,n){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*4;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:14+Math.random()*24})}}
+function frame(){
+  // names: write a chunk of points per frame
+  if(pi<pts.length){const n=Math.ceil(pts.length/150);for(let k=0;k<n&&pi<pts.length;k++,pi++){const [x,y]=pts[pi];dot(nx,x,y,1.4);tip=[x,y]}burst(tip[0],tip[1],6)}
+  else if(!down)tip=null;
+  ex.globalCompositeOperation='destination-out';ex.fillStyle='rgba(0,0,0,.006)';ex.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='source-over';cx.fillStyle='#07080f';cx.fillRect(0,0,W,H);
+  cx.drawImage(names,0,0,W,H);cx.drawImage(exp,0,0,W,H);
+  cx.globalCompositeOperation='lighter';cx.lineCap='round';
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.vy+=.12;s.vx*=.97;s.x+=s.vx;s.y+=s.vy;if(--s.l<=0){sparks.splice(i,1);continue}
+    cx.strokeStyle=`rgba(255,${190+Math.random()*60|0},${90+Math.random()*80|0},${Math.min(1,s.l/16)})`;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x-s.vx*2.2,s.y-s.vy*2.2);cx.stroke()}
+  if(tip){const g=cx.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],26);g.addColorStop(0,'rgba(255,255,240,1)');g.addColorStop(.25,'rgba(255,210,110,.5)');g.addColorStop(1,'rgba(255,170,50,0)');cx.fillStyle=g;cx.beginPath();cx.arc(tip[0],tip[1],26,0,7);cx.fill()}
+  requestAnimationFrame(frame);
+}
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{down=true;last=pos(e);tip=last;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e),dx=p[0]-last[0],dy=p[1]-last[1],n=Math.max(1,Math.hypot(dx,dy)/2);
+  for(let i=1;i<=n;i++)dot(ex,last[0]+dx*i/n,last[1]+dy*i/n,1.5);last=p;tip=p;burst(p[0],p[1],5)});
+const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('clr').addEventListener('click',()=>ex.clearRect(0,0,W,H));
+new ResizeObserver(size).observe(cv);
+document.fonts.load('100px "Mrs Saint Delafield"').finally(()=>{size();requestAnimationFrame(frame)});
+
+let kept=[];try{kept=JSON.parse(localStorage.getItem('sparkler-kept')||'[]')}catch(e){}
+function strip(){
+  $('strip').innerHTML=kept.length?'':'<p class="empty">Your signature will appear here, in the guests\' strip.</p>';
+  for(const k of kept){const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.src=k.img;i.alt=`Sparkler signature by ${k.n}`;c.textContent=k.n+(k.y?'':' · in spirit');f.append(i,c);$('strip').append(f)}
+}
+strip();
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,n=f.n.value.trim();
+  const t=document.createElement('canvas');t.width=480;t.height=300;const tx=t.getContext('2d');tx.fillStyle='#07080f';tx.fillRect(0,0,480,300);tx.drawImage(cv,0,0,480,300);
+  kept.unshift({n,y:e.submitter?.value!=='n',img:t.toDataURL('image/jpeg',.8)});kept=kept.slice(0,12);
+  try{localStorage.setItem('sparkler-kept',JSON.stringify(kept))}catch(err){} // shortcut: per-browser only; real site needs shared storage for everyone's signatures
+  strip();ex.clearRect(0,0,W,H);f.n.value='';$('strip').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+});
+}
+</script>
+</body>
+</html>

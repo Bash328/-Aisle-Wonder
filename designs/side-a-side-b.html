@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side A / Side B</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype shaped like a vinyl record on a turntable. Side A holds the couple's story and Side B the wedding day; visitors drop the needle on a track to read its liner notes, flip the record, scratch it by dragging, and reply on a bonus RSVP track. Tangerine album-sleeve colours with a black record and pink label.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyful, a little cheeky, a party in the living room.
+   IDEA: the wedding as an LP: Side A is how we got here, Side B is the day; RSVP is the bonus track.
+   PICTURE: a working turntable: spinning record, swinging tonearm, label that flips.
+   COLOUR and TYPE: tangerine sleeve to the edges, vinyl black, label pink; DM Serif Display + Archivo.
+   LAYOUT: album title, turntable left with tracklist and liner notes right; stacks on phones. */
+:root{color-scheme:light;--bg:#ff6a3d;--ink:#1a0f0b;--paper:#fff4ec;--pink:#f9b8c6;--soft:#5a2a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:clamp(20px,3vw,40px) max(5vw,16px) 0}
+header h1{font-size:clamp(44px,7vw,84px)}
+header h1 i{display:block;font-size:.5em}
+header p{margin:0;font-weight:500;text-align:right;color:var(--ink)}
+.deck{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1280px;margin:auto;align-items:start}
+.tt{background:var(--ink);border-radius:20px;padding:4%;box-shadow:0 30px 60px -30px #6b1d06}
+.tt svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+#rec{cursor:grab}#rec:active{cursor:grabbing}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:500 15px Archivo,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.side{background:var(--paper);border-radius:20px;padding:clamp(18px,2.5vw,30px)}
+.side h2{font-size:28px;display:flex;justify-content:space-between;align-items:baseline}
+.side h2 small{font:500 14px Archivo,sans-serif;color:var(--soft)}
+ol{list-style:none;padding:0;margin:12px 0 0}
+ol button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:8px;width:100%;padding:12px 12px;min-height:44px;border-top:1px solid #f1d6c8;cursor:pointer;border-radius:8px}
+ol button:hover{background:#ffe5d6}
+ol button:focus-visible{outline:3px solid var(--bg)}
+ol button[aria-current=true]{background:var(--ink);color:var(--paper)}
+ol b{font-weight:700}ol time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.notes{margin-top:18px;border-top:2px solid var(--ink);padding-top:16px;min-height:200px}
+.notes .k{font-size:14px;color:var(--soft);font-weight:500}
+.notes h3{font-size:clamp(28px,3.2vw,38px);margin:4px 0 8px}
+.notes p{margin:0 0 10px}
+.notes.fade{animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;margin-bottom:12px}
+input,textarea{font:16px Archivo,sans-serif;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;background:#fff;color:var(--ink)}
+.notes form button{background:var(--ink);color:var(--paper)}
+.foot{text-align:center;font-size:14px;padding:10px 16px 28px;color:var(--ink)}
+@media(max-width:820px){.deck{grid-template-columns:minmax(0,1fr)}header p{text-align:left}}
+@media(prefers-reduced-motion:reduce){.notes.fade{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ana &amp; Leo <i>Live at the Orchard House</i></h1>
+  <p>Long-player · Saturday 18 September 2027<br>Sintra, Portugal</p>
+</header>
+<main class="deck">
+  <div>
+    <div class="tt">
+      <svg id="svg" viewBox="0 0 300 240" role="img" aria-label="A turntable. Drag the record to scratch it; choose a track to drop the needle.">
+        <defs>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".08"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect x="4" y="4" width="292" height="232" rx="10" fill="#2a1a14"/>
+        <circle cx="120" cy="120" r="112" fill="#3a2820"/>
+        <g id="rec">
+          <circle cx="120" cy="120" r="108" fill="#0d0b0a"/>
+          <g id="grooves" fill="none"></g>
+          <circle cx="120" cy="120" r="34" fill="var(--pink)"/>
+          <text x="120" y="108" text-anchor="middle" font-family="DM Serif Display" font-size="11" fill="#1a0f0b">Ana &amp; Leo</text>
+          <text id="lbl" x="120" y="124" text-anchor="middle" font-family=Archivo font-weight="700" font-size="8" fill="#1a0f0b">SIDE A</text>
+          <text x="120" y="138" text-anchor="middle" font-family=Archivo font-size="6" fill="#1a0f0b">33⅓ · 18.09.27</text>
+          <circle cx="120" cy="120" r="2.2" fill="#2a1a14"/>
+        </g>
+        <circle cx="120" cy="120" r="108" fill="url(#sheen)" pointer-events="none"/>
+        <circle cx="262" cy="38" r="16" fill="#3a2820"/><circle cx="262" cy="38" r="9" fill="#8c7a70"/>
+        <g id="arm" pointer-events="none">
+          <line x1="262" y1="38" x2="262" y2="190" stroke="#d9cfc8" stroke-width="4" stroke-linecap="round"/>
+          <rect x="255" y="184" width="14" height="22" rx="3" fill="#d9cfc8"/>
+        </g>
+        <rect x="236" y="200" width="44" height="18" rx="9" fill="#3a2820"/>
+        <circle id="led" cx="246" cy="209" r="4" fill="#5a2a1a"/>
+        <text x="256" y="212" font-family=Archivo font-size="8" fill="#d9cfc8">33</text>
+      </svg>
+    </div>
+    <div class="ctl">
+      <button id="play" aria-pressed="false">Play</button>
+      <button id="flip">Flip to Side B</button>
+      <button id="snd" aria-pressed="false">Sound off</button>
+    </div>
+  </div>
+  <section class="side" aria-live="polite">
+    <h2><span id="sideT">Side A · How we got here</span><small id="sideN"></small></h2>
+    <ol id="tracks"></ol>
+    <div class="notes" id="notes"></div>
+  </section>
+</main>
+<p class="foot">Prototype · names, story, place and times are sample text · drag the record to scratch it</p>
+<script>
+{
+const SIDES={
+  A:{t:'Side A · How we got here',tracks:[
+    ['Two Cities','3:12','1996','Born 9,000 km apart, one in Porto and one in Toronto. Same year, same week, no idea.'],
+    ['Borrowed Book','2:48','2015','A library copy of the same novel, returned by one and checked out by the other the next morning. A note in the margin. Was it a sign? (It was.)'],
+    ['Wrong Train to Sintra','4:05','2019','Two strangers, one missed stop and a very long walk back, talking the whole way. Neither of us remembers the scenery.'],
+    ['The Question','3:30','2026','On the beach where we missed the stop, seven years later, tide coming in, ring nearly lost to a wave.']]},
+  B:{t:'Side B · The day',tracks:[
+    ['Overture','15:30','Arrivals','Lemonade under the orange trees at The Orchard House, Rua das Laranjeiras, Sintra. Garden party dress.'],
+    ['I Do','16:00','Ceremony','In the orchard. Short, sweet, and probably a little teary. Phones away, please; we have a photographer.'],
+    ['Long Table','19:30','Dinner','One very long table on the lawn, family style. Tell us about allergies in your reply.'],
+    ['Dance Till Late','22:00','Party','A live band, then a DJ who has been warned about the Macarena.'],
+    ['Reply','∞','Bonus track','rsvp']]}
+};
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=120,R0=104,R1=40,PIV=[262,38],L=152;
+let side='A',cur=-1,playing=false,ang=0,vel=0,armA=Math.PI/2,armT=Math.PI/2,drag=null,ac=null,noise=null,sound=false;
+
+function radii(){const n=SIDES[side].tracks.length,step=(R0-R1)/n;return SIDES[side].tracks.map((_,i)=>[R0-i*step,R0-(i+1)*step])}
+function drawGrooves(){
+  let s='';for(let r=R1;r<=R0;r+=1.3)s+=`<circle cx="${C}" cy="${C}" r="${r.toFixed(1)}" stroke="#fff" stroke-opacity="${(.03+((r*7)%3)*.012).toFixed(3)}" stroke-width=".5"/>`;
+  for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${C}" cy="${C}" r="${r}" stroke="#3b3632" stroke-width="1.6"/>`;
+  $('grooves').innerHTML=s;
+}
+// angle the arm must point so its tip lands on radius r
+function armFor(r){let best=Math.PI/2,bd=1e9;for(let a=Math.PI/2;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-C,y-C)-r);if(d<bd){bd=d;best=a}}return best}
+function renderList(){
+  const S=SIDES[side];$('sideT').textContent=S.t;$('sideN').textContent=S.tracks.length+' tracks';
+  $('tracks').innerHTML=S.tracks.map(([t,d],i)=>`<li><button data-i="${i}" aria-current="${i===cur}"><b>${side}${i+1}</b><span>${t}</span><time>${d}</time></button></li>`).join('');
+  $('flip').textContent='Flip to Side '+(side==='A'?'B':'A');$('lbl').textContent='SIDE '+side;
+}
+function notes(){
+  const n=$('notes');n.classList.remove('fade');void n.offsetWidth;n.classList.add('fade');
+  if(cur<0){n.innerHTML=`<p class="k">Liner notes</p><h3>Drop the needle.</h3><p>Pick a track, or press play and let it run. Side B has a bonus track, and it needs your answer.</p>`;return}
+  const [t,,k,p]=SIDES[side].tracks[cur];
+  if(p==='rsvp'){n.innerHTML=`<p class="k">${side}${cur+1} · Bonus track</p><h3>Your part of the record.</h3>
+    <form id="rf"><label>Your name<input name="n" required autocomplete="name"></label>
+    <label>Allergies or a song request<textarea name="m" rows="2"></textarea></label>
+    <div class="ctl"><button name="a" value="y">I'll be there</button><button name="a" value="n" type="submit" formnovalidate style="background:transparent;color:var(--ink)">Can't make it</button></div></form>`;
+    const f=$('rf');f.addEventListener('submit',e=>{e.preventDefault();const yes=e.submitter?.value!=='n',nm=f.n.value.trim()||'friend';const h=document.createElement('h3');h.textContent=yes?`See you on the dance floor, ${nm}.`:`We'll play one for you, ${nm}.`;f.replaceWith(h);tone([523,659,784,1046])});return}
+  n.innerHTML=`<p class="k">${side}${cur+1} · ${k}</p><h3></h3><p></p>`;n.querySelector('h3').textContent=t;n.querySelector('p:last-child').textContent=p;
+}
+function pick(i){cur=i;const [a,b]=radii()[i];armT=armFor((a+b)/2+ (a-b)*.3);playing=true;sync();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
+function sync(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');if(!playing)armT=Math.PI/2;crackle()}
+$('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+$('play').addEventListener('click',()=>{if(!playing&&cur<0)return pick(0);playing=!playing;if(playing&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync()});
+$('flip').addEventListener('click',()=>{
+  const g=$('rec');playing=false;cur=-1;sync();
+  const swap=()=>{side=side==='A'?'B':'A';drawGrooves();renderList();notes()};
+  if(reduce)return swap();
+  g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{swap();g.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'})};
+});
+$('rec').style.transformOrigin='120px 120px';$('rec').style.transformBox='view-box';
+
+// scratching
+const svg=$('svg');
+const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*240-C,(e.clientX-r.left)/r.width*300-C)};
+$('rec').addEventListener('pointerdown',e=>{drag={a:pt(e)};$('rec').setPointerCapture(e.pointerId)});
+$('rec').addEventListener('pointermove',e=>{if(!drag)return;const a=pt(e);let d=a-drag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d*180/Math.PI;vel=d*180/Math.PI;drag.a=a;scratch(Math.abs(vel))});
+addEventListener('pointerup',()=>drag=null);
+
+// sound: crackle while playing, a music-box phrase per track
+const MEL=[[392,494,587,784],[440,554,659,880],[349,440,523,698],[523,659,784,1046],[392,523,659,784],[440,523,659,880],[349,440,587,698],[523,622,784,1046]];
+function audio(){if(!ac){try{ac=new AudioContext()}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
+function crackle(){
+  if(noise){noise.stop();noise=null}
+  if(!sound||!playing||!audio())return;
+  const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()<.0008?(Math.random()-.5)*.9:0)+(Math.random()-.5)*.012;
+  noise=ac.createBufferSource();noise.buffer=buf;noise.loop=true;const g=ac.createGain();g.gain.value=.5;noise.connect(g).connect(ac.destination);noise.start();
+}
+function tone(notes){if(!sound||!audio())return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)})}
+let lastScr=0;function scratch(v){if(!sound||!audio()||v<2||performance.now()-lastScr<60)return;lastScr=performance.now();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(120+v*25,t);o.frequency.exponentialRampToValueAtTime(60,t+.08);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);crackle();if(sound)tone([392,494,587])});
+
+function loop(){
+  const target=playing?(reduce?0:200/60*1.8):0; // 33⅓ rpm ≈ 200°/s, nudged for feel
+  if(!drag)vel+=(target-vel)*.04;
+  if(!drag)ang+=vel;
+  $('rec').style.transform=`rotate(${ang%360}deg)`;
+  armA+=(armT-armA)*(reduce?1:.06);
+  $('arm').setAttribute('transform',`rotate(${(armA-Math.PI/2)*180/Math.PI} 262 38)`);
+  requestAnimationFrame(loop);
+}
+drawGrooves();renderList();notes();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

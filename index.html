@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aisle &amp; Wonder</title>
+<meta name="claude:search" content="Storefront prototype for Aisle & Wonder, a studio that makes interactive wedding websites. Visitors type their names and date onto a gallery title wall, the ten designs hang as framed works retitled with their names, and each opens full-screen as their own personalised wedding site; prices and an order form follow. Gallery exhibition look: oxblood title wall, pale plaster walls, framed works with museum labels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Instrument+Serif&family=Young+Serif&family=DM+Serif+Display&family=Bodoni+Moda:opsz@6..96&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --wall:light-dark(#e9e9e6,#1f1f1d);--ink:light-dark(#1c1b19,#ecebe7);--soft:light-dark(#55534e,#b3b0a8);
+  --red:#7a1f26;--redink:#fff7f4;--redsoft:#f0c9c6;--frame:light-dark(#151413,#0b0b0a);--mat:#fbfbfa;--line:light-dark(#cfcfca,#3a3a37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--red);color:var(--redink)}
+input,textarea,select{caret-color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wall-red :focus-visible{outline-color:var(--redink)}
+h1,h2,h3{font-weight:800;line-height:1.02;margin:0;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+
+/* title wall */
+.wall-red{background:var(--red);color:var(--redink);min-height:min(94svh,860px);display:grid;grid-template-rows:auto 1fr auto}
+.wall-red>.in{width:100%}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-block:20px}
+.mark{font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+nav ul{display:flex;gap:0 18px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{display:inline-block;padding:10px 0;text-decoration:none;font-weight:500}
+nav ul a:hover{text-decoration:underline}
+.title{align-self:center;padding-block:clamp(24px,6vh,72px)}
+.title p{max-width:44ch;margin:0 0 clamp(18px,3vh,30px);font-size:clamp(17px,1.6vw,20px);color:var(--redsoft)}
+.names{display:grid;justify-items:start;gap:.08em;font-weight:800;font-size:clamp(44px,7.2vw,108px);line-height:1;letter-spacing:-.035em}
+.names input{font:inherit;letter-spacing:inherit;color:var(--redink);background:transparent;border:0;border-bottom:3px solid #ffffff55;padding:0 0 .06em;width:min(9ch,100%)}
+.l2{display:flex;align-items:baseline;gap:.25em;max-width:100%}
+.l2 input{flex:0 1 auto;width:min(9ch,100%)}
+.names input::placeholder{color:#ffffffb0}
+.names input:focus{outline:none;border-bottom-color:var(--redink)}
+.amp{font-weight:400}
+.row2{display:flex;flex-wrap:wrap;align-items:end;gap:16px 28px;margin-top:clamp(22px,4vh,40px)}
+.date{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--redsoft)}
+.date input{font:500 17px "Schibsted Grotesk",sans-serif;color:var(--redink);background:#00000026;border:1px solid #ffffff55;border-radius:4px;padding:10px 12px;min-height:48px;color-scheme:dark}
+.btn{font:700 17px "Schibsted Grotesk",sans-serif;border:0;border-radius:4px;padding:14px 24px;min-height:50px;cursor:pointer;background:var(--redink);color:var(--red)}
+.btn:hover{background:#fff}
+.ghost{font:500 16px "Schibsted Grotesk",sans-serif;background:none;border:0;color:var(--redink);text-decoration:underline;text-underline-offset:4px;padding:14px 4px;min-height:48px;cursor:pointer}
+.err{min-height:1.4em;margin:12px 0 0;color:var(--redink);font-weight:500}
+.foot-line{border-top:1px solid #ffffff33;padding-block:16px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;font-size:15px;color:var(--redsoft)}
+.foot-line b{color:var(--redink);font-weight:700}
+
+/* the hang */
+.hang{padding-block:clamp(56px,9vw,120px)}
+.hang h2{font-size:clamp(34px,5vw,60px);max-width:18ch}
+.hang .sub{color:var(--soft);max-width:60ch;margin:14px 0 clamp(36px,6vw,72px)}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(48px,6vw,80px) clamp(28px,4vw,56px);align-items:end}
+.work{display:grid;gap:18px}
+.frame{background:var(--frame);padding:10px;box-shadow:0 18px 30px -18px #0007,0 2px 4px #0002}
+.mat{background:var(--mat);padding:9%}
+.art{position:relative;aspect-ratio:var(--r,4/5);background:var(--bg);color:var(--fg);overflow:hidden;display:grid;place-items:end center;padding:9% 8%;text-align:center}
+.art svg{position:absolute;inset:0 0 auto;width:100%;height:64%}
+.art .who{position:relative;display:block;font-family:var(--f);font-size:calc(clamp(24px,2.4vw,32px)*var(--s,1));line-height:1.08;overflow-wrap:break-word;hyphens:auto}
+.art .when{position:relative;display:block;font:500 13px "Schibsted Grotesk",sans-serif;margin-top:8px}
+.label{font-size:15px;line-height:1.45;max-width:34ch}
+.label h3{font-size:19px;letter-spacing:-.01em;margin-bottom:2px}
+.label .med{color:var(--soft);margin:0 0 6px}
+.label p{margin:0 0 10px}
+.step{font:700 16px "Schibsted Grotesk",sans-serif;background:var(--ink);color:var(--wall);border:0;border-radius:4px;padding:12px 18px;min-height:46px;cursor:pointer}
+.step:hover{background:var(--red);color:var(--redink)}
+
+/* how + prices */
+.band{padding-block:clamp(56px,8vw,110px);border-top:1px solid var(--line)}
+.band h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:clamp(24px,4vw,40px)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);list-style:none;margin:0;padding:0;counter-reset:s}
+.how li{counter-increment:s}
+.how li::before{content:counter(s);display:block;font-weight:800;font-size:56px;line-height:1;color:var(--red);margin-bottom:10px}
+.how b{display:block;font-size:20px;margin-bottom:4px}
+.how p{margin:0;color:var(--soft)}
+.prices{border-top:2px solid var(--ink)}
+.price{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1.6fr);gap:8px 32px;padding:24px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.price h3{font-size:clamp(24px,2.6vw,32px)}
+.price .amt{font-weight:800;font-size:clamp(24px,2.6vw,32px);white-space:nowrap;}
+.price .amt small{font-size:15px;font-weight:500;color:var(--soft)}
+.price ul{margin:0;padding-left:1.1em;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+
+/* order */
+.order{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.order>div>p{color:var(--soft);max-width:44ch}
+form.of{display:grid;gap:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.of label,.of fieldset{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--soft)}
+.of input,.of select,.of textarea{font:17px "Schibsted Grotesk",sans-serif;color:var(--ink);background:light-dark(#fff,#151514);border:1px solid var(--line);border-radius:4px;padding:11px 12px;min-height:48px;width:100%}
+.of fieldset{border:0;padding:0;margin:0}
+.of legend{padding:0;margin-bottom:6px}
+.tier{display:flex;gap:10px;flex-wrap:wrap}
+.tier label{position:relative;display:block;color:var(--ink)}
+.tier input{position:absolute;opacity:0;inset:0;width:auto;min-height:0}
+.tier span{display:block;border:1px solid var(--line);border-radius:4px;padding:12px 16px;min-height:48px;cursor:pointer;background:light-dark(#fff,#151514)}
+.tier input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.tier input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+.of .btn{background:var(--red);color:var(--redink);justify-self:start}
+.of .btn:hover{background:#5e161c}
+.of [aria-invalid=true]{border-color:var(--red)}
+.status{margin:0;font-weight:500;min-height:1.4em}
+.done{border-left:0;background:light-dark(#fff,#151514);border:1px solid var(--line);border-radius:4px;padding:22px}
+.done h3{font-size:24px;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+
+/* preview */
+dialog{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#000}
+dialog::backdrop{background:#000}
+.bar{position:absolute;inset:0 0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;background:var(--red);color:var(--redink)}
+.bar .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center;font-size:15px}
+.bar .t span{font-weight:400;color:var(--redsoft)}
+.bar button{font:600 15px "Schibsted Grotesk",sans-serif;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--redink);border:1px solid #ffffff55;border-radius:4px;min-height:42px;min-width:42px;padding:0 12px;cursor:pointer;justify-content:center}
+.bar button.p{background:var(--redink);color:var(--red);border-color:var(--redink)}
+.bar .grp{display:flex;gap:6px}
+.bar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58px);border:0;background:#fff}
+@media(max-width:860px){.order,.price{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.bar .txt{display:none}.bar .t{text-align:left}}
+@media(prefers-reduced-motion:no-preference){.art .who{transition:opacity .25s}.updating .art .who{opacity:0}}
+</style>
+</head>
+<body>
+<section class="wall-red">
+  <div class="in"><nav aria-label="Main"><a class="mark" href="#top" id="top">Aisle &amp; Wonder</a>
+    <ul><li><a href="#works">The works</a></li><li><a href="#how">How it works</a></li><li><a href="#prices">Prices</a></li><li><a href="#order">Order</a></li></ul></nav></div>
+  <div class="in title">
+    <p>Ten interactive wedding websites, made by hand for your guests. Put your names on the wall and walk through each one as if it were already yours.</p>
+    <form id="who" novalidate>
+      <h1 class="names"><label class="vh" for="a">Your name</label><input id="a" name="a" placeholder="Your name" maxlength="40" autocomplete="given-name"><span class="l2"><span class="amp" aria-hidden="true">&amp;</span><label class="vh" for="b">Your partner's name</label><input id="b" name="b" placeholder="Their name" maxlength="40"></span></h1>
+      <div class="row2">
+        <label class="date">Wedding date (optional)<input type="date" id="d" name="d"></label>
+        <button class="btn">Open your exhibition</button>
+        <button type="button" class="ghost" id="look">Just look around</button>
+      </div>
+      <p class="err" id="err" role="status"></p>
+    </form>
+  </div>
+  <div class="in"><div class="foot-line"><span><b>Ten works</b> on show</span><span>Signature <b>$299</b> · Bespoke from <b>$1,500</b></span></div></div>
+</section>
+
+<section class="hang in" id="works">
+  <h2 id="hangT">Ten weddings, one of them yours.</h2>
+  <p class="sub" id="hangS">Each work is a complete wedding website: your story, the day, travel, and an RSVP your guests will actually enjoy. Step inside any of them to see it full size. Previews use our sample story and schedule; yours will be written with you.</p>
+  <div class="works" id="list"></div>
+</section>
+
+<section class="band in" id="how">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li><b>Choose a work</b><p>Pick the design that feels like you, or ask us for a bespoke one built around your story.</p></li>
+    <li><b>Tell us everything</b><p>Names, story, schedule, travel, photos if you have them. A short form, then a conversation.</p></li>
+    <li><b>We build it, you share it</b><p>We make your site, check it on phones, and send you the link to give your guests. Their replies come to you.</p></li>
+  </ol>
+</section>
+
+<section class="band in" id="prices">
+  <h2>Price list</h2>
+  <div class="prices">
+    <div class="price"><h3>Signature</h3><span class="amt">$299</span><ul><li>Any of the ten works, made with your names, date and story</li><li>Your schedule, venue and travel details</li><li>The design's own RSVP, with every reply sent to you</li></ul></div>
+    <div class="price"><h3>Bespoke</h3><span class="amt"><small>from</small> $1,500</span><ul><li>A new interactive world designed around your story</li><li>Everything in Signature</li><li>Quoted after a first conversation</li></ul></div>
+  </div>
+  <p class="note">Prices in US dollars.</p>
+</section>
+
+<section class="band in" id="order">
+  <div class="order">
+    <div><h2>Request your site</h2><p>Tell us which work you'd like and how to reach you. We'll reply to confirm the details, timing and payment before anything is built.</p></div>
+    <div id="orderBox">
+      <form class="of" id="of" novalidate>
+        <label>Design<select name="design" id="design"></select></label>
+        <div class="two"><label>Your name<input name="a" id="oa" maxlength="40" autocomplete="given-name"></label><label>Your partner's name<input name="b" id="ob" maxlength="40"></label></div>
+        <div class="two"><label>Wedding date (if set)<input type="date" name="d" id="od"></label><label>Email<input type="email" name="email" id="oe" required autocomplete="email"></label></div>
+        <fieldset><legend>Which kind?</legend><div class="tier">
+          <label><input type="radio" name="tier" value="Signature" checked><span>Signature · $299</span></label>
+          <label><input type="radio" name="tier" value="Bespoke"><span>Bespoke · from $1,500</span></label></div></fieldset>
+        <label>Anything we should know (optional)<textarea name="m" rows="3" maxlength="800"></textarea></label>
+        <button class="btn">Send my request</button>
+        <p class="status" id="ostatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="in"><span>Aisle &amp; Wonder</span><span>Prototype. Ana &amp; Leo are a fictional sample couple; the order form does not send anything yet.</span></footer>
+
+<dialog id="view" aria-labelledby="vt">
+  <div class="bar">
+    <button id="vclose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="txt">Back to the works</span><span class="vh">Close preview</span></button>
+    <p class="t" id="vt"></p>
+    <div class="grp">
+      <button id="vprev" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="vnext" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="vorder" class="p">Order<span class="txt">this design</span></button>
+    </div>
+  </div>
+  <iframe id="frame" title="Design preview"></iframe>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sv=s=>`<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+const W=[
+ {f:'red-thread.html',t:'The Red Thread',m:'Two threads you can pluck, tied into a knot at your date',p:'An old legend says a red thread ties together people meant to meet. Guests follow yours down the page.',bg:'#fbfaf8',fg:'#1b1718',font:'Instrument Serif',r:'4/5',
+  art:sv('<path d="M10 8 C 70 30, 10 55, 55 70 S 40 95 50 100" fill="none" stroke="#d1253a" stroke-width="1.4"/><path d="M90 8 C 30 30, 90 55, 45 70 S 60 95 50 100" fill="none" stroke="#d1253a" stroke-width="1.4"/>')},
+ {f:'garden-of-yes.html',t:'The Garden of Yes',m:'Guests reply by planting a flower',p:'Your guest list grows into a night garden; a guest who can\'t come plants a forget-me-not.',bg:'#1d3326',fg:'#f6f1e7',font:'Young Serif',r:'1/1',
+  art:sv([[28,46,'#ff6b4a'],[50,34,'#ffd166'],[72,50,'#f7a8c9']].map(([x,y,c])=>`<path d="M${x} 125 Q${x-4} ${y+30} ${x} ${y}" stroke="#5f9a63" stroke-width="1.4" fill="none"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.2" ry="5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="2" fill="#24131a"/>`).join(''))},
+ {f:'side-a-side-b.html',t:'Side A / Side B',m:'A record you spin; the RSVP is the bonus track',p:'Side A is your story, Side B is the day. Guests drop the needle on each track.',bg:'#ff6a3d',fg:'#1a0f0b',font:'DM Serif Display',r:'4/5',
+  art:sv('<circle cx="50" cy="48" r="38" fill="#0d0b0a"/>'+[34,30,26,22].map(r=>`<circle cx="50" cy="48" r="${r}" fill="none" stroke="#fff" stroke-opacity=".08"/>`).join('')+'<circle cx="50" cy="48" r="12" fill="#f9b8c6"/><circle cx="50" cy="48" r="1.4" fill="#2a1a14"/>')},
+ {f:'candlelight.html',t:'By Candlelight',m:'Read by the light of a flame; replying lights a candle',p:'The page is dark and your guests carry the light. Every reply adds a candle to the wall.',bg:'#120c0a',fg:'#f4ebe0',font:'Bodoni Moda',r:'3/4',
+  art:sv('<defs><radialGradient id="cg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="36" r="34" fill="url(#cg)"/><rect x="44" y="40" width="12" height="40" fill="#efe4d2"/><path d="M50 22c3 6 6 9 6 13a6 6 0 0 1-12 0c0-4 3-7 6-13z" fill="#ffd27a"/>')},
+ {f:'two-inks.html',t:'Two Inks',m:'Two colours swirl into one; guests add a drop',p:'Live marbled ink for each of you, blending as guests scroll. Every reply drops in a new colour.',bg:'#eef1f4',fg:'#15131a',font:'Libre Caslon Display',r:'1/1',
+  art:sv('<path d="M10 30 C 40 10, 60 60, 40 70 S 5 70 10 30z" fill="#1f4fd1" opacity=".85"/><path d="M90 40 C 60 20, 40 70, 60 80 S 95 80 90 40z" fill="#ff4f2e" opacity=".85"/><path d="M45 52 C 52 45, 58 60, 52 66 S 42 62 45 52z" fill="#5c2a4d"/>')},
+ {f:'par-avion.html',t:'Par Avion',m:'Replies fold into paper planes and fly',p:'Airmail for your wedding. Guests write a letter for your first anniversary, fold it and throw it.',bg:'#bfe0ff',fg:'#1d3fa3',font:'Abril Fatface',s:.9,r:'4/5',
+  art:sv('<rect x="3" y="3" width="94" height="119" fill="none" stroke="#cc2936" stroke-width="3" stroke-dasharray="6 4"/>'+[[30,30,-12],[64,22,8],[52,52,-20]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M10 0 L-8 -6 L-4 0Z" fill="#fff"/><path d="M10 0 L-8 5 L-4 0Z" fill="#dfe7f3"/></g>`).join(''))},
+ {f:'pop-up-book.html',t:'The Pop-up Book',m:'Your story stands up off the page; pull the tab to reply',p:'A cloth-bound pop-up book of how you met, page by page, ending in the orchard.',bg:'#124b4b',fg:'#fff4e6',font:'Chango',s:.72,r:'3/4',
+  art:sv('<path d="M10 70 L50 78 L90 70 L90 40 L50 48 L10 40Z" fill="#fbfbf8"/><path d="M50 48V78" stroke="#ccc"/>'+[58,68,78].map((x,i)=>`<circle cx="${x}" cy="${40-i*2}" r="5" fill="#3fa34d"/><rect x="${x-.6}" y="${44-i*2}" width="1.2" height="6" fill="#7a4b2a"/>`).join('')+'<rect x="18" y="30" width="8" height="16" fill="#ffd6a5"/><rect x="28" y="26" width="8" height="20" fill="#fdffb6"/>')},
+ {f:'lovers-deck.html',t:'The Lovers\' Deck',m:'A five-card tarot reading; The World holds the RSVP',p:'Guests shuffle and turn the cards. The Lovers tells your story, The Star gives the date.',bg:'#3a0f19',fg:'#f6ece4',font:'Italiana',r:'4/5',
+  art:sv('<rect x="30" y="14" width="40" height="60" rx="3" fill="#f6f2ea"/><rect x="33" y="17" width="34" height="54" rx="2" fill="none" stroke="#b8902f" stroke-width=".6"/><polygon points="50,28 53,40 65,44 53,48 50,60 47,48 35,44 47,40" fill="none" stroke="#1c1416" stroke-width=".8"/>')},
+ {f:'wrong-train.html',t:'The Wrong Train',m:'A choose-your-own-adventure of how you met',p:'Guests play as either of you on the day you met, and every path ends at your wedding.',bg:'#5b1a24',fg:'#fff',font:'Literata',r:'1/1',
+  art:sv('<rect x="14" y="14" width="72" height="50" rx="14" fill="#cfe8ff" stroke="#3f1018" stroke-width="5"/><path d="M16 50 Q35 34 52 46 T86 42 V60 H16Z" fill="#4f8a5b"/><circle cx="72" cy="26" r="5" fill="#ffd23f"/>')},
+ {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5',
+  art:sv(Array.from({length:22},(_,i)=>{const a=i/22*6.283,l=10+(i*7%9);return`<line x1="${50+Math.cos(a)*4}" y1="${40+Math.sin(a)*4}" x2="${50+Math.cos(a)*l*1.6}" y2="${40+Math.sin(a)*l*1.6}" stroke="#ffd36e" stroke-width=".7" stroke-linecap="round"/>`}).join('')+'<circle cx="50" cy="40" r="3" fill="#fffbe8"/>')}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let C={a:'',b:'',d:''};
+try{Object.assign(C,JSON.parse(localStorage.getItem('aw-couple')||'{}'))}catch(e){}
+const nameA=()=>C.a||'Ana',nameB=()=>C.b||'Leo';
+const fmtDate=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
+const whenTxt=()=>C.d?fmtDate(C.d):(C.a||C.b?'Date to come':'18 September 2027 · sample');
+function render(){
+  $('list').innerHTML=W.map((w,i)=>`<article class="work"><div class="frame"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
+    <div class="label"><h3>${w.t}</h3><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`).join('');
+  const own=C.a||C.b;
+  $('hangT').textContent=own?`${nameA()} & ${nameB()}: ten weddings, all of them yours.`:'Ten weddings, one of them yours.';
+  $('design').innerHTML=W.map((w,i)=>`<option value="${i}">${w.t}</option>`).join('')+'<option value="bespoke">Something bespoke</option>';
+  $('oa').value=C.a;$('ob').value=C.b;$('od').value=C.d;
+}
+$('a').value=C.a;$('b').value=C.b;$('d').value=C.d;render();
+
+const save=()=>{try{localStorage.setItem('aw-couple',JSON.stringify(C))}catch(e){}};
+$('who').addEventListener('submit',e=>{
+  e.preventDefault();
+  const a=$('a').value.trim(),b=$('b').value.trim();
+  if(!a&&!b){$('err').textContent='Add at least one name, or choose "Just look around" to see our sample couple.';$('a').focus();return}
+  C={a,b,d:$('d').value};save();$('err').textContent='';render();
+  $('works').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('hangT').setAttribute('tabindex','-1');$('hangT').focus({preventScroll:true});
+});
+$('look').addEventListener('click',()=>{C={a:'',b:'',d:''};$('a').value=$('b').value=$('d').value='';save();render();$('works').scrollIntoView({behavior:'smooth'})});
+
+// preview
+const dlg=$('view'),fr=$('frame');let cur=0,opener=null;
+function show(i){
+  cur=(i+W.length)%W.length;const w=W[cur];
+  const h=new URLSearchParams();if(C.a)h.set('a',C.a);if(C.b)h.set('b',C.b);if(C.d)h.set('d',C.d);
+  fr.src=`designs/${w.f}${h.toString()?'#'+h:''}`;fr.title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
+  $('vt').innerHTML=`${esc(w.t)} <span>· for ${esc(nameA())} &amp; ${esc(nameB())} · ${cur+1} of ${W.length}</span>`;
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;show(+b.dataset.i);dlg.showModal();$('vclose').focus()});
+$('vclose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('close',()=>{fr.src='about:blank';opener?.focus()});
+$('vprev').addEventListener('click',()=>show(cur-1));$('vnext').addEventListener('click',()=>show(cur+1));
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+$('vorder').addEventListener('click',()=>{const i=cur;opener=null;dlg.close();$('design').value=String(i);$('order').scrollIntoView();$('oe').focus()});
+
+// order (prototype: nothing is sent)
+$('of').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,em=$('oe');
+  if(!em.value.trim()||!em.checkValidity()){em.setAttribute('aria-invalid','true');$('ostatus').textContent='Please add an email address we can reply to, like name@example.com.';em.focus();return}
+  em.removeAttribute('aria-invalid');
+  const d=f.design.value==='bespoke'?'a bespoke design':W[+f.design.value].t;
+  const box=document.createElement('div');box.className='done';box.setAttribute('role','status');
+  box.innerHTML=`<h3></h3><p></p><p class="note">This is a prototype: nothing was sent and no one will be charged.</p>`;
+  box.querySelector('h3').textContent=`Thank you${f.a.value.trim()?', '+f.a.value.trim():''}.`;
+  box.querySelector('p').textContent=`In the real shop, we'd now email ${em.value.trim()} about ${d} (${f.tier.value}) to confirm details, timing and payment.`;
+  $('orderBox').replaceChildren(box);box.tabIndex=-1;box.focus();
+});
+}
+</script>
+</body>
+</html>

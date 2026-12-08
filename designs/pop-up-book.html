@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pop-up Book</title>
+<script src="personalize.js"></script>
+<meta name="claude:search" content="A wedding website prototype shaped like a children's pop-up book lying on a table. Visitors open the cloth cover and turn the pages; paper scenes of the couple's story stand up in 3D off each page, and the last page has a pull-tab to RSVP. Coral cloth book on a deep teal table, paper-white pages, bright cut-paper illustrations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, delighted, storybook; the kind of thing you'd keep on a shelf.
+   IDEA: a pop-up book: the story literally stands up off the page as it opens.
+   PICTURE: the book itself in 3D on a table, with cut-paper scenes rising from each spread.
+   COLOUR and TYPE: deep teal table, coral cloth cover, white paper, cut-paper orange, sky, leaf, mustard; Chango + Nunito.
+   LAYOUT: title above, the book as the hero, the chapter's words beneath it, page-turn controls. */
+:root{color-scheme:light;--table:#124b4b;--cloth:#c4441f;--paper:#fbfbf8;--ink:#1d2a33;--soft:#46545d;--sky:#7cc6fe;--leaf:#3fa34d;--sun:#ffc145;--rose:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,#1a6262,var(--table) 70%);color:#f4fbfa;font:17px/1.55 Nunito,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
+h1,h2{font-family:Chango,sans-serif;font-weight:400;margin:0;line-height:1.05}
+header{text-align:center;padding:clamp(20px,3vw,36px) 16px 0}
+header h1{font-size:clamp(30px,5vw,54px)}
+header p{margin:6px 0 0;color:#bfe3df}
+.stage{perspective:1700px;padding:clamp(10px,3vw,30px) 2vw 0;display:grid;place-items:center}
+.book{position:relative;width:min(920px,96vw);aspect-ratio:2/1.3;transform:rotateX(32deg);transform-style:preserve-3d;transition:transform 1s}
+.book::before{content:"";position:absolute;inset:-1.5% -1%;background:var(--cloth);border-radius:8px;transform:translateZ(-4px);box-shadow:0 40px 60px -20px #00000090}
+.page{position:absolute;top:0;width:50%;height:100%;background:var(--paper);transform-style:preserve-3d;overflow:visible}
+.page.L{left:0;border-radius:6px 0 0 6px;background:linear-gradient(90deg,var(--paper) 85%,#e6e6e0)}
+.page.R{left:50%;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#e6e6e0,var(--paper) 15%)}
+.closed .page.L{opacity:0}
+.Lc{position:absolute;inset:0;padding:8% 10%;color:var(--ink);display:grid;align-content:center;gap:4px}
+.Lc .yr{font-family:Chango,sans-serif;font-size:clamp(28px,6vw,64px);color:var(--cloth);line-height:1}
+.Lc h2{font-size:clamp(16px,2.6vw,28px)}
+.Lc ol{list-style:none;margin:6px 0 0;padding:0;font-size:clamp(11px,1.5vw,15px)}
+.Lc li{display:flex;gap:8px;padding:2px 0}.Lc li b{color:var(--cloth);white-space:nowrap}
+.pop{position:absolute;transform-origin:50% 100%;transform:rotateX(0deg);transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.pop svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 -2px 0 #0000001a)}
+.up .pop{transform:rotateX(-78deg)}
+.flat{position:absolute;pointer-events:none}
+.leaf,.cover{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.leaf .fa,.cover .fa{position:absolute;inset:0;backface-visibility:hidden;border-radius:0 6px 6px 0}
+.leaf .fa{background:linear-gradient(90deg,#e6e6e0,var(--paper) 15%)}
+.leaf .fb{transform:rotateY(180deg);background:linear-gradient(270deg,#e6e6e0,var(--paper) 15%);border-radius:6px 0 0 6px}
+.turned{transform:rotateY(-180deg)}
+.cover .fa{background:var(--cloth);display:grid;place-items:center;text-align:center;padding:10%;color:#fff4e6;box-shadow:inset 6px 0 10px #0003}
+.cover .fa h2{font-size:clamp(22px,4.4vw,46px)}
+.cover .fa p{margin:8px 0 0;font-weight:800;font-size:clamp(12px,1.6vw,16px)}
+.cover .fb{transform:rotateY(180deg);background:#a3361a;border-radius:6px 0 0 6px}
+.tab{position:absolute;left:12%;right:12%;bottom:10%;transform:translateZ(1px)}
+.tab label{display:block;font-weight:800;color:var(--ink);font-size:clamp(12px,1.6vw,15px);margin-bottom:6px}
+.tab input[type=range]{width:100%;appearance:none;height:34px;background:repeating-linear-gradient(90deg,#eee 0 10px,#e4e4de 10px 12px);border-radius:6px}
+.tab input[type=range]::-webkit-slider-thumb{appearance:none;width:52px;height:44px;background:var(--cloth);border-radius:6px;cursor:grab}
+.tab input[type=range]::-moz-range-thumb{width:52px;height:44px;background:var(--cloth);border:0;border-radius:6px;cursor:grab}
+.tab input[type=text]{width:100%;font:16px Nunito,sans-serif;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:6px 0;min-height:40px;margin-bottom:10px;color:var(--ink)}
+.under{max-width:620px;margin:clamp(18px,3vw,30px) auto 0;padding:0 16px;text-align:center;min-height:5.5em}
+.under p{margin:0;color:#dff1ef;font-size:clamp(16px,2vw,19px)}
+.ctl{display:flex;justify-content:center;gap:10px;padding:18px 16px 10px;flex-wrap:wrap}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:99px;padding:12px 22px;min-height:48px;background:var(--sun);color:#3a2a00;cursor:pointer}
+button.ghost{background:transparent;color:#f4fbfa;box-shadow:inset 0 0 0 2px #f4fbfa}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.foot{text-align:center;font-size:13px;color:#bfe3df;padding:10px 16px 28px}
+@media(max-width:600px){.book{transform:rotateX(22deg)}}
+@media(prefers-reduced-motion:reduce){.pop,.leaf,.cover,.book{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Ana &amp; Leo</h1><p>A very short book about a very long story · 18 September 2027</p></header>
+<div class="stage">
+  <div class="book closed" id="book">
+    <div class="page L"><div class="Lc" id="L"></div></div>
+    <div class="page R" id="R"></div>
+    <div class="leaf" id="leaf" hidden><div class="fa"></div><div class="fa fb"></div></div>
+    <div class="cover" id="cover"><div class="fa"><div><h2>Ana &amp; Leo</h2><p>A pop-up book · Open me</p></div></div><div class="fa fb"></div></div>
+  </div>
+</div>
+<div class="under" aria-live="polite"><p id="cap">Every wedding has a story. Ours has cardboard.</p></div>
+<div class="ctl"><button class="ghost" id="prev" disabled>Previous page</button><button id="next">Open the book</button></div>
+<p class="foot">Prototype · names, story, place and times are sample text · use the arrow keys to turn pages</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// cut-paper pieces: [left%, bottom-anchor top%, width%, height%, svg]
+const sky=c=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none">${c}</svg>`;
+const house=(x,w,h,c)=>`<rect x="${x}" y="${60-h}" width="${w}" height="${h}" fill="${c}"/><polygon points="${x-1},${60-h} ${x+w/2},${60-h-w*.6} ${x+w+1},${60-h}" fill="#c8553d"/>`;
+const tree=(x,s)=>`<rect x="${x-1.5}" y="${60-s*1.2}" width="3" height="${s*1.2}" fill="#7a4b2a"/><circle cx="${x}" cy="${60-s*1.6}" r="${s*.8}" fill="#3fa34d"/><circle cx="${x-s*.3}" cy="${60-s*1.8}" r="2" fill="#ff9f1c"/><circle cx="${x+s*.35}" cy="${60-s*1.4}" r="2" fill="#ff9f1c"/>`;
+const SP=[
+  {y:'1996',t:'Two cities',c:'Born the same week, 9,000 km apart: one in Porto, one in Toronto. Neither had a clue.',
+   flat:`<svg class="flat" style="left:10%;top:18%;width:80%;height:30%" viewBox="0 0 100 40"><path d="M10 35 Q50 -10 90 35" fill="none" stroke="#7cc6fe" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`,
+   pops:[[4,70,42,34,sky(house(5,14,30,'#ffd6a5')+house(22,12,40,'#fdffb6')+house(36,14,26,'#ffadad')+house(52,12,34,'#caffbf')+house(66,14,28,'#ffd6a5')+house(82,14,36,'#fdffb6'))],
+         [54,70,42,34,sky(`<rect x="10" y="30" width="80" height="30" fill="#5c7a99"/><rect x="47" y="0" width="6" height="40" fill="#3d5a80"/><circle cx="50" cy="16" r="5" fill="#3d5a80"/><rect x="20" y="22" width="10" height="38" fill="#7895b2"/><rect x="70" y="18" width="12" height="42" fill="#7895b2"/>`)]]},
+  {y:'2015',t:'The borrowed book',c:'A library copy of the same novel, returned by one and borrowed by the other the next morning. There was a note in the margin.',
+   pops:[[10,55,80,44,sky(`<rect x="0" y="0" width="100" height="60" fill="#8d5a3b"/>${[0,1,2].map(r=>Array.from({length:14},(_,i)=>`<rect x="${4+i*6.8}" y="${4+r*19}" width="5" height="${15-(i*7%4)}" fill="${['#ff6b6b','#ffc145','#7cc6fe','#3fa34d','#fff'][i%5]}"/>`).join('')).join('')}`)],
+         [28,90,44,26,sky(`<path d="M2 50 L50 58 L98 50 L98 10 L50 18 L2 10Z" fill="#fff" stroke="#ccc"/><path d="M50 18V58" stroke="#ccc"/><path d="M70 14 V40 L74 35 L78 40 V13" fill="#ff6b6b"/><path d="M15 22h28M15 28h24M57 25h28M57 31h22" stroke="#999"/>`)]]},
+  {y:'2019',t:'The wrong train',c:'Two strangers, one missed stop near Sintra and a long walk back, talking the whole way.',
+   pops:[[0,52,100,40,sky(`<path d="M0 60 Q20 10 45 35 T100 25 V60Z" fill="#3fa34d"/><path d="M0 60 Q30 30 60 45 T100 40 V60Z" fill="#2d7a3a"/><circle cx="80" cy="12" r="7" fill="#ffc145"/>`)],
+         [8,88,84,28,sky(`<rect x="0" y="20" width="62" height="32" rx="6" fill="#ffc145"/><rect x="64" y="20" width="34" height="32" rx="6" fill="#ffc145"/>${[6,20,34,48,70,84].map(x=>`<rect x="${x}" y="27" width="9" height="10" rx="2" fill="#7cc6fe"/>`).join('')}<rect x="0" y="42" width="98" height="4" fill="#e4572e"/><circle cx="12" cy="55" r="5" fill="#333"/><circle cx="50" cy="55" r="5" fill="#333"/><circle cx="76" cy="55" r="5" fill="#333"/>`)]]},
+  {y:'2026',t:'The question',c:'On the beach where we missed our stop, seven years later. The ring nearly went in the sea.',
+   pops:[[0,50,100,34,sky(`<rect width="100" height="60" fill="#7cc6fe"/><circle cx="50" cy="40" r="16" fill="#ffc145"/><path d="M0 44 Q12 36 25 44 T50 44 T75 44 T100 44 V60H0Z" fill="#1f7fc4"/>`)],
+         [30,90,40,34,sky(`<rect x="15" y="30" width="70" height="30" rx="4" fill="#e4572e"/><path d="M15 30 Q50 0 85 30Z" fill="#c4441f"/><circle cx="50" cy="26" r="10" fill="none" stroke="#ffc145" stroke-width="4"/><polygon points="50,10 45,16 55,16" fill="#dff6ff"/>`)]]},
+  {y:'18·09·27',t:'The Orchard House, Sintra',sched:[['16:00','Ceremony under the trees'],['17:30','Drinks and garden games'],['19:30','Dinner on the lawn'],['22:00','Dancing']],c:'Saturday 18 September 2027. Rua das Laranjeiras, Sintra. Garden-party dress, flat shoes for the lawn.',
+   pops:[[0,55,100,40,sky([8,24,40,60,76,92].map((x,i)=>tree(x,8+i%2*2)).join(''))],
+         [25,88,50,40,sky(`<path d="M10 60 V25 Q50 -10 90 25 V60" fill="none" stroke="#fff" stroke-width="7"/><path d="M10 60 V25 Q50 -10 90 25 V60" fill="none" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="2 5"/>${[18,30,50,70,82].map((x,i)=>`<circle cx="${x}" cy="${[20,10,5,10,20][i]}" r="4" fill="${['#ffadad','#fdffb6','#fff','#fdffb6','#ffadad'][i]}"/>`).join('')}`)]]},
+  {y:'Fin.',t:'Will you be in the next chapter?',c:'Pull the tab to say yes. If you can\'t come, use the button underneath, and we\'ll write you in anyway.',rsvp:true,pops:[]}
+];
+let i=-1,busy=false;
+function render(n){
+  const s=SP[n];
+  $('L').innerHTML=`<div class="yr"></div><h2></h2>${s.sched?'<ol>'+s.sched.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')+'</ol>':''}`;
+  $('L').querySelector('.yr').textContent=s.y;$('L').querySelector('h2').textContent=s.t;
+  $('R').innerHTML=(s.flat||'')+s.pops.map(([x,y,w,h,svg])=>`<div class="pop" style="left:${x}%;top:${y-h}%;width:${w}%;height:${h}%">${svg}</div>`).join('')+
+    (s.rsvp?`<form class="tab" id="tab"><input type="text" name="n" placeholder="Your name" aria-label="Your name" required maxlength="40"><label for="pull">Pull to say yes →</label><input type="range" id="pull" min="0" max="100" value="0"></form>`:'');
+  $('cap').textContent=s.c;
+  if(s.rsvp){const pull=$('pull'),f=$('tab');
+    pull.addEventListener('change',()=>{if(+pull.value<95){pull.value=0;return}
+      if(!f.n.value.trim()){pull.value=0;f.n.focus();return}
+      yes(f.n.value.trim(),true)});
+    $('next').textContent="Sadly, I can't come";$('next').disabled=false;
+  }else $('next').textContent=n===SP.length-2?'Last page':'Next page';
+  $('prev').disabled=n<=0;
+}
+function rise(){$('R').classList.remove('up');void $('R').offsetWidth;setTimeout(()=>$('R').classList.add('up'),reduce?0:60)}
+function yes(name,coming){
+  const f=$('tab');if(!f)return;
+  const h=document.createElement('div');h.className='Lc';h.innerHTML=`<div class="yr"></div><h2></h2>`;
+  h.querySelector('.yr').textContent=coming?'Yes!':'Next time';h.querySelector('h2').textContent=coming?`See you in the orchard, ${name}.`:`We'll miss you, ${name}.`;
+  f.replaceWith(h);$('next').disabled=true;$('cap').textContent=coming?'You\'re in the story now.':'Thank you for letting us know.';
+}
+function turn(dir){
+  if(busy)return;const n=i+dir;
+  if(n>=SP.length){const nm=$('tab')?.n.value.trim()||'friend';return yes(nm,false)}
+  if(n<0)return;
+  busy=true;$('R').classList.remove('up');
+  if(i===-1){ // open the cover
+    $('cover').classList.add('turned');
+    setTimeout(()=>{$('book').classList.remove('closed');$('cover').hidden=true;i=0;render(0);rise();busy=false},reduce?0:900);return;
+  }
+  const leaf=$('leaf');leaf.hidden=false;leaf.style.transition='none';leaf.classList.toggle('turned',dir<0);void leaf.offsetWidth;leaf.style.transition='';
+  setTimeout(()=>{
+    if(dir>0){i=n;render(n);$('L').style.visibility='hidden'}
+    leaf.classList.toggle('turned',dir>0);
+    setTimeout(()=>{if(dir<0){i=n;render(n)}$('L').style.visibility='';leaf.hidden=true;rise();busy=false},reduce?0:900);
+  },reduce?0:350);
+}
+$('next').addEventListener('click',()=>turn(1));$('prev').addEventListener('click',()=>turn(-1));
+$('cover').addEventListener('click',()=>i===-1&&turn(1));
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
+}
+</script>
+</body>
+</html>
