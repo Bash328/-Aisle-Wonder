@@ -503,7 +503,9 @@ async function start(done) {
     ];
     STOPS.forEach((st, i) => {
       const p = at(st), q = K[K.length - 1];
-      // between stops: step back a little and look the way you are walking, so it reads as a walk, not a slide
+      // along one wall: a plain sideways glide, square-on to the pictures (the scroll glide does the easing).
+      // Only the turns from the red wall (i 0) and across the hall (i 5) still step back and turn.
+      if (i !== 0 && i !== 5) { K.push([st.s - .15, ...p, 0], [st.s + .15, ...p, 0]); return }
       const mid = i === 5 ? [0, yW, st.z, -Math.PI, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
       K.push([(q[0] + st.s - .15) / 2, ...mid, 2], [st.s - .15, ...p, 3], [st.s + .15, ...p, 0]);
     });

@@ -24,7 +24,7 @@ header h1{font-size:clamp(44px,7vw,84px)}
 header h1 i{display:block;font-size:.5em}
 header p{margin:0 0 0 auto;font-weight:500;text-align:right;color:var(--ink)}
 .deck{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1280px;margin:auto;align-items:start}
-.tt{background:var(--ink);border-radius:20px;padding:4%;box-shadow:0 30px 60px -30px #6b1d06}
+.tt{background:#f5efe4;border-radius:20px;padding:3% 2%;box-shadow:0 30px 60px -30px #6b1d06}
 .tt svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
 #rec{cursor:grab}#rec:active{cursor:grabbing}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -63,30 +63,56 @@ input,textarea{font:16px Archivo,sans-serif;border:2px solid var(--ink);border-r
 <main class="deck">
   <div>
     <div class="tt">
-      <svg id="svg" viewBox="0 0 300 240" role="img" aria-label="A turntable. Drag the record to scratch it; choose a track to drop the needle.">
+      <svg id="svg" viewBox="0 0 320 240" role="img" aria-label="A record half out of its sleeve, with a tonearm. Drag the record to scratch it; choose a track to drop the needle.">
         <defs>
-          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".08"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".09"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26201c"/><stop offset="1" stop-color="#110e0c"/></linearGradient>
+          <radialGradient id="sun" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#ffbe6b"/><stop offset=".65" stop-color="#ff6a3d"/><stop offset="1" stop-color="#b93a17"/></radialGradient>
+                    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#4a2a12" flood-opacity=".32"/></filter>
+          <clipPath id="cv"><rect x="10" y="22" width="196" height="196" rx="6"/></clipPath>
+          <path id="ringT" d="M152 120a24 24 0 0 1 48 0"/>
+          <path id="ringB" d="M146 120a30 30 0 0 0 60 0"/>
         </defs>
-        <rect x="4" y="4" width="292" height="232" rx="10" fill="#2a1a14"/>
-        <circle cx="120" cy="120" r="112" fill="#3a2820"/>
+        <!-- the sleeve: original cover art, a tangerine sun and a gold orange branch -->
+        <rect x="10" y="22" width="196" height="196" rx="6" fill="url(#slv)" filter="url(#sh)"/>
+        <g clip-path="url(#cv)">
+          <circle cx="58" cy="178" r="62" fill="url(#sun)"/>
+          <circle cx="58" cy="178" r="74" fill="none" stroke="#ff6a3d" stroke-opacity=".25" stroke-width=".6"/>
+          <circle cx="58" cy="178" r="86" fill="none" stroke="#ff6a3d" stroke-opacity=".14" stroke-width=".6"/>
+          <g fill="none" stroke="#e3b860" stroke-width=".9" stroke-linecap="round">
+            <path d="M8 214C40 190 62 160 70 128s4-40 22-58"/>
+            <path d="M44 178c-10-4-16-12-17-21 9 2 15 9 17 21zM58 160c8-6 17-7 24-4-6 7-15 8-24 4zM66 140c-9-5-13-13-12-21 8 4 12 11 12 21zM74 118c7-7 16-9 23-7-5 8-14 10-23 7zM80 98c-6-7-7-16-4-22 6 6 7 14 4 22z"/>
+          </g>
+          <circle cx="86" cy="138" r="6.5" fill="#ff8a3d" stroke="#e3b860" stroke-width=".7"/>
+          <circle cx="52" cy="196" r="5.5" fill="#ff8a3d" stroke="#e3b860" stroke-width=".7"/>
+          <rect x="10" y="22" width="196" height="196" fill="url(#sheen)" opacity=".5"/>
+        </g>
+        <g font-family="Archivo" font-size="8" letter-spacing="2.2">
+          <g font-weight="700" fill="#e3b860"><text x="22" y="42" data-max="82">ANA</text><text x="22" y="53">&amp;</text><text x="22" y="64" data-max="82">LEO</text></g>
+          <g font-weight="500" fill="#a39a92" font-size="6.6" letter-spacing="1.8"><text x="22" y="78">LIVE AT THE</text><text x="22" y="87">ORCHARD</text><text x="22" y="96">HOUSE</text></g>
+        </g>
+        <!-- the record: smoky and see-through, half out of the sleeve -->
         <g id="rec">
-          <circle cx="120" cy="120" r="108" fill="#0d0b0a"/>
+          <circle cx="176" cy="120" r="96" fill="#1a1411" fill-opacity=".58"/>
+          <circle cx="176" cy="120" r="95.5" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>
           <g id="grooves" fill="none"></g>
-          <circle cx="120" cy="120" r="34" fill="var(--pink)"/>
-          <text id="lname" x="120" y="108" text-anchor="middle" font-family="DM Serif Display" font-size="11" fill="#1a0f0b">Ana &amp; Leo</text>
-          <text id="lbl" x="120" y="124" text-anchor="middle" font-family=Archivo font-weight="700" font-size="8" fill="#1a0f0b">SIDE A</text>
-          <text x="120" y="138" text-anchor="middle" font-family=Archivo font-size="6" fill="#1a0f0b">33⅓ · 18.09.27</text>
-          <circle cx="120" cy="120" r="2.2" fill="#2a1a14"/>
+          <circle cx="176" cy="120" r="37" fill="#0c0a09" fill-opacity=".9"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".5"><circle cx="176" cy="120" r="34"/><circle cx="176" cy="120" r="19"/><circle cx="176" cy="120" r="15"/><circle cx="176" cy="120" r="11"/><circle cx="176" cy="120" r="7"/></g>
+          <text id="lname" font-family="Archivo" font-weight="700" font-size="6.2" letter-spacing="1.5" fill="#f4ece4" data-max="66"><textPath href="#ringT" startOffset="50%" text-anchor="middle">ANA &amp; LEO</textPath></text>
+          <text font-family="Archivo" font-weight="700" font-size="5.4" letter-spacing="1.4" fill="#f4ece4"><textPath href="#ringB" startOffset="50%" text-anchor="middle"><tspan id="lbl">SIDE A</tspan><tspan fill="#e3b860"> ✦ </tspan>18.09.27</textPath></text>
+          <circle cx="176" cy="120" r="3.2" fill="#ebe4da"/><circle cx="176" cy="120" r="1.3" fill="#8f877f"/>
         </g>
-        <circle cx="120" cy="120" r="108" fill="url(#sheen)" pointer-events="none"/>
-        <circle cx="262" cy="38" r="16" fill="#3a2820"/><circle cx="262" cy="38" r="9" fill="#8c7a70"/>
+        <circle cx="176" cy="120" r="96" fill="url(#sheen)" pointer-events="none"/>
+        <!-- the tonearm: black pivot, gold arm, black headshell -->
+        <g pointer-events="none"><circle cx="292" cy="30" r="16" fill="#1d1b1c"/><circle cx="292" cy="30" r="11" fill="#2c2829"/></g>
         <g id="arm" pointer-events="none">
-          <line x1="262" y1="38" x2="262" y2="190" stroke="#d9cfc8" stroke-width="4" stroke-linecap="round"/>
-          <rect x="255" y="184" width="14" height="22" rx="3" fill="#d9cfc8"/>
+          <rect x="287.5" y="3" width="9" height="15" rx="3" fill="#1d1b1c"/>
+          <line x1="292" y1="30" x2="292" y2="166" stroke="#c9973c" stroke-width="3.4" stroke-linecap="round"/><line x1="291.4" y1="34" x2="291.4" y2="162" stroke="#f6dc8e" stroke-width="1.1" stroke-linecap="round"/>
+          <circle cx="292" cy="165" r="4.2" fill="#e8c467"/>
+          <rect x="287" y="168" width="10" height="17" rx="2.5" fill="#161415"/>
+          <line x1="292" y1="185" x2="292" y2="189" stroke="#d6aa4f" stroke-width="1.2"/>
+          <circle id="led" cx="292" cy="30" r="3" fill="#5a2a1a"/>
         </g>
-        <rect x="236" y="200" width="44" height="18" rx="9" fill="#3a2820"/>
-        <circle id="led" cx="246" cy="209" r="4" fill="#5a2a1a"/>
-        <text x="256" y="212" font-family=Archivo font-size="8" fill="#d9cfc8">33</text>
       </svg>
     </div>
     <div class="ctl">
@@ -104,7 +130,7 @@ input,textarea{font:16px Archivo,sans-serif;border:2px solid var(--ink);border-r
 <p class="foot">Prototype · names, story, place and times are sample text · drag the record to scratch it</p>
 <script>
 // long names would spill off the record label: shrink them to fit once personalize.js and the fonts have loaded
-addEventListener('DOMContentLoaded',()=>document.fonts.ready.then(()=>{const t=document.getElementById('lname'),w=t.getComputedTextLength();if(w>56)t.setAttribute('font-size',(11*56/w).toFixed(2))}));
+addEventListener('DOMContentLoaded',()=>document.fonts.ready.then(()=>{for(const t of document.querySelectorAll('[data-max]')){const w=t.getComputedTextLength(),m=+t.dataset.max;if(w>m)t.setAttribute('font-size',(parseFloat(getComputedStyle(t).fontSize)*m/w).toFixed(2))}}));
 {
 const SIDES={
   A:{t:'Side A · How we got here',tracks:[
@@ -120,17 +146,17 @@ const SIDES={
     ['Reply','∞','Bonus track','rsvp']]}
 };
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const C=120,R0=104,R1=40,PIV=[262,38],L=152;
+const CX=176,CY=120,R0=92,R1=40,PIV=[292,30],L=159;
 let side='A',cur=-1,playing=false,ang=0,vel=0,armA=Math.PI/2,armT=Math.PI/2,drag=null,ac=null,noise=null,sound=false;
 
 function radii(){const n=SIDES[side].tracks.length,step=(R0-R1)/n;return SIDES[side].tracks.map((_,i)=>[R0-i*step,R0-(i+1)*step])}
 function drawGrooves(){
-  let s='';for(let r=R1;r<=R0;r+=1.3)s+=`<circle cx="${C}" cy="${C}" r="${r.toFixed(1)}" stroke="#fff" stroke-opacity="${(.03+((r*7)%3)*.012).toFixed(3)}" stroke-width=".5"/>`;
-  for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${C}" cy="${C}" r="${r}" stroke="#3b3632" stroke-width="1.6"/>`;
+  let s='';for(let r=R1;r<=R0;r+=1.3)s+=`<circle cx="${CX}" cy="${CY}" r="${r.toFixed(1)}" stroke="#fff" stroke-opacity="${(.04+((r*7)%3)*.016).toFixed(3)}" stroke-width=".5"/>`;
+  for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/><circle cx="${CX}" cy="${CY}" r="${r+.9}" stroke="#fff" stroke-opacity=".1" stroke-width=".4"/>`;
   $('grooves').innerHTML=s;
 }
 // angle the arm must point so its tip lands on radius r
-function armFor(r){let best=Math.PI/2,bd=1e9;for(let a=Math.PI/2;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-C,y-C)-r);if(d<bd){bd=d;best=a}}return best}
+function armFor(r){let best=Math.PI/2,bd=1e9;for(let a=Math.PI/2;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-CX,y-CY)-r);if(d<bd){bd=d;best=a}}return best}
 function renderList(){
   const S=SIDES[side];$('sideT').textContent=S.t;$('sideN').textContent=S.tracks.length+' tracks';
   $('tracks').innerHTML=S.tracks.map(([t,d],i)=>`<li><button data-i="${i}" aria-current="${i===cur}"><b>${side}${i+1}</b><span>${t}</span><time>${d}</time></button></li>`).join('');
@@ -159,11 +185,11 @@ $('flip').addEventListener('click',()=>{
   if(reduce)return swap();
   g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{swap();g.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'})};
 });
-$('rec').style.transformOrigin='120px 120px';$('rec').style.transformBox='view-box';
+$('rec').style.transformOrigin=`${CX}px ${CY}px`;$('rec').style.transformBox='view-box';
 
 // scratching
 const svg=$('svg');
-const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*240-C,(e.clientX-r.left)/r.width*300-C)};
+const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*240-CY,(e.clientX-r.left)/r.width*320-CX)};
 $('rec').addEventListener('pointerdown',e=>{drag={a:pt(e)};$('rec').setPointerCapture(e.pointerId)});
 $('rec').addEventListener('pointermove',e=>{if(!drag)return;const a=pt(e);let d=a-drag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d*180/Math.PI;vel=d*180/Math.PI;drag.a=a;scratch(Math.abs(vel))});
 addEventListener('pointerup',()=>drag=null);
@@ -188,7 +214,7 @@ function loop(){
   if(!drag)ang+=vel;
   $('rec').style.transform=`rotate(${ang%360}deg)`;
   armA+=(armT-armA)*(reduce?1:.06);
-  $('arm').setAttribute('transform',`rotate(${(armA-Math.PI/2)*180/Math.PI} 262 38)`);
+  $('arm').setAttribute('transform',`rotate(${(armA-Math.PI/2)*180/Math.PI} ${PIV[0]} ${PIV[1]})`);
   requestAnimationFrame(loop);
 }
 drawGrooves();renderList();notes();requestAnimationFrame(loop);
