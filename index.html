@@ -169,6 +169,11 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 @media(max-width:700px){#aisle .onwall{width:340px}#aisle .onwall .names{font-size:44px}#aisle .wordmark{margin:0 -20px 22px;font-size:66px}#aisle .wordmark span{display:block}}
 #aisle .stage::after{opacity:var(--vig,1);content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 50% 38%,#0000 55%,#0d090dcc)}
 #aisle .skip{z-index:1;position:absolute;top:16px;right:max(5vw,16px);min-height:44px;padding:0 18px;font:inherit;font-size:15px;font-weight:700;color:inherit;background:#1b1214a6;border:1px solid #fbefe270;border-radius:99px;cursor:pointer;backdrop-filter:blur(6px)}
+#aisle .nav button{position:absolute;z-index:1;top:50%;width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #fbefe270;background:#1b1214a6;color:#fbefe2;backdrop-filter:blur(6px);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#aisle .nav .prev{left:max(12px,2vw)}#aisle .nav .next{right:max(12px,2vw)}
+#aisle .nav.on button{opacity:1;visibility:visible}
+#aisle .nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){#aisle .nav button:hover{background:#fbefe2;color:#2a1a22}}#aisle .nav button:focus-visible{outline-color:#fbefe2}
 #aisle .skip:hover{background:#fbefe2;color:#2a1a22}
 #aisle .skip:focus-visible{outline-color:#fbefe2}
 #aisle .hint{z-index:1;position:absolute;inset:auto 0 max(28px,5svh);inset:auto 0 calc(100lvh - 100svh + max(28px,5svh));margin:0;text-align:center;font:italic 400 clamp(22px,2.4vw,28px)/1.2 "Instrument Serif",serif;text-shadow:0 1px 3px #000c,0 2px 18px #000;pointer-events:none}

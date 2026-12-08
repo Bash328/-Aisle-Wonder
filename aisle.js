@@ -466,7 +466,10 @@ async function start(done) {
     let to = R.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
     if (from != null && Math.abs(s - from) > .08) to = s > from ? R.find(r => r >= s - .001) : R.findLast(r => r <= s + .001);   // keep going the way you swiped
     if (Math.abs(to - s) * H < 2) { from = to; return }
-    // our own glide, frame by frame: a new touch or wheel takes over at once
+    glide(to);
+  };
+  // our own glide, frame by frame: a new touch or wheel takes over at once
+  const glide = to => {
     const y0 = scrollY, y1 = sec.offsetTop + to * H, t0 = performance.now(), dur = Math.min(700, 280 + Math.abs(y1 - y0) / H * 600);
     target = to;
     const step = now => {
@@ -476,6 +479,28 @@ async function start(done) {
     };
     requestAnimationFrame(step);
   };
+  // in the gallery, left and right: the arrows, a sideways swipe, or the arrow keys move one picture at a time
+  const inGallery = () => { const s = (scrollY - sec.offsetTop) / H; return s > FORM - .05 && s < LAST + .05 };
+  const go = d => {
+    const s = target ?? (scrollY - sec.offsetTop) / H, R = REST();
+    const to = d > 0 ? R.find(r => r > s + .05) : R.findLast(r => r < s - .05);
+    if (to != null) glide(to);
+  };
+  const nav = document.createElement('div'); nav.className = 'nav';
+  const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  nav.innerHTML = `<button type="button" class="prev" aria-label="Previous work">${chev('M15 5l-7 7 7 7')}</button><button type="button" class="next" aria-label="Next work">${chev('M9 5l7 7-7 7')}</button>`;
+  nav.querySelector('.prev').addEventListener('click', () => go(-1)); nav.querySelector('.next').addEventListener('click', () => go(1));
+  stage.append(nav);
+  let tx = 0, ty = 0;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+  addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+    if (!frozen && inGallery() && Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);   // swipe left for the next picture
+  }, { passive: true });
+  addEventListener('keydown', e => {
+    if (frozen || !inGallery() || e.target.closest?.('input,textarea,select,dialog') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1);
+  });
   addEventListener('scroll', () => {
     if (target != null) return;
     clearTimeout(idleT); idleT = setTimeout(settle, 140);
@@ -559,6 +584,7 @@ async function start(done) {
       live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
     }
 
+    nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
     hint.style.opacity = 1 - ss(.08, .3, s);
     skip.style.opacity = 1 - ss(3.2, 3.9, s);
     skip.style.visibility = s > 4 ? 'hidden' : '';
