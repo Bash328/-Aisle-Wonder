@@ -306,5 +306,20 @@ ${fly}
 ${grain('a16n', .06)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion];
+  // 17 The Polaroid Wall: instant photos pegged on a string across a warm wall, one of them still developing
+  const polaroids = (() => {
+    const pol = (x, y, rot, art, dev = 1) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-12" y="0" width="24" height="29" fill="#fffdf8" filter="url(#a17d)"/><g transform="translate(-10 2)"><svg width="20" height="20" viewBox="0 0 100 100">${art}</svg>${dev < 1 ? '<rect width="20" height="20" fill="#3a3428" opacity=".75"/>' : ''}</g><rect x="-2" y="-4" width="4" height="8" rx="1" fill="#d2ad74"/></g>`;
+    const train = '<rect width="100" height="100" fill="#cfe6f5"/><rect y="62" width="100" height="38" fill="#9a9184"/><rect x="4" y="34" width="62" height="28" rx="5" fill="#f2b705"/><circle cx="78" cy="48" r="5" fill="#3a2a22"/><rect x="74" y="52" width="8" height="12" fill="#c94b5d"/><circle cx="88" cy="48" r="5" fill="#3a2a22"/><rect x="84" y="52" width="8" height="12" fill="#2b3a67"/>';
+    const heart = '<rect width="100" height="100" fill="#ffd9e0"/><path d="M50 78C28 62 18 50 18 38a14 14 0 0 1 32-6 14 14 0 0 1 32 6c0 12-10 24-32 40z" fill="#ff7b5c"/>';
+    const dance = '<rect width="100" height="100" fill="#3a2f5b"/><circle cx="20" cy="16" r="4" fill="#ffd36e"/><circle cx="50" cy="22" r="4" fill="#ffd36e"/><circle cx="80" cy="16" r="4" fill="#ffd36e"/><rect y="74" width="100" height="26" fill="#52437d"/><circle cx="42" cy="50" r="6" fill="#3a2a22"/><path d="M34 80l3-22h10l3 22z" fill="#ff7b5c"/><circle cx="60" cy="50" r="6" fill="#3a2a22"/><rect x="54" y="56" width="12" height="24" rx="3" fill="#9fd8c6"/>';
+    return sv(`<defs><linearGradient id="a17b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e5"/><stop offset="1" stop-color="#eadfcb"/></linearGradient><filter id="a17d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-opacity=".3"/></filter></defs>
+<rect width="100" height="125" fill="url(#a17b)"/>
+<path d="M-2 16Q50 24 102 14" stroke="#a9824f" stroke-width=".7" fill="none"/>
+${pol(22, 18, -6, train)}${pol(50, 21, 3, heart)}${pol(78, 17, -3, dance)}
+<path d="M-2 56Q50 62 102 54" stroke="#a9824f" stroke-width=".7" fill="none"/>
+${pol(36, 58, 5, heart, .4)}${pol(64, 57, -4, train)}
+${grain('a17g', .06)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids];
 })();
