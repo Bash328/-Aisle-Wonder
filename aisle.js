@@ -734,13 +734,14 @@ async function start(done) {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
 
-  // a work's thumbnail art (the SVG the gallery uses) on its own background, for its frame on the hall wall
+  // a snapshot of the work's own website, painted overlay and all, exactly as its live preview opens (img/site, 390x488 at
+  // 1.5x), so the frame already shows the site and the live, scrollable one takes over without a visible change
   function artTex(w) {
-    const c = document.createElement('canvas'); c.width = 400; c.height = 500;
-    const g = c.getContext('2d'); g.fillStyle = w.bg; g.fillRect(0, 0, 400, 500);
+    const c = document.createElement('canvas'); c.width = 600; c.height = 750;
+    const g = c.getContext('2d'); g.fillStyle = w.bg; g.fillRect(0, 0, 600, 750);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 400, 500); t.needsUpdate = true };
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(w.art.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"'));
+    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 600, 750); t.needsUpdate = true };
+    im.src = `img/site/${w.f.replace('.html', '')}.webp`;
     return t;
   }
 
