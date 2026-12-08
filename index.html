@@ -214,8 +214,8 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 #aisle .tip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;animation:aw-bob 1.4s ease-in-out infinite}
 @keyframes aw-bob{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){#aisle .tip svg{animation:none}}
-#aisle .more{opacity:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:auto;inset:auto 0 calc(100lvh - 100dvh + max(12px,env(safe-area-inset-bottom)));font-size:18px;padding:8px 14px 8px 18px;border-radius:99px;background:#0d090dcc} /* at the very bottom, clear of the form's button */
-#aisle .more svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:aw-bob 1.4s ease-in-out infinite}
+#aisle .more{opacity:0;display:flex;justify-content:center;inset:auto 0 calc(100lvh - 100dvh + max(10px,env(safe-area-inset-bottom)))}   /* only the arrows, at the very bottom, clear of the form's button */
+#aisle .more svg{flex:none;width:38px;height:38px;filter:drop-shadow(0 1px 4px #000c);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:aw-bob 1.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#aisle .more svg{animation:none}}
 #aisle .cap{z-index:1;position:absolute;left:50%;bottom:max(16px,3svh);bottom:calc(100lvh - 100svh + max(16px,3svh));transform:translateX(-50%);width:min(92vw,560px);box-sizing:border-box;padding:12px 14px 12px 18px;background:#fbfaf8;color:#1b1718;border-radius:4px;box-shadow:0 8px 30px #0007;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 #aisle .cap.on{opacity:1;visibility:visible}

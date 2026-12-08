@@ -36,7 +36,7 @@ async function start(done) {
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
   const hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
   // at the end of the walk: the whole collection carries on below
-  const more = Object.assign(document.createElement('p'), { className: 'hint more', innerHTML: 'Keep scrolling for the whole collection<svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg>' });
+  const more = Object.assign(document.createElement('p'), { className: 'hint more', innerHTML: '<svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg>' });   // just the arrows: more below
   more.setAttribute('aria-hidden', 'true');
   const small = matchMedia('(max-width: 700px)').matches;
 
@@ -558,7 +558,10 @@ async function start(done) {
     if (away()) { heldT = inF = false; tx = NaN; return }
     tx = e.touches[0].clientX; ty = ly = e.touches[0].clientY; lmt = e.timeStamp; vy = 0; heldT = held(); inF = overLive(tx, ty); dragged = false; cancelAnimationFrame(fling);
   }, { passive: true });
+  // a name field holds the camera still while you type; a real swipe means you are moving on, so let go of it
+  const leaveForm = () => { if (!frozen) return; document.activeElement?.blur?.(); frozen = false };
   addEventListener('touchmove', e => {
+    if (frozen && Math.abs(e.touches[0].clientY - ty) > 60) leaveForm();
     if (heldT && e.cancelable) e.preventDefault();
     if (!inF) return;
     const t = e.touches[0], dy = ly - t.clientY, dt = e.timeStamp - lmt;
@@ -585,6 +588,7 @@ async function start(done) {
   let wheelT = 0;
   addEventListener('wheel', e => {
     if (away()) return;
+    leaveForm();
     if (!held() && target == null) return;
     if (target != null && performance.now() - wheelT < 1500) { e.preventDefault(); return }   // let a stepping glide finish
     if (!held()) { target = null; return }
@@ -595,10 +599,15 @@ async function start(done) {
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
 
   skip.addEventListener('click', () => {
-    // skip it all: straight down to the collection, past the walk and the gallery
-    const works = document.getElementById('works'), y = works.getBoundingClientRect().top + scrollY;
-    done(); scrollTo(0, y); curS = Math.min(y - sec.offsetTop, sec.offsetHeight - H); nudge = 0; from = null;
-    const h = document.getElementById('hangT'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    // skip to the end of the walk: the red wall with the names form, and the whole collection one scroll below
+    const y = sec.offsetTop + LAST * H;
+    done(); scrollTo(0, y); curS = LAST * H; nudge = 0; from = LAST;
+    panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
+    // iOS scrolls to a field as it focuses it: wait until the wall is drawn there, and put the page back if anything moved it
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = LAST * H }
+      title.querySelector('#a').focus({ preventScroll: true });
+    }));
   });
 
   const sRaw = () => -sec.getBoundingClientRect().top;
