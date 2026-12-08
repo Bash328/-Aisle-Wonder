@@ -259,22 +259,22 @@ async function start(done) {
   const RZ = -24.5, RW = 12, RH = 7.5, Z0 = WZ - .2, RL = Z0 - RZ, RM = (Z0 + RZ) / 2;
   const RISE = 2.6, VR = (RW * RW / 4 + RISE * RISE) / (2 * RISE), VY = RH + RISE - VR, VA = Math.asin(RW / 2 / VR);   // the vault: a segment of a cylinder
   const onVault = (a, d = 0) => [(VR - d) * Math.sin(a), VY + (VR - d) * Math.cos(a)];
-  // the floor: dark marble, polished; on desktop a real mirror shows through it
+  // the floor: warm ivory marble, polished; on desktop a real mirror shows through it
   const mc = document.createElement('canvas'); mc.width = mc.height = 1024;
-  { const g = mc.getContext('2d'); g.fillStyle = '#2c2119'; g.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '90,66,48' : '14,10,8'},${Math.random() * .12})`; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 1024, rnd(4, 40), 0, 7); g.fill() }
+  { const g = mc.getContext('2d'); g.fillStyle = '#e9e1d2'; g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,250,240' : '160,140,110'},${Math.random() * .08})`; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 1024, rnd(4, 40), 0, 7); g.fill() }
     g.lineCap = 'round';
     for (let i = 0; i < 14; i++) {   // veins
-      let x = Math.random() * 1024, y = Math.random() * 1024; g.strokeStyle = `rgba(196,164,128,${rnd(.08, .22)})`; g.lineWidth = rnd(.6, 2.2); g.beginPath(); g.moveTo(x, y);
+      let x = Math.random() * 1024, y = Math.random() * 1024; g.strokeStyle = `rgba(${Math.random() < .6 ? '120,112,104' : '176,140,90'},${rnd(.12, .32)})`; g.lineWidth = rnd(.6, 2.2); g.beginPath(); g.moveTo(x, y);
       for (let k = 0; k < 9; k++) { x += rnd(-30, 110); y += rnd(-70, 70); g.lineTo(x, y) } g.stroke();
     }
-    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; for (let k = 0; k <= 1024; k += 512) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1024); g.moveTo(0, k); g.lineTo(1024, k); g.stroke() } }   // 1.2 m slabs
+    g.strokeStyle = 'rgba(90,76,60,.35)'; g.lineWidth = 2; for (let k = 0; k <= 1024; k += 512) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1024); g.moveTo(0, k); g.lineTo(1024, k); g.stroke() } }   // 1.2 m slabs
   const mt = new T.CanvasTexture(mc); mt.colorSpace = T.SRGBColorSpace; mt.wrapS = mt.wrapT = T.RepeatWrapping; mt.repeat.set(RW / 2.4, RL / 2.4); mt.anisotropy = 8;
   if (!small) {
-    const mirror = new Reflector(new T.PlaneGeometry(RW, RL), { textureWidth: innerWidth * .6 | 0, textureHeight: innerHeight * .6 | 0, color: '#9a9590' });
+    const mirror = new Reflector(new T.PlaneGeometry(RW, RL), { textureWidth: innerWidth * .6 | 0, textureHeight: innerHeight * .6 | 0, color: '#b8b2aa' });
     mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, .002, RM); S.add(mirror);
   }
-  add(new T.PlaneGeometry(RW, RL), std('#ffffff', { map: mt, roughness: .15, transparent: !small, opacity: small ? 1 : .6, depthWrite: small }), 0, .006, RM).rotation.x = -Math.PI / 2;
+  add(new T.PlaneGeometry(RW, RL), std('#ffffff', { map: mt, roughness: .15, transparent: !small, opacity: small ? 1 : .72, depthWrite: small }), 0, .006, RM).rotation.x = -Math.PI / 2;
   // walls: forest-green damask, tone on tone, above dark panelled wood to a rail at waist height
   const DK = .72, WAIN = .92;   // one damask repeat is 0.72 m square; the panelling stops at 0.92 m
   const dam = document.createElement('canvas'); dam.width = dam.height = 512;
@@ -331,7 +331,7 @@ async function start(done) {
   const hallSky = new T.HemisphereLight('#fff7ee', '#7a6a58', 0); S.add(hallSky);
   const lamps = [-9.5, -15.5, -21.5].map(z => { const l = new T.PointLight('#fff0dc', 0, 14, 1.2); l.position.set(0, RH - 1.5, z); S.add(l); return l });
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pins, 3));
-  for (const [size, opacity] of [[.09, 1], [.5, .22]]) S.add(Object.assign(new T.Points(pg, new T.PointsMaterial({ map: glow, color: '#fff3dc', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
+  for (const [size, opacity] of [[.16, 1], [.7, .45], [2.2, .16]]) S.add(Object.assign(new T.Points(pg, new T.PointsMaterial({ map: glow, color: '#fff3dc', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
 
   // the ten works: five down each side wall in gilt frames, each in its own pool of light with a museum label to its right
   const works = (window.awWorks || []).slice(0, 10);
@@ -433,7 +433,7 @@ async function start(done) {
     wallForm.style.display = was; panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
     // in front of a work: close enough that it fills the screen, level with it so the frame stays square
     const dH = WS * Math.max(1.62 / t, 1.02 / (t * cam.aspect)), xw = RW / 2 - dH, yW = WY - .2 * WS;   // the whole gilt frame in view
-    const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : -1.5 * Math.PI, yW, 1];
+    const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : Math.PI / 2, yW, 1];
     const form = (yaw) => [0, RH / 2, Zf, yaw, RH / 2, d];
     K = [
       [0, 0, 1.62, 16.5, 0, 1.9, 8, 0],
@@ -447,18 +447,47 @@ async function start(done) {
     STOPS.forEach((st, i) => {
       const p = at(st), q = K[K.length - 1];
       // between stops: step back a little and look the way you are walking, so it reads as a walk, not a slide
-      const mid = i === 5 ? [0, yW, st.z + .4, -Math.PI, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
+      const mid = i === 5 ? [0, yW, st.z, 0, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
       K.push([(q[0] + st.s - .15) / 2, ...mid, 2], [st.s - .15, ...p, 3], [st.s + .15, ...p, 0]);
     });
-    const q = K[K.length - 1], f = form(-2 * Math.PI);   // the end: turn back to the red wall
+    const q = K[K.length - 1], f = form(0);   // the end: turn back to the red wall
     K.push([(q[0] + LAST - .15) / 2, (q[1] + f[0]) / 2 * .8, (q[2] + f[1]) / 2, (q[3] + f[2]) / 2, (q[4] + f[3]) / 2, Math.min((q[5] + f[4]) / 2, q[5] + .2), Math.max(1, (q[6] + f[5]) / 2 - 1.5), 2], [LAST - .15, ...f, 3], [END, ...f, 0]);
   };
   layout();
   let lastW = innerWidth;
   addEventListener('resize', () => { if (frozen && innerWidth === lastW) return; lastW = innerWidth; layout() });   // a phone keyboard is not a resize
 
+  // among the works a swipe lands on a picture: once the scrolling comes to rest, glide on to the stop it was heading for,
+  // so the preview always shows. The garden and the doors stay free.
+  let from = null, target = null, idleT, touching = false;
+  const REST = () => [FORM, ...STOPS.map(st => st.s), LAST];
+  const settle = () => {
+    if (touching || frozen || target != null) return;
+    const s = (scrollY - sec.offsetTop) / H, R = REST();
+    if (s < FORM - .02 || s > LAST + .02) { from = null; return }
+    let to = R.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
+    if (from != null && Math.abs(s - from) > .08) to = s > from ? R.find(r => r >= s - .001) : R.findLast(r => r <= s + .001);   // keep going the way you swiped
+    if (Math.abs(to - s) * H < 2) { from = to; return }
+    // our own glide, frame by frame: a new touch or wheel takes over at once
+    const y0 = scrollY, y1 = sec.offsetTop + to * H, t0 = performance.now(), dur = Math.min(700, 280 + Math.abs(y1 - y0) / H * 600);
+    target = to;
+    const step = now => {
+      if (target !== to) return;
+      const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + (y1 - y0) * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(step); else { from = to; target = null }
+    };
+    requestAnimationFrame(step);
+  };
+  addEventListener('scroll', () => {
+    if (target != null) return;
+    clearTimeout(idleT); idleT = setTimeout(settle, 140);
+  }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; target = null; clearTimeout(idleT) }, { passive: true });
+  addEventListener('wheel', () => { target = null }, { passive: true });
+  addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
+
   skip.addEventListener('click', () => {
-    done(); scrollTo({ top: sec.offsetTop + FORM * H, behavior: 'instant' }); curS = FORM * H; nudge = 0;
+    done(); scrollTo({ top: sec.offsetTop + FORM * H, behavior: 'instant' }); curS = FORM * H; nudge = 0; from = FORM;
     panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
     title.querySelector('#a').focus({ preventScroll: true });
   });
@@ -494,7 +523,7 @@ async function start(done) {
 
     const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
     doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
-    hallSky.intensity = hall * 1.3; for (const l of lamps) l.intensity = hall * 8;
+    hallSky.intensity = hall * 1.7; for (const l of lamps) l.intensity = hall * 12;
     S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
 
     // the form shows through the open doors and fades once you turn away from the wall
