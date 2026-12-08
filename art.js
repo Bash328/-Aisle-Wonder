@@ -246,5 +246,21 @@ ${lock(20, 78, '#f0c35a', '#9c7420', .9)}${lock(45, 78, '#d23b4a', '#8d1d2a', .9
 ${grain('a12g', .07)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks];
+  // 13 The Music Box: an open walnut music box on dusty rose, a mirror in its lid, a tiny couple dancing, notes floating up
+  const musicbox = (() => sv(`<defs><radialGradient id="a13b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#f6e6e3"/><stop offset=".7" stop-color="#e2c1c2"/><stop offset="1" stop-color="#c99ea2"/></radialGradient>
+<linearGradient id="a13w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a30"/><stop offset="1" stop-color="#3d2316"/></linearGradient>
+<linearGradient id="a13m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset=".5" stop-color="#b9c4cc"/><stop offset="1" stop-color="#dfe6ea"/></linearGradient>
+<linearGradient id="a13g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d993"/><stop offset="1" stop-color="#9a7832"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a13b)"/>
+<rect x="24" y="12" width="52" height="30" rx="2.5" fill="url(#a13w)"/><rect x="27.5" y="15.5" width="45" height="23" rx="1" fill="url(#a13m)"/><path d="M30 17h9l-10 17z" fill="#fff" opacity=".35"/>
+<path d="M18 44h64l-3 4H21z" fill="#2c1810"/><rect x="21" y="48" width="58" height="12" fill="#a24a5a"/>
+<rect x="23" y="50" width="26" height="8" rx="1" fill="url(#a13g)"/>${Array.from({ length: 9 }, (_, k) => `<circle cx="${(25 + k * 2.6).toFixed(1)}" cy="${(51.5 + (k * 5 % 5)).toFixed(1)}" r=".45" fill="#5c4318"/>`).join('')}
+<ellipse cx="64" cy="57" rx="9" ry="2.4" fill="url(#a13g)"/>
+<g transform="translate(64 56)"><path d="M-1.2 0h-3l1.6-6.4c.6-1.6 1.6-1.6 2 0z" fill="#fbf3ee"/><circle cx="-1.4" cy="-8.2" r="1.3" fill="#3a2326"/><rect x=".6" y="-6.4" width="2.4" height="6.4" rx=".7" fill="#2a2228"/><circle cx="1.8" cy="-8" r="1.3" fill="#3a2326"/></g>
+<path d="M18 60h64v14a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z" fill="url(#a13w)"/><rect x="47" y="64" width="6" height="7" rx="1" fill="url(#a13g)"/>
+<path d="M82 66h4c1-3 6-4 6-1 0 1.4-1.4 2-2.8 1.4 1.4.6 2.8 1 2.8 2.4 0 3-5 2-6-1h-4z" fill="url(#a13g)"/>
+<g fill="#6b3a3e" font-family="Georgia,serif" opacity=".7"><text x="70" y="34" font-size="6">♪</text><text x="80" y="22" font-size="5">♫</text><text x="15" y="30" font-size="5">♩</text><text x="86" y="40" font-size="4">♪</text></g>
+${grain('a13n', .06)}`))();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox];
 })();
