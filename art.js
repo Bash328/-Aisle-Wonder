@@ -276,5 +276,21 @@ ${h}
 ${grain('a14g', .07)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes];
+  // 15 The Glitter Globe: a snow globe on a walnut base, a tiny house and an orange tree inside, gold glitter swirling
+  const globe = (() => sv(`<defs><radialGradient id="a15r" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#34447a"/><stop offset=".7" stop-color="#1b2440"/><stop offset="1" stop-color="#10162a"/></radialGradient>
+<linearGradient id="a15s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a68"/><stop offset="1" stop-color="#a7b6d8"/></linearGradient>
+<linearGradient id="a15w" x1="0" x2="1"><stop offset="0" stop-color="#3d2316"/><stop offset=".45" stop-color="#8a5838"/><stop offset="1" stop-color="#3d2316"/></linearGradient>
+<radialGradient id="a15h" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></radialGradient>
+<clipPath id="a15c"><circle cx="50" cy="40" r="27"/></clipPath></defs>
+<rect width="100" height="125" fill="url(#a15r)"/>
+<g clip-path="url(#a15c)"><rect x="20" y="10" width="60" height="60" fill="url(#a15s)"/><ellipse cx="50" cy="64" rx="32" ry="10" fill="#3f6b4c"/>
+<rect x="38" y="47" width="14" height="10" fill="#f3e6cc"/><path d="M36 47l9-7 9 7z" fill="#c8553d"/><rect x="40" y="50" width="3" height="3" fill="#ffd27a"/><rect x="47" y="50" width="3" height="3" fill="#ffd27a"/>
+<rect x="60" y="48" width="1.6" height="8" fill="#6b4a2a"/><circle cx="60.8" cy="45" r="5" fill="#2f6b3c"/><circle cx="59" cy="44" r=".9" fill="#ff9f1c"/><circle cx="62.5" cy="46" r=".9" fill="#ff9f1c"/>
+${Array.from({ length: 70 }, () => { const a = r(0, 6.28), d = Math.sqrt(r()) * 25; return `<rect x="${(50 + Math.cos(a) * d).toFixed(1)}" y="${(40 + Math.sin(a) * d).toFixed(1)}" width="${r(.6, 1.4).toFixed(2)}" height="${r(.3, .8).toFixed(2)}" fill="${r() < .75 ? '#f0cf7a' : '#fff4f0'}" transform="rotate(${r(0, 180).toFixed(0)} ${(50 + Math.cos(a) * d).toFixed(1)} ${(40 + Math.sin(a) * d).toFixed(1)})"/>` }).join('')}</g>
+<circle cx="50" cy="40" r="27" fill="url(#a15h)" stroke="#ffffff55" stroke-width=".6"/>
+<path d="M27 62h46l3 10a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4z" fill="url(#a15w)"/><ellipse cx="50" cy="63" rx="23" ry="3" fill="#8a5838"/>
+<rect x="40" y="68" width="20" height="3.6" rx=".6" fill="#e9c26a"/>
+${grain('a15g', .06)}`))();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe];
 })();
