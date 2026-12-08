@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>By Candlelight</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website prototype read by candlelight: the page is dark and the visitor's pointer or finger carries a flickering flame that reveals the invitation. Replying lights a candle on a wall of guests' candles, and every lit candle lights its part of the page. Near-black room, ivory candles, warm flame light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
@@ -16,11 +17,12 @@
    LAYOUT: one tall candle in the hero, the evening as a hanging-time list, the candle wall with the reply form. */
 :root{color-scheme:dark;--bg:#120c0a;--ink:#f4ebe0;--soft:#c9b8a6;--wine:#a8323f;--wax:#efe4d2;--line:#3a2a24}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 @media(pointer:fine){body.dark,body.dark *{cursor:none!important}}
 h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 #night{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-#flame{position:fixed;left:0;top:0;width:22px;height:40px;z-index:7;pointer-events:none;margin:-36px 0 0 -11px}
+#flame{position:fixed;left:0;top:0;width:22px;height:40px;z-index:7;pointer-events:none;margin:-36px 0 0 -11px;opacity:0;transition:opacity .5s}
+body.held #flame{opacity:1}
 body:not(.dark) #night,body:not(.dark) #flame{display:none}
 .lights{position:fixed;top:14px;right:14px;z-index:8;font:500 14px Figtree,sans-serif;background:#1d1411;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:10px 16px;min-height:44px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -28,7 +30,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .hero h1{font-size:clamp(54px,11vw,140px)}
 .hero h1 i{color:var(--soft)}
 .hero p{max-width:30ch;margin:18px auto 0;color:var(--soft);font-size:clamp(17px,2vw,21px)}
-.hint{font-size:14px;color:var(--soft);margin-top:26px!important}
+.hint{font-size:14px;color:var(--soft);margin-top:26px!important;position:relative;z-index:6} /* above the dark: the one line you must read to find the light */
 .candle{display:grid;justify-items:center}
 .candle .f{width:18px;height:32px;margin-bottom:-2px}
 .candle .w{width:22px;height:70px;background:linear-gradient(90deg,#d9ccb8,var(--wax) 40%,#fffaf0 60%,#d9ccb8);border-radius:4px 4px 2px 2px;position:relative}
@@ -59,6 +61,7 @@ input,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:#1b1310;
 .row button{font:500 16px Figtree,sans-serif;border-radius:99px;padding:13px 22px;min-height:48px;border:1px solid var(--wax);background:var(--wax);color:#1a100c}
 .row button.no{background:transparent;color:var(--ink)}
 .thanks{font-family:"Bodoni Moda",serif;font-size:26px}
+.err{color:#ff9d8f;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.f,.f.new{animation:none}}
@@ -109,16 +112,20 @@ $('sched').innerHTML=sched.map(([t,h,s])=>`<li><time>${t}</time><div><b>${h}</b>
 const guests=['Marta','João','Priya','Sam','Inês','Tom','Clara','Rui','Aisha','Ben','Sofia','Avó Rosa','Hannah','Duarte','Lea','Omar'];
 const candle=(name,lit,cls='')=>`<figure class="${cls}"><div class="candle"><svg class="f ${lit?'lit':'out'} ${cls?'new':''}"><use href="#fl"/></svg><div class="w"></div></div><figcaption></figcaption></figure>`;
 const wall=$('wall');
-wall.innerHTML=guests.map(g=>candle(g,true)).join('')+candle('',false)+candle('',false);
-[...wall.querySelectorAll('figcaption')].forEach((c,i)=>c.textContent=guests[i]||'waiting for you');
+const fill=names=>{wall.innerHTML=names.map(g=>candle(g,true)).join('')+candle('',false)+candle('',false);
+  [...wall.querySelectorAll('figcaption')].forEach((c,i)=>c.textContent=names[i]||'waiting for you')};
+fill(RSVP.live?[]:guests); // a real site shows its own guests, never the samples
+if(RSVP.live)RSVP.list().then(rs=>{if(!wall.querySelector('.me'))fill(rs.map(r=>r.name))}).catch(()=>{});
 
 // darkness: fill, then erase a pool of light at the pointer and at every lit flame on screen
 const cv=$('night'),cx=cv.getContext('2d');let W,H,mx=innerWidth/2,my=innerHeight*.45,dark=true;
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',size);size();
 const move=e=>{mx=e.clientX;my=e.clientY;$('flame').style.transform=`translate(${mx}px,${my}px)`};
-addEventListener('pointermove',move,{passive:true});addEventListener('pointerdown',move,{passive:true});
-move({clientX:mx,clientY:my});
+const take=e=>{move(e);document.body.classList.add('held')}; // your own flame appears once you pick up the light
+addEventListener('pointermove',take,{passive:true});addEventListener('pointerdown',take,{passive:true});
+{const r=document.querySelector('.candle.big .f')?.getBoundingClientRect();if(r)move({clientX:r.left+r.width/2,clientY:r.top+r.height/2})} // until then the light rests on the candle's own flame
+if(matchMedia('(pointer: coarse)').matches)document.querySelector('.hint').textContent='Touch the page to carry the light';
 function hole(x,y,r){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
 function frame(t){
   if(dark){
@@ -136,15 +143,18 @@ function frame(t){
 requestAnimationFrame(frame);
 $('lights').addEventListener('click',e=>{dark=!dark;document.body.classList.toggle('dark',dark);e.currentTarget.textContent=dark?'Lights on':'Back to candlelight';e.currentTarget.setAttribute('aria-pressed',!dark)});
 
-$('f').addEventListener('submit',e=>{
+$('f').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',name=f.n.value.trim();
+  const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);f.querySelector('.err')?.remove();
+  try{await RSVP.send({name,attending:yes,note:f.m.value})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btns.forEach(b=>b.disabled=false);return}
   const slot=[...wall.querySelectorAll('.f.out')][0]?.closest('figure');
   const tmp=document.createElement('div');tmp.innerHTML=candle(name,yes,'me');const fig=tmp.firstElementChild;
   fig.querySelector('figcaption').textContent=yes?name:name+' (in spirit)';
   slot?slot.replaceWith(fig):wall.append(fig);
   const p=document.createElement('p');p.className='thanks';
   p.textContent=yes?`Your candle is lit, ${name}. We'll save you a seat at the long table.`:`We'll keep a candle for you anyway, ${name}.`;
-  f.replaceWith(p);fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  p.setAttribute('role','status');p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true});fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 });
 }
 </script>

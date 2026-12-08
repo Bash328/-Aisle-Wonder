@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sparklers</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website prototype set in a night sky where the couple's names write themselves in sparkler light, like a long-exposure photograph. Visitors draw their own sparkler signature with a finger or mouse, showering sparks, and keep it with their RSVP in a strip of night-sky snapshots. Near-black sky, white-hot gold sparks, light script lettering.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
@@ -24,6 +25,7 @@ h2{font-weight:300;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 
 .panel{position:absolute;left:50%;bottom:clamp(14px,3vh,28px);transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#0e1120d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .panel p{margin:0 0 10px;font-size:15px;color:var(--soft)}
 .panel p b{color:var(--ink);font-weight:500}
+.panel .err{flex-basis:100%;margin:0;color:#ffb59e}
 form{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 input{flex:1 1 160px;font:16px Outfit,sans-serif;color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 button{font:500 15px Outfit,sans-serif;border-radius:99px;padding:11px 18px;min-height:46px;cursor:pointer;border:1px solid var(--spark);background:var(--spark);color:#2a1d00}
@@ -42,12 +44,14 @@ li span{color:var(--soft)}
 .strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .strip figcaption{padding:8px 12px;font-size:14px;color:var(--soft)}
 .empty{color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 36px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.date{top:50%}}
 </style>
 </head>
 <body>
 <section class="hero">
+  <h1 class="sr">Ana &amp; Leo</h1>
   <canvas id="c" aria-label="Night sky. The couple's names are written in sparkler light; draw your own signature by dragging."></canvas>
   <p class="date">Saturday 18 September 2027 · Sintra · we end the night with sparklers</p>
   <div class="panel">
@@ -82,7 +86,9 @@ function sample(){
   if(!W||!H){pts=[];return}  // laid out at zero size (a hidden preview frame): nothing to write yet
   // rasterise the names offscreen, then visit the lit pixels left to right so the "sparkler" writes them
   const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
-  const txt=window.COUPLE?COUPLE.a+' & '+COUPLE.b:'Ana & Leo';let fs=Math.min(W/4.2,190);ox.font=`${fs}px "Mrs Saint Delafield"`;const tw=ox.measureText(txt).width;if(tw>W*.9){fs*=W*.9/tw;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';ox.fillText(txt,W/2,H*.42);
+  const C=window.COUPLE||{a:'Ana',b:'Leo'};let L=[C.a+' & '+C.b],fs=Math.min(W/4.2,190);ox.font=`${fs}px "Mrs Saint Delafield"`;
+  if(ox.measureText(L[0]).width>W*1.5)L=[C.a+' &',C.b]; // very long names: two lines, so they stay big enough to read
+  const tw=Math.max(...L.map(t=>ox.measureText(t).width));if(tw>W*.9){fs*=W*.9/tw;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';L.forEach((t,i)=>ox.fillText(t,W/2,H*.42+(i+1-L.length)*fs*.85));
   const d=ox.getImageData(0,0,W,H).data,step=W<600?2:3;pts=[];
   for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step)if(d[(y*W+x)*4+3]>140)pts.push([x,y]);
   pi=0;nx.clearRect(0,0,W,H);if(reduce){pts.forEach(p=>dot(nx,p[0],p[1],1.6));pi=pts.length}
@@ -103,26 +109,40 @@ function frame(){
   requestAnimationFrame(frame);
 }
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{down=true;last=pos(e);tip=last;cv.setPointerCapture(e.pointerId)});
+let sig=[]; // the guest's strokes in px, null = pen lifted; sent tiny with the reply
+cv.addEventListener('pointerdown',e=>{down=true;last=pos(e);sig.push(null,last);tip=last;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e),dx=p[0]-last[0],dy=p[1]-last[1],n=Math.max(1,Math.hypot(dx,dy)/2);
-  for(let i=1;i<=n;i++)dot(ex,last[0]+dx*i/n,last[1]+dy*i/n,1.5);last=p;tip=p;burst(p[0],p[1],5)});
+  for(let i=1;i<=n;i++)dot(ex,last[0]+dx*i/n,last[1]+dy*i/n,1.5);last=p;sig.push(p);tip=p;burst(p[0],p[1],5)});
 const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-$('clr').addEventListener('click',()=>ex.clearRect(0,0,W,H));
+$('clr').addEventListener('click',()=>{ex.clearRect(0,0,W,H);sig=[]});
 new ResizeObserver(size).observe(cv);
 document.fonts.load('100px "Mrs Saint Delafield"').finally(()=>{size();requestAnimationFrame(frame)});
 
-let kept=[];try{kept=JSON.parse(localStorage.getItem('sparkler-kept')||'[]')}catch(e){}
+// signature <-> short text: 2 chars a point on a 64-step grid over its own bounding box, '.' lifts the pen (fits the 500-char extra)
+const B='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+function enc(s){const q=s.filter(Boolean);if(!q.length)return'';const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),k=Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0)||1,step=Math.ceil(q.length/200);
+  let o='',i=0;for(const p of s){if(!p){o+='.';continue}if(i++%step)continue;o+=B[Math.round((p[0]-x0)/k*63)]+B[Math.round((p[1]-y0)/k*63)]}return o.slice(0,440)}
+function sigImg(s){const t=document.createElement('canvas');t.width=480;t.height=300;const tx=t.getContext('2d');tx.fillStyle='#07080f';tx.fillRect(0,0,480,300);let l=null;
+  for(let i=0;typeof s==='string'&&i<s.length;){if(s[i]==='.'){l=null;i++;continue}const p=[120+B.indexOf(s[i])*240/63,30+B.indexOf(s[i+1])*240/63];i+=2;
+    const n=l?Math.max(1,Math.hypot(p[0]-l[0],p[1]-l[1])/2):1;for(let j=1;j<=n;j++)dot(tx,l?l[0]+(p[0]-l[0])*j/n:p[0],l?l[1]+(p[1]-l[1])*j/n:p[1],2);l=p}
+  return t.toDataURL('image/jpeg',.8)}
+let kept=[],sent=false;if(!RSVP.live)try{kept=JSON.parse(localStorage.getItem('sparkler-kept')||'[]')}catch(e){}
 function strip(){
   $('strip').innerHTML=kept.length?'':'<p class="empty">Your signature will appear here, in the guests\' strip.</p>';
   for(const k of kept){const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.src=k.img;i.alt=`Sparkler signature by ${k.n}`;c.textContent=k.n+(k.y?'':' · in spirit');f.append(i,c);$('strip').append(f)}
 }
 strip();
-$('f').addEventListener('submit',e=>{
-  e.preventDefault();const f=e.target,n=f.n.value.trim();
+if(RSVP.live)RSVP.list().then(rs=>{if(sent)return;kept=rs.map(r=>({n:r.name,y:true,img:sigImg(r.extra?.s)}));strip()}).catch(()=>{});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,n=f.n.value.trim(),y=e.submitter?.value!=='n';
   const t=document.createElement('canvas');t.width=480;t.height=300;const tx=t.getContext('2d');tx.fillStyle='#07080f';tx.fillRect(0,0,480,300);tx.drawImage(cv,0,0,480,300);
-  kept.unshift({n,y:e.submitter?.value!=='n',img:t.toDataURL('image/jpeg',.8)});kept=kept.slice(0,12);
-  try{localStorage.setItem('sparkler-kept',JSON.stringify(kept))}catch(err){} // shortcut: per-browser only; real site needs shared storage for everyone's signatures
-  strip();ex.clearRect(0,0,W,H);f.n.value='';$('strip').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:y,extra:{s:enc(sig)}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btns.forEach(b=>b.disabled=false);return}
+  btns.forEach(b=>b.disabled=false);sent=true;
+  kept.unshift({n,y,img:t.toDataURL('image/jpeg',.8)});if(!RSVP.live)kept=kept.slice(0,12);
+  if(!RSVP.live)try{localStorage.setItem('sparkler-kept',JSON.stringify(kept))}catch(err){} // preview only: a live site keeps everyone's signatures on the server
+  strip();ex.clearRect(0,0,W,H);sig=[];f.n.value='';$('strip').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 });
 }
 </script>

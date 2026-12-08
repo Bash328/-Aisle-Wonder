@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your guest list · Aisle &amp; Wonder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* The couple's private page: the studio sends them guests.html#site=<slug>&key=<export key>.
+   Everything after # stays in the browser (never sent to a server), so the link works as a bookmark without leaking the key. */
+:root{color-scheme:light;--wall:#e9e9e6;--ink:#1c1b19;--soft:#55534e;--red:#7a1f26;--redink:#fff7f4;--line:#cfcfca}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--wall);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;padding:24px 16px}
+main{width:min(460px,100%)}
+.mark{font-weight:700;letter-spacing:.02em;margin:0 0 40px}
+h1{font-size:clamp(34px,7vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 20px;color:var(--soft)}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input{font:16px "Schibsted Grotesk",sans-serif;padding:12px 14px;min-height:46px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+button{font:500 16px "Schibsted Grotesk",sans-serif;background:var(--red);color:var(--redink);border:0;border-radius:4px;padding:14px 22px;min-height:48px;cursor:pointer;justify-self:start}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+#msg{margin:0;color:var(--ink);font-weight:500}
+#msg.bad{color:var(--red)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <p class="mark">Aisle &amp; Wonder</p>
+  <h1>Your guest list</h1>
+  <p>Every reply so far, with notes, as a spreadsheet you can open in Excel, Numbers or Google Sheets. Names that replied more than once are flagged, so check those before you give numbers to your venue.</p>
+  <form id="f">
+    <div id="ask">
+      <label>Wedding site name<input name="site" autocomplete="off" spellcheck="false" placeholder="e.g. ana-and-leo"></label>
+      <label style="margin-top:14px">Private key<input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <button>Download guest list</button>
+    <p id="msg" role="status"></p>
+  </form>
+</main>
+<script>
+{
+const API='https://aisle-wonder-rsvp.cwakiku.workers.dev';
+const f=document.getElementById('f'),msg=document.getElementById('msg'),h=new URLSearchParams(location.hash.slice(1));
+f.site.value=h.get('site')||'';f.key.value=h.get('key')||'';
+if(f.site.value&&f.key.value)document.getElementById('ask').hidden=true; // the studio's link fills both: one button is all the couple sees
+const say=(t,bad)=>{msg.textContent=t;msg.className=bad?'bad':''};
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const site=f.site.value.trim().toLowerCase(),key=f.key.value.trim(),btn=f.querySelector('button');
+  if(!/^[a-z0-9-]{1,60}$/.test(site)||!key){document.getElementById('ask').hidden=false;return say('Please enter your wedding site name and private key.',true)}
+  btn.disabled=true;say('Fetching your list…');
+  try{
+    const r=await fetch(`${API}/api/${site}/export`,{headers:{Authorization:'Bearer '+key}});
+    if(!r.ok){document.getElementById('ask').hidden=false;return say(r.status===401?'That key doesn’t match this wedding. Check the link we sent you.':r.status===404?'We can’t find that wedding site name.':'Something went wrong. Please try again.',true)}
+    const blob=await r.blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=`${site}-guest-list.csv`;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    say('Downloaded. Look in your downloads folder.');
+  }catch{say('Couldn’t reach the guest list. Check your connection and try again.',true)}
+  finally{btn.disabled=false}
+});
+}
+</script>
+</body>
+</html>

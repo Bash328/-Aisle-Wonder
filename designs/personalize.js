@@ -1,5 +1,6 @@
 // Swaps the sample couple (Ana & Leo, 18 September 2027) for the names/date in the page hash: #a=..&b=..&d=YYYY-MM-DD
 (() => {
+  addEventListener('hashchange', () => location.reload()); // the storefront re-titles an open preview by changing only the hash
   const p = new URLSearchParams(location.hash.slice(1));
   const a = (p.get('a') || '').trim().slice(0, 40), b = (p.get('b') || '').trim().slice(0, 40), d = p.get('d') || '';
   if (!a && !b && !d) return;

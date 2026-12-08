@@ -4,3 +4,5 @@
 .impeccable/brief-body.md
 .impeccable/decision-direction.json
 .impeccable/ref/
+.playwright-mcp/
+.wrangler/

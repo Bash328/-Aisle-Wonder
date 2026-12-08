@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Garden of Yes</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website prototype where the guest list is a living garden: every RSVP plants a flower that grows in a shared night meadow, and declining guests plant a forget-me-not. Visitors hover flowers to read guests' names and notes, design their own flower and watch it grow. Deep moss green with glowing flowers and fireflies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
@@ -42,6 +43,7 @@ input[type=text],textarea{font:16px "DM Sans",sans-serif;color:var(--ink);backgr
 .chip{position:relative}.chip input{position:absolute;opacity:0;inset:0}
 .chip span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--ink)}
 .chip input:checked+span{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.err{color:#ffb4a1;margin:0}
 .chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
 .sw span{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;background:var(--c)}
 .sw input:checked+span{background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -108,9 +110,11 @@ document.getElementById('cols').innerHTML=COLS.map((c,i)=>`<label class="chip sw
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const names='Marta,João,Priya,Sam,Inês,Tom,Clara,Rui,Aisha,Ben,Sofia,Miguel,Hannah,Duarte,Lea,Omar,Beatriz,Kenji,Rita,Noah,Teresa,Luca,Mia,Pedro,Zoe,Carlos,Ivy,André,Nora,Tiago,Elena,Max,Avó Rosa,Uncle Dan'.split(',');
 const notes={Marta:'Saving you the first dance!','Avó Rosa':'I knew it the first day.',Kenji:'Flying in from Osaka',Hannah:'Bringing tissues',Tom:'Will there be cake? (yes)'};
-const flowers=names.map((n,i)=>{const no=rnd()<.12;return{n,note:notes[n]||'',kind:no?'fmn':Object.keys(KINDS)[i%3],c:no?FMN:COLS[Math.floor(rnd()*COLS.length)],x:rnd(),z:rnd(),h:.7+rnd()*.5,g:1,ph:rnd()*6}});
+const flowers=RSVP.live?[]:names.map((n,i)=>{const no=rnd()<.12;return{n,note:notes[n]||'',kind:no?'fmn':Object.keys(KINDS)[i%3],c:no?FMN:COLS[Math.floor(rnd()*COLS.length)],x:rnd(),z:rnd(),h:.7+rnd()*.5,g:1,ph:rnd()*6}});
 let mine=null;try{mine=JSON.parse(localStorage.getItem('garden-mine'))}catch(e){}
-if(mine&&mine.n){mine.g=1;mine.me=true;flowers.push(mine)}
+if(mine&&mine.n&&(!RSVP.live||mine.id&&mine.id===RSVP.mine()?.id)){mine.g=1;mine.me=true;flowers.push(mine)} // a live site only shows a flower this browser really sent there
+// a real site grows its own guests' flowers (yes replies only, no notes); this browser's own flower is already drawn from mine
+if(RSVP.live)RSVP.list().then(rs=>{const own=RSVP.mine()?.id;for(const r of rs)if(r.id!==own)flowers.push({n:r.name,note:'',kind:KINDS[r.extra.kind]?r.extra.kind:'poppy',c:COLS.includes(r.extra.c)?r.extra.c:COLS[0],x:rnd(),z:rnd()*.8,h:.7+rnd()*.5,g:1,ph:rnd()*6})}).catch(()=>{});
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bloom(cx,x,y,s,kind,c,g,t){
@@ -133,7 +137,7 @@ const g=document.getElementById('g'),gx=g.getContext('2d'),fig=document.getEleme
 let GW,GH;const flies=Array.from({length:24},()=>({x:rnd(),y:rnd()*.8,p:rnd()*6}));
 function size(cv,cx){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
 const gro=new ResizeObserver(()=>[GW,GH]=size(g,gx));gro.observe(g);
-const pos=f=>{const s=(GW<600?9:13)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
+const pos=f=>{const s=(GW<600?12:13)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
 function drawGarden(t){
   gx.clearRect(0,0,GW,GH);
   gx.fillStyle='#24402e';gx.beginPath();gx.moveTo(0,GH*.48);for(let x=0;x<=GW;x+=40)gx.lineTo(x,GH*.46+Math.sin(x/90)*8);gx.lineTo(GW,GH);gx.lineTo(0,GH);gx.fill();
@@ -167,14 +171,18 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 
-f.addEventListener('submit',e=>{
+f.addEventListener('submit',async e=>{
   e.preventDefault();
-  const ch=choice(),me={n:f.n.value.trim(),note:f.m.value.trim(),...ch,x:.15+rnd()*.7,z:.9,h:1.1,g:0,ph:0,me:true};
+  const ch=choice(),me={n:f.n.value.trim(),note:f.m.value.trim(),...ch,x:.15+rnd()*.7,z:.7,h:1.1,g:0,ph:0,me:true};
+  const btn=f.querySelector('button');btn.disabled=true;f.querySelector('.err')?.remove();
+  try{me.id=(await RSVP.send({name:me.n,attending:f.a.value!=='n',note:me.note,extra:{kind:ch.kind,c:ch.c}})).id}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  btn.disabled=false;
   const old=flowers.findIndex(x=>x.me);if(old>-1)flowers.splice(old,1);
   flowers.push(me);
-  try{localStorage.setItem('garden-mine',JSON.stringify({...me,g:1}))}catch(err){} // shortcut: one browser only; real site needs a shared store (Google Sheet or db)
+  try{localStorage.setItem('garden-mine',JSON.stringify({...me,g:1}))}catch(err){} // remembers this browser's own flower; the shared garden comes from RSVP.list()
   fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
-  f.querySelector('button').textContent='Planted · change it';
+  f.querySelector('button').textContent='Planted · change it';let ok=f.querySelector('.ok');if(!ok){ok=document.createElement('p');ok.className='ok';ok.setAttribute('role','status');f.append(ok)}ok.textContent=`Your flower is planted, ${me.n}. It's in the garden now.`;
 });
 }
 </script>

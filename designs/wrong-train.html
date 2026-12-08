@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Wrong Train</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website prototype that is a short choose-your-own-adventure story. Visitors play as either partner on the train where the couple met, make choices as the countryside slides past a train window, and every path ends at the wedding invitation and RSVP. Burgundy carriage, animated landscape window, typed story text, yellow choice buttons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Work+Sans:wght@500;600&display=swap" rel="stylesheet">
@@ -16,11 +17,11 @@
    LAYOUT: the window on top, the story page beneath, choices as big buttons, a skip link for the practical. */
 :root{color-scheme:light;--car:#5b1a24;--deep:#3f1018;--page:#fbfbf9;--ink:#1f1a1b;--soft:#5c5254;--yel:#f2b705}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--car);color:var(--ink);font:18px/1.65 Literata,Georgia,serif;min-height:100svh;overflow-x:clip}
+body{margin:0;overflow-wrap:anywhere;background:var(--car);color:var(--ink);font:18px/1.65 Literata,Georgia,serif;min-height:100svh;overflow-x:clip}
 .wrap{max-width:820px;margin:auto;padding:clamp(14px,3vw,32px) max(4vw,12px) 24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#f4dfe2;font:500 14px "Work Sans",sans-serif;margin-bottom:12px}
 .top b{font:600 18px Literata,serif;color:#fff}
-.skip{color:#fff;text-underline-offset:3px;padding:10px 0}
+.skip{color:#fff;text-underline-offset:3px;padding:12px 0;display:inline-block;min-height:44px}
 .win{position:relative;aspect-ratio:16/7;border-radius:36px;overflow:hidden;background:linear-gradient(#9fd3ff,#d9f0ff 70%);box-shadow:0 0 0 14px var(--deep),0 0 0 16px #7a2a36,inset 0 0 40px #0004}
 .win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff26 38%,#fff0 46%);pointer-events:none}
 .layer{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:slide linear infinite}
@@ -49,6 +50,7 @@ form{display:grid;gap:10px}
 label{display:grid;gap:4px;font:500 14px "Work Sans",sans-serif;color:var(--soft)}
 input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);padding:8px 2px;min-height:44px;background:transparent;color:var(--ink)}
 .trail{font:500 13px "Work Sans",sans-serif;color:var(--soft);margin-top:18px}
+.err{color:#b3261e;margin:0;font:500 15px "Work Sans",sans-serif}
 .foot{text-align:center;color:#f4dfe2;font:13px "Work Sans",sans-serif;padding:8px 16px 26px}
 @media(prefers-reduced-motion:reduce){.layer{animation:none}button{transition:none}}
 </style>
@@ -93,11 +95,11 @@ const S={
 };
 let trail=[];
 function type(el,html){
-  el.innerHTML=html;if(reduce)return;
+  el.innerHTML=html;if(reduce)return;el.ariaBusy='true'; // screen readers hear the whole passage once, not every typed chunk
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push([w.currentNode,w.currentNode.textContent]);
   nodes.forEach(([n])=>n.textContent='');let i=0,j=0;
-  const tick=()=>{if(i>=nodes.length)return;const [n,t]=nodes[i];n.textContent=t.slice(0,j+=3);if(j>=t.length){i++;j=0}el._t=setTimeout(tick,14)};
-  clearTimeout(el._t);tick();el.onclick=()=>{clearTimeout(el._t);nodes.forEach(([n,t])=>n.textContent=t)};
+  const tick=()=>{if(i>=nodes.length)return el.ariaBusy='false';const [n,t]=nodes[i];n.textContent=t.slice(0,j+=3);if(j>=t.length){i++;j=0}el._t=setTimeout(tick,14)};
+  clearTimeout(el._t);tick();el.onclick=()=>{clearTimeout(el._t);nodes.forEach(([n,t])=>n.textContent=t);el.ariaBusy='false'};
 }
 function go(id){
   trail.push(id);$('trail').textContent=trail.length>1?`Your route: ${trail.length-1} choice${trail.length>2?'s':''} so far`:'';
@@ -106,15 +108,17 @@ function go(id){
   $('win').classList.toggle('stopped',state==='stop');$('win').classList.remove('orchard');
   $('loc').textContent=loc;type($('txt'),text);
   $('ch').innerHTML=choices.map(([l,n])=>`<button data-n="${n}">${l}</button>`).join('');
-  $('ch').querySelector('button')?.focus({preventScroll:true});
+  if(trail.length>1)$('ch').querySelector('button')?.focus({preventScroll:true}); // not on arrival: a ring on the first choice reads as already picked
 }
 function end(){
   $('win').classList.remove('stopped');$('win').classList.add('orchard');
   $('loc').textContent='Saturday 18 September 2027';
   type($('txt'),`<h1>And now it's your turn to get on the train.</h1>We're getting married at The Orchard House, Rua das Laranjeiras, Sintra. The right station this time, we promise.<ol><li><b>15:15</b><span>Shuttle from Sintra station</span></li><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until the last train</span></li></ol>`);
   $('ch').innerHTML=`<form id="f"><label>Your name<input name="n" required maxlength="40" autocomplete="name"></label><button name="a" value="y">I'll be on that train</button><button name="a" value="n" class="alt">I'll miss this one, sadly</button></form>`;
-  $('f').addEventListener('submit',e=>{e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',n=f.n.value.trim();
-    const p=document.createElement('p');p.style.fontSize='22px';p.textContent=yes?`Ticket booked, ${n}. Don't fall asleep before Sintra.`:`We'll save you a seat on the next one, ${n}.`;f.replaceWith(p)});
+  $('f').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',n=f.n.value.trim();
+    const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);f.querySelector('.err')?.remove();
+    try{await RSVP.send({name:n,attending:yes})}catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btns.forEach(b=>b.disabled=false);return}
+    const p=document.createElement('p');p.style.fontSize='22px';p.textContent=yes?`Ticket booked, ${n}. Don't fall asleep before Sintra.`:`We'll save you a seat on the next one, ${n}.`;p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true})});
 }
 $('ch').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)go(b.dataset.n)});
 $('skip').addEventListener('click',e=>{e.preventDefault();trail=['skip'];end();$('trail').textContent='You skipped the story. It\'s still there if you reload.'});

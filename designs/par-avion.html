@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Par Avion</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="An airmail-themed wedding website prototype: a sky full of paper planes, each a guest's reply. Visitors read the wedding details on a postcard, write their reply and a note to be opened on the first anniversary, fold it into a paper plane and throw it into the sky; tapping any plane shows who sent it. Sky blue with airmail red and blue stripes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Instrument+Sans:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
    LAYOUT: postmarked title in the sky, a postcard with the details, the letter to fold and throw. */
 :root{color-scheme:light;--sky:#bfe0ff;--paper:#fffdf8;--ink:#14213d;--soft:#41506e;--red:#cc2936;--blue:#1d3fa3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:linear-gradient(var(--sky),#e6f2ff 120vh,var(--sky));color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;overflow-wrap:anywhere;background:linear-gradient(var(--sky),#e6f2ff 120vh,var(--sky));color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:10px;z-index:4;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 24px,var(--blue) 24px 38px,var(--paper) 38px 48px)}
 body::before{top:0}body::after{bottom:0}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
@@ -55,6 +56,7 @@ input,textarea{font:17px "Courier Prime",monospace;color:var(--ink);background:t
 .chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid var(--ink);border-radius:99px;cursor:pointer;font-weight:500;color:var(--ink)}
 .chip input:checked+span{background:var(--ink);color:var(--paper)}
 .chip input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
+.err{color:#a3161f;margin:0}
 button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;padding:14px 24px;min-height:48px;background:var(--red);color:#fff;cursor:pointer}
 #letter button{margin-top:20px}
 #aim{display:none;text-align:center;font-weight:500}
@@ -105,15 +107,18 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 </main>
 <p class="foot">Prototype · names, notes, place and times are sample text</p>
 <script>
+// the stamp splits day and month, which personalize.js can't match; copy the personalised postmark date in once it has run
+addEventListener('DOMContentLoaded',()=>{const [d,...r]=document.querySelector('.pm text:last-of-type').textContent.split(' '),s=document.querySelector('.stamp span');s.firstChild.textContent=d;s.lastChild.textContent=r.join(' ')});
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('sched').innerHTML=[['16:00','Ceremony among the trees'],['17:30','Drinks and port tasting'],['19:30','Dinner under strings of lights'],['22:00','Dancing until the last train']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
 const cv=$('sky'),cx=cv.getContext('2d');let W,H;
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',size);size();
-const sample=[['Marta','Saving you the first dance'],['Kenji','Flying in from Osaka, the real kind of plane'],['Avó Rosa','I knew it the first day'],['Priya',''],['Tom','Will there be cake?'],['Inês','Sealed for 2028 ✉'],['Sam',''],['Hannah','Bringing tissues'],['Omar','Sealed for 2028 ✉'],['Clara',''],['Rui','Sorry, I can\'t make it. Sending love instead.'],['Lea','']];
+const sample=[['Marta','Saving you the first dance'],['Kenji','Flying in from Osaka, the real kind of plane'],['Avó Rosa','I knew it the first day'],['Priya',''],['Tom','Will there be cake?'],['Inês','Sealed for the anniversary ✉'],['Sam',''],['Hannah','Bringing tissues'],['Omar','Sealed for the anniversary ✉'],['Clara',''],['Rui','Sorry, I can\'t make it. Sending love instead.'],['Lea','']];
 let s=3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-const planes=sample.map(([n,m])=>({n,m,x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5}));
+const planes=(RSVP.live?[]:sample).map(([n,m])=>({n,m,x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5}));
+if(RSVP.live)RSVP.list().then(rs=>{for(const r of rs)planes.push({n:r.name,m:r.extra.sealed?'Sealed for the anniversary ✉':'',x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5})}).catch(()=>{});
 function drawPlane(p){
   cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(p.sz*1.3,p.sz*1.3);
   cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-9);cx.lineTo(-5,0);cx.closePath();cx.fill();
@@ -150,19 +155,23 @@ addEventListener('click',e=>{
 
 // fold, aim, throw
 const L=$('letter');let mine=null,drag=null;
-L.addEventListener('submit',e=>{
-  e.preventDefault();if(L.classList.contains('folded'))return;
+L.addEventListener('submit',async e=>{
+  e.preventDefault();const fold=L.querySelector('button[type=submit],button:not([type])');if(L.classList.contains('folded')||fold.disabled)return;
   if(!L.n.value.trim()){L.n.focus();L.n.setAttribute('aria-invalid','true');L.n.placeholder='Your name, please';return}
   const yes=L.a.value==='y',note=L.m.value.trim();
-  mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for 2028 ✉':''),me:true,sz:1.3,w:0};
-  L.classList.add('folded');$('aim').classList.add('on');
+  L.querySelector('.err')?.remove();fold.disabled=true; // send before folding, so a failed send leaves the letter open to retry
+  try{await RSVP.send({name:L.n.value.trim(),attending:yes,note,extra:{sealed:!!note}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;L.append(p);return}
+  finally{fold.disabled=false}
+  mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for the anniversary ✉':''),me:true,sz:1.3,w:0};
+  L.classList.add('folded');$('aim').classList.add('on');$('throw').focus({preventScroll:true});
 });
 function launch(vx,vy){
   if(!mine||mine.th!==undefined)return;
   const r=L.getBoundingClientRect();Object.assign(mine,{x:r.left+r.width/2,y:r.top+r.height/2,vx,vy,a:Math.atan2(vy,vx),th:reduce?1:90,sp:1});
   planes.push(mine);L.classList.add('gone');
   $('aim').innerHTML='';const h=document.createElement('h2');h.style.fontSize='34px';
-  h.textContent=`Off it goes, ${mine.n}. Look up.`;$('aim').append(h);
+  h.textContent=`Off it goes, ${mine.n}. Look up.`;h.setAttribute('role','status');h.tabIndex=-1;$('aim').append(h);h.focus({preventScroll:true});
   scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 L.addEventListener('pointerdown',e=>{if(!L.classList.contains('folded'))return;drag=[e.clientX,e.clientY];L.setPointerCapture(e.pointerId)});

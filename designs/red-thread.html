@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Red Thread</title>
 <script src="personalize.js"></script>
+<script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website prototype built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tying into a knot at the wedding date; visitors can pluck the threads and RSVP at the knot. Minimal paper-white editorial look with one red accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500&display=swap" rel="stylesheet">
@@ -17,7 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#141113);--ink:light-dark(#1b1718,#efe9e6);--soft:light-dark(#6d6466,#a99fa0);--red:light-dark(#d1253a,#ff4a5c);--card:light-dark(#fbfaf8,#141113);--line:light-dark(#e6e0dd,#2c2628)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
 main{position:relative;z-index:1;pointer-events:none}
 main a,main button,main input,main textarea,main label,main fieldset{pointer-events:auto}
@@ -50,6 +51,7 @@ fieldset legend{font-size:14px;color:var(--soft);margin-bottom:6px;width:100%}
 .opt input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
 .opt input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
 button{font:500 16px Karla,sans-serif;background:var(--ink);color:var(--bg);border:0;padding:14px;min-height:48px;cursor:pointer}
+.err{color:var(--red);margin:0}
 .done{font-family:"Instrument Serif",serif;font-size:26px;text-align:center;margin:0}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:24px}
 @media(max-width:600px){.ch,.ch:nth-child(even){justify-content:center;padding-block:14vh}.legend{margin-top:32px}}
@@ -71,12 +73,12 @@ button{font:500 16px Karla,sans-serif;background:var(--ink);color:var(--bg);bord
       <p class="place">The Orchard House, Sintra · ceremony at four</p>
       <form id="f">
         <h2>Will you be there when we tie it?</h2>
-        <label>Your name<input name="n" required autocomplete="name"></label>
+        <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
         <fieldset><legend>Coming?</legend>
           <label class="opt"><input type="radio" name="a" value="y" required><span>Joyfully yes</span></label>
           <label class="opt"><input type="radio" name="a" value="n"><span>Sadly no</span></label>
         </fieldset>
-        <label>A word for us (optional)<textarea name="m" rows="2"></textarea></label>
+        <label>A word for us (optional)<textarea name="m" rows="2" maxlength="500"></textarea></label>
         <button>Send my reply</button>
       </form>
       <p class="note">Prototype · names, dates and story are sample text</p>
@@ -174,14 +176,17 @@ new MutationObserver(()=>col=red()).observe(document.documentElement,{attributes
 layout();requestAnimationFrame(loop);
 
 const f=document.getElementById('f');
-f.addEventListener('submit',e=>{
+f.addEventListener('submit',async e=>{
   e.preventDefault();
-  const yes=f.a.value==='y',name=f.n.value.trim();
+  const yes=f.a.value==='y',name=f.n.value.trim(),btn=f.querySelector('button');
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name,attending:yes,note:f.m.value})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
   // celebratory pluck along both threads
   for(const arr of [A,B])for(let i=arr.length-60;i<arr.length-2;i+=7)arr[i].v+=(Math.random()-.5)*14;
   const p=document.createElement('p');p.className='done';
   p.textContent=yes?`Thank you, ${name}. Your thread is tied in with ours.`:`We'll miss you, ${name}. Thank you for telling us.`;
-  f.replaceWith(p);
+  p.setAttribute('role','status');p.tabIndex=-1;f.replaceWith(p);p.focus();
 });
 }
 </script>

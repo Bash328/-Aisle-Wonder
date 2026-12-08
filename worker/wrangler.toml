@@ -1,0 +1,8 @@
+name = "aisle-wonder-rsvp"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aisle-wonder"
+database_id = "097b2d9f-a974-426a-9d95-ab7c839cc0e6"

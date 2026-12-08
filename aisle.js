@@ -394,9 +394,19 @@ async function start(done) {
   cap.innerHTML = '<p class="n"></p><h3></h3><p class="m"></p><button type="button">Step inside</button>';
   stage.append(live, cap);
   let shown = -1, want = -1;
+  addEventListener('aw-couple', () => { shown = -2 });   // names changed: reload the preview in the frame, even if we haven't moved
   cap.querySelector('button').addEventListener('click', () => { if (cap.dataset.i) window.awShow?.(+cap.dataset.i) });
+  // at a work the page holds still: a swipe or wheel in the frame scrolls that design's own page
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');
+  tip.innerHTML = 'Scroll inside <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; stage.append(tip);
+  let peeked = false;
+  const held = () => want >= 0;
   live.addEventListener('load', () => {
-    try { live.contentDocument.documentElement.style.scrollbarWidth = 'none' } catch (e) {}   // a preview, not a scrolling page
+    peeked = false;
+    try {
+      const de = live.contentDocument.documentElement; de.style.scrollbarWidth = 'none'; de.style.overscrollBehavior = 'none';   // the end of the preview never scrolls the gallery
+      live.contentWindow.addEventListener('scroll', () => { peeked = true }, { once: true, passive: true });
+    } catch (e) {}
     if (want >= 0 && live.dataset.i == want) live.classList.add('on');
   });
 
@@ -437,7 +447,8 @@ async function start(done) {
     wallForm.style.display = was; panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
     // in front of a work: close enough that it fills the screen, level with it so the frame stays square
     const dH = WS * Math.max(1.62 / t, 1.02 / (t * cam.aspect)), xw = RW / 2 - dH, yW = WY - .2 * WS;   // the whole gilt frame in view
-    const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : Math.PI / 2, yW, 1];
+    // the left wall is counted as -3π/2, not π/2, so crossing the room turns through the doorway (-π), never back past the red wall (0)
+    const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : -3 * Math.PI / 2, yW, 1];
     const form = (yaw) => [0, RH / 2, Zf, yaw, RH / 2, d];
     K = [
       [0, 0, 1.62, 16.5, 0, 1.9, 8, 0],
@@ -451,10 +462,10 @@ async function start(done) {
     STOPS.forEach((st, i) => {
       const p = at(st), q = K[K.length - 1];
       // between stops: step back a little and look the way you are walking, so it reads as a walk, not a slide
-      const mid = i === 5 ? [0, yW, st.z, 0, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
+      const mid = i === 5 ? [0, yW, st.z, -Math.PI, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
       K.push([(q[0] + st.s - .15) / 2, ...mid, 2], [st.s - .15, ...p, 3], [st.s + .15, ...p, 0]);
     });
-    const q = K[K.length - 1], f = form(0);   // the end: turn back to the red wall
+    const q = K[K.length - 1], f = form(-2 * Math.PI);   // the end: a quarter turn back to the red wall (-2π faces it, like 0)
     K.push([(q[0] + LAST - .15) / 2, (q[1] + f[0]) / 2 * .8, (q[2] + f[1]) / 2, (q[3] + f[2]) / 2, (q[4] + f[3]) / 2, Math.min((q[5] + f[4]) / 2, q[5] + .2), Math.max(1, (q[6] + f[5]) / 2 - 1.5), 2], [LAST - .15, ...f, 3], [END, ...f, 0]);
   };
   layout();
@@ -497,11 +508,13 @@ async function start(done) {
   nav.innerHTML = `<button type="button" class="prev" aria-label="Previous work">${chev('M15 5l-7 7 7 7')}</button><button type="button" class="next" aria-label="Next work">${chev('M9 5l7 7-7 7')}</button>`;
   nav.querySelector('.prev').addEventListener('click', () => go(-1)); nav.querySelector('.next').addEventListener('click', () => go(1));
   stage.append(nav);
-  let tx = 0, ty = 0;
-  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+  let tx = 0, ty = 0, heldT = false;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; heldT = held() }, { passive: true });
+  addEventListener('touchmove', e => { if (heldT && e.cancelable) e.preventDefault() }, { passive: false });
   addEventListener('touchend', e => {
     const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
     if (!frozen && inGallery() && Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);   // swipe left for the next picture
+    else if (heldT && Math.abs(dy) > 45 && Math.abs(dy) > 1.4 * Math.abs(dx)) go(dy < 0 ? 1 : -1);   // outside the frame, up and down still step along
   }, { passive: true });
   addEventListener('keydown', e => {
     if (frozen || !inGallery() || e.target.closest?.('input,textarea,select,dialog') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
@@ -512,7 +525,14 @@ async function start(done) {
     clearTimeout(idleT); idleT = setTimeout(settle, 140);
   }, { passive: true });
   addEventListener('touchstart', () => { touching = true; target = null; clearTimeout(idleT) }, { passive: true });
-  addEventListener('wheel', () => { target = null }, { passive: true });
+  let wheelT = 0;
+  addEventListener('wheel', e => {
+    if (!held() && target == null) return;
+    if (target != null && performance.now() - wheelT < 900) { e.preventDefault(); return }   // let a stepping glide finish
+    if (!held()) { target = null; return }
+    e.preventDefault();
+    if (Math.abs(e.deltaY) > 4 && performance.now() - wheelT > 900) { wheelT = performance.now(); go(e.deltaY > 0 ? 1 : -1) }
+  }, { passive: false });
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
 
   skip.addEventListener('click', () => {
@@ -588,7 +608,9 @@ async function start(done) {
     if (shown >= 0) {
       const r = rectOf(STOPS[shown].art), sc = r.w / 390;
       live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
+      tip.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 12}px) translate(-50%,-100%)`;
     }
+    tip.classList.toggle('on', held() && live.classList.contains('on') && !peeked);
 
     nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
     hint.style.opacity = 1 - ss(.08, .3, s);
