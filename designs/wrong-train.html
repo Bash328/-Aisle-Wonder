@@ -22,8 +22,10 @@ body{margin:0;overflow-wrap:anywhere;background:var(--car);color:var(--ink);font
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#f4dfe2;font:500 14px "Work Sans",sans-serif;margin-bottom:12px}
 .top b{font:600 18px Literata,serif;color:#fff}
 .skip{color:#fff;text-underline-offset:3px;padding:12px 0;display:inline-block;min-height:44px}
-.win{position:relative;aspect-ratio:16/7;border-radius:36px;overflow:hidden;background:linear-gradient(#9fd3ff,#d9f0ff 70%);box-shadow:0 0 0 14px var(--deep),0 0 0 16px #7a2a36,inset 0 0 40px #0004}
-.win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff26 38%,#fff0 46%);pointer-events:none}
+.win{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--deep);box-shadow:0 24px 48px -24px #000a}
+.view{position:absolute;left:0;right:0;top:var(--y0,15%);height:var(--vh,67%);overflow:hidden;background:linear-gradient(#9fd3ff,#d9f0ff 70%)} /* the countryside, seen through the carriage photo's cut-out windows */
+.cab{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff26 38%,#fff0 46%);pointer-events:none}
 .layer{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:slide linear infinite}
 .layer svg{width:100%;height:100%;display:block}
 @keyframes slide{to{transform:translateX(-50%)}}
@@ -59,11 +61,14 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 <div class="wrap">
   <div class="top"><b>Ana &amp; Leo</b><a class="skip" href="#" id="skip">Skip the story, just the details</a></div>
   <div class="win" id="win" aria-hidden="true">
+    <div class="view">
     <div class="sun"></div>
     <div class="layer far"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 Q50 40 100 62 T200 58 T300 60 T400 70 V100H0Z" fill="#8fb996"/></svg></div>
     <div class="layer mid"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 80 Q30 60 70 75 T150 72 T230 78 T310 70 T400 80 V100H0Z" fill="#4f8a5b"/><g id="trees"></g></svg></div>
     <div class="layer near"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><rect y="88" width="400" height="12" fill="#3b3b3b"/><g fill="#5a4636"><rect x="40" y="30" width="2.5" height="60"/><rect x="240" y="30" width="2.5" height="60"/></g><path d="M0 34 Q100 40 200 34 T400 34" stroke="#333" stroke-width=".6" fill="none"/></svg></div>
     <div class="sign">MIRA SINTRA-MELEÇAS</div>
+    </div>
+    <img class="cab" id="cab" src="train/pullman.webp" width="800" height="500" alt="">
   </div>
   <div class="page">
     <div class="loc" id="loc"></div>
@@ -76,6 +81,11 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// carriage photos with the glass cut out; numbers are where the glass sits, top and bottom, in % of the photo
+const CARS={pullman:[15.2,81.8],alps:[2.1,73.2],ferry:[9.2,59.7],night:[3,70.9]};
+{const c=new URLSearchParams(location.search).get('car'),g=CARS[c]||CARS.pullman;
+ if(CARS[c])$('cab').src=`train/${c}.webp`;
+ $('win').style.cssText=`--y0:${g[0]}%;--vh:${g[1]-g[0]}%`}
 // trees on the middle hills (orange trees appear at the end)
 $('trees').innerHTML=Array.from({length:16},(_,i)=>{const x=i*25+8;return`<rect x="${x-.8}" y="66" width="1.6" height="8" fill="#5a4636"/><ellipse cx="${x}" cy="64" rx="5" ry="6" fill="#2f6b3c"/><circle cx="${x-2}" cy="63" r="1.2" fill="#ff9f1c"/><circle cx="${x+2}" cy="66" r="1.2" fill="#ff9f1c"/>`}).join('');
 const S={

@@ -166,6 +166,17 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 .no-aisle #aisle{display:none}
 #aisle .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0b0d0c}
 #aisle canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* while the walk loads: a doorway that fills with light as each piece arrives (--p, 0 to 1, set by aisle.js) */
+#aisle .load{z-index:2;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:#0b0d0c;transition:opacity .8s,visibility .8s}
+#aisle .ready .load{opacity:0;visibility:hidden}
+#aisle .stage:not(.ready) :is(.skip,.hint){visibility:hidden}   /* nothing to skip or scroll through yet */
+#aisle .arch{position:relative;overflow:hidden;width:min(34vw,132px);aspect-ratio:3/5;margin-bottom:22px;border-radius:999px 999px 4px 4px;border:1px solid #e9c98a80;box-shadow:0 0 40px #ffcf6e1f,inset 0 0 24px #0008}
+#aisle .arch::before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--p,.04)*100%);background:linear-gradient(#ffd98a00,#ffd98a59 40%,#ffe7b08c);transition:height .5s ease-out}
+#aisle .arch::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#e9c98a4d}   /* the two doors */
+#aisle .load b{font:400 clamp(34px,8vw,48px)/1 "Instrument Serif",Georgia,serif;color:#f4dcb0}
+#aisle .load i{font:italic 400 18px/1.4 "Instrument Serif",Georgia,serif;color:#fbefe2b3}
+@media(prefers-reduced-motion:no-preference){#aisle .arch{animation:aw-glow 2.4s ease-in-out infinite}}
+@keyframes aw-glow{50%{box-shadow:0 0 64px #ffcf6e40,inset 0 0 24px #0008}}
 :root:not(.no-aisle) .wall-red{display:none}
 /* in the walk the form hangs on the red wall, drawn in perspective; the walk scrolls freely */
 #aisle .stop{position:absolute;left:0;width:1px;height:1px}
@@ -203,8 +214,8 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 #aisle .tip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;animation:aw-bob 1.4s ease-in-out infinite}
 @keyframes aw-bob{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){#aisle .tip svg{animation:none}}
-#aisle .more{opacity:0;display:grid;justify-items:center}
-#aisle .more svg{width:30px;height:30px;margin-top:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:aw-bob 1.4s ease-in-out infinite}
+#aisle .more{opacity:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:auto;inset:auto 0 calc(100lvh - 100dvh + max(12px,env(safe-area-inset-bottom)));font-size:18px;padding:8px 14px 8px 18px;border-radius:99px;background:#0d090dcc} /* at the very bottom, clear of the form's button */
+#aisle .more svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:aw-bob 1.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#aisle .more svg{animation:none}}
 #aisle .cap{z-index:1;position:absolute;left:50%;bottom:max(16px,3svh);bottom:calc(100lvh - 100svh + max(16px,3svh));transform:translateX(-50%);width:min(92vw,560px);box-sizing:border-box;padding:12px 14px 12px 18px;background:#fbfaf8;color:#1b1718;border-radius:4px;box-shadow:0 8px 30px #0007;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 #aisle .cap.on{opacity:1;visibility:visible}
@@ -227,6 +238,7 @@ try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: 
 <section id="aisle" aria-label="Welcome">
   <div class="stage">
     <canvas aria-hidden="true"></canvas>
+    <div class="load" role="status"><div class="arch"></div><b>Aisle &amp; Wonder</b><i>Opening the doors…</i></div>
 
     <button class="skip" type="button">Skip the walk</button>
     <p class="hint" aria-hidden="true">Scroll to walk down the aisle<span></span></p>
@@ -379,13 +391,18 @@ function show(i){
   fr.src=`designs/${w.f}${h.toString()?'#'+h:''}`;fr.title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
   $('vt').innerHTML=`${esc(w.t)} <span>· for ${esc(nameA())} &amp; ${esc(nameB())} · ${cur+1} of ${W.length}</span>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;show(+b.dataset.i);dlg.showModal();$('vclose').focus()});
-window.awShow=i=>{opener=document.activeElement;show(i);dlg.showModal();$('vclose').focus()}; // the 3D hall's "Step inside"
+// while a design is open the page behind it stays put (iOS ignores overflow:hidden, so pin the body), and you come back to the same spot
+let lockY=0;const bs=document.body.style;
+const lock=()=>{lockY=scrollY;Object.assign(bs,{position:'fixed',top:-lockY+'px',left:'0',right:'0'})};
+const unlock=()=>{if(bs.position!=='fixed')return;bs.position=bs.top=bs.left=bs.right='';scrollTo({top:lockY,behavior:'instant'})};
+const open=i=>{show(i);lock();dlg.showModal();$('vclose').focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
+window.awShow=i=>{opener=document.activeElement;open(i)}; // the 3D hall's "Step inside"
 $('vclose').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('close',()=>{fr.src='about:blank';opener?.focus()});
+dlg.addEventListener('close',()=>{fr.src='about:blank';unlock();opener?.focus({preventScroll:true})});
 $('vprev').addEventListener('click',()=>show(cur-1));$('vnext').addEventListener('click',()=>show(cur+1));
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
-$('vorder').addEventListener('click',()=>{const i=cur;opener=null;dlg.close();$('design').value=String(i);$('order').scrollIntoView();$('oe').focus()});
+$('vorder').addEventListener('click',()=>{const i=cur;opener=null;dlg.close();unlock();$('design').value=String(i);$('order').scrollIntoView();$('oe').focus()});
 
 // order (prototype: nothing is sent)
 const today=new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD

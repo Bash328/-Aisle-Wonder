@@ -15,8 +15,10 @@ async function start(done) {
   const pic = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src });
   const pics = { bark: pic('img/bark.webp'), canopy: pic('img/canopy.webp'), entrance: pic('img/entrance.webp'), frames: window.awFrames.map(f => pic(`img/${f[0]}.webp`)) };
   Object.values(pics).flat().forEach(p => p.catch(() => {}));   // a failure surfaces where it is awaited
+  let loadEl = sec.querySelector('.load');
+  const tally = list => { let got = 0; list.forEach(p => p.then(() => loadEl?.style.setProperty('--p', .04 + .96 * ++got / list.length), () => {})) };   // the doorway fills as each piece arrives
   const fonts = Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"'), document.fonts.load('500 60px "Bodoni Moda"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
-  const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }, { CSS3DRenderer, CSS3DObject }] = await Promise.all([
+  const mods = Promise.all([
     import('three'),
     import('three/addons/postprocessing/EffectComposer.js'),
     import('three/addons/postprocessing/RenderPass.js'),
@@ -26,6 +28,8 @@ async function start(done) {
     import('three/addons/renderers/CSS3DRenderer.js'),
     import('three/addons/objects/Reflector.js'),
   ]);
+  tally([mods, fonts, ...Object.values(pics).flat()]);
+  const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }, { CSS3DRenderer, CSS3DObject }] = await mods;
   const { Reflector } = await import('three/addons/objects/Reflector.js');
   await fonts;
 
@@ -466,7 +470,7 @@ async function start(done) {
     for (let i = 1; i < K.length; i++) if (s <= K[i][0]) { const A = K[i - 1], B = K[i], f = EASE[B[7]]((s - A[0]) / (B[0] - A[0])); return A.map((v, j) => v + (B[j] - v) * f) }
     return K[K.length - 1];
   };
-  const SIGN = 1.8, FORM = 4.2, LAST = 15.8, END = 16.3;
+  const SIGN = 1.8, FORM = 4.2, LAST = 15.8, END = LAST + .05;   // no dead stretch after the last stop: the walk scrolls away at once, like a page
   const stops = [0, SIGN, FORM, ...STOPS.map((st, i) => st.s = i < 5 ? 5.4 + i : 5.6 + i), LAST].map((s, i) => {
     const el = document.createElement('div'); el.className = 'stop'; if (i === 3) el.id = 'walls'; sec.append(el); return { s, el };
   });
@@ -514,8 +518,9 @@ async function start(done) {
   // so the preview always shows. The garden and the doors stay free.
   let from = null, target = null, idleT, touching = false;
   const REST = () => [FORM, ...STOPS.map(st => st.s), LAST];
+  const away = () => document.querySelector('dialog[open]');   // a design is open over the gallery: leave everything as it is
   const settle = () => {
-    if (touching || frozen || target != null) return;
+    if (away() || touching || frozen || target != null) return;
     const s = (scrollY - sec.offsetTop) / H, R = REST();
     if (s < FORM - .02 || s > LAST + .02) { from = null; return }
     let to = R.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
@@ -548,6 +553,7 @@ async function start(done) {
   stage.append(nav, more);
   let tx = 0, ty = 0, heldT = false, inF = false, ly = 0, lmt = 0, vy = 0;
   addEventListener('touchstart', e => {
+    if (away()) { heldT = inF = false; tx = NaN; return }
     tx = e.touches[0].clientX; ty = ly = e.touches[0].clientY; lmt = e.timeStamp; vy = 0; heldT = held(); inF = overLive(tx, ty); dragged = false; cancelAnimationFrame(fling);
   }, { passive: true });
   addEventListener('touchmove', e => {
@@ -559,6 +565,7 @@ async function start(done) {
     scrollLive(dy / liveSc); peeked = true; if (dt > 0) vy = dy / liveSc / dt; ly = t.clientY; lmt = e.timeStamp;
   }, { passive: false });
   addEventListener('touchend', e => {
+    if (away()) return;
     const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
     if (!frozen && inGallery() && Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);   // swipe left for the next picture
     else if (inF) { if (e.timeStamp - lmt < 80) coast(vy) }   // let the preview glide on a little, as a page does
@@ -575,6 +582,7 @@ async function start(done) {
   addEventListener('touchstart', () => { touching = true; target = null; clearTimeout(idleT) }, { passive: true });
   let wheelT = 0;
   addEventListener('wheel', e => {
+    if (away()) return;
     if (!held() && target == null) return;
     if (target != null && performance.now() - wheelT < 1500) { e.preventDefault(); return }   // let a stepping glide finish
     if (!held()) { target = null; return }
@@ -680,6 +688,7 @@ async function start(done) {
 
     comp ? comp.render(dt) : R.render(S, cam);
     css.render(CS, cam);
+    if (loadEl) { stage.classList.add('ready'); loadEl.removeAttribute('role'); loadEl.setAttribute('aria-hidden', 'true'); loadEl = null }   // first frame drawn: fade the doorway away
     requestAnimationFrame(tick);
   };
 
