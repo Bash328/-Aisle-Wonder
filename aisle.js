@@ -1,31 +1,29 @@
-// Walk down the aisle into the gallery: scrolling drives the camera through a tunnel of lit trees,
-// through the doors and up to the title wall, where the page's own form (.wall-red) settles onto the wall.
+// Walk down the aisle into the gallery: a tunnel of lit trees, arched doors that open onto a gallery room,
+// the studio's name and the page's own form on the red wall at the far end, then the ten works framed along
+// the side walls with name tags. Scrolling drives everything, one swipe per stop.
 // Any failure (no WebGL, CDN down) hides the intro and the page works as before.
 const root = document.documentElement, sec = document.getElementById('aisle');
+let restore = () => {};
 
 if (sec && !root.classList.contains('no-aisle')) {
   const done = () => { try { sessionStorage.setItem('aw-walked', '1') } catch (e) {} };
-  sec.querySelector('.skip').addEventListener('click', () => {
-    done();
-    document.querySelector('.wall-red').scrollIntoView({ behavior: 'instant' });
-    document.querySelector('#who input')?.focus({ preventScroll: true });
-  });
-  start(done).catch(e => { console.warn('Aisle intro off:', e); root.classList.add('no-aisle') });
+  start(done).catch(e => { console.warn('Aisle intro off:', e); restore(); root.classList.add('no-aisle'); root.classList.remove('snap') });
 }
 
 async function start(done) {
-  const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }] = await Promise.all([
+  const [T, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { mergeGeometries }, { CSS3DRenderer, CSS3DObject }] = await Promise.all([
     import('three'),
     import('three/addons/postprocessing/EffectComposer.js'),
     import('three/addons/postprocessing/RenderPass.js'),
     import('three/addons/postprocessing/UnrealBloomPass.js'),
     import('three/addons/postprocessing/OutputPass.js'),
     import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/renderers/CSS3DRenderer.js'),
   ]);
   await Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"')]).catch(() => {});
 
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
-  const brand = sec.querySelector('.brand'), hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
+  const hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
   const small = matchMedia('(max-width: 700px)').matches;
 
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -58,16 +56,16 @@ async function start(done) {
 
   // the tunnel: pairs of trees whose trunks lean in and meet overhead, each wrapped in fairy lights
   const ARCH = [14.2, 12.25, 10.3, 8.35, 6.4, 4.45, 2.5, .55];
-  const wood = [], bulbs = [], leaves = [];
+  const wood = [], bulbs = [], leaves = [], RS = small ? 8 : 12;
   const limb = (pts, r0, r1, density, turns, segs = 40) => {
     const curve = new T.CatmullRomCurve3(pts.map(p => V(...p)));
-    const g = new T.TubeGeometry(curve, segs, 1, 7, false), pos = g.attributes.position, c = V(), v = V();
+    const g = new T.TubeGeometry(curve, segs, 1, RS, false), pos = g.attributes.position, c = V(), v = V();
     for (let j = 0; j <= segs; j++) {
       curve.getPointAt(j / segs, c); const r = r0 + (r1 - r0) * j / segs;
-      for (let k = 0; k <= 7; k++) { const i = j * 8 + k; v.fromBufferAttribute(pos, i).sub(c).multiplyScalar(r).add(c); pos.setXYZ(i, v.x, v.y, v.z) }
+      for (let k = 0; k <= RS; k++) { const i = j * (RS + 1) + k; v.fromBufferAttribute(pos, i).sub(c).multiplyScalar(r).add(c); pos.setXYZ(i, v.x, v.y, v.z) }
     }
     wood.push(g);
-    const L = curve.getLength(), n = Math.round(L * density);
+    const L = curve.getLength(), n = Math.max(2, Math.round(L * density));
     for (let i = 0; i < n; i++) {   // lights spiral round the limb, following its own frame
       const t = i / (n - 1), j = Math.round(t * segs), p = curve.getPointAt(t), r = r0 + (r1 - r0) * t + .02, a = t * L * turns * Math.PI * 2;
       const N = g.normals[j], B = g.binormals[j];
@@ -82,21 +80,40 @@ async function start(done) {
       const t = rnd(.42, .72), p = trunk.getPointAt(t), out = b === 2;
       const dz = rnd(.6, 1.1) * (Math.random() < .5 ? -1 : 1);
       const end = out ? [s * rnd(3.2, 3.8), rnd(3, 3.6), z + dz * .6] : [s * rnd(-.2, 1.3), rnd(3.7, 4.25), z + dz];
-      limb([[p.x, p.y, p.z], [(p.x + end[0]) / 2 + s * .25, (p.y + end[1]) / 2 + .3, (p.z + end[2]) / 2], end], .07, .025, small ? 14 : 22, 2.6, 20);
+      const br = limb([[p.x, p.y, p.z], [(p.x + end[0]) / 2 + s * .25, (p.y + end[1]) / 2 + .3, (p.z + end[2]) / 2], end], .07, .025, small ? 14 : 22, 2.6, 20);
+      for (let k = 0; k < 3; k++) {   // twigs fanning off the branch, each ending in a spray of leaves
+        const q = br.getPointAt(rnd(.55, .95)), tip = [q.x + rnd(-.6, .6), q.y + rnd(.1, .5), q.z + rnd(-.6, .6)];
+        limb([[q.x, q.y, q.z], [(q.x + tip[0]) / 2, (q.y + tip[1]) / 2 + .08, (q.z + tip[2]) / 2], tip], .022, .008, small ? 6 : 10, 2, 10);
+        for (let i = 0; i < 10; i++) leaves.push([tip[0] + rnd(-.3, .3), tip[1] + rnd(-.15, .25), tip[2] + rnd(-.3, .3)]);
+      }
       for (let i = 0; i < 18; i++) leaves.push([end[0] + rnd(-.55, .55), end[1] + rnd(-.15, .5), end[2] + rnd(-.55, .55)]);
     }
     for (let i = 0; i < 16; i++) { const p = trunk.getPointAt(rnd(.62, 1)); leaves.push([p.x + rnd(-.4, .4), p.y + rnd(0, .4), p.z + rnd(-.5, .5)]) }
   }
   const woodGeo = mergeGeometries(wood);
-  const bark = std('#8c7559', { emissive: '#3a2410', emissiveIntensity: .45 });
+  // bark: fissures running along each limb
+  const barkC = document.createElement('canvas'); barkC.width = 256; barkC.height = 64;
+  { const g = barkC.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 64);
+    for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(45,28,12,${rnd(.12, .45)})`; g.lineWidth = rnd(1, 3.5); g.beginPath(); let x = rnd(-40, 256), y = rnd(0, 64); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rnd(8, 22); y += rnd(-3, 3); g.lineTo(x, y) } g.stroke() } }
+  const bt = new T.CanvasTexture(barkC); bt.colorSpace = T.SRGBColorSpace; bt.wrapS = bt.wrapT = T.RepeatWrapping; bt.repeat.set(5, 2);
+  const bark = std('#8c7559', { map: bt, emissive: '#3a2410', emissiveIntensity: .45 });
   S.add(new T.Mesh(woodGeo, bark));
   // the floor's reflection: the same trees and lights mirrored below it, seen through the gloss
   const mirror = new T.Mesh(woodGeo, std('#5a4532', { emissive: '#2a180a', emissiveIntensity: .6 })); mirror.scale.y = -1; S.add(mirror);
 
-  const leaf = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), std('#ffffff', { roughness: .9 }), leaves.length);
+  // leaves: a cluster of real leaf shapes (veined, pointed) at each spot, in several greens
+  const leafC = document.createElement('canvas'); leafC.width = 64; leafC.height = 128;
+  { const g = leafC.getContext('2d'); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(32, 126); g.bezierCurveTo(-8, 92, 2, 30, 32, 2); g.bezierCurveTo(62, 30, 72, 92, 32, 126); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(32, 122); g.lineTo(32, 10);
+    for (let y = 28; y < 108; y += 15) { g.moveTo(32, y + 9); g.lineTo(15, y); g.moveTo(32, y + 9); g.lineTo(49, y) } g.stroke() }
+  const lt = new T.CanvasTexture(leafC); lt.colorSpace = T.SRGBColorSpace;
+  const PER = small ? 2 : 3;
+  const leaf = new T.InstancedMesh(new T.PlaneGeometry(.55, 1), std('#ffffff', { map: lt, alphaTest: .5, side: T.DoubleSide, roughness: .75 }), leaves.length * PER);
   leaves.forEach(([x, y, z], i) => {
-    o.position.set(x, y, z); o.rotation.set(rnd(0, 3), rnd(0, 3), 0); const r = rnd(.08, .17); o.scale.set(r * 1.4, r * .55, r); o.updateMatrix();
-    leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, new T.Color(pick(['#1f3517', '#2a4520', '#183012', '#35552a'])));
+    for (let k = 0; k < PER; k++) {
+      o.position.set(x + rnd(-.1, .1), y + rnd(-.08, .08), z + rnd(-.1, .1)); o.rotation.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)); o.scale.setScalar(rnd(.15, .24)); o.updateMatrix();
+      leaf.setMatrixAt(i * PER + k, o.matrix); leaf.setColorAt(i * PER + k, new T.Color(pick(['#2a4a1f', '#36592a', '#1f3a17', '#4a6e32', '#5b7d3a'])));
+    }
   });
   S.add(leaf);
 
@@ -117,84 +134,165 @@ async function start(done) {
   for (const s of [-1, 1]) { o.position.set(s * 2.4, .02, -4.4); o.scale.setScalar(1.6); o.updateMatrix(); pools.setMatrixAt(pi++, o.matrix) }
   S.add(pools);
 
-  // flower beds and hedges along the edges of the garden
-  const fb = [];
+  // the garden: clipped box shrubs built leaf by leaf, flowers among them, and leafy box hedges along the edges
+  const BX = [], CORE = [], FL = [], DENS = small ? 110 : 210, nrm = V();
+  const boxwood = (cx, cy, cz, r) => {
+    CORE.push([cx, cy, cz, r * .9]);
+    for (let i = 0, n = Math.round(4 * Math.PI * r * r * DENS); i < n; i++) {
+      nrm.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); if (nrm.y < -.7) continue;
+      const rr = r * rnd(.9, 1.04); BX.push([cx + nrm.x * rr, cy + nrm.y * rr * .92, cz + nrm.z * rr, nrm.x, nrm.y, nrm.z]);
+    }
+  };
   for (let i = 0; i < (small ? 260 : 460); i++) {
-    const s = Math.random() < .5 ? -1 : 1, bush = Math.random() < .3;
-    fb.push([s * rnd(3.1, 5), bush ? rnd(.15, .4) : rnd(.25, .75), rnd(-3, 16), bush ? rnd(.25, .5) : rnd(.05, .11), bush ? pick(['#1f3319', '#29411f']) : pick(['#d98aa6', '#8d6bb0', '#efe6f0', '#c44d6e', '#efe6f0'])]);
+    const s = Math.random() < .5 ? -1 : 1, x = s * rnd(3.1, 5), z = rnd(-3, 16);
+    if (Math.random() < .3) { const r = rnd(.25, .5); boxwood(x, r * .8, z, r) }
+    else FL.push([x, rnd(.2, .6), z, rnd(.07, .12), pick(['#e7a3bd', '#a88ac8', '#f4eef2', '#d0607e', '#f4eef2'])]);
   }
-  const beds = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), std('#ffffff', { roughness: .8 }), fb.length);
-  fb.forEach(([x, y, z, r, c], i) => { o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.scale.setScalar(r); o.updateMatrix(); beds.setMatrixAt(i, o.matrix); beds.setColorAt(i, new T.Color(c)) });
-  S.add(beds);
-  for (const s of [-1, 1]) add(box, std('#121c10'), s * 6, .9, 6).scale.set(1.2, 1.8, 22);   // stops short of the gallery front
+  for (const s of [-1, 1]) {
+    add(box, std('#0f170c'), s * 6, .9, 6).scale.set(1.2, 1.8, 22);   // stops short of the gallery front
+    for (let i = 0, n = Math.round(22 * 1.8 * DENS * .7); i < n; i++) BX.push([s * rnd(5.36, 5.42), rnd(.02, 1.8), rnd(-5, 17), -s, rnd(-.3, .3), rnd(-.3, .3)]);
+  }
 
-  // the couple's names title the exhibition once they have typed them; otherwise the studio's own
+  // the couple's names go over the door once they have typed them; otherwise the show's own title
   let C = {}; try { C = JSON.parse(localStorage.getItem('aw-couple') || '{}') } catch (e) {}
   const named = C.a && C.b;
   const date = C.d && new Date(C.d + 'T12:00');
   const when = named && date && !isNaN(date) ? ' · ' + date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-  // gallery front: a portico around an arched doorway; the arched doors swing inward as you arrive
-  const WZ = -6.2, DW = 2.8, AR = DW / 2, SPRING = 3.1, DH = SPRING + AR;
-  const plaster = std('#d9d1c5', { roughness: .95 }), stone = std('#e6ddd0', { roughness: .8 });
+  // gallery front: a photograph of a real stone entrance, cut out so its two arched iron doors swing inward as you arrive.
+  // Measured on the photo (px): door centre x 599, arch centre y 360, radius 258, threshold y 883.
+  const ent = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'img/entrance.jpg' });
+  const DX = 599, DY = 360, DR = 258, DB = 883, FRM = 14, PX = 2 * DR / 2.8;
+  const WZ = -6.2, AR = DR / PX, DW = 2 * AR, SPRING = (DB - DY) / PX, DH = SPRING + AR, FW = ent.width / PX, FH = ent.height / PX;
   const V2 = (x, y) => new T.Vector2(x, y);
   const arc = (cx, cy, r, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return V2(cx + r * Math.cos(a), cy + r * Math.sin(a)) });
   const ext = (pts, depth) => new T.ExtrudeGeometry(new T.Shape(pts), { depth, bevelEnabled: false });
-  add(ext([V2(-15, 0), V2(-AR, 0), ...arc(0, SPRING, AR, Math.PI, 0), V2(AR, 0), V2(15, 0), V2(15, 9), V2(-15, 9)], .4), plaster, 0, 0, WZ - .2);
-  const M = AR + .22;   // the moulding round the arch, and its keystone
-  add(ext([V2(-M, 0), ...arc(0, SPRING, M, Math.PI, 0), V2(M, 0), V2(AR, 0), ...arc(0, SPRING, AR, 0, Math.PI), V2(-AR, 0)], .14), stone, 0, 0, WZ + .2);
-  add(box, stone, 0, DH + .12, WZ + .3).scale.set(.36, .5, .22);
-  sign(named ? `${C.a} & ${C.b}` : 'Aisle & Wonder', { family: '"Instrument Serif",serif', color: '#3a1518', over: (named ? 'NOW SHOWING' + when : 'NOW SHOWING: TEN WEDDINGS').toUpperCase(), width: 3 }, 0, DH + .92, WZ + .21);
-  // four columns on plinths carrying an entablature, so the entrance reads as a museum
-  for (const x of [-3.35, -1.95, 1.95, 3.35]) {
-    add(box, stone, x, .15, WZ + .45).scale.set(.58, .3, .58);
-    add(new T.CylinderGeometry(.17, .2, 5.2, 20), stone, x, 2.9, WZ + .45);
-    add(box, stone, x, 5.65, WZ + .45).scale.set(.6, .3, .6);
+  const tex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t };
+  const archPath = (g, cx, cy, r, bottom) => { g.beginPath(); g.moveTo(cx - r, bottom); g.lineTo(cx - r, cy); g.arc(cx, cy, r, Math.PI, 0); g.lineTo(cx + r, bottom); g.closePath() };
+  const front = document.createElement('canvas'); front.width = ent.width; front.height = ent.height;
+  const fg = front.getContext('2d'); fg.drawImage(ent, 0, 0);
+  const sd = fg.getImageData(250, 130, 80, 100).data; let sr = 0, sg = 0, sb = 0;   // the stone's own colour, for the wall beyond the photo
+  for (let i = 0; i < sd.length; i += 4) { sr += sd[i]; sg += sd[i + 1]; sb += sd[i + 2] }
+  const stoneCol = new T.Color(`rgb(${sr / (sd.length / 4) | 0},${sg / (sd.length / 4) | 0},${sb / (sd.length / 4) | 0})`);
+  const SHADE = .62, shade = `rgb(${sr / (sd.length / 4) * SHADE | 0},${sg / (sd.length / 4) * SHADE | 0},${sb / (sd.length / 4) * SHADE | 0})`;
+  // night falls away from the lanterns: the doorway stays lit, the stone darkens towards the photo's edges, where it meets the plain wall
+  fg.globalCompositeOperation = 'multiply';
+  { const gr = fg.createRadialGradient(DX, DY + 200, 260, DX, DY + 120, 640); gr.addColorStop(0, '#fff'); gr.addColorStop(1, shade); fg.fillStyle = gr; fg.fillRect(0, 0, ent.width, ent.height) }
+  fg.globalCompositeOperation = 'destination-out';
+  archPath(fg, DX, DY, DR - FRM, DB + 2); fg.fill();   // the doorway, leaving the iron frame in the wall
+  for (const [x0, x1] of [[0, 160], [ent.width, ent.width - 160]]) { const gr = fg.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#0000'); fg.fillStyle = gr; fg.fillRect(Math.min(x0, x1), 0, 160, ent.height) }
+  { const gr = fg.createLinearGradient(0, 0, 0, 110); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#0000'); fg.fillStyle = gr; fg.fillRect(0, 0, ent.width, 110) }
+  // lit by the scene's own lights, exactly as the plain stone beside it is, so light runs across the join without a seam
+  const lit = (map, o = {}) => std('#ffffff', { map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: GLOW, roughness: .95, ...o });
+  const GLOW = .22, frontTex = tex(front);
+  add(new T.PlaneGeometry(FW, FH), lit(frontTex, { transparent: true, depthWrite: false }), (ent.width / 2 - DX) / PX, FH / 2, WZ).renderOrder = 1;
+  // the stone carries on past the photo's edges, with the same doorway through it
+  const wallOut = new T.Shape([V2(-15, 0), V2(15, 0), V2(15, 9), V2(-15, 9)]);
+  wallOut.holes.push(new T.Path([V2(-AR, 0), V2(AR, 0), ...arc(0, SPRING, AR, 0, Math.PI)]));
+  add(new T.ShapeGeometry(wallOut), std(shade, { emissive: shade, emissiveIntensity: GLOW, roughness: .95 }), 0, 0, WZ - .01);
+  // a stone plinth along the foot of the wall, and clipped box shrubs in stone planters in front of it: real things before the picture
+  const plinth = std(stoneCol, { roughness: .9 });
+  for (const s of [-1, 1]) add(box, plinth, s * (AR + 7.5), .08, WZ + .2).scale.set(15, .16, .4);
+  add(box, plinth, 0, .01, WZ + .25).scale.set(DW, .02, .5);
+  for (const [x, r] of [[2.75, .42], [4.3, .5], [5.9, .45]]) for (const s of [-1, 1]) {
+    add(box, plinth, s * x, .25, WZ + .7).scale.set(r * 1.9, .5, r * 1.9);
+    boxwood(s * x, .5 + r * .85, WZ + .7, r);
   }
-  add(box, stone, 0, 6.08, WZ + .45).scale.set(8.4, .55, .72);
-  add(box, std('#cfc4b4'), 0, 6.5, WZ + .4).scale.set(8.8, .28, .8);
-  add(box, std('#c3b7a6'), 0, 8.85, WZ + .1).scale.set(30, .35, .7);
-  for (const s of [-1, 1]) add(box, std('#a99c8a'), s * (AR + 7.15), .25, WZ + .05).scale.set(14, .5, .5);
-  for (const s of [-1, 1]) banner(s * 5.6, 4.6, WZ + .24);
-
-  // each leaf runs from its hinge to the middle, its top following the arch; a raised arched panel and a ring pull
-  const doorMat = std('#5e1a1f', { roughness: .55 }), panelMat = std('#6c2127', { roughness: .5 }), brass = std('#c9a25c', { roughness: .3, metalness: .8 });
+  for (const s of [-1, 1]) { const l = new T.PointLight('#ffc27a', 3, 4.5, 1.6); l.position.set(s * (DX - 147) / PX, (DB - 378) / PX, WZ + .5); S.add(l) }
+  add(ext([V2(-15, 0), V2(-AR, 0), ...arc(0, SPRING, AR, Math.PI, 0), V2(AR, 0), V2(15, 0), V2(15, 9), V2(-15, 9)], .18), std(stoneCol), 0, 0, WZ - .2);   // its thickness, seen from the hall
+  // the photo's own lanterns, lit
+  const lan = new T.BufferGeometry(); lan.setAttribute('position', new T.Float32BufferAttribute([147, 1053].flatMap(x => [(x - DX) / PX, (DB - 378) / PX, WZ + .02]), 3));
+  for (const [size, opacity] of [[.35, .9], [1.4, .35]]) S.add(Object.assign(new T.Points(lan, new T.PointsMaterial({ map: glow, color: '#ffc98a', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
+  // the couple's names (or the show's title) on the stone above the doorway
+  sign(named ? `${C.a} & ${C.b}` : 'Ten Weddings', { family: '"Instrument Serif",serif', color: '#e6cf9f', over: ('NOW SHOWING' + when).toUpperCase(), width: 3 }, 0, FH + .5, WZ + .01);
+  // each leaf is its half of the photo's doors, arch-topped; hinged at the frame and opening into the hall
+  const brass = std('#c9a25c', { roughness: .3, metalness: .8 });
   const doors = [-1, 1].map(s => {
-    const g = new T.Group(); g.position.set(s * AR, 0, WZ); S.add(g);
-    const leaf = ext([V2(0, 0), V2(-s * (AR - .01), 0), ...Array.from({ length: 21 }, (_, i) => { const a = Math.PI / 2 + Math.PI / 2 * i / 20; return V2(-s * (AR + (AR - .01) * Math.cos(a)), SPRING + (AR - .01) * Math.sin(a)) })], .08);
-    add(leaf, doorMat, 0, 0, -.04, g);
-    const panel = leaf.clone(); panel.scale(.78, .5, .4); panel.translate(-s * AR * .11, 1.95, 0);
-    add(panel, panelMat, 0, 0, .04, g);
-    add(box, panelMat, -s * AR * .5, 1, .05, g).scale.set(AR * .78, 1.25, .03);
-    add(new T.TorusGeometry(.07, .013, 8, 20), brass, -s * (AR - .17), 1.85, .11, g);
-    return g;
+    const c = document.createElement('canvas'); c.width = DR; c.height = DB - (DY - DR);
+    const g = c.getContext('2d'); g.drawImage(ent, s < 0 ? DX - DR : DX, DY - DR, DR, c.height, 0, 0, DR, c.height);
+    g.globalCompositeOperation = 'destination-in'; archPath(g, s < 0 ? DR : 0, DR, DR, c.height + 2); g.fill();
+    // the glass held a daylit garden's reflection; keep the ironwork and fill the glass with the lit gallery glowing through it
+    const id = g.getImageData(0, 0, c.width, c.height), d = id.data, e = document.createElement('canvas'); e.width = c.width; e.height = c.height;
+    const ed = new ImageData(c.width, c.height);
+    for (let i = 0; i < d.length; i += 4) {
+      const px = i / 4 % c.width, py = i / 4 / c.width | 0, lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]), cl = x => Math.min(1, Math.max(0, x));
+      const a = 1 - Math.max(cl((40 - lum) / 10), cl((95 - lum) / 20) * cl((28 - sat) / 8));   // measured: iron is grey (spread < 20, brightness ~55), the reflected garden is tinted (spread ~70)
+      const k = .6 + .4 * (1 - py / c.height) - .15 * Math.abs(px / c.width - (s < 0 ? 1 : 0));   // brightest high up and towards the middle of the pair
+      const glass = [255 * k, 200 * k, 132 * k];
+      for (let j = 0; j < 3; j++) { d[i + j] = d[i + j] * (1 - a) + glass[j] * a; ed.data[i + j] = glass[j] * a }
+      ed.data[i + 3] = d[i + 3];
+    }
+    g.putImageData(id, 0, 0); e.getContext('2d').putImageData(ed, 0, 0);
+    const grp = new T.Group(); grp.position.set(s * AR, 0, WZ); S.add(grp);
+    add(new T.PlaneGeometry(AR, DH), lit(tex(c), { emissiveMap: tex(e), emissiveIntensity: .85, alphaTest: .5, side: T.DoubleSide }), -s * AR / 2, DH / 2, .02, grp);
+    return grp;
   });
 
-  // beyond the doors, a tall gallery hall: the title wall at the end, the ten works along the side walls
-  const RZ = -16, RW = 12, RH = 11, RD = RZ - WZ;
-  add(new T.PlaneGeometry(RW, -RD), std('#3a2920', { roughness: .35 }), 0, .005, (WZ + RZ) / 2).rotation.x = -Math.PI / 2;
-  for (const s of [-1, 1]) add(new T.PlaneGeometry(-RD, RH), std('#ebe4d9', { roughness: .95 }), s * RW / 2, RH / 2, (WZ + RZ) / 2).rotation.y = -s * Math.PI / 2;
-  add(new T.PlaneGeometry(RW, -RD), std('#1c1617'), 0, RH, (WZ + RZ) / 2).rotation.x = Math.PI / 2;
-  add(new T.PlaneGeometry(RW, RH), new T.MeshBasicMaterial({ map: titleWall(RW, RH), fog: false }), 0, RH / 2, RZ);
-  const inside = new T.PointLight('#ffd9b8', 0, 16, 1.1); inside.position.set(0, 6, -11); S.add(inside);
-  const glows = [-4, -2, 0, 2, 4].flatMap(x => [x, RH - .15, RZ + 1.2]);
+  // all the garden's leaves and flowers, two instanced meshes
+  {
+    const cores = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), std('#16240f'), CORE.length);
+    CORE.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.scale.set(r, r * .92, r); o.updateMatrix(); cores.setMatrixAt(i, o.matrix) });
+    S.add(cores);
+    const bw = new T.InstancedMesh(new T.PlaneGeometry(.55, 1), std('#ffffff', { map: lt, alphaTest: .5, side: T.DoubleSide, roughness: .7 }), BX.length), tgt = V();
+    BX.forEach(([x, y, z, nx, ny, nz], i) => {
+      o.position.set(x, y, z); o.lookAt(tgt.set(x + nx, y + ny, z + nz)); o.rotateZ(rnd(0, 6.3)); o.rotateX(rnd(-.7, .7)); o.scale.setScalar(rnd(.055, .085)); o.updateMatrix();
+      bw.setMatrixAt(i, o.matrix); bw.setColorAt(i, new T.Color(pick(['#2c4a22', '#35582a', '#3f6630', '#28421e', '#4b7336', '#5a8240'])));
+    });
+    S.add(bw);
+    const pc = document.createElement('canvas'); pc.width = pc.height = 64;
+    { const g = pc.getContext('2d'); g.fillStyle = '#ffffff'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(32 + 15 * Math.cos(k * 1.257), 32 + 15 * Math.sin(k * 1.257), 15, 10, k * 1.257, 0, 7); g.fill() } g.fillStyle = '#e8c46a'; g.beginPath(); g.arc(32, 32, 6, 0, 7); g.fill() }
+    const pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace;
+    const fl = new T.InstancedMesh(new T.PlaneGeometry(1, 1), std('#ffffff', { map: pt, alphaTest: .5, side: T.DoubleSide, roughness: .6 }), FL.length);
+    FL.forEach(([x, y, z, r, c], i) => { o.position.set(x, y, z); o.rotation.set(-Math.PI / 2 + rnd(-.6, .6), 0, rnd(0, 6.3)); o.scale.setScalar(r); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); fl.setColorAt(i, new T.Color(c)) });
+    S.add(fl);
+  }
 
+  // beyond the doors, a gallery room: oak floor, deep teal walls with dark skirting, a dark ceiling with track spots and a chandelier
+  const RZ = -24.5, RW = 12, RH = 7.5, Z0 = WZ - .2, RL = Z0 - RZ, RM = (Z0 + RZ) / 2;
+  // inside, the same building as outside: the path's pale tiles carry on across the floor, the entrance's limestone lines the walls
+  const ft = tt.clone(); ft.repeat.set(RW / 1.2, RL / 1.24); ft.needsUpdate = true;
+  add(new T.PlaneGeometry(RW, RL), std('#ffffff', { map: ft, roughness: .25 }), 0, .005, RM).rotation.x = -Math.PI / 2;
+  const ash = document.createElement('canvas'); ash.width = ash.height = 512;   // 2.4 m of limestone: large slabs 0.8 m high, staggered, fine joints
+  { const g = ash.getContext('2d'); g.fillStyle = '#ddd6ca'; g.fillRect(0, 0, 512, 512);
+    for (let r = 0; r < 3; r++) for (let x = -(r % 2) * 128; x < 512; x += 256) { const v = 246 + Math.random() * 9 | 0; g.fillStyle = `rgb(${v},${v - 1},${v - 4})`; g.fillRect(x + 1.5, r * 171 + 1.5, 253, 168) }
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(120,100,80,${Math.random() * .05})`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3) } }
+  const at = new T.CanvasTexture(ash); at.colorSpace = T.SRGBColorSpace; at.wrapS = at.wrapT = T.RepeatWrapping; at.repeat.set(RL / 2.4, RH / 2.4); at.anisotropy = 8;
+  const wallMat = std('#e4d9c7', { map: at, roughness: .9 }), skirt = std('#b9ab95', { roughness: .7 }), dark = std('#17191b', { roughness: .9 });
+  for (const s of [-1, 1]) {
+    add(new T.PlaneGeometry(RL, RH), wallMat, s * RW / 2, RH / 2, RM).rotation.y = -s * Math.PI / 2;
+    add(box, skirt, s * (RW / 2 - .02), .09, RM).scale.set(.04, .18, RL);
+    add(box, dark, s * 3.3, RH - .12, RM).scale.set(.06, .06, RL - 1);          // track rails
+  }
+  add(new T.PlaneGeometry(RW, RL), dark, 0, RH, RM).rotation.x = Math.PI / 2;
+  add(new T.PlaneGeometry(RW, RH), new T.MeshBasicMaterial({ map: titleWall(RW, RH), fog: false }), 0, RH / 2, RZ);
+  add(box, skirt, 0, .09, RZ + .02).scale.set(RW, .18, .04);
+  // the room's light comes up as the doors open
+  const hallSky = new T.HemisphereLight('#fff7ee', '#9a8a76', 0); S.add(hallSky);
+  const lamps = [-9.5, -15.5, -21.5].map(z => { const l = new T.PointLight('#fff0dc', 0, 14, 1.2); l.position.set(0, RH - 1.5, z); S.add(l); return l });
+  const glows = [-4, -2, 0, 2, 4].flatMap(x => [x, RH - .3, RZ + 1.2]);
+  chandelier(0, RH, -13);
+
+  // the ten works: five down each side wall, framed, each in its own pool of spotlight with a museum label to its right
   const works = (window.awWorks || []).slice(0, 10), looks = window.awLook || [];
   const FRAME = { black: '#151413', oak: '#9b7048', silver: '#b4b8bc', gold: '#c9a35e', white: '#f2f0eb' };
+  const WS = 1.25, WY = 1.9, ZW = [-20.65, -18.05, -15.45, -12.85, -10.25];
+  const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
   const STOPS = works.map((w, i) => {
-    const side = i < 5 ? 1 : -1, z = [-15, -13.1, -11.2, -9.3, -7.4][i < 5 ? i : 9 - i];
-    const g = new T.Group(); g.position.set(side * (RW / 2 - .03), 1.75, z); g.rotation.y = -side * Math.PI / 2; S.add(g);
+    const side = i < 5 ? 1 : -1, z = ZW[i < 5 ? i : 9 - i];   // right wall from the red wall back to the doors, then the left wall back again
+    const g = new T.Group(); g.position.set(side * (RW / 2 - .03), WY, z); g.rotation.y = -side * Math.PI / 2; g.scale.setScalar(WS); S.add(g);
+    add(new T.PlaneGeometry(3, 3.6), pool, .1, .35, .004, g);
     add(box, std(FRAME[looks[i]?.[0]] || FRAME.black, { roughness: .45 }), 0, 0, 0, g).scale.set(1.3, 1.62, .06);
     add(new T.PlaneGeometry(1.2, 1.52), new T.MeshBasicMaterial({ color: '#e2e0da', fog: false }), 0, 0, .031, g);
     const art = add(new T.PlaneGeometry(1.04, 1.3), new T.MeshBasicMaterial({ map: artTex(w), color: '#e4e4e4', fog: false }), 0, 0, .032, g);   // a shade under white, so the glow pass leaves it crisp
-    glows.push(side * (RW / 2 - .25), 2.85, z);   // a picture light over each
-    return { i, side, z, art, g: 0 };
+    add(new T.PlaneGeometry(.42, .26), new T.MeshBasicMaterial({ map: label(w, i), color: '#e6e4de', fog: false }), 1.03, -.35, .005, g);
+    add(new T.CylinderGeometry(.07, .09, .22, 10), dark, side * 3.3, RH - .3, z).rotation.z = side * .7;   // its spot on the track
+    glows.push(side * 3.42, RH - .4, z);
+    return { i, side, z, art, s: 0 };
   });
   const spots = new T.BufferGeometry(); spots.setAttribute('position', new T.Float32BufferAttribute(glows, 3));
-  S.add(Object.assign(new T.Points(spots, new T.PointsMaterial({ map: glow, color: '#fff1dc', size: .5, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
+  S.add(Object.assign(new T.Points(spots, new T.PointsMaterial({ map: glow, color: '#fff1dc', size: .45, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
 
-  // two wire sculptures stand either side of the doors like the first works in the show
-  for (const s of [-1, 1]) sculpture(s * 2.45, -4.5, s);
 
   // fireflies drifting through the tunnel
   const FN = small ? 60 : 130, fly = new Float32Array(FN * 3), F = [];
@@ -213,13 +311,23 @@ async function start(done) {
     comp.addPass(new OutputPass());
   }
 
-  const wr = document.querySelector('.wall-red');
+  // the page's own form hangs on the red wall, drawn in perspective but still a real form
+  const title = document.querySelector('.wall-red .title'), home = title.parentNode, after = title.nextSibling;
+  const wallForm = document.createElement('div'); wallForm.className = 'onwall'; wallForm.append(title);
+  restore = () => home.insertBefore(title, after);
+  const css = new CSS3DRenderer(); css.domElement.className = 'css3d'; stage.append(css.domElement);
+  const CS = new T.Scene(), panel = new CSS3DObject(wallForm); CS.add(panel);
+  css.render(CS, cam);   // puts the form in the document so it can be measured
+  let frozen = false;    // typing: hold the camera still, whatever the keyboard does to the page
+  wallForm.addEventListener('focusin', e => { if (e.target.matches('input')) frozen = true });
+  wallForm.addEventListener('focusout', e => { if (!e.relatedTarget?.matches?.('.onwall input')) frozen = false });
+  title.querySelector('form').addEventListener('submit', () => { if (title.querySelector('#a').value || title.querySelector('#b').value) document.activeElement?.blur?.() });
+
   // the live preview sits over the framed art; the caption names the work and opens it full size
   const live = Object.assign(document.createElement('iframe'), { className: 'live', tabIndex: -1, title: 'Live preview' }); live.setAttribute('aria-hidden', 'true');
   const cap = document.createElement('div'); cap.className = 'cap';
   cap.innerHTML = '<p class="n"></p><h3></h3><p class="m"></p><button type="button">Step inside</button>';
-  const anchor = Object.assign(document.createElement('div'), { id: 'walls' }); anchor.style.cssText = 'position:absolute;left:0;height:1px';
-  stage.append(live, cap); sec.append(anchor);
+  stage.append(live, cap);
   let shown = -1, want = -1;
   cap.querySelector('button').addEventListener('click', () => window.awShow?.(shown));
   live.addEventListener('load', () => {
@@ -227,39 +335,84 @@ async function start(done) {
     if (want >= 0 && live.dataset.i == want) live.classList.add('on');
   });
 
-  // camera keyframes; the walk's numbers depend on the screen, so they are rebuilt on resize
+  // tap a work on the wall to step inside it
+  const ray = new T.Raycaster(), ndc = new T.Vector2(), arts = STOPS.map(st => st.art);
+  const hit = e => {
+    const r = stage.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(arts)[0];
+    return h && h.distance < 9 ? arts.indexOf(h.object) : -1;
+  };
+  canvas.addEventListener('click', e => { const i = hit(e); if (i >= 0) window.awShow?.(i) });
+  canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') canvas.style.cursor = hit(e) >= 0 ? 'pointer' : '' }, { passive: true });
+
+  // the walk, in screens of scroll. Each key: [s, x, y, z, yaw, look height, look distance, ease]
+  // ease: 0 steady, 1 glide in and out, 2 set off, 3 arrive. The stops are where a swipe comes to rest.
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
-  const key = (K, p) => { for (let i = 1; i < K.length; i++) if (p <= K[i][0]) { const [a, va] = K[i - 1], [b, vb] = K[i]; return va + (vb - va) * (p - a) / (b - a) } return K[K.length - 1][1] };
-  const keyN = (K, p) => { for (let i = 1; i < K.length; i++) if (p <= K[i][0]) { const A = K[i - 1], B = K[i], f = (p - A[0]) / (B[0] - A[0]); return A.map((v, j) => v + (B[j] - v) * f).slice(1) } return K[K.length - 1].slice(1) };
-  const YC = 2.9, HV = 5.2;   // at rest the view is all wall, .3 m to 5.5 m up: no floor under the form, the lettering above it
-  let H, wrRel, lockAt, G0, dF, AZ, AY, ALY, GK;
+  const EASE = [f => f, f => f * f * (3 - 2 * f), f => f * f, f => 1 - (1 - f) * (1 - f)];
+  const path = s => {
+    for (let i = 1; i < K.length; i++) if (s <= K[i][0]) { const A = K[i - 1], B = K[i], f = EASE[B[7]]((s - A[0]) / (B[0] - A[0])); return A.map((v, j) => v + (B[j] - v) * f) }
+    return K[K.length - 1];
+  };
+  const SIGN = 1.8, FORM = 4.2, LAST = 15.8, END = 16.3;
+  const stops = [0, SIGN, FORM, ...STOPS.map((st, i) => st.s = i < 5 ? 5.4 + i : 5.6 + i), LAST].map((s, i) => {
+    const el = document.createElement('div'); el.className = 'stop'; if (i === 3) el.id = 'walls'; sec.append(el); return { s, el };
+  });
+  let H, K;
   const layout = () => {
     const w = stage.clientWidth; H = stage.clientHeight;
-    R.setSize(w, H, false); comp?.setSize(w, H);
+    R.setSize(w, H, false); comp?.setSize(w, H); css.setSize(w, H);
     cam.aspect = w / H; cam.fov = w / H < .8 ? 72 : 55; cam.updateProjectionMatrix();
-    const t = Math.tan(cam.fov * Math.PI / 360), dH = Math.max(1.3 / t, .8 / (t * cam.aspect));   // close enough that a frame fills the screen
-    dF = HV / 2 / t; wrRel = wr.offsetTop - sec.offsetTop; lockAt = wrRel - H;
-    G0 = Math.max(.3, wr.offsetHeight / H - .1);   // stay on the wall until the form has scrolled away
-    // the walk, by share of the way to the wall: tunnel, the names, the doors, the hall, then up the wall to the lettering
-    AZ = [[0, 16.5], [.4, 5.6], [.52, 4.8], [.74, -6.4], [.86, -9], [1, RZ + dF]];
-    AY = [[0, 1.62], [.86, 1.62], [1, YC + HV]];
-    ALY = [[0, 1.9], [.34, 1.9], [.4, 2.75], [.52, 2.75], [.68, 2.2], [.74, 3.6], [.86, 6.5], [1, YC + HV]];
-    // the gallery, in screens after the form settles: [g, x, y, z, yaw]; right wall first, round past the doors, back up the left
-    GK = [[0, 0, YC, RZ + dF, 0], [G0, 0, YC, RZ + dF, 0]];
-    let g = G0 + 1;
+    sec.style.height = (END + 1) * H + 'px';
+    for (const st of stops) st.el.style.top = st.s * H + 'px';
+    const t = Math.tan(cam.fov * Math.PI / 360);
+    // the form view: the whole red wall with floor and ceiling round it; the form a little under the lettering
+    const d = Math.max(4.2 / t, 2 / (t * cam.aspect)), Zf = RZ + d;
+    const top = small ? 5.3 : 5.65, hpx = wallForm.offsetHeight, sc = Math.min(small ? .0095 : .011, (top - .4) / hpx);
+    panel.scale.setScalar(sc); panel.position.set(0, top - hpx * sc / 2, RZ + .02);
+    // in front of a work: close enough that it fills the screen, level with it so the frame stays square
+    const dH = WS * Math.max(1.3 / t, .8 / (t * cam.aspect)), xw = RW / 2 - dH, yW = WY - .3 * WS;
+    const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : -1.5 * Math.PI, yW, 1];
+    const form = (yaw) => [0, 2.2, Zf, yaw, 3.7, d];
+    K = [
+      [0, 0, 1.62, 16.5, 0, 1.9, 8, 0],
+      [1.3, 0, 1.62, 6.9, 0, 1.9, 8, 0],
+      [SIGN - .05, 0, 1.62, 5.4, 0, 2.75, 8, 3],       // under the sign, the doors still shut
+      [SIGN + .05, 0, 1.62, 5.4, 0, 2.75, 8, 0],
+      [2.9, 0, 1.62, -6.4, 0, 2.9, 8, 2],              // the doors open, and through them
+      [FORM - .15, ...form(0), 3],
+      [FORM + .15, ...form(0), 0],
+    ];
     STOPS.forEach((st, i) => {
-      if (i === 5) g += .6;
-      const p = [st.side * (RW / 2 - dH), 1.45, st.z,   // level and a little below the frame: square-on, sitting above the caption
-        st.side > 0 ? -Math.PI / 2 : -1.5 * Math.PI];
-      GK.push([g, ...p], [g + .4, ...p]); st.g = g; g += .8;
+      const p = at(st), q = K[K.length - 1];
+      // between stops: step back a little and look the way you are walking, so it reads as a walk, not a slide
+      const mid = i === 5 ? [0, yW, st.z + .4, -Math.PI, yW, 1] : [(q[1] + p[0]) / 2 * .8, (q[2] + p[1]) / 2, (q[3] + p[2]) / 2, (q[4] + p[3]) / 2 - .45, Math.min((q[5] + p[4]) / 2, p[4] + .2), Math.max(1, (q[6] + p[5]) / 2 - 1.5)];
+      K.push([(q[0] + st.s - .15) / 2, ...mid, 2], [st.s - .15, ...p, 3], [st.s + .15, ...p, 0]);
     });
-    const L = GK[GK.length - 1]; GK.push([g, L[1] * .7, L[2], L[3], L[4]]);
-    anchor.style.top = wrRel + (STOPS[0]?.g ?? 0) * H + 'px';
+    const q = K[K.length - 1], f = form(-2 * Math.PI);   // the end: turn back to the red wall
+    K.push([(q[0] + LAST - .15) / 2, (q[1] + f[0]) / 2 * .8, (q[2] + f[1]) / 2, (q[3] + f[2]) / 2, (q[4] + f[3]) / 2, Math.min((q[5] + f[4]) / 2, q[5] + .2), Math.max(1, (q[6] + f[5]) / 2 - 1.5), 2], [LAST - .15, ...f, 3], [END, ...f, 0]);
   };
-  layout(); addEventListener('resize', layout);
+  layout();
+  let lastW = innerWidth;
+  addEventListener('resize', () => { if (frozen && innerWidth === lastW) return; lastW = innerWidth; layout() });   // a phone keyboard is not a resize
+
+  // one swipe, one stop: the page snaps while you are in the walk, and scrolls freely after it
+  let back;
+  const zone = () => {
+    const inWalk = scrollY < sec.offsetTop + sec.offsetHeight - 4;
+    root.classList.toggle('snap', inWalk); clearTimeout(back);
+    // coming back up from the page below: once the scrolling stops, settle on the last stop
+    if (inWalk && scrollY > sec.offsetTop + (LAST + .05) * H) back = setTimeout(() => scrollTo({ top: sec.offsetTop + LAST * H, behavior: 'smooth' }), 160);
+  };
+  zone(); addEventListener('scroll', zone, { passive: true });
+
+  skip.addEventListener('click', () => {
+    done(); scrollTo({ top: sec.offsetTop + FORM * H, behavior: 'instant' }); curS = FORM * H; nudge = 0;
+    wallForm.style.visibility = ''; wallForm.style.opacity = 1;
+    title.querySelector('#a').focus({ preventScroll: true });
+  });
 
   const sRaw = () => -sec.getBoundingClientRect().top;
-  let curS = sRaw(), px = 0, pxT = 0, last = performance.now(), running = false, visible = true;
+  let curS = sRaw(), nudge = 0, px = 0, pxT = 0, last = performance.now(), running = false, visible = true;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pxT = e.clientX / innerWidth * 2 - 1 }, { passive: true });
   const corner = V(), box2 = { x: 0, y: 0, w: 0, h: 0 };
   const rectOf = m => {   // the art's rectangle on screen
@@ -276,26 +429,25 @@ async function start(done) {
     if (!visible) { running = false; return }
     const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
     const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * 5);
-    curS += (raw - curS) * k; px += (pxT - px) * k;
-    // one smoothed position drives everything: the form is held to it too, so it moves with the wall, not ahead of it
-    wr.style.transform = Math.abs(raw - curS) > .5 ? `translateY(${raw - curS}px)` : '';
-    const a = Math.min(1, Math.max(0, curS / lockAt)), u = (wrRel - curS) / H, g = -u;
-    if (u <= 0) done();
+    if (frozen && !wallForm.contains(document.activeElement)) frozen = false;
+    if (!frozen) curS += (raw - curS) * k;
+    px += (pxT - px) * k;
+    let s = curS / H;
+    if (s >= nudge) nudge = 0; else s = nudge;
+    if (s >= FORM - .1) done();
 
-    let x, y, z, lx, ly, lz;
-    if (a < 1) {
-      z = key(AZ, a); y = key(AY, a) + Math.sin(z * 2.3) * .012 * (1 - a); x = px * .3 * (1 - a);
-      lx = px * .2 * (1 - a); ly = key(ALY, a); lz = z - 8;
-    } else if (u > 0) {   // the form rises onto the wall: the camera slides down the wall in step with it
-      x = lx = 0; z = RZ + dF; y = ly = YC + u * HV; lz = RZ;
-    } else {
-      const v = keyN(GK, g), yaw = v[3]; [x, y, z] = v;
-      lx = x - Math.sin(yaw); ly = y; lz = z - Math.cos(yaw);
-    }
-    cam.position.set(x, y, z); cam.lookAt(lx, ly, lz);
+    const [, x, y, z, yaw, ly, D] = path(s), tw = 1 - ss(2.5, 3.2, s);   // the hand-held sway belongs to the garden
+    cam.position.set(x + px * .3 * tw, y + Math.sin(z * 2.3) * .012 * tw, z);
+    cam.lookAt(x + px * .2 * tw - Math.sin(yaw) * D, ly, z - Math.cos(yaw) * D);
 
-    const d = ss(.56, .7, a);
-    doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5; inside.intensity = d * 9;
+    const d = ss(2, 2.6, s), hall = ss(2.2, 3.4, s);
+    doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5;
+    hallSky.intensity = hall * 1.3; for (const l of lamps) l.intensity = hall * 8;
+    S.fog.near = 11 + hall * 40; S.fog.far = 36 + hall * 60;   // no night haze indoors
+
+    // the form shows through the open doors and fades once you turn away from the wall
+    const op = frozen ? 1 : ss(2.7, 3.5, s) * ss(.2, .5, Math.cos(yaw));
+    wallForm.style.opacity = op; wallForm.style.visibility = op > .02 ? '' : 'hidden';
 
     for (let i = 0; i < FN; i++) {
       const f = F[i];
@@ -307,7 +459,7 @@ async function start(done) {
 
     // at rest in front of a work: its live preview in the frame, and its caption
     want = -1;
-    if (u <= 0 && Math.abs(raw - curS) < H * .03) for (const st of STOPS) if (g > st.g - .08 && g < st.g + .48) want = st.i;
+    if (Math.abs(raw - curS) < H * .03) for (const st of STOPS) if (Math.abs(s - st.s) < .3) want = st.i;
     if (want !== shown) {
       live.classList.remove('on'); cap.classList.toggle('on', want >= 0);
       if (want >= 0) {
@@ -327,26 +479,24 @@ async function start(done) {
       live.style.transform = `translate(${r.x}px,${r.y}px) scale(${sc})`; live.style.height = r.h / sc + 'px';
     }
 
-    hint.style.opacity = 1 - ss(.08, .12, raw / lockAt); // stays through the idle nudge so the link to scrolling is clear
-    skip.style.opacity = 1 - ss(.62, .7, a);
-    skip.style.visibility = a > .72 ? 'hidden' : '';
-    brand.style.opacity = 1 - ss(.74, .86, a);   // the page's own nav mark takes over in the same spot
-    stage.style.setProperty('--vig', a < 1 ? 1 - ss(.86, 1, a) : u > 0 ? 0 : .7 * ss(G0, G0 + 1, g));   // no dark corners behind the form
+    hint.style.opacity = 1 - ss(.08, .3, s);
+    skip.style.opacity = 1 - ss(3.2, 3.9, s);
+    skip.style.visibility = s > 4 ? 'hidden' : '';
+    stage.style.setProperty('--vig', s < FORM + .2 ? 1 - ss(2.9, 3.6, s) : .5 * ss(FORM + .2, 5.2, s));   // no dark corners behind the form
 
     comp ? comp.render(dt) : R.render(S, cam);
+    css.render(CS, cam);
     requestAnimationFrame(tick);
   };
 
-  // nobody scrolling? take a few slow steps on their behalf, then hand control back
+  // nobody scrolling? the camera creeps a few steps in on its own (without scrolling), then waits for them
   const idle = setTimeout(() => {
     if (scrollY > 0 || document.hidden) return;
-    const dist = lockAt * .08, t0 = performance.now();
-    let stop = false;
-    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => stop = true, { once: true, passive: true });
+    const t0 = performance.now();
     const step = now => {
-      if (stop) return;
+      if (scrollY > 0) return;
       const k = Math.min(1, (now - t0) / 2800);
-      scrollTo({ top: dist * k * k * (3 - 2 * k), behavior: 'instant' });
+      nudge = .3 * k * k * (3 - 2 * k);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -358,37 +508,19 @@ async function start(done) {
     if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(tick) }
   }).observe(sec);
 
-  // a sheet of parallel steel wires swept up into a flame-like curl
-  function sculpture(cx, cz, flip) {
-    const W = small ? 56 : 90, SEG = 28, pts = [];
-    for (let i = 0; i < W; i++) {
-      const u = i / (W - 1), h = .7 + 3.6 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 2.2) * (.75 + .25 * u);
-      const bx = cx + flip * (u - .5) * 1.5, bz = cz + .3 * Math.sin(u * Math.PI * 1.3);
-      let prev;
-      for (let j = 0; j <= SEG; j++) {
-        const v = j / SEG, y = v * h;
-        const p = [bx + flip * (.55 * Math.sin(v * 2.4 + u * 1.7) * v - .25 * v * v), y, bz + .55 * Math.sin(v * 3 + u * 2.2) * v];
-        if (prev) pts.push(...prev, ...p);
-        prev = p;
-      }
-    }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-    S.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: '#ece6dc', transparent: true, opacity: .85 })));
-  }
-
   // the title wall: the page's red, a little lighter where the ceiling spots fall, the studio's name across the top
   function titleWall(w, h) {
     const W = 1536, H = Math.round(W * h / w), c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), m = W / w; g.fillStyle = '#7a1f26'; g.fillRect(0, 0, W, H);
     for (const x of [-4, -2, 0, 2, 4]) {
-      const r = g.createRadialGradient(W / 2 + x * m, 1.5 * m, 0, W / 2 + x * m, 1.5 * m, 4.5 * m);
+      const r = g.createRadialGradient(W / 2 + x * m, .8 * m, 0, W / 2 + x * m, .8 * m, 3.5 * m);
       r.addColorStop(0, '#ffd2b01c'); r.addColorStop(1, '#ffd2b000'); g.fillStyle = r; g.fillRect(0, 0, W, H);
     }
-    g.font = `800 ${.95 * m}px "Schibsted Grotesk",sans-serif`; g.letterSpacing = `${-.03 * m}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.letterSpacing = `${-.03 * m}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.shadowColor = '#00000066'; g.shadowBlur = .06 * m; g.shadowOffsetY = .04 * m;   // letters standing a little proud of the wall
     g.fillStyle = '#efe1d9';
-    if (small) { g.font = `800 ${.78 * m}px "Schibsted Grotesk",sans-serif`; g.fillText('Aisle &', W / 2, (h - 8.9) * m); g.fillText('Wonder', W / 2, (h - 8) * m) }   // a phone sees only 3 m of wall
-    else g.fillText('Aisle & Wonder', W / 2, (h - 8) * m);
+    if (small) { g.font = `800 ${.7 * m}px "Schibsted Grotesk",sans-serif`; g.fillText('Aisle &', W / 2, (h - 6.5) * m); g.fillText('Wonder', W / 2, (h - 5.75) * m) }   // a phone sees a narrow wall
+    else { g.font = `800 ${.95 * m}px "Schibsted Grotesk",sans-serif`; g.fillText('Aisle & Wonder', W / 2, (h - 6.2) * m) }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
 
@@ -402,6 +534,44 @@ async function start(done) {
     return t;
   }
 
+  // the name tag beside a work: number, title, what guests do, and the way in
+  function label(w, i) {
+    const c = document.createElement('canvas'); c.width = 420; c.height = 260;
+    const g = c.getContext('2d'); g.fillStyle = '#fbfaf8'; g.fillRect(0, 0, 420, 260);
+    g.fillStyle = '#7a1f26'; g.font = '700 20px "Schibsted Grotesk",sans-serif'; g.letterSpacing = '3px'; g.fillText(`NO. ${i + 1}`, 28, 46);
+    g.letterSpacing = '0px'; g.fillStyle = '#1b1718'; let px = 50;
+    do g.font = `400 ${px}px "Instrument Serif",serif`; while (g.measureText(w.t).width > 364 && (px -= 2) > 24);
+    g.fillText(w.t, 28, 102);
+    g.fillStyle = '#5d5352'; g.font = '400 20px "Schibsted Grotesk",sans-serif';
+    let line = '', y = 140;
+    for (const word of w.m.split(' ')) {
+      if (g.measureText(line + word).width > 364 && line) { if (y > 170) { line = line.trim() + '…'; break } g.fillText(line.trim(), 28, y); line = ''; y += 27 }
+      line += word + ' ';
+    }
+    g.fillText(line.trim(), 28, y);
+    g.fillStyle = '#7a1f26'; g.font = '700 19px "Schibsted Grotesk",sans-serif'; g.fillText('Step inside →', 28, 236);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+
+  // a crystal chandelier: a brass ring hung on a chain, strings of crystals tapering to a drop
+  function chandelier(x, top, z) {
+    add(new T.CylinderGeometry(.015, .015, 1.6, 6), std('#2a2420'), x, top - .8, z);
+    add(new T.TorusGeometry(.6, .025, 8, 40), brass, x, top - 1.6, z).rotation.x = Math.PI / 2;
+    const pts = [], lines = [];
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      for (let k = 0; k <= 6; k++) { const r = .6 * (1 - k / 7), y = top - 1.6 - k * .2 - Math.sin(k / 6 * Math.PI) * .05; pts.push(x + r * c, y, z + r * s) }
+      lines.push(x + .6 * c, top - 1.6, z + .6 * s, x + .08 * c, top - 2.8, z + .08 * s);
+    }
+    pts.push(x, top - 2.9, z);
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    S.add(Object.assign(new T.Points(pg, new T.PointsMaterial({ map: glow, color: '#fff3d6', size: .12, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
+    S.add(Object.assign(new T.Points(pg, new T.PointsMaterial({ map: glow, color: '#ffcf8a', size: .5, opacity: .25, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
+    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
+    S.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#f5e6c8', transparent: true, opacity: .55 })));
+    const l = new T.PointLight('#ffd9a8', 5, 9, 1.4); l.position.set(x, top - 2.2, z); S.add(l);
+  }
+
   function sign(text, { family, color, over, width }, x, y, z) {
     const w = 1600, h = 440, c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); let s = 240;
@@ -413,19 +583,6 @@ async function start(done) {
     add(new T.PlaneGeometry(width, width * h / w), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }), x, y, z);
   }
 
-  function banner(x, y, z) {
-    const c = document.createElement('canvas'); c.width = 300; c.height = 1000;
-    const g = c.getContext('2d'); g.fillStyle = '#7a1f26'; g.fillRect(0, 0, 300, 1000);
-    g.fillStyle = '#fbefe2'; g.textAlign = 'center';
-    const fit = (t, y, font, px, sp) => { do { g.font = font.replace('#', px); g.letterSpacing = sp * px + 'px' } while (g.measureText(t).width > 250 && --px > 10); if (y) g.fillText(t, 150 + sp * px / 2, y); return px };
-    fit('NOW SHOWING', 96, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
-    const big = fit('weddings', 0, '400 #px "Instrument Serif",serif', 110, 0); // widest line sets one size for all three
-    ['Ten', 'weddings', 'on show'].forEach((t, i) => fit(t, 380 + i * big * 1.05, '400 #px "Instrument Serif",serif', big, 0));
-    fit('AISLE & WONDER', 920, '700 #px "Schibsted Grotesk",sans-serif', 28, .2);
-    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
-    add(new T.PlaneGeometry(1.2, 4), std('#ffffff', { map: tex, roughness: .9 }), x, y, z);
-    add(new T.CylinderGeometry(.025, .025, 1.4, 6), std('#2a1714'), x, y + 2.05, z + .02).rotation.z = Math.PI / 2;
-  }
 }
 
 function sky(T) {
