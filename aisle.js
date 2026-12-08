@@ -1,4 +1,5 @@
-// Walk down the aisle into the gallery: scrolling drives the camera through a tunnel of lit trees.
+// Walk down the aisle into the gallery: scrolling drives the camera through a tunnel of lit trees,
+// through the doors and up to the title wall, where the page's own form (.wall-red) settles onto the wall.
 // Any failure (no WebGL, CDN down) hides the intro and the page works as before.
 const root = document.documentElement, sec = document.getElementById('aisle');
 
@@ -21,10 +22,10 @@ async function start(done) {
     import('three/addons/postprocessing/OutputPass.js'),
     import('three/addons/utils/BufferGeometryUtils.js'),
   ]);
-  await Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"')]).catch(() => {});
+  await Promise.all([document.fonts.load('150px "Instrument Serif"'), document.fonts.load('700 60px "Schibsted Grotesk"'), document.fonts.load('800 60px "Schibsted Grotesk"')]).catch(() => {});
 
   const stage = sec.querySelector('.stage'), canvas = sec.querySelector('canvas');
-  const fade = sec.querySelector('.fade'), hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
+  const brand = sec.querySelector('.brand'), hint = sec.querySelector('.hint'), skip = sec.querySelector('.skip');
   const small = matchMedia('(max-width: 700px)').matches;
 
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -134,12 +135,21 @@ async function start(done) {
   const when = named && date && !isNaN(date) ? ' · ' + date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
   // gallery front with a doorway; the doors swing inward as you arrive
-  const WZ = -6.2, DW = 2.4, DH = 3.3, plaster = std('#d9d1c5', { roughness: .95 }), trim = std('#2a1714', { roughness: .6 });
+  const WZ = -6.2, DW = 2.8, DH = 4.2, plaster = std('#d9d1c5', { roughness: .95 }), trim = std('#2a1714', { roughness: .6 });
   for (const s of [-1, 1]) add(box, plaster, s * (DW / 2 + 7), 4.5, WZ).scale.set(14, 9, .4);
   add(box, plaster, 0, DH + (9 - DH) / 2, WZ).scale.set(DW, 9 - DH, .4);
   for (const s of [-1, 1]) add(box, trim, s * (DW / 2 + .06), DH / 2, WZ + .21).scale.set(.12, DH + .12, .06);
   add(box, trim, 0, DH + .06, WZ + .21).scale.set(DW + .24, .12, .06);
-  sign(named ? `${C.a} & ${C.b}` : 'Aisle & Wonder', { family: '"Instrument Serif",serif', color: '#3a1518', over: (named ? 'NOW SHOWING' + when : 'NOW SHOWING: TEN WEDDINGS').toUpperCase(), width: 4.6 }, 0, DH + 1, WZ + .21);
+  sign(named ? `${C.a} & ${C.b}` : 'Aisle & Wonder', { family: '"Instrument Serif",serif', color: '#3a1518', over: (named ? 'NOW SHOWING' + when : 'NOW SHOWING: TEN WEDDINGS').toUpperCase(), width: 3.3 }, 0, DH + .72, WZ + .21);
+  // a portico: four columns on plinths carrying an entablature, so the entrance reads as a museum
+  const stone = std('#e6ddd0', { roughness: .8 });
+  for (const x of [-3.35, -1.95, 1.95, 3.35]) {
+    add(box, stone, x, .15, WZ + .45).scale.set(.58, .3, .58);
+    add(new T.CylinderGeometry(.17, .2, 5.2, 20), stone, x, 2.9, WZ + .45);
+    add(box, stone, x, 5.65, WZ + .45).scale.set(.6, .3, .6);
+  }
+  add(box, stone, 0, 6.08, WZ + .45).scale.set(8.4, .55, .72);
+  add(box, std('#cfc4b4'), 0, 6.5, WZ + .4).scale.set(8.8, .28, .8);
   add(box, std('#c3b7a6'), 0, 8.85, WZ + .1).scale.set(30, .35, .7);
   for (const s of [-1, 1]) add(box, std('#a99c8a'), s * (DW / 2 + 7.15), .25, WZ + .05).scale.set(14, .5, .5);
   for (const s of [-1, 1]) banner(s * 5.6, 4.6, WZ + .24);
@@ -148,15 +158,20 @@ async function start(done) {
   const doors = [-1, 1].map(s => {
     const g = new T.Group(); g.position.set(s * DW / 2, 0, WZ); S.add(g);
     add(box, doorMat, -s * DW / 4, DH / 2, 0, g).scale.set(DW / 2 - .02, DH, .07);
-    add(box, panelMat, -s * DW / 4, .95, .05, g).scale.set(DW / 2 - .34, 1.2, .03);
-    add(box, panelMat, -s * DW / 4, 2.4, .05, g).scale.set(DW / 2 - .34, 1.3, .03);
-    add(box, brass, -s * (DW / 2 - .16), 1.55, .08, g).scale.set(.04, .34, .05);
+    add(box, panelMat, -s * DW / 4, 1.2, .05, g).scale.set(DW / 2 - .34, 1.6, .03);
+    add(box, panelMat, -s * DW / 4, 3.1, .05, g).scale.set(DW / 2 - .34, 1.7, .03);
+    add(box, brass, -s * (DW / 2 - .16), 2, .08, g).scale.set(.04, .4, .05);
     return g;
   });
-  // beyond the doors: the same red as the title wall, so the walk ends exactly where the page begins
-  add(new T.PlaneGeometry(14, 10), new T.MeshBasicMaterial({ color: '#7a1f26', fog: false, toneMapped: false }), 0, 4, -8.8);
-  add(new T.PlaneGeometry(4, 3), std('#4a1217'), 0, .01, -7.6).rotation.x = -Math.PI / 2;
-  const inside = new T.PointLight('#ffb0a0', 0, 8, 1.5); inside.position.set(0, 2, -7.4); S.add(inside);
+  // beyond the doors, a gallery hall ending in the title wall; the page's own form is laid over that wall at the end
+  const RZ = -16, RW = 12, RH = 7.5, RD = RZ - WZ;
+  add(new T.PlaneGeometry(RW, -RD), std('#3a2920', { roughness: .35 }), 0, .005, (WZ + RZ) / 2).rotation.x = -Math.PI / 2;
+  for (const s of [-1, 1]) add(new T.PlaneGeometry(-RD, RH), std('#ebe4d9', { roughness: .95 }), s * RW / 2, RH / 2, (WZ + RZ) / 2).rotation.y = -s * Math.PI / 2;
+  add(new T.PlaneGeometry(RW, -RD), std('#1c1617'), 0, RH, (WZ + RZ) / 2).rotation.x = Math.PI / 2;
+  add(new T.PlaneGeometry(RW, RH), new T.MeshBasicMaterial({ map: titleWall(RW, RH), fog: false }), 0, RH / 2, RZ);
+  const inside = new T.PointLight('#ffd9b8', 0, 14, 1.2); inside.position.set(0, 5.5, -11); S.add(inside);
+  const spots = new T.BufferGeometry(); spots.setAttribute('position', new T.Float32BufferAttribute([-4, -2, 0, 2, 4].flatMap(x => [x, RH - .15, RZ + 1.2]), 3));
+  S.add(Object.assign(new T.Points(spots, new T.PointsMaterial({ map: glow, color: '#fff1dc', size: .5, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
 
   // two wire sculptures stand either side of the doors like the first works in the show
   for (const s of [-1, 1]) sculpture(s * 2.45, -4.5, s);
@@ -188,7 +203,10 @@ async function start(done) {
   // scroll → progress; the path walks the tunnel, holds on the names, then goes in
   const prog = () => { const r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1 };
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
-  const pathZ = p => p < .5 ? 16.5 - 10.9 * p / .5 : p < .68 ? 5.6 - .8 * (p - .5) / .18 : 4.8 - 12.5 * (p - .68) / .32;
+  const key = (K, p) => { for (let i = 1; i < K.length; i++) if (p <= K[i][0]) { const [a, va] = K[i - 1], [b, vb] = K[i]; return va + (vb - va) * (p - a) / (b - a) } return K[K.length - 1][1] };
+  // the last stretch (from .706, one screen of scroll) is when the title wall's form slides up onto the 3D wall
+  const WALL = .706, YC = 2.9;   // the final view is all wall, .3 m to 5.5 m up: no floor under the form, the lettering just above
+  const pathZ = (p, dF) => key([[0, 16.5], [.36, 5.6], [.48, 4.8], [.62, -5.4], [WALL, -9.5], [1, RZ + dF]], p);
   let cur = prog(), px = 0, pxT = 0, last = performance.now(), running = false, visible = true;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pxT = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 
@@ -199,11 +217,11 @@ async function start(done) {
     cur += (p - cur) * k; px += (pxT - px) * k;
     if (p > .98) done();
 
-    const z = pathZ(cur);
-    cam.position.set(px * .3 * (1 - cur), 1.62 + Math.sin(z * 2.3) * .012, z);
-    cam.lookAt(px * .2 * (1 - cur), 1.9 + .25 * ss(.45, .58, cur) - .25 * ss(.74, .9, cur), z - 8);
+    const dF = 2.6 / Math.tan(cam.fov * Math.PI / 360), z = pathZ(cur, dF), y = key([[0, 1.62], [WALL, 1.62], [1, YC]], cur);
+    cam.position.set(px * .3 * (1 - cur), y + Math.sin(z * 2.3) * .012 * (1 - cur), z);
+    cam.lookAt(px * .2 * (1 - cur), key([[0, 1.9], [.3, 1.9], [.36, 2.45], [.48, 2.45], [.6, 2], [WALL, 3.7], [.8, 3.7], [1, YC]], cur), z - 8);
 
-    const d = ss(.74, .88, cur);
+    const d = ss(.5, .6, cur);
     doors[0].rotation.y = d * 1.5; doors[1].rotation.y = -d * 1.5; inside.intensity = d * 8;
 
     for (let i = 0; i < FN; i++) {
@@ -214,10 +232,11 @@ async function start(done) {
     }
     flyGeo.attributes.position.needsUpdate = true;
 
-    fade.style.opacity = ss(.9, .98, cur);
     hint.style.opacity = 1 - ss(.1, .16, p); // stays through the idle nudge so the link to scrolling is clear
-    skip.style.opacity = 1 - ss(.84, .92, cur);
-    skip.style.visibility = cur > .95 ? 'hidden' : '';
+    skip.style.opacity = 1 - ss(.56, .62, cur);
+    skip.style.visibility = cur > .64 ? 'hidden' : '';
+    brand.style.opacity = 1 - ss(.66, WALL, cur);
+    stage.style.setProperty('--vig', 1 - ss(WALL, 1, cur));   // no dark corners on the wall behind the form   // the page's own nav mark takes over in the same spot
 
     comp ? comp.render(dt) : R.render(S, cam);
     requestAnimationFrame(tick);
@@ -260,6 +279,20 @@ async function start(done) {
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
     S.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: '#ece6dc', transparent: true, opacity: .85 })));
+  }
+
+  // the title wall: the page's red, a little lighter where the ceiling spots fall, the studio's name across the top
+  function titleWall(w, h) {
+    const W = 1536, H = Math.round(W * h / w), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), m = W / w; g.fillStyle = '#7a1f26'; g.fillRect(0, 0, W, H);
+    for (const x of [-4, -2, 0, 2, 4]) {
+      const r = g.createRadialGradient(W / 2 + x * m, 0, 0, W / 2 + x * m, 0, 3.2 * m);
+      r.addColorStop(0, '#ffd2b01c'); r.addColorStop(1, '#ffd2b000'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+    }
+    g.font = `800 ${.95 * m}px "Schibsted Grotesk",sans-serif`; g.letterSpacing = `${-.03 * m}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.shadowColor = '#00000066'; g.shadowBlur = .06 * m; g.shadowOffsetY = .04 * m;   // letters standing a little proud of the wall
+    g.fillStyle = '#efe1d9'; g.fillText('Aisle & Wonder', W / 2, (h - 6) * m);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
 
   function sign(text, { family, color, over, width }, x, y, z) {
