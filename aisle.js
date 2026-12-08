@@ -585,16 +585,20 @@ async function start(done) {
     clearTimeout(idleT); idleT = setTimeout(settle, 140);
   }, { passive: true });
   addEventListener('touchstart', () => { touching = true; target = null; clearTimeout(idleT) }, { passive: true });
-  let wheelT = 0;
+  // the wheel (mouse or trackpad): in the gallery one gesture moves one picture, however long a trackpad coasts on;
+  // at the red wall going up, or past the last picture going down, the page scrolls on as usual
+  let wheelT = 0, wheeled = -1e9;
   addEventListener('wheel', e => {
     if (away()) return;
     leaveForm();
-    if (!held() && target == null) return;
-    if (target != null && performance.now() - wheelT < 1500) { e.preventDefault(); return }   // let a stepping glide finish
-    if (!held()) { target = null; return }
+    wheeled = performance.now();   // the camera follows a little more softly after a wheel, so notches blend into one glide
+    if (!inGallery() || Math.abs(e.deltaY) < 1) return;
+    const s = (scrollY - sec.offsetTop) / H, d = e.deltaY > 0 ? 1 : -1;
+    if (target == null && ((d < 0 && s <= FORM + .02) || (d > 0 && s >= LAST - .02))) return;
     e.preventDefault();
     if (overLive(e.clientX, e.clientY)) { cancelAnimationFrame(fling); scrollLive(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY); peeked = true; return }   // over the preview: scroll it
-    if (Math.abs(e.deltaY) > 4 && performance.now() - wheelT > 1500) { wheelT = performance.now(); go(e.deltaY > 0 ? 1 : -1) }
+    const fresh = wheeled - wheelT > 220; wheelT = wheeled;
+    if (fresh) go(d);
   }, { passive: false });
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
 
@@ -627,7 +631,7 @@ async function start(done) {
   const tick = now => {
     if (!visible) { running = false; return }
     const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
-    const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * 11);
+    const raw = Math.min(Math.max(sRaw(), 0), sec.offsetHeight - H), k = 1 - Math.exp(-dt * (now - wheeled < 600 ? 6 : 11));   // softer after a wheel: its notches come in steps
     if (frozen && !wallForm.contains(document.activeElement)) frozen = false;
     if (!frozen) curS += (raw - curS) * k;
     px += (pxT - px) * k;
