@@ -317,25 +317,23 @@ async function start(done) {
   add(box, teak, 0, RH - .16, RZ + .16).scale.set(RW, .32, .32);
   { const sh = new T.Shape(); sh.moveTo(-RW / 2, RH); for (let k = 0; k <= 24; k++) { const [x, y] = onVault(-VA + 2 * VA * k / 24); sh.lineTo(x, y) } sh.lineTo(-RW / 2, RH);   // the lunette over the red wall
     add(new T.ShapeGeometry(sh), lunMat, 0, 0, RZ + .01) }
-  // the vault, its transverse arches every bay and ribs along its length
+  // the vault, bayed to the pictures: an arch between each pair of works, and each bay's row of downlights right over its work
+  const ZW = [-21.9, -18.9, -15.9, -12.9, -9.9], pins = [];   // where the works hang, both walls
   const vlt = add(new T.CylinderGeometry(VR, VR, RL, 48, 1, true, Math.PI - VA, 2 * VA), vault, 0, VY, RM); vlt.rotation.x = Math.PI / 2;
-  const BAY = RL / 7, pins = [];
-  for (let k = 0; k <= 7; k++) {
-    const arch = add(new T.TorusGeometry(VR - .12, .16, 6, 40, 2 * VA), teak, 0, VY, RZ + k * BAY); arch.rotation.z = Math.PI / 2 - VA;
-    if (k < 7) for (const a of [-5, -3, -1, 1, 3, 5]) { const [x, y] = onVault(a * VA / 6, .04); pins.push(x, y, RZ + (k + .5) * BAY) }
-  }
+  for (const z of [RZ + .2, ...ZW.map(z => z - 1.5), ZW[4] + 1.5, Z0 - .2]) { const arch = add(new T.TorusGeometry(VR - .12, .16, 6, 40, 2 * VA), teak, 0, VY, z); arch.rotation.z = Math.PI / 2 - VA }
+  for (const z of ZW) for (const a of [-5, -3, -1, 1, 3, 5]) { const [x, y] = onVault(a * VA / 6, .04); pins.push(x, y, z) }
   for (const a of [-2, -1, 0, 1, 2]) { const [x, y] = onVault(a * VA / 3, .05); const r = add(box, teak, x, y, RM); r.scale.set(.12, .08, RL); r.rotation.z = -a * VA / 3 }
   // a bench in the middle of the room, as galleries have
   for (const [x, y, z, w, h, d] of [[0, .46, -14.4, 2.8, .1, .62], [-1.25, .21, -14.4, .1, .42, .5], [1.25, .21, -14.4, .1, .42, .5]]) add(box, teak, x, y, z).scale.set(w, h, d);
   // the room's light comes up as the doors open
   const hallSky = new T.HemisphereLight('#fff7ee', '#7a6a58', 0); S.add(hallSky);
-  const lamps = [-9.5, -15.5, -21.5].map(z => { const l = new T.PointLight('#fff0dc', 0, 14, 1.2); l.position.set(0, RH - 1.5, z); S.add(l); return l });
+  const lamps = [ZW[0], ZW[2], ZW[4]].map(z => { const l = new T.PointLight('#fff0dc', 0, 14, 1.2); l.position.set(0, RH - 1.5, z); S.add(l); return l });
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pins, 3));
   for (const [size, opacity] of [[.16, 1], [.7, .45], [2.2, .16]]) S.add(Object.assign(new T.Points(pg, new T.PointsMaterial({ map: glow, color: '#fff3dc', size, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), { renderOrder: 2 }));
 
   // the ten works: five down each side wall in gilt frames, each in its own pool of light with a museum label to its right
   const works = (window.awWorks || []).slice(0, 10);
-  const WS = 1.1, WY = 2.45, ZW = [-21.9, -18.9, -15.9, -12.9, -9.9];
+  const WS = 1.1, WY = 2.45;
   const FR = window.awFrames;   // each work's frame, shared with the page below (index.html)
   const frames = await Promise.all(FR.map(f => load(`img/${f[0]}.webp`)));
   const pool = new T.MeshBasicMaterial({ map: glow, color: '#ffe6c4', transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending });
@@ -390,7 +388,7 @@ async function start(done) {
   cap.innerHTML = '<p class="n"></p><h3></h3><p class="m"></p><button type="button">Step inside</button>';
   stage.append(live, cap);
   let shown = -1, want = -1;
-  cap.querySelector('button').addEventListener('click', () => window.awShow?.(shown));
+  cap.querySelector('button').addEventListener('click', () => { if (cap.dataset.i) window.awShow?.(+cap.dataset.i) });
   live.addEventListener('load', () => {
     try { live.contentDocument.documentElement.style.scrollbarWidth = 'none' } catch (e) {}   // a preview, not a scrolling page
     if (want >= 0 && live.dataset.i == want) live.classList.add('on');
@@ -552,7 +550,7 @@ async function start(done) {
         else live.classList.add('on');
         cap.querySelector('.n').textContent = `Work ${want + 1} of ${works.length}`;
         cap.querySelector('h3').textContent = w.t; cap.querySelector('.m').textContent = w.m;
-        cap.querySelector('button').setAttribute('aria-label', `Step inside ${w.t}`);
+        cap.querySelector('button').setAttribute('aria-label', `Step inside ${w.t}`); cap.dataset.i = want;
       }
       shown = want;
     }

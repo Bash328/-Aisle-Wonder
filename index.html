@@ -355,7 +355,7 @@ function show(i){
   fr.src=`designs/${w.f}${h.toString()?'#'+h:''}`;fr.title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
   $('vt').innerHTML=`${esc(w.t)} <span>· for ${esc(nameA())} &amp; ${esc(nameB())} · ${cur+1} of ${W.length}</span>`;
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;show(+b.dataset.i);dlg.showModal();$('vclose').focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;show(+b.dataset.i);dlg.showModal();$('vclose').focus()});
 window.awShow=i=>{opener=document.activeElement;show(i);dlg.showModal();$('vclose').focus()}; // the 3D hall's "Step inside"
 $('vclose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('close',()=>{fr.src='about:blank';opener?.focus()});

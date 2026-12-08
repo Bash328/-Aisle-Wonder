@@ -79,6 +79,7 @@ const exp=document.createElement('canvas'),ex=exp.getContext('2d');     // guest
 let W,H,D,pts=[],pi=0,tip=null,sparks=[],down=false,last=null;
 function size(){D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;for(const c of [cv,names,exp]){c.width=W*D;c.height=H*D;c.getContext('2d').setTransform(D,0,0,D,0,0)}sample()}
 function sample(){
+  if(!W||!H){pts=[];return}  // laid out at zero size (a hidden preview frame): nothing to write yet
   // rasterise the names offscreen, then visit the lit pixels left to right so the "sparkler" writes them
   const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
   const txt=window.COUPLE?COUPLE.a+' & '+COUPLE.b:'Ana & Leo';let fs=Math.min(W/4.2,190);ox.font=`${fs}px "Mrs Saint Delafield"`;const tw=ox.measureText(txt).width;if(tw>W*.9){fs*=W*.9/tw;ox.font=`${fs}px "Mrs Saint Delafield"`}ox.textAlign='center';ox.fillStyle='#fff';ox.fillText(txt,W/2,H*.42);
