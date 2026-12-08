@@ -101,9 +101,9 @@ nav ul a:hover{text-decoration:underline}
 .label p{margin:0 0 12px}
 .step{font:700 15px "Schibsted Grotesk",sans-serif;background:#1c1b19;color:#fff;border:0;border-radius:3px;padding:11px 16px;min-height:44px;cursor:pointer}
 .step:hover{background:var(--red)}
-.floor{position:relative;height:clamp(84px,11vw,140px);background:linear-gradient(#0000008c,#0000 22%),linear-gradient(90deg,#0000 0 30%,#ffffff12 50%,#0000 70%),repeating-linear-gradient(90deg,#7a4e30 0 140px,#5e3a22 140px 142px,#8a5b39 142px 300px,#5e3a22 300px 302px,#6f4529 302px 430px,#5e3a22 430px 432px);border-top:12px solid var(--skirt)}
-.bench{position:absolute;bottom:22%;left:50%;width:min(280px,52%);transform:translateX(-50%)}
-@media(max-width:600px){.hangline{gap:120px 0}.work{--w:300px}.bench{display:none}}
+.floor{position:relative;height:clamp(110px,13vw,190px);background:linear-gradient(#0000008c,#0000 22%),url(img/floor.webp) center bottom/auto 100% no-repeat,#a86b3c;border-top:12px solid var(--skirt)}   /* a real gallery floor; it is mirrored outward so it spans any width */
+.bench{position:absolute;bottom:0;left:50%;height:74.5%;width:auto;transform:translateX(-48.2%)}   /* exactly where it stood in the photo: 105 of the floor's 141 px, a little right of centre */
+@media(max-width:600px){.hangline{gap:120px 0}.work{--w:300px}}
 @media(prefers-reduced-motion:reduce){.work::before{transition:none}}
 
 /* how + prices */
@@ -362,7 +362,7 @@ const whenTxt=()=>C.d?fmtDate(C.d):(C.a||C.b?'Date to come':'18 September 2027 Â
 function render(){
   const work=i=>{const w=W[i],[,wd]=LOOK[i],[fi,fw,fh,l,t,r,b]=FRAMES[i];return`<article class="work" style="--w:${wd}px"><button type="button" class="fix" aria-pressed="true" aria-label="Picture light over ${w.t}"><i></i></button><div class="frame" style="--fi:url(img/${fi}.webp);--sl:${t} ${fw-r} ${fh-b} ${l};--bt:${t/fw};--br:${(fw-r)/fw};--bb:${(fh-b)/fw};--bl:${l/fw};--ma:${r-l}/${b-t}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
     <div class="label"><h4>${w.t}</h4><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`};
-  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><svg class="bench" viewBox="0 0 280 40" aria-hidden="true"><rect x="0" y="0" width="280" height="12" rx="2" fill="#2a2420"/><rect x="18" y="12" width="10" height="28" fill="#1a1613"/><rect x="252" y="12" width="10" height="28" fill="#1a1613"/></svg></div></section>`).join('');
+  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><img class="bench" src="img/bench.webp" width="392" height="105" alt="" loading="lazy"></div></section>`).join('');
   $('feature').innerHTML=work(0);
   document.querySelectorAll('.work').forEach(w=>io?io.observe(w):w.classList.add('lit'));
   const own=C.a||C.b;

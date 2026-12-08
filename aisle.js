@@ -595,9 +595,15 @@ async function start(done) {
   addEventListener('touchend', () => { touching = false; clearTimeout(idleT); idleT = setTimeout(settle, 140) }, { passive: true });
 
   skip.addEventListener('click', () => {
-    done(); scrollTo({ top: sec.offsetTop + FORM * H, behavior: 'instant' }); curS = FORM * H; nudge = 0; from = FORM;
+    const y = sec.offsetTop + FORM * H;
+    done(); scrollTo(0, y); curS = FORM * H; nudge = 0; from = FORM;
     panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
-    title.querySelector('#a').focus({ preventScroll: true });
+    // iOS scrolls to a field as it focuses it: wait until the wall has been drawn at the form, so the name field is
+    // already on screen, and put the page back if anything moved it meanwhile
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = FORM * H }
+      title.querySelector('#a').focus({ preventScroll: true });
+    }));
   });
 
   const sRaw = () => -sec.getBoundingClientRect().top;
