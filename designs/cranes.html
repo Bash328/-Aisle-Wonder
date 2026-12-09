@@ -25,6 +25,7 @@ h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin
 /* the strings of cranes */
 .hero{position:relative;min-height:100svh;display:grid;align-content:end;padding:0 max(5vw,16px) clamp(28px,7vh,64px);overflow:hidden}
 .strings{position:absolute;inset:0 0 34% 0;pointer-events:none}
+.hero{touch-action:pan-y}.hero .hint{margin:10px 0 0;font-size:14px;color:#1d1b1999;position:relative}  /* a sideways sweep across the strings is a breeze; up and down still scrolls */
 .str{position:absolute;top:0;width:2px;transform-origin:50% 0;animation:sway var(--t,7s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
 .str::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#1d1b1933}
 .crane{position:absolute;left:calc(clamp(40px,4.4vw,60px) / -2);width:clamp(40px,4.4vw,60px);aspect-ratio:263/229;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
@@ -34,7 +35,7 @@ h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin
 @keyframes flap{50%{scale:1 .7;rotate:-6deg}}
 @keyframes sway{from{rotate:calc(var(--a,2deg) * -1)}to{rotate:var(--a,2deg)}}
 .hero h1{font-size:clamp(46px,9vw,110px);position:relative}
-.real{position:absolute;right:max(4vw,12px);bottom:clamp(90px,16vh,170px);width:min(36vw,430px);height:auto;pointer-events:none;filter:drop-shadow(0 26px 22px #1d1b1933);animation:hover 7s ease-in-out infinite}  /* one real folded crane */
+.real{position:absolute;right:max(4vw,12px);bottom:clamp(90px,16vh,170px);width:min(36vw,430px);height:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 26px 22px #1d1b1933);animation:hover 7s ease-in-out infinite}  /* one real folded crane */
 @keyframes hover{50%{translate:0 -12px;rotate:-2deg}}
 @media(max-width:700px){.real{width:40vw;bottom:auto;top:calc(70px + var(--aw-top,0px))}}
 @media(prefers-reduced-motion:reduce){.real{animation:none}}
@@ -92,11 +93,12 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 <section class="hero" id="hero" aria-labelledby="t">
   <div class="strings" id="strings"></div>
   <div class="tag" id="tag" role="status"></div>
-  <img class="real" src="cranes/blue.webp" width="559" height="475" alt="">
+  <img class="real" id="real" src="cranes/blue.webp" width="559" height="475" alt="A folded paper crane. Tap it and it rocks on its belly" role="button" tabindex="0" draggable="false">
   <h1 id="t">Ana <i>&amp;</i> Leo</h1>
   <p>An old story says that whoever folds a thousand paper cranes is granted a wish. Ours is a long and happy life together. Saturday 18 September 2027, Sintra.</p>
   <div class="count"><b id="cnt">0</b><span>of 1,000 cranes folded · <span id="togo"></span></span></div>
   <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <p class="hint">Sweep a hand across the strings, tap a crane to see whose it is, or tap the blue one.</p>
 </section>
 
 <section class="band"><div class="wrap two">
@@ -155,7 +157,7 @@ function hang(){
     h+=`<div class="str" style="left:${(c+.5)/cols*100}%;height:${30+len*16}%;--t:${6+c%3}s;--d:-${c*.7}s;--a:${1.2+(c%4)*.5}deg">`+
       list.map((cr,j)=>`<button class="crane${cr.me?' me':''}${cr===fresh?' flap':''}" style="top:${(j+.6)/(len+.4)*100}%;transform:translateY(-50%) scaleX(${(c+j)%2?1:-1})" data-i="${cranes.indexOf(cr)}" aria-label="Crane folded by ${esc(cr.n)}">${crane(cr.p)}</button>`).join('')+'</div>';
   }
-  S.innerHTML=h;count();
+  S.innerHTML=h;count();swing();
 }
 hang();
 let rT=0;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(hang,200)});
@@ -165,6 +167,27 @@ $('strings').addEventListener('click',e=>{const b=e.target.closest('.crane');if(
   b.classList.remove('flap');void b.offsetWidth;b.classList.add('flap');
   tag.innerHTML=`<b>Folded by ${esc(cr.n)}</b>${cr.w?'“'+esc(cr.w)+'”':'A wish, folded inside.'}`;tag.style.left=Math.min(Math.max(r.left-hr.left+r.width/2,130),hr.width-130)+'px';tag.style.top=(r.top-hr.top)+'px';
   tag.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tag.classList.remove('on'),2600);navigator.vibrate?.(6)});
+
+// a breeze: sweep a finger or the mouse across the strings and they swing away from your hand, then settle
+var sw,last=null,raf=0,ac=null,rustleAt=0;   // var, and sw left unset here: hang() has already filled it by this line
+function swing(){sw=[...$('strings').children].map(el=>({el,a:0,v:0}))}
+function rustle(k){const now=performance.now();if(now-rustleAt<140)return;rustleAt=now;   // paper brushing paper, made on the spot
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,n=ac.sampleRate*.25|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=2600+Math.random()*1800;f.Q.value=.9;
+    g.gain.value=Math.min(.05,.012*k);src.connect(f).connect(g).connect(ac.destination);src.start(t)}catch(e){}}
+function settle(){let e=0;for(const s of sw){s.v+=-s.a*.025;s.v*=.955;s.a=Math.max(-28,Math.min(28,s.a+s.v));e+=Math.abs(s.a)+Math.abs(s.v);s.el.style.transform=Math.abs(s.a)>.05?`rotate(${s.a.toFixed(2)}deg)`:''}
+  raf=e>.1?requestAnimationFrame(settle):0}
+$('hero').addEventListener('pointermove',e=>{if(reduce)return;const t=e.timeStamp;if(!last||t-last.t>120){last={x:e.clientX,y:e.clientY,t};return}
+  const vx=(e.clientX-last.x)/Math.max(8,t-last.t);last={x:e.clientX,y:e.clientY,t};if(Math.abs(vx)<.05)return;
+  for(const s of sw){const r=s.el.getBoundingClientRect(),cx=r.left+r.width/2,d=Math.abs(e.clientX-cx);
+    if(d<70&&e.clientY>r.top&&e.clientY<r.bottom+30){const k=vx*(1-d/70);s.v-=k*1.4;if(Math.abs(k)>.4)rustle(Math.abs(k))}}   // pushed sideways, it swings about its top
+  if(!raf)raf=requestAnimationFrame(settle)});
+$('hero').addEventListener('pointerleave',()=>last=null);
+// the big crane: tap it and it rocks on its belly, as a folded crane does
+function rock(){if(reduce)return;$('real').animate([{transform:'rotate(0)'},{transform:'rotate(-10deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(3deg)'},{transform:'rotate(-1.2deg)'},{transform:'rotate(0)'}],
+  {duration:1700,easing:'ease-in-out'});rustle(3);navigator.vibrate?.(8)}
+$('real').style.transformOrigin='52% 93%';
+$('real').addEventListener('click',rock);$('real').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rock()}});
 
 // the paper you fold
 const f=$('f'),paper=$('paper');
