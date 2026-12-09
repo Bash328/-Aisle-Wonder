@@ -93,8 +93,13 @@ $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Lemonade in 
 $('togo').textContent=window.AW_TOGO?.()||'';
 const cv=$('c'),cx=cv.getContext('2d'),meadow=$('meadow');let W=0,H=0,D=1,CXc=0,CYc=0,RAD=0;
 // one seed, drawn once to a small canvas and reused: a slender stalk and its feathery parachute
-let sprite=null;
-function makeSprite(){const s=document.createElement('canvas'),L=Math.round(RAD*1.05);s.width=Math.round(L*.9*D);s.height=Math.round(L*D);const g=s.getContext('2d');g.scale(D,D);
+let sprite=null,sprites=[];
+// the seeds and the head are photographs; until they load, a drawn seed stands in
+const load=src=>Object.assign(new Image(),{src}),SEEDS=[1,2,3,4,5].map(k=>load(`dandelion/seed${k}.webp`)),HEAD=load('dandelion/head.webp');
+SEEDS.forEach(im=>im.onload=()=>{if(W)makeSprite()});
+function makeSprite(){sprites=SEEDS.filter(im=>im.complete&&im.naturalWidth).map(im=>{const c=document.createElement('canvas'),L=Math.round(RAD*1.05),w=L*im.naturalWidth/im.naturalHeight;
+    c.width=Math.round(w*D);c.height=Math.round(L*D);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c});
+  if(sprites.length)return;const s=document.createElement('canvas'),L=Math.round(RAD*1.05);s.width=Math.round(L*.9*D);s.height=Math.round(L*D);const g=s.getContext('2d');g.scale(D,D);
   const w=L*.9,top=L*.36,cxs=w/2;g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';
   g.lineWidth=.9;g.beginPath();g.moveTo(cxs,L);g.lineTo(cxs,top);g.stroke(); // the stalk
   g.fillStyle='#8a7a5a';g.beginPath();g.ellipse(cxs,L-2,1.6,4,0,0,7);g.fill(); // the seed itself
@@ -102,11 +107,12 @@ function makeSprite(){const s=document.createElement('canvas'),L=Math.round(RAD*
     g.strokeStyle=`rgba(255,255,255,${.55+Math.random()*.4})`;g.lineWidth=.6;g.beginPath();g.moveTo(cxs,top);g.quadraticCurveTo(cxs+Math.cos(a)*len*.5,top+Math.sin(a)*len*.3,ex,ey);g.stroke();
     for(let j=0;j<3;j++){const t=.55+j*.16;g.beginPath();g.moveTo(cxs+(ex-cxs)*t,top+(ey-top)*t);g.lineTo(cxs+(ex-cxs)*t+Math.cos(a+.5)*4,top+(ey-top)*t+Math.sin(a+.5)*4);g.stroke()}}
   sprite=s;}
+const spr=s=>sprites.length?sprites[s.v%sprites.length]:sprite;
 // the clock: seeds pointing every way from the head; some carry a wish
 const WISHES=[['Marta','Dance every Saturday'],['Avó Rosa','Patience, and good bread'],['Kenji','A thousand more trips'],['Hannah','Laugh at the same things'],['Priya','A house full of plants'],['Tom','Cake on every anniversary']];
 let mine=null;try{mine=JSON.parse(localStorage.getItem('dandelion-mine'))}catch(e){}
 let seeds=[],flying=[],growK=1,blown=false,emptySince=0,pending=null;
-function grow(){seeds=[];const N=W<600?110:150;for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,depth=Math.random();seeds.push({a,depth,len:.55+.45*Math.sqrt(1-depth*depth*.8),wob:Math.random()*6})}
+function grow(){seeds=[];const N=W<600?110:150;for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,depth=Math.random();seeds.push({a,depth,len:.55+.45*Math.sqrt(1-depth*depth*.8),wob:Math.random()*6,v:i})}
   const pool=RSVP.live?[]:WISHES.slice();if(mine?.w)pool.push([mine.n,mine.w]);pool.forEach((w,i)=>{const s=seeds[(i*29+7)%seeds.length];s.wish=w});growK=0}
 function size(){const r=meadow.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
   RAD=Math.min(W*.3,H*.21,210);CXc=W/2;CYc=H*.58;makeSprite();if(!seeds.length)grow();wake()}
@@ -114,7 +120,7 @@ new ResizeObserver(size).observe(meadow);
 const seedTip=s=>{const r=RAD*s.len;return[CXc+Math.cos(s.a)*r,CYc+Math.sin(s.a)*r*.92]};
 // blowing: a swipe across the head sends the seeds it passes in the swipe's direction; the button is a breeze from the left
 function release(s,vx,vy){const [x,y]=seedTip(s);seeds.splice(seeds.indexOf(s),1);
-  flying.push({x,y,vx:vx+(Math.random()-.5)*.6,vy:vy-.4-Math.random()*.6,rot:s.a+Math.PI/2,vr:(Math.random()-.5)*.02,ph:Math.random()*6,wish:s.wish,me:s.me,t0:performance.now(),a:1})}
+  flying.push({x,y,vx:vx+(Math.random()-.5)*.6,vy:vy-.4-Math.random()*.6,v:s.v,rot:s.a+Math.PI/2,vr:(Math.random()-.5)*.02,ph:Math.random()*6,wish:s.wish,me:s.me,t0:performance.now(),a:1})}
 function blowFrom(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,sp=Math.min(6,len/10);
   for(const s of [...seeds]){const [x,y]=seedTip(s),t=Math.max(0,Math.min(1,((x-x0)*ux+(y-y0)*uy)/len)),px=x0+ux*t*len,py=y0+uy*t*len;if(Math.hypot(x-px,y-py)<70)release(s,ux*sp*(.6+Math.random()*.6),uy*sp*.5)}
   firstBlow();}
@@ -139,16 +145,18 @@ function frame(t){
   cx.clearRect(0,0,W,H);
   growK=Math.min(1,growK+(reduce?1:.012));
   // the stem and the head
-  cx.strokeStyle='#7d9a58';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(CXc-14,(CYc+H)/2,CXc,CYc+6);cx.stroke();
+  if(HEAD.complete&&HEAD.naturalWidth){const k=RAD*.24/94,bx=CXc-56*k,by=CYc+262*k; // head.webp: receptacle 94px wide centred at (97,30); stem ends at (41,292)
+    cx.strokeStyle='#76663a';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke();
+    cx.drawImage(HEAD,CXc-97*k,CYc-30*k,145*k,298*k)}
+  else{cx.strokeStyle='#7d9a58';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(CXc-14,(CYc+H)/2,CXc,CYc+6);cx.stroke()}
   const sw=reduce?0:Math.sin(t/1600)*.03;
   for(const s of [...seeds].sort((a,b)=>b.depth-a.depth)){const a=s.a+sw*Math.sin(s.wob),r=RAD*s.len*growK,x=CXc+Math.cos(a)*r,y=CYc+Math.sin(a)*r*.92;
-    cx.save();cx.globalAlpha=(.45+.55*(1-s.depth))*growK;cx.translate(x,y);cx.rotate(a+Math.PI/2);const sc=RAD*s.len*growK/sprite.height*D;cx.scale(sc,sc);cx.drawImage(sprite,-sprite.width/D/2*1,-0,sprite.width/D,sprite.height/D);cx.restore();
+    cx.save();cx.globalAlpha=(.45+.55*(1-s.depth))*growK;cx.translate(x,y);cx.rotate(a+Math.PI/2);const sp=spr(s),sc=RAD*s.len*growK/sp.height*D;cx.scale(sc,sc);cx.drawImage(sp,-sp.width/D/2,0,sp.width/D,sp.height/D);cx.restore();
     if(s.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(x,y,5+Math.sin(t/200)*1.5,0,7);cx.fill()}}
-  cx.fillStyle='#9c8a62';cx.beginPath();cx.arc(CXc,CYc,RAD*.07,0,7);cx.fill();
   // seeds on the breeze: they rise, drift and turn
   for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.vx+=.012+Math.sin(t/900+f.ph)*.02;f.vy+=-.004+Math.cos(t/700+f.ph)*.01;f.vx*=.992;f.vy*=.992;f.x+=f.vx;f.y+=f.vy;f.rot+=f.vr+Math.sin(t/500+f.ph)*.004;
     if(f.x>W+80||f.y<-120||f.x<-120){flying.splice(i,1);const el=labels.get(f);el?.remove();labels.delete(f);continue}
-    cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);const sc=RAD*.5/sprite.height*D;cx.scale(sc,sc);cx.drawImage(sprite,-sprite.width/D/2,-sprite.height/D*.4,sprite.width/D,sprite.height/D);cx.restore();
+    cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);const sp=spr(f),sc=RAD*.5/sp.height*D;cx.scale(sc,sc);cx.drawImage(sp,-sp.width/D/2,-sp.height/D*.4,sp.width/D,sp.height/D);cx.restore();
     if(f.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(f.x,f.y,4,0,7);cx.fill()}
     if(f.wish)label(f)}
   // an empty stem grows another clock
