@@ -23,16 +23,13 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* the bridge at dusk */
-.bridge{position:relative;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#211c3d 0%,#4b3561 34%,#c0697a 56%,#f2a76e 66%,#3a2c4a 66.2%,#241d33 100%)}
+.bridge{position:relative;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#15102480,#0000 38%),url(locks/river.webp) 50% 58%/cover #2a2140}  /* a photographed river town at dusk, its castle just above the railing */
 .title{position:absolute;left:0;right:0;top:calc(7vh + var(--aw-top,0px));text-align:center;padding:0 16px;z-index:2}
 .title h1{font-size:clamp(40px,8vw,86px);text-shadow:0 2px 20px #0006}
 .title h1 i{font-weight:400;color:var(--warm)}
 .title p{margin:10px auto 0;max-width:42ch;color:#f1e3ee;font-size:clamp(16px,2vw,19px);text-shadow:0 1px 8px #0008}
 .title .togo{display:block;margin-top:6px;color:var(--warm);font-family:Fraunces,serif;font-style:italic}
-.hill{position:absolute;left:0;right:0;top:40%;height:27%;width:100%}
-.river{position:absolute;left:0;right:0;top:66%;bottom:0;overflow:hidden;background:repeating-linear-gradient(180deg,#0000 0 9px,#f2a76e14 9px 10px),linear-gradient(#5b3a55,#231b31 70%)}
-.river::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 40px,#ffd09a22 40px 70px,#0000 70px 130px);mask:linear-gradient(#000 0 30%,#0000);-webkit-mask:linear-gradient(#000 0 30%,#0000);animation:shimmer 7s linear infinite}
-@keyframes shimmer{to{background-position:260px 0}}
+.river{position:absolute;left:0;right:0;top:66%;bottom:0;overflow:hidden}  /* only for the key's ripples: the water is the photograph's */
 .river svg{position:absolute;inset:0;width:100%;height:100%}
 .lamp{position:absolute;left:6%;bottom:30%;width:clamp(44px,7vw,80px);z-index:1}
 .lamp img{display:block;width:100%;height:auto;position:relative}  /* a photographed iron lamp post */
@@ -103,19 +100,12 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .done{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two,.maker{grid-template-columns:minmax(0,1fr)}.preview{order:-1}.lamp{display:none}}
-@media(prefers-reduced-motion:reduce){.lk,.lk.new,.lk.swing,.river::before,.lamp::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.lk,.lk.new,.lk.swing,.lamp::before{animation:none}}
 </style>
 </head>
 <body>
 <section class="bridge" id="bridge" aria-labelledby="t">
   <div class="title"><h1 id="t">Ana <i>&amp;</i> Leo</h1><p>are locking it in. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
-  <svg class="hill" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <g fill="#fff" opacity=".7"></g>
-    <path d="M0 200V120Q120 70 240 104T470 86Q560 50 640 40L660 22H668L672 6H680L684 22H700L720 40Q800 60 900 92T1200 100V200Z" fill="#3a2b4c"/>
-    <path d="M610 44h110v8H610zM626 30h16v14h-16zM688 26h18v18h-18zM650 14h8v30h-8z" fill="#3a2b4c"/>
-    <g fill="#ffd79a"></g>
-    <path d="M0 200V150Q200 120 380 146T760 136T1200 148V200Z" fill="#2c2140"/>
-  </svg>
   <div class="river" aria-hidden="true"><svg id="water"></svg></div>
   <div class="lamp" aria-hidden="true"><img src="locks/lamp.webp" width="120" height="714" alt=""></div>
   <div class="rail" id="rail"><div id="shk" aria-hidden="true"></div><div class="front" aria-hidden="true"></div><div id="locks"></div></div>
@@ -150,10 +140,6 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const initials=n=>String(n).trim().split(/\s+/).map(w=>[...w][0]||'').join('').slice(0,3).toUpperCase();
 $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks on the terrace'],['19:30','Dinner under the lamps'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
 $('togo').textContent=window.AW_TOGO?.()||'';
-// stars over the hill, and the town's windows
-{const h=document.querySelector('.hill');let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
- h.children[0].innerHTML=Array.from({length:40},()=>`<circle cx="${r()*1200}" cy="${r()*60}" r="${.6+r()*1.1}" opacity="${.3+r()*.6}"/>`).join('');
- h.children[3].innerHTML=Array.from({length:26},()=>`<rect x="${560+r()*200}" y="${48+r()*40}" width="3" height="4"/>`).join('')+Array.from({length:30},()=>`<rect x="${r()*1200}" y="${118+r()*30}" width="2.5" height="3" opacity=".8"/>`).join('')}
 
 // the guests' locks: photographed enamel padlocks with a brass plate (locks/<colour>.webp); [swatch colour, ink for the words on the enamel]
 const COLS={red:['#c62828','#fffc'],pink:['#f07c78','#3b2a10'],yellow:['#f1d36b','#3b2a10'],green:['#7fd3ae','#3b2a10'],teal:['#157a7a','#fffc'],blue:['#5b8fd6','#1d2a45'],lavender:['#c3a8dc','#3b2a10'],black:['#1a1a1a','#fffc'],gold:['#c9a34e','#3b2a10']};
@@ -247,7 +233,7 @@ function ripple(x,y){
   const w=$('water'),r=w.getBoundingClientRect(),br=$('bridge').getBoundingClientRect(),cx=x-(r.left-br.left),cy=y-(r.top-br.top);
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ripple');
   for(let i=0;i<3;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',2);g.append(c);
-    c.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(36)',opacity:0}],{duration:reduce?0:1800,delay:i*280,easing:'ease-out',fill:'forwards'})}
+    c.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(36,10)',opacity:0}],{duration:reduce?0:1800,delay:i*280,easing:'ease-out',fill:'forwards'})}
   w.append(g);setTimeout(()=>g.remove(),2800);
 }
 }
