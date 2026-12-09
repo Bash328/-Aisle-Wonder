@@ -25,7 +25,7 @@ h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;ma
 .hero h1 i{font-style:normal;color:var(--rasp)}
 .hero .sub{margin:0;color:var(--soft)}
 .hero .togo{margin:0;font:600 26px "Dancing Script",cursive;color:var(--rasp)}
-.stage{position:relative;height:62vh;height:min(62svh,160vw);aspect-ratio:688/1216;margin-top:6px;background:radial-gradient(closest-side at 50% 56%,#fffaf3d9,#fffaf300)}
+.stage{position:relative;height:54vh;height:min(54svh,140vw);aspect-ratio:688/1216;margin-top:6px;background:radial-gradient(closest-side at 50% 56%,#fffaf3d9,#fffaf300)}
 .stage svg{display:block;width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
 #pipe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #topper{cursor:pointer}
@@ -93,11 +93,13 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
       <defs>
         <linearGradient id="stand" x1="0" x2="1"><stop offset="0" stop-color="#c9c3bd"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b7b0a8"/></linearGradient>
         <radialGradient id="shadow"><stop offset="0" stop-color="#3b2a2a" stop-opacity=".3"/><stop offset="1" stop-color="#3b2a2a" stop-opacity="0"/></radialGradient>
+        <clipPath id="kclip" clipPathUnits="userSpaceOnUse"><rect id="kcr" x="-3000" y="-3000" width="7000" height="7000"/></clipPath>
         <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-color="#3b2a2a" flood-opacity=".35"/></filter>
       </defs>
       <ellipse cx="404" cy="1222" rx="360" ry="30" fill="url(#shadow)"/>
       <g id="cake">
         <image href="cake/cake.webp" x="60" y="20" width="688" height="1216"/>
+        <g id="slit" stroke-linecap="round"></g>
         <g id="flowers"></g>
       </g>
       <g transform="translate(335 213) scale(2.4) translate(-200 -122)">
@@ -107,13 +109,14 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
         </g>
         <g id="hearts"></g>
       </g>
-      <g class="knife" id="knife" role="button" tabindex="0" aria-label="The cake knife. Drag it down through the cake, or press Enter, to cut a slice." transform="translate(692 330)">
+      <g id="out"></g>
+      <g clip-path="url(#kclip)"><g class="knife" id="knife" role="button" tabindex="0" aria-label="The cake knife, lying by the cake. Pick it up and push it down into the cake, or press Enter, to cut a slice." transform="translate(560 1212) rotate(96)">
         <image href="cake/knife.webp" x="-22" y="-168" width="44" height="336" filter="url(#lift)"/>
-      </g>
+      </g></g>
     </svg>
     <canvas id="pipe" aria-hidden="true"></canvas>
   </div>
-  <p class="hint" id="hint" aria-live="polite">Touch the couple. Draw the knife down the cake for a slice.</p>
+  <p class="hint" id="hint" aria-live="polite">Touch the couple. Pick up the knife and push it down into the cake.</p>
   <div class="ctl"><button id="icing" type="button" aria-pressed="false" class="ghost">Pipe some icing</button><button id="slice" type="button">Cut a slice</button></div>
 </section>
 <div class="tag" id="tag" role="status"></div>
@@ -184,17 +187,37 @@ function kiss(){if(reduce){$('hint').textContent='Mwah.';return}
   tone(880,.3,.05);setTimeout(()=>tone(1175,.5,.05),220);navigator.vibrate?.(10);$('hint').textContent='Mwah.'}
 $('topper').addEventListener('click',kiss);$('topper').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kiss()}});
 
-// the knife: draw it down through the bottom tier and a slice comes out; its layers tell the story
-let cutDone=false;
-function cut(){
-  const k=$('knife');tone(160,.2,.12,'triangle');navigator.vibrate?.([12,40,12]);
-  if(!reduce)k.animate([{transform:'translate(608px,640px)'},{transform:'translate(608px,900px)'}],{duration:500,easing:'ease-in'});
-  setTimeout(()=>{k.setAttribute('transform','translate(692 330)');$('sliceSec').classList.add('on');if(!cutDone)$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'});cutDone=true;$('hint').textContent='There you go. Every layer is a chapter.'},reduce?0:650);
-}
-{const k=$('knife');let d=null;
- k.addEventListener('pointerdown',e=>{d={y:pt(e)[1],x:pt(e)[0]};k.setPointerCapture(e.pointerId)});
- k.addEventListener('pointermove',e=>{if(!d)return;const [x,y]=pt(e);k.setAttribute('transform',`translate(${x.toFixed(0)} ${y.toFixed(0)})`);if(y>820&&x>300&&x<720){d=null;cut()}});
- k.addEventListener('pointerup',()=>{if(d){d=null;k.setAttribute('transform','translate(692 330)')}});
+// the knife lies on the table by the cake. Pick it up and push it into the front of the bottom tier: it goes in upright, its blade
+// hidden inside the cake, and it cuts a slit in the icing a little at a time, with a soft scrape, down to the board. Then a slice comes out
+const REST=[560,1212,96],Y0=890,YB=1140,BLADE=168;let cutDone=false,seg=null,held=false;
+const knifeAt=(x,y,r)=>$('knife').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})`);
+const hideBelow=y=>$('kcr').setAttribute('height',y==null?7000:y+3000);   // the blade below the icing is inside the cake
+function slit(){$('slit').innerHTML=seg?`<path d="M${seg.x} ${Y0}V${seg.tip}" stroke="#6b5640" stroke-opacity=".55" stroke-width="2.6"/><path d="M${seg.x+2} ${Y0+2}V${seg.tip}" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>`:$('slit').innerHTML}
+let scrapeAt=0;function scrape(){const n=performance.now();if(n-scrapeAt<70)return;scrapeAt=n;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=ac.sampleRate*.09|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=900+Math.random()*500;f.Q.value=1.2;g.gain.value=.05;src.connect(f).connect(g).connect(ac.destination);src.start(t)}catch(e){}}
+// one step of the cut, the tip pushed towards depth y; it gives a little at a time, so it feels like cutting
+function push(y){const want=Math.min(YB,y);if(want>seg.tip){seg.tip=Math.min(want,seg.tip+12);scrape();navigator.vibrate?.(3)}
+  knifeAt(seg.x+Math.sin(seg.tip*.3)*1.6,seg.tip-BLADE,0);slit();if(seg.tip>=YB)served()}
+function served(){const x=seg.x;seg=null;held=false;tone(160,.2,.12,'triangle');navigator.vibrate?.([12,40,12]);
+  // the knife comes up out of the cake and goes back on the table
+  const k=$('knife');if(!reduce)k.animate([{transform:`translate(${x}px,${YB-BLADE}px)`},{transform:`translate(${x}px,${Y0-BLADE-60}px)`}],{duration:450,easing:'ease-out'});
+  setTimeout(()=>{hideBelow(null);knifeAt(...REST)},reduce?0:450);
+  // and a slice slides out towards you
+  const im=document.createElementNS(NS,'image');im.setAttribute('href','cake/slice.webp');im.setAttribute('x',x-75);im.setAttribute('y',Y0+40);im.setAttribute('width',150);im.setAttribute('height',125);im.setAttribute('filter','url(#lift)');im.style.transformBox='fill-box';im.style.transformOrigin='50% 50%';$('out').append(im);
+  const go=()=>{im.remove();$('sliceSec').classList.add('on');if(!cutDone)$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'});cutDone=true;$('hint').textContent='There you go. Every layer is a chapter.'};
+  if(reduce)go();else im.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate(0,60px) scale(1)',opacity:1,offset:.35},{transform:'translate(-40px,200px) scale(1.5)',opacity:1,offset:.8},{transform:'translate(-50px,230px) scale(1.55)',opacity:0}],
+    {duration:1500,easing:'ease-in-out'}).finished.then(go)}
+function pullOut(){if(!seg)return;const x=seg.x;seg=null;hideBelow(null);knifeAt(...REST);$('hint').textContent='Push it right down to the board for a slice.';void x}
+// the button, or Enter on the knife: the same cut, done for you
+function cut(){if(seg||held)return;if(reduce){seg={x:430,tip:YB};slit();served();return}
+  seg={x:430,tip:Y0};hideBelow(Y0);const t0=performance.now(),step=t=>{if(!seg)return;push(Y0+(YB-Y0)*Math.min(1,(t-t0)/1100));if(seg)requestAnimationFrame(step)};requestAnimationFrame(step)}
+{const k=$('knife');
+ k.addEventListener('pointerdown',e=>{if(seg)return;e.preventDefault();held=true;k.setPointerCapture(e.pointerId);const [x,y]=pt(e);knifeAt(x,y,0);tone(520,.08,.03)});
+ k.addEventListener('pointermove',e=>{if(!held)return;const [x,y]=pt(e);
+   if(!seg){knifeAt(x,y,0);if(y+BLADE>Y0&&x>300&&x<560){seg={x,tip:Y0};hideBelow(Y0);$('hint').textContent='Keep pushing down…'}}
+   else push(y+BLADE)});
+ for(const ev of['pointerup','pointercancel'])k.addEventListener(ev,()=>{if(!held)return;held=false;if(seg)pullOut();else knifeAt(...REST)});
  k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cut()}});}
 $('slice').addEventListener('click',cut);
 
