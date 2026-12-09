@@ -6,7 +6,7 @@
 <title>The Red Thread</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tying into a knot at the wedding date; visitors can pluck the threads and RSVP at the knot. Minimal paper-white editorial look with one red accent.">
+<meta name="claude:search" content="A wedding website design built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tangled at each chapter until a visitor pulls the knot loose and the card slides out, and tie into a heart at the wedding date; visitors can pluck and stretch the threads, and every guest who replies ties a thread of their own into the heart, ending in a small name tag. Minimal paper-white editorial look with one red accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,10 @@ h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .card .when{color:var(--red);font-size:14px;font-weight:500}
 .card h2{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 10px;text-wrap:balance}
 .card p{margin:0;color:var(--soft)}
+/* at each chapter the threads arrive tangled with the card tucked faintly beneath; pulled loose (or tapped, or scrolled past) it slides out */
+.ch .card{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1),filter .8s}
+.ch.tied .card{opacity:.1;transform:translateY(22px) scale(.94);filter:blur(2px)}
+.guests{color:var(--soft);font-size:14px;margin:0 0 6px;min-height:1.6em}
 #knot{width:100%;height:clamp(280px,calc(56vw + 90px),370px)} /* the heart, and room below its point for a guest's name tag */
 .end{min-height:100svh;display:grid;place-items:center;padding:30vh max(5vw,16px) 12vh;text-align:center}
 .date{font-family:"Instrument Serif",serif;font-size:clamp(44px,8vw,96px);line-height:1;margin:0}
@@ -65,12 +69,13 @@ button{font:500 16px Karla,sans-serif;background:var(--ink);color:var(--bg);bord
   <section class="hero">
     <div class="names"><h1 id="nA">Ana</h1><h1 id="nB">Leo</h1></div>
     <p class="legend">An old story says an <em>invisible red thread</em> ties together two people who are meant to meet. It may tangle and stretch, but it never breaks.</p>
-    <p class="hint">Scroll to follow the thread · touch it to pluck</p>
+    <p class="hint">Scroll to follow the thread · pull its knots loose, pluck it, stretch it</p>
   </section>
   <div id="story"></div>
   <section class="end" id="end">
     <div style="display:grid;justify-items:center;width:100%">
       <div id="knot" aria-hidden="true"></div>
+      <p class="guests" id="guests"></p>
       <p class="date">18 · 09 · 2027</p>
       <p class="place">The Orchard House, Sintra · ceremony at four</p>
       <p class="togo" id="togo"></p>
@@ -96,10 +101,15 @@ const story=[
   ["2019","A wrong train to Sintra","Two strangers, one missed stop and a very long walk back, talking the whole way."],
   ["2026","The question","On the beach where we missed the stop, seven years later, with the tide coming in."]
 ];
-document.getElementById('story').innerHTML=story.map(([w,h,p])=>`<section class="ch"><div class="card"><div class="when">${w}</div><h2>${h}</h2><p>${p}</p></div></section>`).join('');
-
-const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('story').innerHTML=story.map(([w,h,p])=>`<section class="ch${reduce?'':' tied'}"><div class="card"><div class="when">${w}</div><h2>${h}</h2><p>${p}</p></div></section>`).join('');
+
+// the tangles, one at each chapter: l runs from 0 (knotted) to 1 (loose); go is when a tap or the scroll started untying it
+const K=[...document.querySelectorAll('.ch')].map(el=>({el,x:0,y:0,l:reduce?1:0,go:0,from:0}));
+const ease=t=>1-(1-t)**3;
+// near a knot both threads are drawn into it, less and less as it loosens
+function pull(x,y){for(const k of K)if(k.l<1)x+=(k.x-x)*Math.exp(-(((y-k.y)/120)**2))*(1-ease(k.l));return x}
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const STEP=6;let W,H,dpr,A=[],B=[],knotY,startY,ax0,bx0,hr=8;
 const probe=document.createElement('i');probe.style.color='var(--red)';document.body.append(probe);
 const red=()=>getComputedStyle(probe).color; // resolves light-dark(), which canvas can't parse
@@ -110,6 +120,7 @@ function layout(){
   cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
   const ra=document.getElementById('nA').getBoundingClientRect(),rb=document.getElementById('nB').getBoundingClientRect(),k=document.getElementById('knot').getBoundingClientRect();
   startY=ra.bottom+scrollY+6;ax0=ra.left+ra.width/2;bx0=rb.left+rb.width/2;knotY=k.top+scrollY+14;
+  for(const t of K){const r=t.el.firstChild.getBoundingClientRect();t.x=r.left+r.width/2;t.y=r.top+r.height/2+scrollY}
   hr=Math.min((k.height-120)/22,W*.78/32); // the heart: 32 wide, 22 tall in its own units
   const n=Math.ceil((knotY-startY)/STEP)+1;
   // keep plucks across resizes only if sample count is unchanged
@@ -150,19 +161,51 @@ function pluck(x,y){
     const dx=x-lastPt[0];
     for(const [arr,w] of [[A,0],[B,1]]){
       const i=Math.round((y+scrollY-startY)/STEP);
-      if(i>2&&i<arr.length-3){const [bx]=base(i,w);
-        if(Math.abs(bx+arr[i].d-x)<18){for(let j=-3;j<=3;j++)arr[i+j].v+=dx*.35*(1-Math.abs(j)/4);if(Math.abs(dx)>2)note(i,arr.length,Math.min(1,Math.abs(dx)/12));wake()}}
+      if(i>2&&i<arr.length-3){const [bx,by]=base(i,w);
+        if(Math.abs(pull(bx+arr[i].d,by)-x)<18){for(let j=-3;j<=3;j++)arr[i+j].v+=dx*.35*(1-Math.abs(j)/4);if(Math.abs(dx)>2)note(i,arr.length,Math.min(1,Math.abs(dx)/12));wake()}}
     }
   }
   lastPt=[x,y];
 }
-addEventListener('pointermove',e=>pluck(e.clientX,e.clientY),{passive:true});
+// press on a knot and pull: it loosens with rising notes and frees its card; a tap unties it gently.
+// press on the thread itself and you hold it: pull it far across the page and let go, and it twangs back
+let drag=null,grab=null;
+function loosen(k,v){const was=k.l;k.l=Math.min(1,v);const st=Math.floor(k.l*4);if(st>Math.floor(was*4))note(4-st,5,.7);
+  if(k.l>=1&&was<1){k.el.classList.remove('tied');const c=Math.round((k.y-startY)/STEP);for(const arr of [A,B])for(let i=c-12;i<=c+12;i+=3)if(arr[i])arr[i].v+=(Math.random()-.5)*8}
+  wake()}
+const untie=k=>{if(k.l<1&&!k.go){k.go=performance.now();k.from=k.l;wake()}};
+function stretch(x){
+  const {arr,w,i}=grab,off=Math.max(-W*.45,Math.min(W*.45,x-base(i,w)[0])),span=12+(Math.abs(off)/4|0); // a longer pull bends a longer stretch
+  for(let j=-span;j<=span;j++){const p=arr[i+j];if(i+j<1||i+j>arr.length-2)continue;p.d=off*(1+Math.cos(Math.PI*j/(span+1)))/2;p.v=0}
+  grab.x=x;grab.off=off;grab.span=span;
+}
+addEventListener('pointerdown',e=>{
+  if(e.target.closest('input,textarea,button,label,a'))return;
+  const x=e.clientX,y=e.clientY,k=K.find(k=>k.l<1&&Math.hypot(x-k.x,y-(k.y-scrollY))<70);
+  if(k){drag={k,moved:0,lx:x,ly:y};return}
+  const i=Math.round((y+scrollY-startY)/STEP);
+  for(const [arr,w] of [[A,0],[B,1]]){if(i<4||i>arr.length-5)continue;const [bx,by]=base(i,w);
+    if(Math.abs(pull(bx+arr[i].d,by)-x)<20){grab={arr,w,i};stretch(x);wake();return}}
+},{passive:true});
+addEventListener('pointermove',e=>{
+  if(drag){const d=Math.hypot(e.clientX-drag.lx,e.clientY-drag.ly);drag.moved+=d;drag.lx=e.clientX;drag.ly=e.clientY;if(!drag.k.go)loosen(drag.k,drag.k.l+d/280);return}
+  if(grab){stretch(e.clientX);wake();return}
+  pluck(e.clientX,e.clientY);
+},{passive:true});
+const up=e=>{
+  if(drag&&drag.moved<8&&e.type==='pointerup')untie(drag.k); // a scroll that began on a knot is not a tap
+  if(grab){const {arr,i,off,span}=grab;for(let j=-span;j<=span;j++)if(arr[i+j])arr[i+j].v=-arr[i+j].d*.18;
+    if(Math.abs(off)>30){note(i,arr.length,1);navigator.vibrate?.(10)}wake()}
+  drag=grab=null;lastPt=null;
+};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
 addEventListener('pointerleave',()=>lastPt=null);
 // touch the heart and it beats for you, and sends a few small hearts up
 const floaters=[];
 addEventListener('pointerdown',e=>{
   lastPt=[e.clientX,e.clientY];
   if(kpNow<1||e.target.closest('input,textarea,button,label'))return;
+  if(tagAt(e.clientX,e.clientY))return;
   const cxh=W/2,cyh=knotY-scrollY+10*hr;
   if(Math.abs(e.clientX-cxh)<17*hr&&Math.abs(e.clientY-cyh)<13*hr){
     beatAt=performance.now();note(0,1,.8);setTimeout(()=>note(3,7,.6),180);
@@ -174,6 +217,20 @@ addEventListener('pointerdown',e=>{
 // a guest who says yes gets their own thread, tied in at the heart's point with a little name tag (kept in this browser)
 let guest=null;try{guest=JSON.parse(localStorage.getItem('thread-mine'))}catch(e){}
 if(guest&&!guest.name)guest=null;if(guest)guest.t0=-1e9;
+// everyone else who said yes has a thread tied in at the heart's point too, fanned out below it and ending in a small tag: tap one for the name
+const SAMPLE=['Marta','Kenji','Avó Rosa','Priya','Tom','Inês','Sam','Hannah','Omar','Clara','Lea','Rui'];
+let others=RSVP.live?[]:SAMPLE,label=null;
+const tally=()=>{const n=others.length+(guest&&!guest.name.endsWith(' · in spirit')?1:0);document.getElementById('guests').textContent=n?`${n} ${n>1?'guests have':'guest has'} tied their thread in`:''};
+if(RSVP.live)RSVP.list().then(rs=>{others=rs.filter(r=>r.attending&&r.id!==RSVP.mine()?.id).map(r=>String(r.name).slice(0,40));tally();wake()}).catch(()=>{});
+tally();
+const shown=()=>others.slice(-48); // shortcut: the latest 48 get a thread and the line above counts everyone; a much bigger wedding would want a second ring
+function tagEnd(n,m,time){
+  const ty=heart(1,1)[1],h=n>>1,hm=Math.max(1,Math.ceil(m/2)-1),r=62+22*(h%3),s=n%2?1:-1;
+  const a=(15+45*Math.min(1,h/hm))*Math.PI/180+(reduce?0:Math.sin(time/1300+n)*.03);
+  return[W/2+s*Math.cos(a)*r,ty+4+Math.sin(a)*r-scrollY];
+}
+function tagAt(x,y){const L=shown(),t=performance.now();
+  for(let n=0;n<L.length;n++){const [ex,ey]=tagEnd(n,L.length,t);if(Math.hypot(x-ex,y-ey-6)<16){label={n,name:L[n],t0:t};note(n%7,7,.5);wake();return true}}}
 const heartPath=(sc)=>{const p=new Path2D();for(const side of [-1,1]){for(let u=0;u<=1.0001;u+=.02){const [x,y]=heart(u,side);u?p.lineTo(x,y-scrollY):p.moveTo(x,y-scrollY)}}return p};
 function smallHeart(x,y,s,a){cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.scale(s/16,s/16);cx.beginPath();cx.moveTo(0,5);cx.bezierCurveTo(0,-2,-12,-4,-12,4);cx.bezierCurveTo(-12,10,-2,14,0,18);cx.bezierCurveTo(2,14,12,10,12,4);cx.bezierCurveTo(12,-4,0,-2,0,5);cx.fillStyle=col;cx.fill();cx.restore()}
 let kpNow=0;
@@ -187,9 +244,18 @@ function draw(time){
     cx.beginPath();
     for(let i=i0;i<=i1;i++){
       const [bx,by]=base(i,w),sway=reduce?0:Math.sin(time/1400+i*.05+w)*1.2*Math.min(1,(arr.length-1-i)/20);
-      i===i0?cx.moveTo(bx+arr[i].d+sway,by-scrollY):cx.lineTo(bx+arr[i].d+sway,by-scrollY);
+      const x=pull(bx+arr[i].d+sway,by);i===i0?cx.moveTo(x,by-scrollY):cx.lineTo(x,by-scrollY);
     }
     cx.stroke();
+  }
+  // the knots: two scribbled loops that shrink and turn open as they loosen
+  for(const k of K){
+    const y=k.y-scrollY;if(k.l>=1||y<-120||y>H+120)continue;
+    const e=ease(k.l),R=30*(1-e);cx.save();cx.translate(k.x,y);cx.rotate(e*2.5);cx.globalAlpha=1-e*.6;
+    for(const w of [0,1]){cx.beginPath();
+      for(let s=0;s<=Math.PI*6+.01;s+=.08){const px=R*(.6*Math.cos(s+w)+.45*Math.cos(2.7*s+2*w)),py=R*.75*(.6*Math.sin(1.4*s+w)+.4*Math.sin(3.1*s));s?cx.lineTo(px,py):cx.moveTo(px,py)}
+      cx.stroke()}
+    cx.restore();
   }
   // the heart: each thread draws its half as the reader arrives; finished, it beats now and then (lub-dub), and when touched
   const kp=kpNow=Math.max(0,Math.min(1,(reach-knotY+40)/(22*hr+120)));
@@ -209,6 +275,20 @@ function draw(time){
       const [tx,ty]=heart(1,1),y=ty-scrollY;cx.lineWidth=1.8;
       for(const sd of [-1,1]){cx.beginPath();cx.ellipse(tx+sd*7,y+2,7,4,sd*.5,0,7);cx.stroke()}
       cx.beginPath();cx.moveTo(tx,y+3);cx.quadraticCurveTo(tx-6,y+14,tx-9,y+24);cx.moveTo(tx,y+3);cx.quadraticCurveTo(tx+5,y+15,tx+10,y+22);cx.stroke();
+    }
+    cx.restore();
+  }
+  // the other guests' threads, fanned out from the point
+  if(kp>=1&&others.length){
+    const L=shown(),y0=heart(1,1)[1]+4-scrollY;cx.save();cx.lineWidth=1;cx.shadowBlur=0;cx.strokeStyle=col;
+    for(let n=0;n<L.length;n++){const [ex,ey]=tagEnd(n,L.length,time);
+      cx.globalAlpha=.55;cx.beginPath();cx.moveTo(W/2,y0);cx.quadraticCurveTo((W/2+ex)/2,Math.max(y0,ey)+12,ex,ey);cx.stroke();
+      cx.globalAlpha=1;cx.fillStyle=paper;cx.beginPath();cx.rect(ex-4,ey,8,11);cx.fill();cx.stroke()}
+    if(label&&time-label.t0<2600){
+      const [ex,ey]=tagEnd(label.n,L.length,time);cx.font='italic 18px "Instrument Serif",Georgia,serif';
+      const tw=cx.measureText(label.name).width+16,lx=Math.max(tw/2+4,Math.min(W-tw/2-4,ex));
+      cx.globalAlpha=Math.min(1,(2600-(time-label.t0))/400);cx.fillStyle=paper;cx.beginPath();cx.rect(lx-tw/2,ey+16,tw,26);cx.fill();cx.stroke();
+      cx.fillStyle=col;cx.textAlign='center';cx.fillText(label.name,lx,ey+35);
     }
     cx.restore();
   }
@@ -236,9 +316,11 @@ function draw(time){
 // the page draws while something moves (scrolling, a plucked thread still ringing, the heart beating); otherwise it rests
 let energy=1,running=false,lastSY=-1;
 function loop(t){
+  if(grab)stretch(grab.x); // held: the stretch stays where the finger is
+  for(const k of K){if(k.go&&k.l<1)loosen(k,k.from+(1-k.from)*Math.min(1,(t-k.go)/900));else if(k.l<1&&!k.go&&k.y-scrollY<H*.3)untie(k)} // scrolled past: it unties itself
   energy=step(A)+step(B);
   draw(t);
-  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2000||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY;
+  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2000||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
   lastSY=scrollY;
   if(busy&&!document.hidden)requestAnimationFrame(loop);else running=false;
 }
@@ -262,6 +344,7 @@ f.addEventListener('submit',async e=>{
   beatAt=performance.now();note(2,7,.7);setTimeout(()=>note(4,7,.6),200);setTimeout(()=>note(6,7,.5),420);
   guest={name:yes?name:name+' · in spirit',t0:performance.now()};
   try{localStorage.setItem('thread-mine',JSON.stringify({name:guest.name}))}catch(err){}
+  tally();
   const p=document.createElement('p');p.className='done';
   p.textContent=yes?`Thank you, ${name}. Your thread is tied in with ours.`:`We'll miss you, ${name}. Your thread is tied in anyway.`;
   p.setAttribute('role','status');p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true});
