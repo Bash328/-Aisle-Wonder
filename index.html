@@ -181,6 +181,24 @@ dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;backgrou
 .vt span{font-weight:400;color:var(--redsoft)}
 .vt.on{opacity:1;transform:translate(-50%,0)}
 .vbox{position:absolute;inset:0;background:#000}
+/* Make it yours: a design's own choices (its couple, its key, its stamp), as a card on the left under the pills (the designs
+   keep their parts mid-page or to the right); on a phone a low sheet with one sliding row a choice. The part that changes is
+   scrolled into sight beside or above it */
+#vpick[hidden],.picks[hidden]{display:none}
+.picks{position:absolute;z-index:3;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:max(10px,env(safe-area-inset-left));width:min(400px,calc(100% - 20px));max-height:calc(100% - 130px);overflow:auto;overscroll-behavior:contain;padding:16px 16px 14px;border-radius:16px;border:1px solid #ffffff38;background:#1b1214e6;color:#fff7f4;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 18px 40px -12px #000a;font:15px/1.3 "Schibsted Grotesk",sans-serif}
+.picks fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+.picks legend{padding:0;margin-bottom:8px;font-weight:700}
+.picks legend span{font-weight:400;color:var(--redsoft)}
+.picks .opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.picks label{position:relative;cursor:pointer}
+.picks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.picks img{display:block;width:100%;aspect-ratio:1;object-fit:contain;padding:4px;border-radius:10px;background:#f6efe6;border:2px solid #0000}
+.picks input:checked+img{border-color:#fff7f4;box-shadow:0 0 0 2px var(--red)}
+.picks input:focus-visible+img{outline:3px solid #fff7f4;outline-offset:2px}
+.picks .pdone{display:block;margin-left:auto;min-height:44px;padding:0 22px;border:0;border-radius:99px;background:var(--redink);color:var(--red);font:600 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.picks .pdone:focus-visible{outline:3px solid #fff7f4;outline-offset:2px}
+@media(max-width:600px){.picks{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;border-radius:18px 18px 0 0;padding:14px 14px max(12px,env(safe-area-inset-bottom))}
+  .picks fieldset{margin-bottom:10px}.picks .opts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:62px;overflow-x:auto;padding:3px;margin:-3px}}
 @media(max-width:860px){.order,.price{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.bar .txt{display:none}.bar #vclose{padding:0}}
 @media(prefers-reduced-motion:reduce){.vt,.bar button{transition:none}}
@@ -349,7 +367,7 @@ if(!document.documentElement.classList.contains('no-aisle')){
         <fieldset><legend>Which kind?</legend><div class="tier">
           <label><input type="radio" name="tier" value="Signature" checked><span>Signature · $299</span></label>
           <label><input type="radio" name="tier" value="Bespoke"><span>Bespoke · from $1,500</span></label></div></fieldset>
-        <label>Anything we should know (optional)<textarea name="m" rows="3" maxlength="800"></textarea></label>
+        <label>Anything we should know (optional)<textarea name="m" rows="3" maxlength="640"></textarea></label>
         <button class="btn">Send my request</button>
         <p class="note" style="margin:0">We use these details only to reply about your site. <a href="privacy.html">Privacy</a></p>
         <p class="status" id="ostatus" role="status"></p>
@@ -368,9 +386,11 @@ if(!document.documentElement.classList.contains('no-aisle')){
       <button id="vprev" class="ic" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="vnext" class="ic" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button id="vfull" class="ic" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="vpick" hidden aria-expanded="false" aria-controls="picks" aria-label="Make it yours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="txt">Make it yours</span></button>
       <button id="vorder" class="p">Order<span class="txt">&nbsp;this design</span></button>
     </div>
   </div>
+  <div class="picks" id="picks" role="group" aria-label="Make it yours" hidden></div>
   <p class="vt" id="vt"></p>
 </div></dialog>
 
@@ -458,11 +478,14 @@ $('look').addEventListener('click',()=>{C={a:'',b:'',d:''};$('a').value=$('b').v
 
 // preview
 const dlg=$('view'),box=dlg.querySelector('.vbox'),bar=dlg.querySelector('.bar'),vt=$('vt');let fr=$('frame'),cur=0,opener=null,after=null,vtT=0;
+// a design's own choices (who stands in the music box and on the cake, the key, the stamp...): Make it yours lists them, a pick
+// shows in the design at once, and personalize.js keeps it in this browser for every design. The order carries them
+const vpick=$('vpick'),picks=$('picks'),chosen=(f=fr)=>{try{return f.contentWindow.AW_CHOSEN}catch(e){}},pickShut=()=>{picks.hidden=true;vpick.setAttribute('aria-expanded','false')};
 // each design opens in a fresh frame. Pointing one frame at design after design gave the browser a history entry for
 // each, so the phone's back button reloaded old designs out of sight (slow, and it seemed to freeze) instead of closing
 function frame(src){
-  const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen';
-  if(src){f.addEventListener('load',()=>fitted(f));f.src=src} // a new frame's first page replaces its blank one: no history entry
+  const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen';pickShut();vpick.hidden=true;
+  if(src){f.addEventListener('load',()=>{fitted(f);vpick.hidden=!chosen(f)});f.src=src} // a new frame's first page replaces its blank one: no history entry
   fr.replaceWith(f);fr=f;return f;
 }
 // inside the design: its own buttons near the top move down below ours (--aw-top), and scrolling down slims our pills
@@ -492,7 +515,21 @@ addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
 window.awShow=i=>{opener=document.activeElement;open(i)}; // the 3D hall's "Step inside"
 $('vclose').addEventListener('click',shut);
-dlg.addEventListener('cancel',e=>{e.preventDefault();if(dlg.classList.contains('full'))full(false);else shut()}); // Esc: leaves full screen first, then closes
+dlg.addEventListener('cancel',e=>{e.preventDefault();if(!picks.hidden){pickShut();vpick.focus()}else if(dlg.classList.contains('full'))full(false);else shut()}); // Esc: closes Make it yours, leaves full screen, then closes
+vpick.addEventListener('click',()=>{
+  const L=chosen();if(!picks.hidden||!L)return pickShut();
+  picks.innerHTML=L.map(c=>`<fieldset><legend>${esc(c.t)} <span>${esc(c.o.find(o=>o[0]===c.v)[1])}</span></legend><div class="opts">${c.o.map(([v,t,img])=>
+    `<label title="${esc(t)}"><input type="radio" name="pk-${esc(c.id)}" value="${esc(v)}"${v===c.v?' checked':''}><img src="designs/${esc(img)}" alt="${esc(t)}"></label>`).join('')}</div></fieldset>`).join('')+'<button type="button" class="pdone">Done</button>';
+  picks.hidden=false;vpick.setAttribute('aria-expanded','true');picks.querySelector('input:checked')?.focus();inSight(L[0]);
+});
+// the part a choice changes (c.el, a selector in the design), brought into the clear space: above a phone's sheet, or mid-screen
+function inSight(c){try{
+  const el=c.el&&fr.contentDocument.querySelector(c.el);if(!el)return;
+  const r=el.getBoundingClientRect(),p=picks.getBoundingClientRect(),top=bar.offsetHeight+10,end=p.width>=innerWidth-2?p.top:innerHeight;
+  if(r.top<top||r.bottom>end)fr.contentWindow.scrollBy({top:r.top+r.height/2-(top+end)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}catch(e){}}
+picks.addEventListener('change',e=>{const i=e.target,id=i.name.slice(3),c=chosen()?.find(c=>c.id===id);if(!c)return;fr.contentWindow.AW_PICK(id,i.value);i.closest('fieldset').querySelector('legend span').textContent=c.o.find(o=>o[0]===i.value)[1];inSight(c)});
+picks.addEventListener('click',e=>{if(e.target.closest('.pdone')){pickShut();vpick.focus()}});
 dlg.addEventListener('close',()=>{
   frame('');full(false);
   if(history.state?.awView)history.back(); // closed some other way: take our entry back off
@@ -506,7 +543,7 @@ $('vorder').addEventListener('click',()=>{const i=cur;opener=null;after=()=>{$('
 // (desktop, Android, iPad) its own bars go too. Some never do (iPhone, in-app browsers), so the button can't rely on that alone
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,vf=$('vfull');
 function full(on){
-  dlg.classList.toggle('full',on);vf.setAttribute('aria-pressed',on);vf.setAttribute('aria-label',on?'Leave full screen':'Full screen');
+  if(on)pickShut();dlg.classList.toggle('full',on);vf.setAttribute('aria-pressed',on);vf.setAttribute('aria-label',on?'Leave full screen':'Full screen');
   vf.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
   if(on&&!fsEl())(box.requestFullscreen||box.webkitRequestFullscreen)?.call(box)?.catch?.(()=>{}); // the box inside the dialog: a modal dialog itself may not go full screen
   if(!on&&fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});
@@ -525,16 +562,18 @@ $('of').addEventListener('submit',async e=>{
   if(!em.value.trim()||!em.checkValidity()){em.setAttribute('aria-invalid','true');$('ostatus').textContent='Please add an email address we can reply to, like name@example.com.';em.focus();return}
   em.removeAttribute('aria-invalid');$('ostatus').textContent='';
   const d=f.design.value==='bespoke'?'a bespoke design':W[+f.design.value].t,oops='Your request did not go through. Please check your connection and try again.';
+  let pk={};try{pk=JSON.parse(localStorage.getItem('aw-picks'))||{}}catch(e){}
+  const ch=Object.entries(pk).filter(([k,v])=>/^[a-z-]{1,20}$/.test(k)&&/^[a-z0-9-]{1,20}$/.test(v)).map(([k,v])=>k+'='+v).join(', '); // what they chose in the previews, for the studio to build with
   btn.disabled=true;$('ostatus').textContent='Sending…';
   try{
     const r=await fetch('https://aisle-wonder-rsvp.cwakiku.workers.dev/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({design:d,tier:f.tier.value,a:f.a.value,b:f.b.value,d:od.value,email:em.value.trim(),m:f.m.value})}).catch(()=>{throw new Error(oops)});
+      body:JSON.stringify({design:d,tier:f.tier.value,a:f.a.value,b:f.b.value,d:od.value,email:em.value.trim(),m:(ch?'Choices: '+ch+(f.m.value.trim()?'\n\n':''):'')+f.m.value})}).catch(()=>{throw new Error(oops)});
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||oops);
   }catch(err){$('ostatus').textContent=err.message;btn.disabled=false;return}
   const box=document.createElement('div');box.className='done';box.setAttribute('role','status');
   box.innerHTML=`<h3></h3><p></p><p class="note">Nothing has been charged. We'll agree everything with you first.</p>`;
   box.querySelector('h3').textContent=`Thank you${f.a.value.trim()?', '+f.a.value.trim():''}. We have your request.`;
-  box.querySelector('p').textContent=`We'll write to ${em.value.trim()} about ${d} (${f.tier.value}) to confirm the details, timing and payment before anything is built.`;
+  box.querySelector('p').textContent=`We'll write to ${em.value.trim()} about ${d} (${f.tier.value})${ch?', with the choices you made,':''} to confirm the details, timing and payment before anything is built.`;
   $('orderBox').replaceChildren(box);box.tabIndex=-1;box.focus();
 });
 }

@@ -37,8 +37,8 @@ h1,h2{font-family:"Abril Fatface",Georgia,serif;font-weight:400;line-height:1.02
 .post h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
 .post p{margin:0 0 10px;color:var(--soft)}
 .addr p{font-family:"Courier Prime",monospace;color:var(--ink);border-bottom:1px solid #d8d2c4;padding:8px 0;margin:0}
-.stamp{float:right;width:84px;height:100px;margin:0 0 12px 12px;background:var(--red);color:var(--paper);display:grid;place-items:center;text-align:center;font:600 13px/1.2 "Instrument Sans",sans-serif;outline:3px dotted var(--paper);outline-offset:-6px;transform:rotate(3deg)}
-.stamp b{font:28px "Abril Fatface",serif;display:block}
+.stamp{float:right;width:84px;margin:0 0 12px 12px;background:none;transform:rotate(3deg);filter:drop-shadow(0 1px 1.5px #0003)}  /* a real stamp, the couple's choice */
+.stamp img{display:block;width:100%;height:auto}
 ol{list-style:none;margin:16px 0 0;padding:0}
 li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px;padding:6px 0}
 li time{font-family:"Courier Prime",monospace;white-space:nowrap;color:var(--red);font-weight:700}
@@ -67,7 +67,7 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 @media(max-width:700px){.post{grid-template-columns:minmax(0,1fr)}.post>div+div{border-left:0;padding-left:0;border-top:1px solid #d8d2c4;padding-top:18px}.pm{top:8%;opacity:.5}}
 /* the stamp, franked when you touch it */
 .stamp{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;border:0;padding:0;border-radius:0;min-height:0}
-.stamp::after{content:"";position:absolute;left:-26px;top:22px;width:86px;height:86px;border-radius:50%;border:2.5px solid #1d3fa3cc;
+.stamp::after{content:attr(data-d);display:grid;place-items:center;font:700 11px/1 "Courier Prime",monospace;color:#1d3fa3dd;position:absolute;left:-26px;top:22px;width:86px;height:86px;border-radius:50%;border:2.5px solid #1d3fa3cc;
   background:repeating-linear-gradient(0deg,#0000 0 9px,#1d3fa399 9px 11px) 60px 0/40px 100% no-repeat;opacity:0;transform:scale(1.6) rotate(-18deg);pointer-events:none}
 .stamp.franked::after{animation:frank .45s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes frank{to{opacity:.9;transform:scale(1) rotate(-18deg)}}
@@ -98,7 +98,7 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
         <ol id="sched"></ol>
       </div>
       <div class="addr">
-        <button type="button" class="stamp" aria-label="Frank the stamp"><span><b>18</b>IX 2027</span></button>
+        <button type="button" class="stamp" aria-label="Frank the stamp" data-d="18 IX 2027"><img src="stamps/blossom.webp" width="203" height="259" alt=""></button>
         <p>The Orchard House</p><p>Rua das Laranjeiras</p><p>2710 Sintra</p><p>Portugal</p>
         <p style="border:0;color:var(--soft);font-family:'Instrument Sans',sans-serif;font-size:15px;padding-top:14px">Lisbon airport is 40 minutes away. A shuttle leaves Sintra station at 15:15.</p>
       </div>
@@ -119,8 +119,8 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 </main>
 <p class="foot aw-sample">Sample wedding · names, notes, place and times are examples</p>
 <script>
-// the stamp splits day and month, which personalize.js can't match; copy the personalised postmark date in once it has run
-addEventListener('DOMContentLoaded',()=>{const [d,...r]=document.querySelector('.pm text:last-of-type').textContent.split(' '),s=document.querySelector('.stamp span');s.firstChild.textContent=d;s.lastChild.textContent=r.join(' ')});
+// the frank on the stamp carries the postmark's date: copy it in once personalize.js has made the date theirs
+addEventListener('DOMContentLoaded',()=>{document.querySelector('.stamp').dataset.d=document.querySelector('.pm text:last-of-type').textContent});
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('sched').innerHTML=[['16:00','Ceremony among the trees'],['17:30','Drinks and port tasting'],['19:30','Dinner under strings of lights'],['22:00','Dancing until the last train']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
@@ -222,6 +222,11 @@ L.addEventListener('pointerup',e=>{if(!drag)return;const dx=drag[0]-e.clientX,dy
   const k=Math.hypot(dx,dy)<20?null:.09;k?launch(dx*k,dy*k):0});
 $('throw').addEventListener('click',()=>launch(6,-9));
 }
+</script>
+<script>
+// the couple's choice of stamp (personalize.js; the storefront's Make it yours)
+window.AW_CHOICES?.([{id:'stamp',t:'The stamp',el:'.stamp',o:[['blossom','Orange blossom'],['tram','Tram'],['harbour','Harbour'],['lemons','Lemon tree'],['swallows','Swallows'],['rose','Rose'],['balloon','Hot-air balloon'],['lighthouse','Lighthouse'],['mountains','Mountains']]
+  .map(([v,t])=>[v,t,`stamps/${v}.webp`]),set:v=>{document.querySelector('.stamp img').src=`stamps/${v}.webp`}}]);
 </script>
 </body>
 </html>

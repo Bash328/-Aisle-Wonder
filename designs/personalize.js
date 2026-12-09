@@ -12,6 +12,22 @@
   { const g = (p.get('g') || new URLSearchParams(location.search).get('g') || '').trim().slice(0, 40);
     if (g) { window.GUEST = g; document.addEventListener('DOMContentLoaded', () => { for (const i of document.querySelectorAll('input[name=n]')) if (!i.value) { i.value = g; i.dispatchEvent(new Event('input', { bubbles: true })) } }) } }
   window.AW_TOGO = (until = 'to go') => { const n = window.AW_DAYS(); return n > 1 ? `${n.toLocaleString()} days ${until}` : n === 1 ? 'Tomorrow!' : n === 0 ? 'Today is the day' : 'Married, and happily so'; };
+  // the couple's choices for a design's parts: who stands in the music box and on the cake, the key, the stamp... A design
+  // lists them, the sample's first: AW_CHOICES([{id: 'couple', t: 'The couple', el: '#cpl', o: [[value, name, picture], ...], set: v => ...}])
+  // (el: the part it changes, which the storefront keeps in sight).
+  // A preview shows what was last chosen in the storefront's Make it yours, kept in this browser by id, so the same couple
+  // carries from design to design; a couple's own site shows theirs, written in by tools/new-site.mjs (data-picks="couple=brides,key=swans")
+  { const me = document.currentScript, real = !!me?.dataset.date, baked = Object.fromEntries(new URLSearchParams((me?.dataset.picks || '').replaceAll(',', '&')));
+    const kept = () => { try { return JSON.parse(localStorage.getItem('aw-picks')) || {} } catch (e) { return {} } }, ok = (c, v) => c.o.some(o => o[0] === v);
+    window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = list };
+    window.AW_PICK = (id, v) => {
+      const c = window.AW_CHOSEN?.find(c => c.id === id); if (!c || !ok(c, v)) return;
+      c.v = v; c.set(v); if (real) return;
+      const k = kept(); k[id] = v; try { localStorage.setItem('aw-picks', JSON.stringify(k)) } catch (e) {}
+    };
+    // the porcelain couples, in couples/<id>.webp: the music box and the cake both offer them
+    window.AW_COUPLES = [['waltz', 'The waltz'], ['brides', 'Two brides'], ['grooms', 'Two grooms'], ['lace', 'Bride and groom with deep skin tones'],
+      ['navy', 'Lace train and blue suit'], ['vintage', 'Tea-length and tweed'], ['dip', 'The dip'], ['twirl', 'The twirl'], ['kiss', 'The kiss']]; }
   if (!a && !b && !d) return;
   window.COUPLE = { a: a || 'Ana', b: b || 'Leo' };
   const map = new Map();

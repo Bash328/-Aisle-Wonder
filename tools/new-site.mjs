@@ -1,23 +1,26 @@
 // Turns an order into a couple's live site: copies a design to /<slug>/, writes in their names and date,
 // switches on real replies and registers the site with the reply server (Cloudflare D1, via wrangler).
-//   node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD>
+//   node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["<choices>"]
 //   e.g. node tools/new-site.mjs garden-of-yes maya-and-sam "Maya" "Sam" 2027-06-12
+//        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans"
+// The choices are the ones an order lists ("Choices: ..."), made in the storefront's Make it yours.
 // Then rewrite the sample story, schedule and venue it lists, push, and send the couple their two links.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
 const root = new URL('../', import.meta.url), at = p => new URL(p, root);
-const [design, slug, a, b, date] = process.argv.slice(2).map(s => s?.trim());
+const [design, slug, a, b, date, picks = ''] = process.argv.slice(2).map(s => s?.trim());
 const stop = m => { console.error(m); process.exit(1); };
 const designs = readdirSync(at('designs/')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
 const pictures = readdirSync(at('designs/'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);   // candles/, flowers/, train/ ...
-if (!designs.includes(design)) stop(`Usage: node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD>\nDesigns: ${designs.join(', ')}`);
+if (!designs.includes(design)) stop(`Usage: node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["couple=brides, key=swans"]\nDesigns: ${designs.join(', ')}`);
 if (!/^[a-z0-9-]{1,60}$/.test(slug || '')) stop('The slug is the web address: lowercase letters, digits and dashes, like maya-and-sam.');
 if (existsSync(at(slug)) || existsSync(at(slug + '.html'))) stop(`/${slug} is taken in this folder. Choose another slug.`);
 if (!a || !b || a.length > 40 || b.length > 40) stop('Give both names, up to 40 characters each.');
 const day = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && new Date(date + 'T12:00');
 if (!day || isNaN(day)) stop('Give the wedding date as YYYY-MM-DD.');
+if (picks && !/^[a-z-]+=[a-z0-9-]+(\s*,\s*[a-z-]+=[a-z0-9-]+)*$/.test(picks)) stop('Give the choices as the order lists them, like "couple=brides, key=swans".');
 
 // the sample's date in every way the designs write it, mapped to theirs; keep in step with designs/personalize.js
 const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -39,7 +42,7 @@ const swap = (s, esc) => s.replace(re, m => esc(map.get(m)));
 let page = readFileSync(at(`designs/${design}.html`), 'utf8');
 page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(part, i % 2 ? js : html)).join('');
 page = page
-  .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"></script>`)
+  .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}></script>`)   // personalize.js shows their choices
   .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
   .replace(new RegExp(`(["'\`(])(${pictures.join('|')})/`, 'g'), '$1../designs/$2/')   // the page moves one folder down; url(...) too
   .replace(/<title>[^<]*<\/title>/, `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
@@ -56,7 +59,7 @@ writeFileSync(at(`${slug}/index.html`), page);
 
 const base = existsSync(at('CNAME')) ? 'https://' + readFileSync(at('CNAME'), 'utf8').trim() : 'https://bash328.github.io/-Aisle-Wonder';
 const left = ['Sintra', 'Orchard House', 'Laranjeiras', 'Lisbon', 'Rossio', 'Porto'].map(w => [w, page.split(w).length - 1]).filter(([, n]) => n);
-console.log(`Made ${slug}/index.html from ${design}, for ${a} & ${b} on ${date}, and registered it for replies.
+console.log(`Made ${slug}/index.html from ${design}, for ${a} & ${b} on ${date}${picks ? ` (${picks})` : ''}, and registered it for replies.
 ${left.length ? `Sample text still to rewrite in it: ${left.map(([w, n]) => `${w} (${n})`).join(', ')}; also the story and schedule.\n` : ''}After you push:
   Guests' link:               ${base}/${slug}/   (a guest's own: ${base}/${slug}/#g=Name)
   Couple's guest list, private: ${base}/guests.html#site=${slug}&key=${key}`);

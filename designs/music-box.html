@@ -76,7 +76,7 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
   <p class="sub">wrote a little waltz for their first dance. Wind the key to hear it.</p>
   <p class="togo" id="togo"></p>
   <div class="box">
-    <svg viewBox="205 105 670 840" role="img" aria-label="An open walnut music box lined in rose velvet, a mirror in its lid, the brass cylinder and comb under glass, and a porcelain bride and groom turning on a little brass stage">
+    <svg viewBox="205 105 670 840" role="img" aria-label="An open walnut music box lined in rose velvet, a mirror in its lid, the brass cylinder and comb under glass, and a little porcelain couple turning on a brass stage">
       <defs>
         <clipPath id="cyl"><rect x="453" y="674" width="197" height="46" rx="8"/></clipPath>
         <clipPath id="mirc"><ellipse cx="512" cy="322" rx="172" ry="110"/></clipPath>
@@ -88,11 +88,11 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
       <!-- under the glass: the cylinder's pins roll towards the comb, and a tooth lights as it plays -->
       <g clip-path="url(#cyl)"><g id="pins"></g></g>
       <g id="comb"></g>
-      <g id="dancers" filter="url(#sh)"><g id="spin" transform="translate(512 604) scale(.43)"><g id="pair"><image href="music/couple.webp" x="-118" y="-383" width="234" height="385"/></g></g></g>
+      <g id="dancers" filter="url(#sh)"><g id="spin" transform="translate(512 604) scale(.43)"><g id="pair"><image id="cpl" href="couples/waltz.webp" x="-180" y="-416" width="360" height="420"/></g></g></g>
       <!-- the key on the front: it turns face-on, seen at the box's angle -->
       <g id="key" transform="translate(650 840)" role="button" tabindex="0" aria-label="The key. Drag round it to wind the music box, or press Enter" filter="url(#sh)">
         <circle r="62" fill="#0000"/>
-        <g transform="scale(.27 .135)"><g id="wings"><image href="music/key.webp" x="-211" y="-105" width="422" height="210"/></g></g>
+        <g transform="scale(.27 .135)"><g id="wings"><image id="keyimg" href="keys/wings.webp" x="-211" y="-211" width="422" height="422"/></g></g>
       </g>
     </svg>
   </div>
@@ -219,6 +219,15 @@ f.addEventListener('submit',async e=>{
   if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, so you hear your note
 });
 }
+</script>
+<script>
+// the couple's choices (personalize.js; the storefront's Make it yours): who dances in the box, and the key that winds it.
+// el: the part each one changes, which the storefront keeps in sight
+window.AW_CHOICES?.([
+  {id:'couple',t:'The couple',el:'#cpl',o:AW_COUPLES.map(([v,t])=>[v,t,`couples/${v}.webp`]),set:v=>document.getElementById('cpl').setAttribute('href',`couples/${v}.webp`)},
+  {id:'key',t:'The key',el:'#keyimg',o:[['wings','Wings'],['butterfly','Butterfly'],['heart','Heart'],['scroll','Scrollwork'],['bow','Bow'],['flower','Flower'],['star','Star'],['clover','Four hearts'],['swans','Swans'],['crown','Crown']]
+    .map(([v,t])=>[v,t,`keys/${v}.webp`]),set:v=>document.getElementById('keyimg').setAttribute('href',`keys/${v}.webp`)}
+]);
 </script>
 </body>
 </html>
