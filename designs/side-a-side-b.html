@@ -28,6 +28,8 @@ header p{margin:0 0 0 auto;font-weight:500;text-align:right;color:var(--ink)}
 .tt svg{display:block;width:100%;height:auto;overflow:visible;touch-action:none;user-select:none}
 #rec{cursor:grab}#rec:active{cursor:grabbing}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+/* the playlist, in Spotify's own player, once the sound is on */
+.spot{margin-top:14px}.spot[hidden]{display:none}.spot iframe{display:block;border:0;border-radius:12px}.spot small{display:block;margin-top:6px;font-size:13px;color:var(--soft)}
 /* pick the record player: each swatch is its photo */
 .players{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .players .pl{padding:4px;border-radius:12px;width:62px;min-height:48px;display:grid;place-items:center}
@@ -99,6 +101,7 @@ ol .req{font-size:12px;opacity:.75;display:block;font-weight:400}
       <button id="flip">Flip to Side B</button>
       <button id="snd" aria-pressed="false">Sound off</button>
     </div>
+    <div class="spot" id="spot" hidden><div id="spotEl"></div><small>Our playlist, playing through Spotify. If nothing starts, press play on it.</small></div>
     <div class="players" id="players" role="group" aria-label="Record player"></div>
   </div>
   <section class="side" aria-live="polite">
@@ -136,6 +139,7 @@ function feature(nm,song,now){
 // (piv), l long, rest: the angle from pivot to needle in its photo
 const PLAYERS={"walnut":{"n":"Walnut","deck":"turntable","armf":"arm","vb":[0,0,319,258.88],"arm":[222.09,9.76,75.38,248.56],"piv":[260,67.08],"l":189.64,"rest":1.7073,"led":1},"white":{"n":"White & teak","deck":"deck-white","vb":[-3.55,3.57,336.36,253.73],"arm":[236.49,13.9,78.64,245.03],"piv":[277.31,71.6],"l":181.17,"rest":1.6421,"armf":"arm-white"},"clear":{"n":"Clear acrylic","deck":"deck-clear","vb":[2.81,-1.59,325.28,249.22],"arm":[233.95,16.87,74.65,232.6],"piv":[273.48,71.64],"l":171.6,"rest":1.6547,"armf":"arm-clear"},"black":{"n":"Black & brass","deck":"deck-black","vb":[0.38,-4.02,326.09,253.27],"arm":[234.32,16.83,75.46,233.54],"piv":[273.48,71.64],"l":173.05,"rest":1.6425,"armf":"arm-black"},"mint":{"n":"Mint suitcase","deck":"deck-mint","vb":[-5.74,-36.29,342.72,289.93],"arm":[238.03,12.15,78.47,242.85],"piv":[279.58,70.55],"l":178.86,"rest":1.6633,"armf":"arm-mint"}};
 const CX=125.4,CY=125.85,R0=100,R1=40;let VB=PLAYERS.walnut.vb,PIV=PLAYERS.walnut.piv,L=PLAYERS.walnut.l,REST=PLAYERS.walnut.rest;
+const PL=window.AW_SPOTIFY;   // the couple's playlist (personalize.js)
 let side='A',cur=-1,playing=false,ang=0,vel=0,armA=REST,armT=REST,drag=null,ac=null,noise=null,sound=false;
 
 function radii(){const n=SIDES[side].tracks.length,step=(R0-R1)/n;return SIDES[side].tracks.map((_,i)=>[R0-i*step,R0-(i+1)*step])}
@@ -169,12 +173,12 @@ function notes(){
       if(song){const p=document.createElement('p');p.textContent=`"${song}" is on Side B now, just before the bonus track.`;h.after(p)}});return}
   n.innerHTML=`<p class="k">${side}${cur+1} · ${k}</p><h3></h3><p></p>`;n.querySelector('h3').textContent=t;n.querySelector('p:last-child').textContent=p;
 }
-function pick(i){cur=i;const [a,b]=radii()[i];armT=armFor((a+b)/2+ (a-b)*.3);playing=true;sync();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
+function pick(i){cur=i;const [a,b]=radii()[i];armT=armFor((a+b)/2+ (a-b)*.3);playing=true;sync();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0]);if(sound)spotify(true)}
 function sync(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');if(!playing)armT=REST;crackle()}
 $('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
-$('play').addEventListener('click',()=>{if(!playing&&cur<0)return pick(0);playing=!playing;if(playing&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync()});
+$('play').addEventListener('click',()=>{if(!playing&&cur<0)return pick(0);playing=!playing;if(playing&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync();if(sound)spotify(playing)});
 $('flip').addEventListener('click',()=>{
-  const g=$('rec');playing=false;cur=-1;sync();
+  const g=$('rec');playing=false;cur=-1;sync();if(sound)spotify(false);
   const swap=()=>{side=side==='A'?'B':'A';drawGrooves();renderList();notes()};
   if(reduce)return swap();
   g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{swap();g.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'})};
@@ -193,14 +197,27 @@ const MEL=[[392,494,587,784],[440,554,659,880],[349,440,523,698],[523,659,784,10
 function audio(){if(!ac){try{ac=new AudioContext()}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
 function crackle(){
   if(noise){noise.stop();noise=null}
-  if(!sound||!playing||!audio())return;
+  if(!sound||!playing||PL||!audio())return;   // with a playlist on, the music is the sound
   const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()<.0008?(Math.random()-.5)*.9:0)+(Math.random()-.5)*.012;
   noise=ac.createBufferSource();noise.buffer=buf;noise.loop=true;const g=ac.createGain();g.gain.value=.5;noise.connect(g).connect(ac.destination);noise.start();
 }
-function tone(notes){if(!sound||!audio())return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)})}
+function tone(notes){if(!sound||PL||!audio())return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)})}
 let lastScr=0;function scratch(v){if(!sound||!audio()||v<2||performance.now()-lastScr<60)return;lastScr=performance.now();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(120+v*25,t);o.frequency.exponentialRampToValueAtTime(60,t+.08);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
-$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);crackle();if(sound)tone([392,494,587])});
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);crackle();if(sound)tone([392,494,587]);
+  if(PL){if(sound&&!playing){cur<0?pick(0):($('play').click())}else spotify(sound&&playing)}});
+// the couple's playlist plays through Spotify's own player, loaded only once the guest turns the sound on; the record and the player
+// keep in step both ways: play or pause either one and the other follows
+let spot=null,spotWant=false,spotStarted=false;
+function spotify(go){if(!PL)return;spotWant=go;
+  if(!spot){spot='loading';$('spot').hidden=false;
+    window.onSpotifyIframeApiReady=api=>api.createController($('spotEl'),{uri:'spotify:playlist:'+PL,width:'100%',height:152},c=>{spot=c;
+      c.addListener('ready',()=>{if(spotWant){c.play();spotStarted=true}});
+      c.addListener('playback_update',e=>{const d=e.data;if(d.isBuffering)return;const on=!d.isPaused;if(on)spotStarted=true;if(on===playing)return;
+        if(on&&cur<0){cur=0;const [a,b]=radii()[0];armT=armFor((a+b)/2+(a-b)*.3);renderList();notes()}
+        playing=on;if(on&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync()})});
+    const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;document.head.append(s);return}
+  if(spot==='loading')return;if(go){spotStarted?spot.resume():spot.play();spotStarted=true}else spot.pause()}
 
 const rec=$('rec'),arm=$('arm'),tt=document.querySelector('.tt');let running=false,lastNote=0;
 function loop(t){

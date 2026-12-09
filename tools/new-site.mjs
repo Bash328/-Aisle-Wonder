@@ -3,6 +3,7 @@
 //   node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["<choices>"]
 //   e.g. node tools/new-site.mjs garden-of-yes maya-and-sam "Maya" "Sam" 2027-06-12
 //        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans"
+//        node tools/new-site.mjs side-a-side-b maya-and-sam "Maya" "Sam" 2027-06-12 "spotify=37i9dQZF1DX3Z99viCDp7Q"   (their playlist's id, from its share link)
 // The choices are the ones an order lists ("Choices: ..."), made in the storefront's Make it yours.
 // Then rewrite the sample story, schedule and venue it lists, push, and send the couple their two links.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
@@ -20,7 +21,7 @@ if (existsSync(at(slug)) || existsSync(at(slug + '.html'))) stop(`/${slug} is ta
 if (!a || !b || a.length > 40 || b.length > 40) stop('Give both names, up to 40 characters each.');
 const day = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && new Date(date + 'T12:00');
 if (!day || isNaN(day)) stop('Give the wedding date as YYYY-MM-DD.');
-if (picks && !/^[a-z-]+=[a-z0-9-]+(\s*,\s*[a-z-]+=[a-z0-9-]+)*$/.test(picks)) stop('Give the choices as the order lists them, like "couple=brides, key=swans".');
+if (picks && !/^[a-z-]+=[A-Za-z0-9-]+(\s*,\s*[a-z-]+=[A-Za-z0-9-]+)*$/.test(picks)) stop('Give the choices as the order lists them, like "couple=brides, key=swans".');
 
 // the sample's date in every way the designs write it, mapped to theirs; keep in step with designs/personalize.js
 const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];

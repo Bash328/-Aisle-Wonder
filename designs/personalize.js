@@ -19,6 +19,10 @@
   // carries from design to design; a couple's own site shows theirs, written in by tools/new-site.mjs (data-picks="couple=brides,key=swans")
   { const me = document.currentScript, real = !!me?.dataset.date, baked = Object.fromEntries(new URLSearchParams((me?.dataset.picks || '').replaceAll(',', '&')));
     const kept = () => { try { return JSON.parse(localStorage.getItem('aw-picks')) || {} } catch (e) { return {} } }, ok = (c, v) => c.o.some(o => o[0] === v);
+    // the couple's playlist, for a design that plays music: a preview's #sp=<playlist link or id>, a couple's own site's data-picks
+    // "spotify=<id>", else (in a preview only) the sample's, Spotify's own Wedding Songs
+    { const id = s => (String(s || '').match(/(?:playlist[/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/) || [])[1] || null;
+      window.AW_SPOTIFY = id(p.get('sp')) || (real ? id(baked.spotify) : '37i9dQZF1DX3Z99viCDp7Q'); }
     window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = list };
     window.AW_PICK = (id, v) => {
       const c = window.AW_CHOSEN?.find(c => c.id === id); if (!c || !ok(c, v)) return;
