@@ -15,7 +15,7 @@
    PICTURE: the deck and the dealt spread on velvet, each card a fine line drawing that flips in 3D.
    COLOUR and TYPE: oxblood velvet to the edges, ivory card stock, ink line, one gold; Italiana + Jost.
    LAYOUT: title, deck with shuffle and draw, the five-card row, the reading panel beneath. */
-:root{color-scheme:dark;--velvet:#3a0f19;--deep:#270810;--card:#f6f2ea;--ink:#1c1416;--gold:#d4ad4f;--text:#f6ece4;--soft:#d9bfc3}
+:root{color-scheme:dark;--back:url(tarot/back.webp);--face:url(tarot/face.webp);--ini:#f6f2ea;--iy:0px;--velvet:#3a0f19;--deep:#270810;--card:#f6f2ea;--ink:#1c1416;--gold:#d4ad4f;--text:#f6ece4;--soft:#d9bfc3}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;overflow-wrap:anywhere;background:radial-gradient(ellipse at 50% 30%,#55182a,var(--velvet) 55%,var(--deep));color:var(--text);font:17px/1.6 Jost,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 h1,h2{font-family:Italiana,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
@@ -27,6 +27,11 @@ header p{color:var(--soft);margin:8px auto 0;max-width:46ch}
 .deck{position:relative;width:clamp(80px,12vw,110px);aspect-ratio:2/3}
 .deck .c{position:absolute;inset:0;transition:transform .35s}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
+/* pick the deck: each swatch is its back */
+.decks{display:flex;gap:8px;flex-basis:100%;justify-content:center}
+.decks button{all:unset;cursor:pointer;width:34px;aspect-ratio:2/3;border-radius:5px;background:center/100% 100%;box-shadow:0 3px 8px #0008;transition:translate .2s}
+.decks button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:3px;translate:0 -3px}
+.decks button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 button{font:500 16px Jost,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#2a1a05}
 button.ghost{background:transparent;color:var(--text)}
 button:disabled{opacity:.4;cursor:default}
@@ -39,10 +44,10 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes deal{from{transform:translateY(-160px) rotate(-12deg) scale(.7);opacity:0}}
 .slot.open>button{transform:rotateY(180deg)}
 .c,.face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden}
-.back{background:url(tarot/back.webp) center/100% 100%,#4d1222}  /* printed card stock: the back, the face, and VI */
+.back{background:var(--back) center/100% 100%,#4d1222}  /* printed card stock: the back, the face, and VI */
 .face img,.big img{display:block;width:100%;height:100%;object-fit:cover}
 .back svg,.face svg{width:100%;height:100%;display:block}
-.face{transform:rotateY(180deg);background:url(tarot/face.webp) center/100% 100%,var(--card);box-shadow:0 10px 30px -10px #000a}
+.face{transform:rotateY(180deg);background:var(--face) center/100% 100%,var(--card);box-shadow:0 10px 30px -10px #000a}
 .slot .pos{position:absolute;top:calc(100% + 8px);left:0;right:0;text-align:center;font-size:13px;color:var(--soft)}
 .reading{margin:56px auto 0;max-width:620px;text-align:center;min-height:220px}
 .reading .k{color:var(--gold);font-size:14px;font-weight:500}
@@ -59,7 +64,7 @@ input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1p
 .reading .big{display:none}
 @media(max-width:560px){.slot .pos{font-size:11px}.reading{margin-top:44px}
   /* the spread is thumbnail-small on a phone: the card you just turned is laid down large to be read */
-  .reading .big{display:block;width:min(52vw,210px);aspect-ratio:2/3;margin:0 auto 18px;background:url(tarot/face.webp) center/100% 100%,var(--card);overflow:hidden;border-radius:12px;box-shadow:0 18px 40px -14px #000c;animation:lay .7s cubic-bezier(.3,1.2,.5,1)}
+  .reading .big{display:block;width:min(52vw,210px);aspect-ratio:2/3;margin:0 auto 18px;background:var(--face) center/100% 100%,var(--card);overflow:hidden;border-radius:12px;box-shadow:0 18px 40px -14px #000c;animation:lay .7s cubic-bezier(.3,1.2,.5,1)}
   .reading .big svg{width:100%;height:100%;display:block}}
 @keyframes lay{from{transform:perspective(800px) rotateY(-100deg) translateY(-30px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.reading .big{animation:none}}
@@ -72,7 +77,7 @@ input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1p
 .also{font-style:italic;color:var(--gold)!important}
 .togo{color:var(--gold)!important;font-family:Italiana,serif;font-size:22px}
 /* the sixth card, dealt to the guest who accepts */
-.guest{display:block;width:min(52vw,210px);aspect-ratio:2/3;margin:22px auto 6px;background:url(tarot/face.webp) center/100% 100%,var(--card);border-radius:12px;box-shadow:0 18px 40px -14px #000c,0 0 0 2px var(--gold);animation:lay 1s cubic-bezier(.3,1.2,.5,1)}
+.guest{display:block;width:min(52vw,210px);aspect-ratio:2/3;margin:22px auto 6px;background:var(--face) center/100% 100%,var(--card);border-radius:12px;box-shadow:0 18px 40px -14px #000c,0 0 0 2px var(--gold);animation:lay 1s cubic-bezier(.3,1.2,.5,1)}
 .guest svg{width:100%;height:100%;display:block}
 @media(prefers-reduced-motion:reduce){.slot>button,.deck .c{transition:none}.slot.deal>button,.spread.all .face,.guest{animation:none}}
 </style>
@@ -83,6 +88,7 @@ input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1p
   <div class="deckrow">
     <div class="deck" id="deck" aria-hidden="true"></div>
     <div class="btns"><button class="ghost" id="shuf">Shuffle</button><button id="draw">Draw five cards</button></div>
+    <div class="decks" id="decks" role="group" aria-label="Deck"></div>
   </div>
   <div class="spread" id="spread"></div>
   <section class="reading" id="reading" aria-live="polite"><p class="k">Your reading</p><h2>The cards are waiting.</h2><p>Shuffle if you like, then draw. Turn each card over in any order. The fifth card is your outcome.</p></section>
@@ -109,7 +115,7 @@ const CARDS={
 };
 const ini=s=>[...s][0].replace(/[&<>]/g,c=>`&#${c.charCodeAt(0)};`),C=window.COUPLE||{a:'Ana',b:'Leo'}; // the couple's initials on the card backs
 const face=c=>c.img?`<img src="${c.img}" alt="">`:frame(c.num,c.name,c.art);
-const back=`<svg viewBox="0 0 100 150" aria-hidden="true"><text x="50" y="98" text-anchor="middle" font-family="Italiana" font-size="10" fill="#f6f2ea">${ini(C.a)} &amp; ${ini(C.b)}</text></svg>`;
+const back=`<svg viewBox="0 0 100 150" aria-hidden="true"><text x="50" y="98" text-anchor="middle" font-family="Italiana" font-size="10" style="fill:var(--ini);transform:translateY(var(--iy))">${ini(C.a)} &amp; ${ini(C.b)}</text></svg>`;
 $('deck').innerHTML=Array.from({length:6},(_,i)=>`<div class="c back" style="transform:translate(${i*1.5}px,${-i*1.5}px)">${back}</div>`).join('');
 let order=['lovers','star','wheel','sun'],opened=new Set();
 // a little extra in each reading, different every time
@@ -160,6 +166,18 @@ function read(k){
     h.after(g,cap);snap(1);setTimeout(()=>g.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}),400)});
   if(innerWidth<700)r.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 }
+// the decks: printed backs and faces, and the colour and height of the couple's initials on each back
+const DECKS={oxblood:['Oxblood','#f6f2ea',0],midnight:['Midnight','#f6f2ea',2],garden:['Garden','#5e4a1a',-20],deco:['Deco','#5e3f12',-29],nouveau:['Nouveau','#e9cf8a',-24]};
+function deck(k){if(!DECKS[k])k='oxblood';const[,ini,iy]=DECKS[k],r=document.documentElement.style,f=k==='oxblood'?'':'-'+k;
+  r.setProperty('--back',`url(tarot/back${f}.webp)`);r.setProperty('--face',`url(tarot/face${f}.webp)`);r.setProperty('--ini',ini);r.setProperty('--iy',iy+'px');
+  for(const b of $('decks').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+$('decks').innerHTML=Object.entries(DECKS).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="false" aria-label="${n} deck" title="${n}" style="background-image:url(tarot/back${k==='oxblood'?'':'-'+k}.webp)"></button>`).join('');
+// the couple's deck (picked in Make it yours, and written into their own site) is where every guest starts; on a couple's
+// site a guest can still swap, kept in their own browser; in a preview a swap is the couple's pick
+const ownSite=!!document.querySelector('script[src*="personalize.js"][data-date]');
+$('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;deck(k);window.AW_PICK?.('deck',k);if(ownSite)try{localStorage.setItem('tarot-deck',k)}catch(err){}});
+window.AW_CHOICES?.([{id:'deck',t:'The tarot deck',el:'#deck',o:Object.entries(DECKS).map(([k,[n]])=>[k,n,`tarot/back${k==='oxblood'?'':'-'+k}.webp`]),set:deck}]);
+{let k=null;if(ownSite)try{k=localStorage.getItem('tarot-deck')}catch(e){}if(k||!window.AW_CHOICES)deck(k)}
 }
 </script>
 </body>
