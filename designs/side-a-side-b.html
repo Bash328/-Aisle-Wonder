@@ -12,7 +12,7 @@
 <style>
 /* VOICE: joyful, a little cheeky, a party in the living room.
    IDEA: the wedding as an LP: Side A is how we got here, Side B is the day; RSVP is the bonus track.
-   PICTURE: a working turntable: spinning record, swinging tonearm, label that flips.
+   PICTURE: a photographed turntable that works: the record spins, the tonearm swings to each track, the label flips.
    COLOUR and TYPE: tangerine sleeve to the edges, vinyl black, label pink; DM Serif Display + Archivo.
    LAYOUT: album title, turntable left with tracklist and liner notes right; stacks on phones. */
 :root{color-scheme:light;--bg:#ff6a3d;--ink:#1a0f0b;--paper:#fff4ec;--pink:#f9b8c6;--soft:#5a2a1a}
@@ -24,7 +24,7 @@ header h1{font-size:clamp(44px,7vw,84px)}
 header h1 i{display:block;font-size:.5em}
 header p{margin:0 0 0 auto;font-weight:500;text-align:right;color:var(--ink)}
 .deck{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1280px;margin:auto;align-items:start}
-.tt{background:#f5efe4;border-radius:20px;padding:3% 2%;box-shadow:0 30px 60px -30px #6b1d06}
+.tt{padding:1% 1% 4%}
 .tt svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
 #rec{cursor:grab}#rec:active{cursor:grabbing}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -70,56 +70,24 @@ ol .req{font-size:12px;opacity:.75;display:block;font-weight:400}
 <main class="deck">
   <div>
     <div class="tt">
-      <svg id="svg" viewBox="0 0 320 240" role="img" aria-label="A record half out of its sleeve, with a tonearm. Drag the record to scratch it; choose a track to drop the needle.">
+      <svg id="svg" viewBox="0 0 319 261" role="img" aria-label="A record on a turntable, with its tonearm. Drag the record to scratch it; choose a track to drop the needle.">
         <defs>
           <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".09"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26201c"/><stop offset="1" stop-color="#110e0c"/></linearGradient>
-          <radialGradient id="sun" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#ffbe6b"/><stop offset=".65" stop-color="#ff6a3d"/><stop offset="1" stop-color="#b93a17"/></radialGradient>
-                    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#4a2a12" flood-opacity=".32"/></filter>
-          <clipPath id="cv"><rect x="10" y="22" width="196" height="196" rx="6"/></clipPath>
-          <path id="ringT" d="M152 120a24 24 0 0 1 48 0"/>
-          <path id="ringB" d="M146 120a30 30 0 0 0 60 0"/>
+          <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#6b1d06" flood-opacity=".45"/></filter>
+          <path id="ringT" d="M106 127a22 22 0 0 1 44 0"/>
+          <path id="ringB" d="M100 127a28 28 0 0 0 56 0"/>
         </defs>
-        <!-- the sleeve: original cover art, a tangerine sun and a gold orange branch -->
-        <rect x="10" y="22" width="196" height="196" rx="6" fill="url(#slv)" filter="url(#sh)"/>
-        <g clip-path="url(#cv)">
-          <circle cx="58" cy="178" r="62" fill="url(#sun)"/>
-          <circle cx="58" cy="178" r="74" fill="none" stroke="#ff6a3d" stroke-opacity=".25" stroke-width=".6"/>
-          <circle cx="58" cy="178" r="86" fill="none" stroke="#ff6a3d" stroke-opacity=".14" stroke-width=".6"/>
-          <g fill="none" stroke="#e3b860" stroke-width=".9" stroke-linecap="round">
-            <path d="M8 214C40 190 62 160 70 128s4-40 22-58"/>
-            <path d="M44 178c-10-4-16-12-17-21 9 2 15 9 17 21zM58 160c8-6 17-7 24-4-6 7-15 8-24 4zM66 140c-9-5-13-13-12-21 8 4 12 11 12 21zM74 118c7-7 16-9 23-7-5 8-14 10-23 7zM80 98c-6-7-7-16-4-22 6 6 7 14 4 22z"/>
-          </g>
-          <circle cx="86" cy="138" r="6.5" fill="#ff8a3d" stroke="#e3b860" stroke-width=".7"/>
-          <circle cx="52" cy="196" r="5.5" fill="#ff8a3d" stroke="#e3b860" stroke-width=".7"/>
-          <rect x="10" y="22" width="196" height="196" fill="url(#sheen)" opacity=".5"/>
-        </g>
-        <g font-family="Archivo" font-size="8" letter-spacing="2.2">
-          <g font-weight="700" fill="#e3b860"><text x="22" y="42" data-max="82">ANA</text><text x="22" y="53">&amp;</text><text x="22" y="64" data-max="82">LEO</text></g>
-          <g font-weight="500" fill="#a39a92" font-size="6.6" letter-spacing="1.8"><text x="22" y="78">LIVE AT THE</text><text x="22" y="87">ORCHARD</text><text x="22" y="96">HOUSE</text></g>
-        </g>
-        <!-- the record: smoky and see-through, half out of the sleeve -->
+        <!-- photographs: a walnut turntable seen from above, a record with a blank pink label, and a tonearm on its own -->
+        <image href="vinyl/turntable.webp" width="319" height="261" filter="url(#sh)"/>
         <g id="rec">
-          <circle cx="176" cy="120" r="96" fill="#1a1411" fill-opacity=".58"/>
-          <circle cx="176" cy="120" r="95.5" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>
+          <image href="vinyl/record.webp" x="24" y="23" width="208" height="208"/>
           <g id="grooves" fill="none"></g>
-          <circle cx="176" cy="120" r="37" fill="#0c0a09" fill-opacity=".9"/>
-          <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".5"><circle cx="176" cy="120" r="34"/><circle cx="176" cy="120" r="19"/><circle cx="176" cy="120" r="15"/><circle cx="176" cy="120" r="11"/><circle cx="176" cy="120" r="7"/></g>
-          <text id="lname" font-family="Archivo" font-weight="700" font-size="6.2" letter-spacing="1.5" fill="#f4ece4" data-max="66"><textPath href="#ringT" startOffset="50%" text-anchor="middle">ANA &amp; LEO</textPath></text>
-          <text id="ringTxt" font-family="Archivo" font-weight="700" font-size="5.4" letter-spacing="1.4" fill="#f4ece4"><textPath href="#ringB" startOffset="50%" text-anchor="middle"><tspan id="lbl">SIDE A</tspan><tspan fill="#e3b860"> ✦ </tspan><tspan id="ringEnd">18.09.27</tspan></textPath></text>
-          <circle cx="176" cy="120" r="3.2" fill="#ebe4da"/><circle cx="176" cy="120" r="1.3" fill="#8f877f"/>
+          <text id="lname" font-family="Archivo" font-weight="700" font-size="6.2" letter-spacing="1.5" fill="#4a1620" data-max="60"><textPath href="#ringT" startOffset="50%" text-anchor="middle">ANA &amp; LEO</textPath></text>
+          <text id="ringTxt" font-family="Archivo" font-weight="700" font-size="5.4" letter-spacing="1.4" fill="#4a1620"><textPath href="#ringB" startOffset="50%" text-anchor="middle"><tspan id="lbl">SIDE A</tspan><tspan fill="#b2473a"> ✦ </tspan><tspan id="ringEnd">18.09.27</tspan></textPath></text>
         </g>
-        <circle cx="176" cy="120" r="96" fill="url(#sheen)" pointer-events="none"/>
-        <!-- the tonearm: black pivot, gold arm, black headshell -->
-        <g pointer-events="none"><circle cx="292" cy="30" r="16" fill="#1d1b1c"/><circle cx="292" cy="30" r="11" fill="#2c2829"/></g>
-        <g id="arm" pointer-events="none">
-          <rect x="287.5" y="3" width="9" height="15" rx="3" fill="#1d1b1c"/>
-          <line x1="292" y1="30" x2="292" y2="166" stroke="#c9973c" stroke-width="3.4" stroke-linecap="round"/><line x1="291.4" y1="34" x2="291.4" y2="162" stroke="#f6dc8e" stroke-width="1.1" stroke-linecap="round"/>
-          <circle cx="292" cy="165" r="4.2" fill="#e8c467"/>
-          <rect x="287" y="168" width="10" height="17" rx="2.5" fill="#161415"/>
-          <line x1="292" y1="185" x2="292" y2="189" stroke="#d6aa4f" stroke-width="1.2"/>
-          <circle id="led" cx="292" cy="30" r="3" fill="#5a2a1a"/>
-        </g>
+        <circle cx="128" cy="127" r="104" fill="url(#sheen)" opacity=".55" pointer-events="none"/>
+        <circle id="led" cx="276" cy="100" r="2.4" fill="#5a2a1a" pointer-events="none"/>
+        <g id="arm" pointer-events="none"><image href="vinyl/arm.webp" x="230.2" y="2.2" width="87" height="242.1"/></g>
       </svg>
     </div>
     <div class="ctl">
@@ -159,17 +127,17 @@ function feature(nm,song,now){
   if(song&&!SIDES.B.tracks.some(t=>t[4]===nm)){const at=SIDES.B.tracks.length-1;if(side==='B'&&cur>=at)cur++;SIDES.B.tracks.splice(at,0,[song,'3:33','Requested',`${nm} asked for this one. The band has been told, and so has the dance floor.`,nm]);fresh=now?nm:'';if(side==='B'){drawGrooves();renderList()}}
   const end=$('ringEnd');end.textContent='WITH '+nm.toUpperCase();const t=$('ringTxt');t.setAttribute('font-size','5.4');requestAnimationFrame(()=>{const w=t.getComputedTextLength();if(w>86)t.setAttribute('font-size',(5.4*86/w).toFixed(2))});
 }
-const CX=176,CY=120,R0=92,R1=40,PIV=[292,30],L=159;
-let side='A',cur=-1,playing=false,ang=0,vel=0,armA=Math.PI/2,armT=Math.PI/2,drag=null,ac=null,noise=null,sound=false;
+const CX=128,CY=127,R0=100,R1=40,PIV=[269,58],L=174,REST=1.718; // REST: the angle from pivot to needle in the tonearm photo
+let side='A',cur=-1,playing=false,ang=0,vel=0,armA=REST,armT=REST,drag=null,ac=null,noise=null,sound=false;
 
 function radii(){const n=SIDES[side].tracks.length,step=(R0-R1)/n;return SIDES[side].tracks.map((_,i)=>[R0-i*step,R0-(i+1)*step])}
 function drawGrooves(){
-  let s='';for(let r=R1;r<=R0;r+=1.3)s+=`<circle cx="${CX}" cy="${CY}" r="${r.toFixed(1)}" stroke="#fff" stroke-opacity="${(.04+((r*7)%3)*.016).toFixed(3)}" stroke-width=".5"/>`;
-  for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/><circle cx="${CX}" cy="${CY}" r="${r+.9}" stroke="#fff" stroke-opacity=".1" stroke-width=".4"/>`;
+  let s=''; // the photo has the grooves; only the quiet gaps between tracks are drawn on it
+  for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".6" stroke-width="1.3"/><circle cx="${CX}" cy="${CY}" r="${r+.8}" stroke="#fff" stroke-opacity=".12" stroke-width=".4"/>`;
   $('grooves').innerHTML=s;
 }
 // angle the arm must point so its tip lands on radius r
-function armFor(r){let best=Math.PI/2,bd=1e9;for(let a=Math.PI/2;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-CX,y-CY)-r);if(d<bd){bd=d;best=a}}return best}
+function armFor(r){let best=REST,bd=1e9;for(let a=REST;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-CX,y-CY)-r);if(d<bd){bd=d;best=a}}return best}
 function renderList(){
   const S=SIDES[side];$('sideT').textContent=S.t;$('sideN').textContent=S.tracks.length+' tracks';
   $('tracks').innerHTML=S.tracks.map(([t,d,k,,by],i)=>`<li${by&&by===fresh?' class="new"':''}><button data-i="${i}" aria-current="${i===cur}"><b>${side}${i+1}</b><span>${esc(t)}${by?`<span class="req">requested by ${esc(by)}</span>`:''}</span><time>${d}</time></button></li>`).join('');fresh='';
@@ -194,7 +162,7 @@ function notes(){
   n.innerHTML=`<p class="k">${side}${cur+1} · ${k}</p><h3></h3><p></p>`;n.querySelector('h3').textContent=t;n.querySelector('p:last-child').textContent=p;
 }
 function pick(i){cur=i;const [a,b]=radii()[i];armT=armFor((a+b)/2+ (a-b)*.3);playing=true;sync();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
-function sync(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');if(!playing)armT=Math.PI/2;crackle()}
+function sync(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');if(!playing)armT=REST;crackle()}
 $('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
 $('play').addEventListener('click',()=>{if(!playing&&cur<0)return pick(0);playing=!playing;if(playing&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync()});
 $('flip').addEventListener('click',()=>{
@@ -207,7 +175,7 @@ $('rec').style.transformOrigin=`${CX}px ${CY}px`;$('rec').style.transformBox='vi
 
 // scratching
 const svg=$('svg');
-const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*240-CY,(e.clientX-r.left)/r.width*320-CX)};
+const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*261-CY,(e.clientX-r.left)/r.width*319-CX)};
 $('rec').addEventListener('pointerdown',e=>{drag={a:pt(e)};$('rec').setPointerCapture(e.pointerId)});
 $('rec').addEventListener('pointermove',e=>{if(!drag)return;const a=pt(e);let d=a-drag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d*180/Math.PI;vel=d*180/Math.PI;drag.a=a;scratch(Math.abs(vel))});
 addEventListener('pointerup',()=>drag=null);
@@ -233,7 +201,7 @@ function loop(t){
   if(!drag)ang+=vel;
   rec.style.transform=`rotate(${ang%360}deg)`;
   armA+=(armT-armA)*(reduce?1:.06);
-  arm.setAttribute('transform',`rotate(${(armA-Math.PI/2)*180/Math.PI} ${PIV[0]} ${PIV[1]})`);
+  arm.setAttribute('transform',`rotate(${(armA-REST)*180/Math.PI} ${PIV[0]} ${PIV[1]})`);
   if(playing&&!reduce&&t-lastNote>650&&!document.hidden){lastNote=t;const n=document.createElement('span');n.className='fxn';n.textContent=['♪','♫','♩','♬'][Math.random()*4|0];
     n.style.left=(42+Math.random()*30)+'%';n.style.top=(25+Math.random()*30)+'%';n.style.setProperty('--dx',(Math.random()*60-30)+'px');tt.append(n);setTimeout(()=>n.remove(),2500)}
   // rest once the record has stopped and the arm is home
