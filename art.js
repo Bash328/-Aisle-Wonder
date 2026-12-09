@@ -353,5 +353,18 @@ ${s}
 ${grain('a19g', .05)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table];
+  // 20 Written in the Stars: a midnight sky with a heart drawn star to star in gold, named stars around it
+  const stars = (() => {
+    const pts = Array.from({ length: 12 }, (_, i) => { const t = i / 12 * Math.PI * 2; return [50 + 16 * Math.sin(t) ** 3 * 1.35, 40 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 1.35] });
+    const st = (x, y, c, k = 1) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2.4 * k}" fill="url(#a20g)" opacity=".8"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${.55 * k}" fill="${c}"/>`;
+    return sv(`<defs><radialGradient id="a20s" cx=".5" cy="1" r="1.1"><stop offset="0" stop-color="#1c2550"/><stop offset=".6" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></radialGradient>${glow('a20g', '#ffe7b0', .9)}</defs>
+<rect width="100" height="125" fill="url(#a20s)"/>
+${Array.from({ length: 80 }, () => `<rect x="${r(0, 100).toFixed(1)}" y="${r(0, 125).toFixed(1)}" width="${r(.2, .5).toFixed(2)}" height="${r(.2, .5).toFixed(2)}" fill="#fff" opacity="${r(.3, .9).toFixed(2)}"/>`).join('')}
+<path d="M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="none" stroke="#e3c27a" stroke-width=".45"/>
+${pts.map(([x, y]) => st(x, y, '#fff')).join('')}
+${[[16, 30, '#ffb1c8'], [84, 24, '#9fc4ff'], [80, 62, '#ffd98a'], [20, 66, '#a8f0d4'], [66, 12, '#fff']].map(([x, y, c]) => `<path d="M${x} ${y}L${(x + 50) / 2} ${(y + 40) / 2}" stroke="#aab2cf" stroke-opacity=".35" stroke-width=".25" stroke-dasharray=".8 1.2"/>` + st(x, y, c, .8)).join('')}
+${grain('a20n', .05)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table, stars];
 })();
