@@ -321,5 +321,22 @@ ${pol(36, 58, 5, heart, .4)}${pol(64, 57, -4, train)}
 ${grain('a17g', .06)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids];
+  // 18 The Wedding Cake: a white three-tier cake on a stand, sugar flowers, a couple on top, a slice cut from the bottom tier
+  const cake = (() => {
+    const fl = (x, y, c) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="1.1" ry="1.7" cy="-1.4" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r=".8" fill="#f3d993"/></g>`;
+    return sv(`<defs><linearGradient id="a18b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d6d4"/><stop offset="1" stop-color="#f1e6da"/></linearGradient>
+<linearGradient id="a18f" x1="0" x2="1"><stop offset="0" stop-color="#ece2d3"/><stop offset=".4" stop-color="#fffdf8"/><stop offset="1" stop-color="#e3d8c6"/></linearGradient>
+<linearGradient id="a18g" x1="0" x2="1"><stop offset="0" stop-color="#9c7420"/><stop offset=".5" stop-color="#f3d993"/><stop offset="1" stop-color="#9c7420"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a18b)"/>
+<ellipse cx="50" cy="78" rx="34" ry="3.4" fill="#d8d0c6"/><path d="M42 82h16l-3-4H45z" fill="#d8d0c6"/>
+<rect x="22" y="56" width="56" height="21" rx="2" fill="url(#a18f)"/><rect x="22" y="74" width="56" height="2" fill="url(#a18g)"/>
+<rect x="29" y="39" width="42" height="18" rx="2" fill="url(#a18f)"/><rect x="29" y="54.5" width="42" height="1.6" fill="url(#a18g)"/>
+<rect x="36" y="25" width="28" height="15" rx="2" fill="url(#a18f)"/><rect x="36" y="37.6" width="28" height="1.4" fill="url(#a18g)"/>
+<rect x="60" y="57" width="8" height="19" fill="#f1d38f"/><rect x="60" y="63" width="8" height="1.6" fill="#c8325a"/><rect x="60" y="69" width="8" height="1.6" fill="#fff3e6"/>
+${fl(30, 64, '#f4a7b5')}${fl(42, 70, '#9ccbe8')}${fl(52, 61, '#c7a6e6')}${fl(37, 46, '#a9cfa0')}${fl(55, 49, '#f6d77a')}${fl(46, 31, '#f4a7b5')}
+<path d="M46 25l1-7h3l1 7z" fill="#fffdf8" stroke="#e4d9c6" stroke-width=".3"/><circle cx="48.5" cy="16.6" r="1.6" fill="#5a3a2a"/><rect x="51.5" y="18" width="3" height="7" rx=".6" fill="#2a2228"/><circle cx="53" cy="16.6" r="1.6" fill="#3a2326"/>
+${grain('a18n', .05)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake];
 })();

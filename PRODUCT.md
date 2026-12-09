@@ -33,7 +33,7 @@ Free builders (Joy, Zola, The Knot) give every couple the same templates; bespok
 ## Capabilities and Constraints
 
 - Ten signature designs exist as working prototypes: The Red Thread, The Garden of Yes, Side A / Side B, By Candlelight, Two Inks, Par Avion, The Pop-up Book, The Lovers' Deck, The Wrong Train, Sparklers. These ten hang in the 3D walk and in the collection.
-- Newer designs hang in the collection only (rooms Keepsakes and Wishes and promises), not in the 3D walk: Sealed with Love, The Music Box, The Glitter Globe, The Polaroid Wall, Love Locks, A Thousand Cranes, The Dandelion.
+- Newer designs hang in the collection only (rooms Keepsakes, At the party, and Wishes and promises), not in the 3D walk: Sealed with Love, The Music Box, The Glitter Globe, The Polaroid Wall, The Wedding Cake, Love Locks, A Thousand Cranes, The Dandelion.
 - Designs currently use sample content (Ana & Leo, 18 September 2027, Sintra) and keep guest replies only in the guest's browser; a shared backend does not exist yet.
 - Tiers confirmed for display: Signature $299 (an existing design with the couple's details) and Bespoke from $1,500 (a new design from the couple's story). Currency handling for other countries is undecided.
 - No payments, accounts, or order backend yet; the prototype order form cannot send anything.
