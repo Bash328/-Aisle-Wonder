@@ -87,15 +87,19 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
       <defs>
         <clipPath id="cyl"><rect x="453" y="674" width="197" height="46" rx="8"/></clipPath>
         <clipPath id="mirc"><ellipse cx="512" cy="322" rx="172" ry="110"/></clipPath>
+        <radialGradient id="stageg"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+        <mask id="stagem"><ellipse cx="512.5" cy="601" rx="60" ry="40" fill="url(#stageg)"/></mask>
         <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#3a2326" flood-opacity=".45"/></filter>
       </defs>
       <image id="boximg" href="boxes/walnut.webp" x="205" y="105" width="670" height="840"/>
+      <!-- a couple photographed all the way round brings its own base: the box's stage goes under velvet, copied from just beside it -->
+      <g id="velvet" mask="url(#stagem)" display="none"><use href="#boximg" transform="translate(118 0)"/></g>
       <!-- the mirror in the lid shows the dancers -->
       <g clip-path="url(#mirc)" opacity=".35"><use href="#dancers" transform="translate(512 436) scale(-.8 .8) translate(-512 -604)"/></g>
       <!-- under the glass: the cylinder's pins roll towards the comb, and a tooth lights as it plays -->
       <g clip-path="url(#cyl)"><g id="pins"></g></g>
       <g id="comb"></g>
-      <g id="dancers" filter="url(#sh)"><g id="spin" transform="translate(512 604) scale(.43)"><g id="pair"><image id="cpl" href="couples/waltz.webp" x="-180" y="-416" width="360" height="420"/></g></g></g>
+      <g id="dancers" filter="url(#sh)"><g id="spin" transform="translate(512 604) scale(.43)"><g id="pair"><image id="cpl" href="couples/waltz.webp" x="-180" y="-416" width="360" height="420"/><g id="turn"></g></g></g></g>
     </svg>
     <div class="key" id="key" role="button" tabindex="0" aria-label="The key. Drag it down to wind the music box, or press Enter"><i class="shaft"></i><div class="bow" id="wings">
       <img id="keyimg" src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""></div></div>
@@ -183,10 +187,22 @@ function flash(i,m,t,g){const ms=Math.max(0,(t-ac.currentTime)*1000);setTimeout(
   if(g){$('hint').textContent=g.me?`That one is you, ${g.n}.`:`${g.n}'s note`;if(g.me&&!said.has(i)){said.add(i);navigator.vibrate?.(12)}}
   else if(i===0)$('hint').textContent='Playing their waltz…';
 },ms)}
+// the dancers: a couple photographed all the way round turns through its angles, each fading into the next (TURNS: the angle of
+// each picture, couples/<name>-<n>.webp, standing on its own base over the box's stage); the others still turn as one picture
+const TURNS={waltz:[0,45,90,180,270,330]};let turns=null;
+function couple(v){turns=TURNS[v]||null;$('cpl').setAttribute('href',`couples/${v}.webp`);$('cpl').style.display=turns?'none':'';$('velvet').setAttribute('display',turns?'inline':'none');
+  $('turn').innerHTML=turns?turns.map((_,n)=>`<image href="couples/${v}-${n}.webp" x="-180" y="-416" width="360" height="500" opacity="${n?0:1}"/>`).join(''):'';turnTo(spinA,Math.cos(spinA))}
+function turnTo(a,c){
+  if(!turns){$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);return}
+  $('pair').removeAttribute('transform');
+  const d=((a*180/Math.PI)%360+360)%360,N=turns.length,i=turns.findLastIndex(t=>t<=d),j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360,u=Math.min(1,Math.max(0,((d-turns[i])/span-.3)/.4)),t=u*u*(3-2*u);
+  // each angle holds, and the change comes quickly mid-way; the later picture fades in over the earlier, so nothing is see-through
+  [...$('turn').children].forEach((im,n)=>im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0))}
+couple('waltz');
 // the cylinder turns, the key unwinds, the dancers spin while the music plays
 let raf=0;function anim(){cancelAnimationFrame(raf);const step=()=>{
   const playing=!!timer;if(!reduce&&playing){spinA+=.025+.03*energy;angle-=.6*energy}
-  const c=Math.cos(spinA);$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);
+  const c=Math.cos(spinA);turnTo(spinA,c);
   keyAt();
   const N=seq().length,target=beat-3;bf+=((((target-bf)%N)+N*1.5)%N-N/2)*.18;roll();
   if(playing||Math.abs(c)<.999)raf=requestAnimationFrame(step)};step()}
@@ -235,7 +251,7 @@ f.addEventListener('submit',async e=>{
 window.AW_CHOICES?.([
   {id:'box',t:'The box',el:'#boximg',o:[['walnut','Walnut'],['white','White lacquer'],['black','Black lacquer'],['green','Green lacquer'],['burgundy','Burgundy lacquer'],['ivory','Ivory'],['mahogany','Mahogany'],['maple','Maple'],['rosewood','Rosewood']]
     .map(([v,t])=>[v,t,`boxes/${v}.webp`]),set:v=>document.getElementById('boximg').setAttribute('href',`boxes/${v}.webp`)},
-  {id:'couple',t:'The couple',el:'#cpl',o:AW_COUPLES.map(([v,t])=>[v,t,`couples/${v}.webp`]),set:v=>document.getElementById('cpl').setAttribute('href',`couples/${v}.webp`)},
+  {id:'couple',t:'The couple',el:'#cpl',o:AW_COUPLES.map(([v,t])=>[v,t,`couples/${v}${TURNS[v]?'-0':''}.webp`]),set:couple},
   {id:'key',t:'The key',el:'#keyimg',o:[['wings','Wings'],['butterfly','Butterfly'],['heart','Heart'],['scroll','Scrollwork'],['bow','Bow'],['flower','Flower'],['star','Star'],['clover','Four hearts'],['swans','Swans'],['crown','Crown']]
     .map(([v,t])=>[v,t,`keys/${v}.webp`]),set:v=>{for(const i of document.querySelectorAll('#wings img'))i.src=`keys/${v}.webp`}}
 ]);
