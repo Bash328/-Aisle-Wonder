@@ -6,7 +6,7 @@
 <title>The Glitter Globe</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design shaped like a snow globe for a September wedding: inside the glass the couple stand under an arch of orange blossom between two little orange trees. Guests shake the globe by dragging it (or tilting the phone) and gold glitter and orange blossom swirl and slowly settle, revealing the date; every guest who replies drops a coloured sparkle star into the globe.">
+<meta name="claude:search" content="A wedding website design shaped like a snow globe for a September wedding: inside the glass the couple stand under an arch of orange blossom. Guests shake the globe by dragging it (or tilting the phone) and gold glitter and orange blossom swirl and slowly settle, revealing the date; every guest who replies drops a coloured sparkle star into the globe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,15 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1
 .globe:active{cursor:grabbing}
 .globe img{display:block;width:100%;height:100%;filter:drop-shadow(0 26px 30px #000a);pointer-events:none;-webkit-user-drag:none}  /* a real snow globe: the couple inside are its own figurines */
 .globe canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* lit from inside: the room dims, a warm glow fills the glass and the arch's fairy lights twinkle */
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#03061a;opacity:0;transition:opacity 1.2s}
+.hero.night::after{opacity:.62}
+.globe .glow{position:absolute;left:8%;right:8%;top:6%;height:60%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 1.2s;
+  background:radial-gradient(closest-side at 50% 62%,#ffd58a70,#ffb2541f 62%,#0000)}
+.night .globe .glow{opacity:1;animation:glow 3.4s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.18)}}
+button.ghost{background:none;color:var(--ink)}button[aria-pressed="true"]{background:#ffe7a8;border-color:#ffe7a8;color:#2a1d05}
+@media(prefers-reduced-motion:reduce){.night .globe .glow{animation:none}}
 .plate{position:absolute;left:50%;top:83.2%;translate:-50% -50%;width:29%;text-align:center;white-space:nowrap;color:#3d2a0e;font:700 12px/1.05 Mulish,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 0 #fff1c466,0 -1px 0 #00000026}  /* engraved on the globe's own brass plate */
 @supports (width:1cqw){.plate{font-size:calc(3.3cqw*var(--fit,1))}}
 .plate small{display:block;font-size:.72em;letter-spacing:.16em;margin-top:.15em}
@@ -73,13 +82,13 @@ input{font:17px Mulish,sans-serif;color:var(--ink);background:#ffffff10;border:1
 <section class="hero" aria-labelledby="t">
   <h1 id="t">Ana <i>&amp;</i> Leo</h1>
   <p class="sub">Pick it up and give it a shake.</p>
-  <div class="globe" id="globe" role="img" aria-label="A snow globe on a walnut base: a bride and groom under an arch of orange blossom between two little orange trees; gold glitter and snow swirl when it is shaken, then settle around them">
-    <img src="globe/globe.webp" width="858" height="1184" alt="">
+  <div class="globe" id="globe" role="img" aria-label="A snow globe on a walnut base: a bride and groom under an arch of orange blossom; gold glitter and snow swirl when it is shaken, then settle around them">
+    <img src="globe/globe.webp" width="858" height="1184" alt=""><div class="glow"></div>
     <div class="plate" id="plate">Ana &amp; Leo<small>18.09.2027</small></div>
     <canvas id="c"></canvas>
   </div>
-  <p class="hint" id="hint" aria-live="polite">Drag the globe from side to side, or tap Shake it.</p>
-  <div class="ctl"><button id="shake" type="button">Shake it</button></div>
+  <p class="hint" id="hint" aria-live="polite">Drag it side to side to shake it, flick it up to turn it over, or tap the glass.</p>
+  <div class="ctl"><button id="shake" type="button">Shake it</button><button id="over" class="ghost" type="button">Turn it over</button><button id="light" class="ghost" type="button" aria-pressed="false">Light it</button></div>
 </section>
 <div class="tag" id="tag" role="status"></div>
 
@@ -129,9 +138,27 @@ document.addEventListener('visibilitychange',wake);
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(!reduce)setTimeout(()=>stir(9,5),700)}}).observe(globe);
 // shaking: the globe follows your hand a little; the water inside lags behind, so the glitter swirls
 let gx=0,gvx=0,gax=0,held=null,energy=1,settledAt=0;
-globe.addEventListener('pointerdown',e=>{held={x:e.clientX,gx};globe.setPointerCapture(e.pointerId);wake()});
-globe.addEventListener('pointermove',e=>{if(!held)return;const nx=Math.max(-60,Math.min(60,held.gx+e.clientX-held.x));gax=nx-gx-gvx;gvx=nx-gx;gx=nx;stir(gax*.9,0)});
-for(const ev of ['pointerup','pointercancel'])globe.addEventListener(ev,()=>{held=null});
+globe.addEventListener('pointerdown',e=>{if(flipAt!=null)return;held={x:e.clientX,y:e.clientY,gx,t:e.timeStamp,moved:0};globe.setPointerCapture(e.pointerId);wake()});
+globe.addEventListener('pointermove',e=>{if(!held)return;const dx=e.clientX-held.x,dy=e.clientY-held.y;held.moved=Math.max(held.moved,Math.hypot(dx,dy));
+  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.4){held=null;turnOver();return}const nx=Math.max(-60,Math.min(60,held.gx+e.clientX-held.x));gax=nx-gx-gvx;gvx=nx-gx;gx=nx;stir(gax*.9,0)});
+globe.addEventListener('pointerup',e=>{if(held&&held.moved<8&&e.timeStamp-held.t<350)tap(e);held=null});
+globe.addEventListener('pointercancel',()=>{held=null});
+// turning it over: it tips upside down, everything drifts up into the dome, then it rights itself and the glitter rains down
+let flipAt=null,th=0;const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+function turnOver(){if(flipAt!=null)return;if(reduce){$('hint').textContent='It stays put when motion is reduced.';return}flipAt=performance.now();gx=0;$('hint').textContent='Upside down… and back.';wake()}
+$('over').addEventListener('click',turnOver);
+// tapping the glass: a little tink, and the glitter near your finger swirls
+let ac=null;
+function tap(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  if(Math.hypot(x-CX,y-CY)>R)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;for(const [f,v] of [[2350,.06],[3620,.025],[5100,.012]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*(.97+Math.random()*.06);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.75)}}catch(err){}
+  navigator.vibrate?.(5);if(reduce)return;
+  for(const p of [...P,...stars]){const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1;if(d<R*.45){const k=(1-d/(R*.45))*7;p.vx+=(-dy/d+dx/d*.5)*k;p.vy+=(dx/d+dy/d*.5)*k-k*.4;p.vr+=(Math.random()-.5)*.3}}
+  energy=1;wake()}
+// lighting it from inside
+$('light').addEventListener('click',e=>{const on=document.querySelector('.hero').classList.toggle('night');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Lights off':'Light it';
+  $('hint').textContent=on?'Lit up for the evening.':'Back to the daylight.';wake()});
+const night=()=>document.querySelector('.hero').classList.contains('night');
 function stir(ax,ay){if(reduce)return;for(const p of [...P,...stars]){p.vx-=ax*(.6+Math.random()*.6);p.vy-=ay*(.6+Math.random()*.6)-(Math.random()-.5)*Math.abs(ax)*.6;p.vr+=(Math.random()-.5)*Math.abs(ax)*.05}energy=1;wake()}
 function shake(){if(reduce){$('hint').textContent='It settles at once when motion is reduced.';return}let k=0;const go=()=>{const s=Math.sin(k*1.6)*26;gax=s-gx;gx=s;stir(gax*1.2,(k%2?-1:1)*6);if(++k<9)setTimeout(go,70);else gx=0};go();navigator.vibrate?.([20,40,20,40,20])}
 $('shake').addEventListener('click',shake);
@@ -140,20 +167,24 @@ addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a
 let running=false;
 function wake(){if(!running){running=true;requestAnimationFrame(frame)}}
 function step(p,heavy){
-  p.vy+=heavy?.05:.025;p.vx*=.982;p.vy*=.982;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vr*=.98;
+  const gk=heavy?.05:.025,a=th*Math.PI/180;p.vx+=Math.sin(a)*gk;p.vy+=Math.cos(a)*gk;   // gravity, seen from inside the turning glass
+  p.vx*=.982;p.vy*=.982;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vr*=.98;
   const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy),lim=R*.93;
   if(d>lim){const nx=dx/d,ny=dy/d,dot=p.vx*nx+p.vy*ny;p.vx-=1.6*dot*nx;p.vy-=1.6*dot*ny;p.x=CX+nx*lim;p.y=CY+ny*lim}
   const floor=CY+R*(.607+.13*(p.z||0)*Math.sqrt(Math.max(0,1-(dx/(R*.726))**2))); // it comes to rest on the snow, nearer or further back
-  if(p.y>floor){p.y=floor;p.vy*=-.2;p.vx*=.8}
+  if(Math.cos(th*Math.PI/180)>.6&&p.y>floor){p.y=floor;p.vy*=-.2;p.vx*=.8}
   return Math.abs(p.vx)+Math.abs(p.vy);
 }
 function frame(t){
   let e=0;
   gvx*=.85;if(!held)gx*=.86;
+  if(flipAt!=null){const k=t-flipAt,was=th;th=k<750?180*ease(k/750):k<2400?180:k<3150?180+180*ease((k-2400)/750):(flipAt=null,0);
+    if(was<90&&th>=90)for(const p of [...P,...stars]){p.vy-=2.2+Math.random()*3;p.vx+=(Math.random()-.5)*2.5;p.vr+=(Math.random()-.5)*.2}}  // it tumbles off the snow into the dome
   for(const p of P)e+=step(p,p.k==='g');for(const s of stars)e+=step(s,true);
   energy=e/(P.length+stars.length);
   // the globe itself follows your hand, tipping a little on its base
-  globe.style.transform=Math.abs(gx)>.3?`translateX(${gx.toFixed(1)}px) rotate(${(gx*.05).toFixed(2)}deg)`:'';
+  globe.style.transformOrigin=th?'50% 50%':'';
+  globe.style.transform=th?`rotate(${th.toFixed(1)}deg)`:Math.abs(gx)>.3?`translateX(${gx.toFixed(1)}px) rotate(${(gx*.05).toFixed(2)}deg)`:'';
   cx.clearRect(0,0,W,H);
   cx.save();cx.beginPath();cx.arc(CX,CY,R*.97,0,7);cx.clip();
   for(const p of P){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
@@ -162,14 +193,18 @@ function frame(t){
     cx.restore()}
   for(const s of stars){const col=COLS[s.g.c]||'#fff';cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot);const g=cx.createRadialGradient(0,0,0,0,0,9);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,col+'00');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,9,0,7);cx.fill();
     cx.fillStyle='#fff';cx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5,rr=k%2?2:5.5;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.fill();if(s.g.me){cx.strokeStyle='#fff';cx.lineWidth=1;cx.beginPath();cx.arc(0,0,11,0,7);cx.stroke()}cx.restore()}
+  // the arch's fairy lights, when it is lit: along its curve and down both posts (fractions of the globe's box)
+  if(night())for(let i=0;i<19;i++){const[fx,fy]=i<11?[.503-Math.cos(i/10*Math.PI)*.152,.355-Math.sin(i/10*Math.PI)*.098]:[i<15?.351:.655,.39+((i-11)%4)*.045],
+    tw=.55+.45*Math.sin(t*.0025+i*1.9),g=cx.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,7);g.addColorStop(0,`rgba(255,246,214,${tw})`);g.addColorStop(.3,`rgba(255,200,110,${tw*.7})`);g.addColorStop(1,'rgba(255,190,90,0)');
+    cx.fillStyle=g;cx.fillRect(fx*W-7,fy*H-7,14,14)}
   cx.restore();
   // settled: the plaque catches the light
   if(energy<.08&&!settledAt){settledAt=t;$('hint').textContent='There. Shake it again?';plate.classList.remove('lit');void plate.offsetWidth;plate.classList.add('lit')}else if(energy>.08)settledAt=0;
-  if(!document.hidden&&(energy>.02||held||Math.abs(gx)>.3))requestAnimationFrame(frame);else{running=false;globe.style.transform=''}
+  if(!document.hidden&&(energy>.02||held||Math.abs(gx)>.3||flipAt!=null||night()))requestAnimationFrame(frame);else{running=false;globe.style.transform=''}
 }
 // touch a sparkle once it has settled: whose is it?
 let tT=0;
-cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let best=null,bd=22*22;
+globe.addEventListener('click',e=>{if(th)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let best=null,bd=22*22;
   for(const s of stars){const d=(s.x-x)**2+(s.y-y)**2;if(d<bd){bd=d;best=s}}if(!best)return;
   const tag=$('tag');tag.innerHTML=`<b>${esc(best.g.n)}</b>${best.g.me?'Your sparkle':'A sparkle in the globe'}`;tag.style.left=e.clientX+'px';tag.style.top=e.clientY+'px';tag.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tag.classList.remove('on'),2200)});
 
