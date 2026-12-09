@@ -12,7 +12,7 @@
 <style>
 /* VOICE: sweet, generous, a little silly; the best part of every wedding.
    IDEA: the cake as the invitation: its slice is the story, its decorations are the guests.
-   PICTURE: a photographed four-tier white ruffle cake with sugar-glass crystals, a little porcelain couple on top (the couple's choice), sugar flowers, a knife, an icing bag.
+   PICTURE: a photographed four-tier white ruffle cake with sugar-glass crystals, a little porcelain couple on top (the couple's choice), photographed sugar flowers in six colours, a silver cake knife, a photographed slice, an icing bag.
    COLOUR and TYPE: pistachio and blush bakery, ivory fondant, raspberry, gold leaf; Yeseva One + Quicksand, Dancing Script for icing.
    LAYOUT: the cake is the first screen; the slice and the story; the day; then the flower you add. */
 :root{color-scheme:light;--bg:#f4efe6;--pist:#cfe3c4;--blush:#f7d6d4;--ink:#3b2a2a;--soft:#735f5c;--rasp:#c8325a;--gold:#c9a04a}
@@ -42,7 +42,8 @@ button[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:
 .slice{padding:clamp(40px,7vw,90px) max(5vw,16px);display:none}
 .slice.on{display:block}
 .slice .wrap{max-width:960px;margin:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,60px);align-items:center}
-.slice svg{display:block;width:100%;height:auto;max-width:330px;margin:auto}
+.pslice{display:block;width:100%;height:auto;max-width:360px;margin:auto;filter:drop-shadow(0 16px 18px #5a3d2240)}
+.layers li:nth-child(odd) i{box-shadow:inset 0 0 0 1px #3b2a2a26}
 .layers{list-style:none;margin:0;padding:0}
 .layers li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #3b2a2a1f;opacity:0;translate:0 10px;transition:opacity .6s,translate .6s}
 .slice.on .layers li{opacity:1;translate:0 0}
@@ -107,7 +108,7 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
         <g id="hearts"></g>
       </g>
       <g class="knife" id="knife" role="button" tabindex="0" aria-label="The cake knife. Drag it down through the cake, or press Enter, to cut a slice." transform="translate(692 330)">
-        <g transform="scale(2.4)" filter="url(#lift)"><rect x="-4" y="-70" width="8" height="40" rx="4" fill="#f6efe3" stroke="#c9b9a3"/><path d="M-4-30h8l2 90-6 10-6-10z" fill="url(#stand)" stroke="#a8a098"/><circle cx="0" cy="-60" r="2" fill="#c9b9a3"/></g>
+        <image href="cake/knife.webp" x="-22" y="-168" width="44" height="336" filter="url(#lift)"/>
       </g>
     </svg>
     <canvas id="pipe" aria-hidden="true"></canvas>
@@ -118,18 +119,14 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
 <div class="tag" id="tag" role="status"></div>
 
 <section class="slice" id="sliceSec" aria-labelledby="sh"><div class="wrap">
-  <svg viewBox="0 0 300 260" aria-hidden="true">
-    <path d="M30 60L270 20V230L30 250Z" fill="#fffdf8"/><path d="M30 60L270 20" stroke="#efe5d6" stroke-width="6"/>
-    <path d="M30 72L270 34V78L30 112Z" fill="#f1d38f"/><path d="M30 112L270 78V92L30 128Z" fill="#c8325a"/><path d="M30 128L270 92V136L30 168Z" fill="#f1d38f"/><path d="M30 168L270 136V148L30 182Z" fill="#fff3e6"/><path d="M30 182L270 148V194L30 222Z" fill="#e9c27a"/><path d="M30 222L270 194V230L30 250Z" fill="#fffdf8"/>
-    <circle cx="90" cy="96" r="2" fill="#fff"/><circle cx="150" cy="140" r="2" fill="#fff"/><circle cx="210" cy="112" r="2" fill="#fff"/>
-  </svg>
+  <img class="pslice" src="cake/slice.webp" width="560" height="467" alt="A slice of the white layer cake, lying on its side to show its layers">
   <div>
     <h2 id="sh">Every layer is a chapter</h2>
     <ol class="layers">
-      <li style="--c:#f1d38f;transition-delay:.1s"><i></i><div><b>Sponge · 2015</b><span>The same library book, borrowed one morning after the other was done with it.</span></div></li>
-      <li style="--c:#c8325a;transition-delay:.25s"><i></i><div><b>Raspberry · 2019</b><span>A wrong train to Sintra, a missed stop, and a six-kilometre walk back, talking the whole way.</span></div></li>
-      <li style="--c:#fff3e6;transition-delay:.4s"><i></i><div><b>Cream · seven years</b><span>One flat, two cities, a very confused cat.</span></div></li>
-      <li style="--c:#e9c27a;transition-delay:.55s"><i></i><div><b>Almond · 2026</b><span>A beach, a question, and a ring that nearly went in the sea.</span></div></li>
+      <li style="--c:#f2e2b8;transition-delay:.1s"><i></i><div><b>Sponge · 2015</b><span>The same library book, borrowed one morning after the other was done with it.</span></div></li>
+      <li style="--c:#fdf8ec;transition-delay:.25s"><i></i><div><b>Buttercream · 2019</b><span>A wrong train to Sintra, a missed stop, and a six-kilometre walk back, talking the whole way.</span></div></li>
+      <li style="--c:#f2e2b8;transition-delay:.4s"><i></i><div><b>Sponge · seven years</b><span>One flat, two cities, a very confused cat.</span></div></li>
+      <li style="--c:#fffdf8;transition-delay:.55s"><i></i><div><b>Icing and a sugar flower · 2026</b><span>A beach, a question, and a ring that nearly went in the sea.</span></div></li>
     </ol>
   </div>
 </div></section>
@@ -162,16 +159,16 @@ const TIERS=[[200,800,560,1060],[260,560,600,720],[280,330,580,500],[290,228,540
 // a flower can go anywhere the cake photo is solid; the boxes stand in until it has loaded, or where its pixels can't be read (a file:// page)
 let solid=null;{const im=new Image();im.src='cake/cake.webp';im.decode().then(()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);x.getImageData(0,0,1,1);solid=x}).catch(()=>{})}
 const onCake=([x,y])=>solid?solid.getImageData(x-60|0,y-20|0,1,1).data[3]>200:TIERS.some(([x0,y0,x1,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1);
-// sugar flowers: five petals and a centre, a little shadow; each guest's has their name
+// sugar flowers, photographed in six colours (cake/f-<colour>.webp); each guest's has their name
 const COLS={blush:'#f4a7b5',lilac:'#c7a6e6',butter:'#f6d77a',sage:'#a9cfa0',sky:'#9ccbe8',white:'#fffdf8'};
-const flower=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="#0000001a" cx="1" cy="2"/>${[0,72,144,216,288].map(a=>`<ellipse rx="4.2" ry="6.4" cy="-5.2" fill="${c}" stroke="#0000001a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#f3d993"/></g>`;
+const flower=(x,y,c,s=1)=>`<image href="cake/f-${c}.webp" x="${x-12*s}" y="${y-12*s}" width="${24*s}" height="${24*s}" filter="url(#lift)"/>`;
 const SAMPLE=[['Marta','blush',300,980],['Kenji','sky',520,1040],['Avó Rosa','white',420,640],['Priya','sage',290,430],['Tom','butter',560,600],['Hannah','lilac',330,262],['Sam','blush',500,400]];
 let blooms=RSVP.live?[]:SAMPLE.map(([n,c,x,y])=>({n,c,x,y}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('cake-mine'))}catch(e){}
 if(mine?.n)blooms.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{rs.filter(r=>r.id!==RSVP.mine()?.id).forEach((r,i)=>{const t=TIERS[i%TIERS.length];blooms.push({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'blush',x:t[0]+((i*53)%(t[2]-t[0])),y:t[1]+((i*29)%(t[3]-t[1]))})});draw()}).catch(()=>{});
 let fresh=null;
-function draw(){$('flowers').innerHTML=blooms.map((b,i)=>`<g class="bloom" data-i="${i}">${flower(b.x,b.y,COLS[b.c]||'#f4a7b5',b.me?2.5:2)}</g>`).join('');
+function draw(){$('flowers').innerHTML=blooms.map((b,i)=>`<g class="bloom" data-i="${i}">${flower(b.x,b.y,COLS[b.c]?b.c:'blush',b.me?2.5:2)}</g>`).join('');
   if(fresh&&!reduce){const g=$('flowers').lastElementChild;g.animate([{transform:'translateY(-90px)',opacity:0},{transform:'translateY(8px)',opacity:1,offset:.7},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,1.4,.5,1)'})}fresh=null}
 draw();
 let tagT=0;const tag=(e,html)=>{const t=$('tag');t.innerHTML=html;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';t.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>t.classList.remove('on'),2200)};
