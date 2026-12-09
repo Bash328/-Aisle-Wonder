@@ -338,5 +338,20 @@ ${fl(30, 64, '#f4a7b5')}${fl(42, 70, '#9ccbe8')}${fl(52, 61, '#c7a6e6')}${fl(37,
 ${grain('a18n', .05)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake];
+  // 19 The Long Table: the wedding dinner from above, one long linen table on the lawn under string lights
+  const table = (() => {
+    const plate = (x, y, d) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#fff" stroke="#e8e1d4" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="2.6" fill="${d}"/><circle cx="${x + (x < 50 ? 5 : -5)}" cy="${y - 4}" r="1.3" fill="#d9e7ee"/>`;
+    const D = ['#c9d6dd', '#b5634a', '#efe0b8'];
+    let s = '';
+    for (let k = 0; k < 4; k++) { const y = 23 + k * 11; s += plate(38, y, D[k % 3]) + plate(62, y, D[(k + 1) % 3]) + (k % 2 ? `<ellipse cx="50" cy="${y}" rx="1.6" ry="1.1" fill="#f4d35e"/>` : `<rect x="49.2" y="${y - 2}" width="1.6" height="4" fill="#fffdf8"/><circle cx="50" cy="${y - 3}" r="1.6" fill="#ffcf6e" opacity=".9"/>`) }
+    return sv(`<defs><radialGradient id="a19l" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#7d9b62"/><stop offset="1" stop-color="#4b6438"/></radialGradient></defs>
+<rect width="100" height="125" fill="url(#a19l)"/>
+${Array.from({ length: 14 }, (_, i) => `<circle cx="${4 + i * 7.1}" cy="${6 + Math.sin(i * .8) * 1.5}" r=".9" fill="#ffe7a8"/>`).join('')}
+<rect x="30" y="10" width="40" height="58" rx="2" fill="#f7f3ea"/><rect x="45" y="12" width="10" height="54" fill="#ece0c8"/>
+<circle cx="50" cy="15" r="3.6" fill="#fff" stroke="#e8e1d4" stroke-width=".5"/>
+${s}
+${grain('a19g', .05)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table];
 })();
