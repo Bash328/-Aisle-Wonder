@@ -502,7 +502,7 @@ function fitted(f){
   }catch(e){}
 }
 function show(i){
-  cur=(i+W.length)%W.length;const w=W[cur];
+  cur=(i+W.length)%W.length;const w=W[cur];if(history.state?.awView)history.replaceState({...history.state,i:cur},''); // a reload comes back to this design
   const h=new URLSearchParams();if(C.a)h.set('a',C.a);if(C.b)h.set('b',C.b);if(C.d)h.set('d',C.d);
   frame(`designs/${w.f}${h.toString()?'#'+h:''}`).title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
   bar.classList.remove('slim');
@@ -514,15 +514,16 @@ let lockY=0;const bs=document.body.style;
 const lock=()=>{lockY=scrollY;Object.assign(bs,{position:'fixed',top:-lockY+'px',left:'0',right:'0'})};
 const unlock=()=>{if(bs.position!=='fixed')return;bs.position=bs.top=bs.left=bs.right='';scrollTo({top:lockY,behavior:'instant'})};
 // the phone's own back button closes the design, as the on-page Back does: opening adds one history entry, closing takes it away
-if(history.state?.awView)history.replaceState(null,''); // a reload while a design was open
+const reopen=history.state?.awView?history.state.i??null:null;if(history.state?.awView&&reopen==null)history.replaceState(null,''); // a reload while a design was open opens it again
 // Back takes focus on opening, but shows its ring only to someone using the keys: opened by a tap or click it stays unlit
 let byKey=false;addEventListener('keydown',()=>{byKey=true;$('vclose').classList.remove('quiet')},true);addEventListener('pointerdown',()=>byKey=false,true);
-const open=i=>{show(i);if(!history.state?.awView)history.pushState({awView:1},'');lock();dlg.showModal();$('vclose').classList.toggle('quiet',!byKey);$('vclose').focus();dispatchEvent(new Event('aw-view'))}; // the entry first, so going back restores this very spot
+const open=i=>{show(i);if(!history.state?.awView)history.pushState({awView:1,i:cur,y:scrollY},'');lock();dlg.showModal();$('vclose').classList.toggle('quiet',!byKey);$('vclose').focus();dispatchEvent(new Event('aw-view'))}; // the entry first, so going back restores this very spot
 const shut=()=>{if(history.state?.awView)history.back();else if(dlg.open)dlg.close()}; // back fires popstate, which closes
 addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
 window.awShow=i=>{opener=document.activeElement;open(i)}; // the 3D hall's "Step inside"
 $('vclose').addEventListener('click',shut);
+if(reopen!=null){const back=()=>{scrollTo({top:history.state.y||0,behavior:'instant'});open(reopen)};document.readyState==='complete'?back():addEventListener('load',back,{once:true})} // and Back still returns to the same spot
 dlg.addEventListener('cancel',e=>{e.preventDefault();if(!picks.hidden){pickShut();vpick.focus()}else if(dlg.classList.contains('full'))full(false);else shut()}); // Esc: closes Make it yours, leaves full screen, then closes
 vpick.addEventListener('click',()=>{
   const L=chosen();if(!picks.hidden||!L)return pickShut();
