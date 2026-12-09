@@ -25,7 +25,7 @@ header h1 i{display:block;font-size:.5em}
 header p{margin:0 0 0 auto;font-weight:500;text-align:right;color:var(--ink)}
 .deck{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1280px;margin:auto;align-items:start}
 .tt{padding:1% 1% 4%}
-.tt svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.tt svg{display:block;width:100%;height:auto;overflow:visible;touch-action:none;user-select:none}
 #rec{cursor:grab}#rec:active{cursor:grabbing}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 button{font:500 15px Archivo,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer}
@@ -70,24 +70,24 @@ ol .req{font-size:12px;opacity:.75;display:block;font-weight:400}
 <main class="deck">
   <div>
     <div class="tt">
-      <svg id="svg" viewBox="0 0 319 261" role="img" aria-label="A record on a turntable, with its tonearm. Drag the record to scratch it; choose a track to drop the needle.">
+      <svg id="svg" viewBox="0 0 319 258.88" role="img" aria-label="A record on a turntable, with its tonearm. Drag the record to scratch it; choose a track to drop the needle.">
         <defs>
           <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".09"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#6b1d06" flood-opacity=".45"/></filter>
-          <path id="ringT" d="M106 127a22 22 0 0 1 44 0"/>
-          <path id="ringB" d="M100 127a28 28 0 0 0 56 0"/>
+          <path id="ringT" d="M103.4 125.85a22 22 0 0 1 44 0"/>
+          <path id="ringB" d="M97.4 125.85a28 28 0 0 0 56 0"/>
         </defs>
-        <!-- photographs: a walnut turntable seen from above, a record with a blank pink label, and a tonearm on its own -->
-        <image href="vinyl/turntable.webp" width="319" height="261" filter="url(#sh)"/>
+        <!-- photographs: a walnut turntable seen from above with an empty armboard, a record with a blank pink label, and a tonearm on its own, its pivot on the armboard's mount -->
+        <image href="vinyl/turntable.webp" width="319" height="258.88" filter="url(#sh)"/>
         <g id="rec">
-          <image href="vinyl/record.webp" x="24" y="23" width="208" height="208"/>
+          <image href="vinyl/record.webp" x="21.4" y="21.85" width="208" height="208"/>
           <g id="grooves" fill="none"></g>
           <text id="lname" font-family="Archivo" font-weight="700" font-size="6.2" letter-spacing="1.5" fill="#4a1620" data-max="60"><textPath href="#ringT" startOffset="50%" text-anchor="middle">ANA &amp; LEO</textPath></text>
           <text id="ringTxt" font-family="Archivo" font-weight="700" font-size="5.4" letter-spacing="1.4" fill="#4a1620"><textPath href="#ringB" startOffset="50%" text-anchor="middle"><tspan id="lbl">SIDE A</tspan><tspan fill="#b2473a"> ✦ </tspan><tspan id="ringEnd">18.09.27</tspan></textPath></text>
         </g>
-        <circle cx="128" cy="127" r="104" fill="url(#sheen)" opacity=".55" pointer-events="none"/>
-        <circle id="led" cx="276" cy="100" r="2.4" fill="#5a2a1a" pointer-events="none"/>
-        <g id="arm" pointer-events="none"><image href="vinyl/arm.webp" x="230.2" y="2.2" width="87" height="242.1"/></g>
+        <circle cx="125.4" cy="125.85" r="104" fill="url(#sheen)" opacity=".55" pointer-events="none"/>
+        <circle id="led" cx="86" cy="249" r="2.4" fill="#5a2a1a" pointer-events="none"/>
+        <g id="arm" pointer-events="none"><image href="vinyl/arm.webp" x="222.09" y="9.76" width="75.38" height="248.56"/></g>
       </svg>
     </div>
     <div class="ctl">
@@ -127,7 +127,7 @@ function feature(nm,song,now){
   if(song&&!SIDES.B.tracks.some(t=>t[4]===nm)){const at=SIDES.B.tracks.length-1;if(side==='B'&&cur>=at)cur++;SIDES.B.tracks.splice(at,0,[song,'3:33','Requested',`${nm} asked for this one. The band has been told, and so has the dance floor.`,nm]);fresh=now?nm:'';if(side==='B'){drawGrooves();renderList()}}
   const end=$('ringEnd');end.textContent='WITH '+nm.toUpperCase();const t=$('ringTxt');t.setAttribute('font-size','5.4');requestAnimationFrame(()=>{const w=t.getComputedTextLength();if(w>86)t.setAttribute('font-size',(5.4*86/w).toFixed(2))});
 }
-const CX=128,CY=127,R0=100,R1=40,PIV=[269,58],L=174,REST=1.718; // REST: the angle from pivot to needle in the tonearm photo
+const CX=125.4,CY=125.85,R0=100,R1=40,PIV=[260,67.08],L=189.64,REST=1.7073; // REST: the angle from pivot to needle in the tonearm photo
 let side='A',cur=-1,playing=false,ang=0,vel=0,armA=REST,armT=REST,drag=null,ac=null,noise=null,sound=false;
 
 function radii(){const n=SIDES[side].tracks.length,step=(R0-R1)/n;return SIDES[side].tracks.map((_,i)=>[R0-i*step,R0-(i+1)*step])}
@@ -175,7 +175,7 @@ $('rec').style.transformOrigin=`${CX}px ${CY}px`;$('rec').style.transformBox='vi
 
 // scratching
 const svg=$('svg');
-const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*261-CY,(e.clientX-r.left)/r.width*319-CX)};
+const pt=e=>{const r=svg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*258.88-CY,(e.clientX-r.left)/r.width*319-CX)};
 $('rec').addEventListener('pointerdown',e=>{drag={a:pt(e)};$('rec').setPointerCapture(e.pointerId)});
 $('rec').addEventListener('pointermove',e=>{if(!drag)return;const a=pt(e);let d=a-drag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d*180/Math.PI;vel=d*180/Math.PI;drag.a=a;scratch(Math.abs(vel))});
 addEventListener('pointerup',()=>drag=null);
