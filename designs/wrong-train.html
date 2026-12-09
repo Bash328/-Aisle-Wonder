@@ -128,10 +128,13 @@ function ticket(k){T=TICKETS[k]?k:'railroad';const[,ink,x,y]=TICKETS[T],st=$('st
   st.classList.toggle('blank',T!=='railroad');$('stubTxt').textContent=`${C.a} & ${C.b}`;if(ink){st.style.setProperty('--tc',ink);st.style.setProperty('--tx',x+'%');st.style.setProperty('--ty',y+'%')}}
 window.AW_CHOICES?.([{id:'ticket',t:'The ticket',el:'#stub',o:Object.entries(TICKETS).map(([k,[n]])=>[k,n,`ticket/${k==='railroad'?'love-train-card':'card-'+k}.webp`]),set:ticket}]);
 // carriage photos with the glass cut out; numbers are where the glass sits, top and bottom, in % of the photo
-const CARS={alps:[2.1,73.2],pullman:[15.2,81.8],ferry:[9.2,59.7],night:[3,70.9]};
-{const c=new URLSearchParams(location.search).get('car'),g=CARS[c]||CARS.alps;
- if(CARS[c])$('cab').src=`train/${c}.webp`;
- $('win').style.cssText=`--y0:${g[0]}%;--vh:${g[1]-g[0]}%`}
+// the couple's choice (or ?car= to look at one): [name, top, bottom]
+const CARS={alps:['Alpine',2.1,73.2],pullman:['Pullman',15.2,81.8],ferry:['Boat train',9.2,59.7],night:['Night train',3,70.9],
+  dining:['Dining car',18.3,73.9],compartment:['Victorian compartment',17.6,74],mint:['Fifties mint',18.9,75.1],birch:['Nordic birch',18.9,73.6]};
+function car(k){const[,y0,y1]=CARS[k]||CARS.alps;$('cab').src=`train/${CARS[k]?k:'alps'}.webp`;$('win').style.cssText=`--y0:${y0}%;--vh:${y1-y0}%`}
+{const q=new URLSearchParams(location.search).get('car');
+ window.AW_CHOICES?.([{id:'car',t:'The carriage',el:'#win',o:Object.entries(CARS).map(([k,[n]])=>[k,n,`train/${k}.webp`]),set:k=>car(CARS[q]?q:k)}]);
+ if(!window.AW_CHOICES||CARS[q])car(q)}
 // the trees passing the window: cypress, umbrella pine and olive, then the orchard's orange and lemon trees at the end
 // [tree, left % of the strip's first half, height and bottom as % of the view]; potted trees sit low so the pot stays out of sight
 const row=(id,list)=>{const h=list.map(([k,x,ht,b])=>`<img src="train/t-${k}.webp" alt="" style="left:${x}%;height:${ht}%;bottom:${b}%">`).join('');$(id).innerHTML=h+h.replace(/left:([\d.]+)%/g,(m,x)=>`left:${+x+50}%`)};
