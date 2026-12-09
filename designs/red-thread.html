@@ -55,8 +55,8 @@ h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .card h2{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 10px;text-wrap:balance}
 .card p{margin:0;color:var(--soft)}
 /* at each chapter the threads arrive tangled with the card tucked faintly beneath; pulled loose (or tapped, or scrolled past) it slides out */
-.ch .card{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1),filter .8s}
-.ch.tied .card{opacity:.1;transform:translateY(22px) scale(.94);filter:blur(2px)}
+.ch .card{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}  /* its own layer, and no blur: a blurred card repainted on every frame made the scroll stutter at each knot */
+.ch.tied .card{opacity:.1;transform:translateY(22px) scale(.94)}
 .guests{color:var(--soft);font-size:14px;margin:0 0 6px;min-height:1.6em}
 /* on sending, the name is rewritten in red thread-script, left to right, before the thread takes it */
 input.written{color:var(--red);font:italic 22px "Instrument Serif",Georgia,serif;animation:write .7s linear both}
