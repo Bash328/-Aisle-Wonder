@@ -577,7 +577,7 @@ async function start(done) {
     measure();
   };
   // how much the view changes along the walk (metres moved, plus turning), so that every glide is paced by what you see
-  // rather than by scroll: a half turn across the hall takes about three seconds, a step along a wall a little over one,
+  // rather than by scroll: a half turn across the hall takes about two seconds, a step along a wall under one,
   // and the still stretch at each picture takes no time at all (it used to eat half of every glide, so the move between
   // happened in a rush in the middle)
   const VS = .004; let VT = null;
@@ -611,7 +611,7 @@ async function start(done) {
   const glide = to => {
     if (to == null || !isFinite(to) || leaving) return;
     const s0 = sNow(), v0 = vAt(s0), v1 = vAt(to), t0 = performance.now();
-    const dur = Math.min(3400, 600 + Math.abs(v1 - v0) * 240);   // ~1.3 s along a wall, ~3 s across the hall
+    const dur = Math.min(2300, 400 + Math.abs(v1 - v0) * 165);   // ~0.9 s along a wall, ~2 s across the hall
     target = to;
     const step = now => {
       if (target !== to) return;
