@@ -75,7 +75,7 @@ foot,.foot{display:block;text-align:center;color:var(--soft);font-size:13px;padd
     <h1>Every yes plants a flower.</h1>
     <p>Our guest list is a garden. Reply below and your flower grows here, among everyone else's. On the day, the whole garden will be printed and waiting at the door.</p>
   </div>
-  <div class="fig" id="gfig"><canvas id="g" aria-label="A garden of flowers, one for each guest who has replied"></canvas><div id="tip"></div><div class="count"><b id="cnt">0</b> flowers so far · touch one to see whose it is · press and hold to water</div></div>
+  <div class="fig" id="gfig"><canvas id="g" aria-label="A garden of flowers, one for each guest who has replied"></canvas><div id="tip"></div><div class="count"><b id="cnt">0</b> <span id="cntw">flowers</span> so far · touch one to see whose it is · press and hold to water</div></div>
 </section>
 <section class="band">
   <div class="bench">
@@ -220,7 +220,7 @@ function loop(t){
   pg=reduce?1:Math.min(1,pg+.012);
   if(seen.get(g)&&GW)drawGarden(t);
   if(seen.get(pc)&&PW){px.clearRect(0,0,PW,PH);const ch=choice();bloom(px,PW/2,PH*.82,PH/9,ch.kind,ch.c,pg,t/1300);marker(f.n.value.trim())}
-  if(flowers.length!==shownCnt)cnt.textContent=shownCnt=flowers.length;
+  if(flowers.length!==shownCnt){cnt.textContent=shownCnt=flowers.length;document.getElementById('cntw').textContent=shownCnt===1?'flower':'flowers'}
   if((seen.get(g)||seen.get(pc))&&!document.hidden&&(!reduce||growing||drops.length||petals.length))requestAnimationFrame(loop);else running=false;
 }
 function wake(){if(!running){running=true;requestAnimationFrame(loop)}}
