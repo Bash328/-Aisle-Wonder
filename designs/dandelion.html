@@ -20,13 +20,13 @@
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:#fbf1df}
 h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#fff6e6 0%,#fde3bfee 30%,#f6c99a99 48%,#f6c99a00 62%),url(dandelion/meadow.webp) 50% 85%/cover no-repeat,#8fae6c}  /* a real meadow at golden hour, softened behind the dandelion */
+.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#fff1e2a6 0%,#fff1e240 24%,#0000 42%,#0000 62%,#1a14241f),url(dandelion/field.webp) 42% 60%/cover no-repeat,#8a7fa0}  /* a real meadow at golden hour, softened behind the dandelion */
 .meadow canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
-.inv{position:absolute;left:0;right:0;top:calc(10vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s}
+.inv{position:absolute;z-index:1;left:0;right:0;top:calc(10vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s}
 .inv.on{opacity:1;transform:none}
 .inv h1{font-size:clamp(42px,8vw,92px)}
-.inv p{margin:10px auto 0;max-width:36ch;color:var(--soft);font-size:clamp(16px,2vw,20px)}
-.inv .togo{display:block;color:var(--gold);font-family:Marcellus,serif;margin-top:4px}
+.inv p{margin:10px auto 0;max-width:36ch;color:var(--soft);font-size:clamp(16px,2vw,20px);text-shadow:0 0 6px #fff4ec,0 0 14px #fff4ec,0 0 22px #fff4eccc}  /* a halo keeps it legible over the house and trees */
+.inv .togo{display:block;color:#8c5c1c;font-family:Marcellus,serif;margin-top:4px}
 .first{position:absolute;left:0;right:0;top:calc(12vh + var(--aw-top,0px));text-align:center;font:clamp(28px,5vw,48px) Marcellus,serif;color:var(--ink);pointer-events:none;transition:opacity 1s;padding:0 16px}
 .first small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:8px}
 .first.off{opacity:0}
@@ -93,12 +93,16 @@ $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Lemonade in 
 $('togo').textContent=window.AW_TOGO?.()||'';
 const cv=$('c'),cx=cv.getContext('2d'),meadow=$('meadow');let W=0,H=0,D=1,CXc=0,CYc=0,RAD=0;
 // one seed, drawn once to a small canvas and reused: a slender stalk and its feathery parachute
-let sprite=null,sprites=[];
+let sprite=null,sprites=[],faces=[];
 // the seeds and the head are photographs; until they load, a drawn seed stands in
 const load=src=>Object.assign(new Image(),{src}),SEEDS=[1,2,3,4,5].map(k=>load(`dandelion/seed${k}.webp`)),HEAD=load('dandelion/head.webp');
 SEEDS.forEach(im=>im.onload=()=>{if(W)makeSprite()});
 function makeSprite(){sprites=SEEDS.filter(im=>im.complete&&im.naturalWidth).map(im=>{const c=document.createElement('canvas'),L=Math.round(RAD*1.05),w=L*im.naturalWidth/im.naturalHeight;
-    c.width=Math.round(w*D);c.height=Math.round(L*D);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c});
+    c.width=Math.round(w*D);c.height=Math.round(L*D);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
+    g.globalCompositeOperation='source-atop';g.fillStyle='#3e2618a8';g.fillRect(0,c.height*.76,c.width,c.height);return c});
+  // a seed pointing at you (or away) shows its parachute face on: a round puff, made by turning the side view's fluff round its centre (at 49%, 32% of each photo)
+  faces=sprites.map(c=>{const f=document.createElement('canvas'),P=Math.round(c.width*1.1),g=f.getContext('2d'),px=c.width*.49,py=c.height*.32;f.width=f.height=P;g.globalAlpha=.42;
+    for(let k=0;k<6;k++){g.save();g.translate(P/2,P/2);g.rotate(k*Math.PI/3+k*.2);g.drawImage(c,0,0,c.width,c.height*.5,-px,-py,c.width,c.height*.5);g.restore()}return f});
   if(sprites.length)return;const s=document.createElement('canvas'),L=Math.round(RAD*1.05);s.width=Math.round(L*.9*D);s.height=Math.round(L*D);const g=s.getContext('2d');g.scale(D,D);
   const w=L*.9,top=L*.36,cxs=w/2;g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';
   g.lineWidth=.9;g.beginPath();g.moveTo(cxs,L);g.lineTo(cxs,top);g.stroke(); // the stalk
@@ -112,10 +116,10 @@ const spr=s=>sprites.length?sprites[s.v%sprites.length]:sprite;
 const WISHES=[['Marta','Dance every Saturday'],['Avó Rosa','Patience, and good bread'],['Kenji','A thousand more trips'],['Hannah','Laugh at the same things'],['Priya','A house full of plants'],['Tom','Cake on every anniversary']];
 let mine=null;try{mine=JSON.parse(localStorage.getItem('dandelion-mine'))}catch(e){}
 let seeds=[],flying=[],growK=1,blown=false,emptySince=0,pending=null;
-function grow(){seeds=[];const N=W<600?110:150;for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,depth=Math.random();seeds.push({a,depth,len:.55+.45*Math.sqrt(1-depth*depth*.8),wob:Math.random()*6,v:i})}
+function grow(){seeds=[];const N=W<600?150:200;for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,z=Math.random()*2-1;seeds.push({a,z,depth:(1-z)/2,len:.1+.9*Math.sqrt(1-z*z),wob:Math.random()*6,v:i})}
   const pool=RSVP.live?[]:WISHES.slice();if(mine?.w)pool.push([mine.n,mine.w]);pool.forEach((w,i)=>{const s=seeds[(i*29+7)%seeds.length];s.wish=w});growK=0}
 function size(){const r=meadow.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
-  RAD=Math.min(W*.3,H*.21,210);CXc=W/2;CYc=H*.58;makeSprite();if(!seeds.length)grow();wake()}
+  RAD=Math.min(W*.4,H*.3,300);CXc=W/2;CYc=H*.58;makeSprite();if(!seeds.length)grow();wake()}
 new ResizeObserver(size).observe(meadow);
 const seedTip=s=>{const r=RAD*s.len;return[CXc+Math.cos(s.a)*r,CYc+Math.sin(s.a)*r*.92]};
 // blowing: a swipe across the head sends the seeds it passes in the swipe's direction; the button is a breeze from the left
@@ -154,20 +158,31 @@ $('again').addEventListener('click',()=>{grow();$('again').hidden=true;wake()});
 const labels=new Map();
 function label(f){let el=labels.get(f);if(!el){el=document.createElement('div');el.className='wish';el.setAttribute('role','status');el.innerHTML=`<b></b> `;el.firstChild.textContent=f.wish[0]+':';el.append(f.wish[1]);meadow.append(el);labels.set(f,el)}
   const age=(performance.now()-f.t0)/1000;el.style.left=f.x+'px';el.style.top=f.y+'px';el.style.opacity=age<4?1:0;if(age>5){el.remove();labels.delete(f)}}
+// one seed on the clock: its stalk foreshortened by how far it points toward you or away, its parachute turning face on as it does
+function clock(s,t,sw){const a=s.a+sw*Math.sin(s.wob),r=RAD*s.len*growK,x=CXc+Math.cos(a)*r,y=CYc+Math.sin(a)*r*.92,sp=spr(s),f=faces[s.v%faces.length],on=Math.abs(s.z),al=(.4+.4*(1-s.depth))*growK;
+  cx.save();cx.globalAlpha=al*(1-on*.8);cx.translate(x,y);cx.rotate(a+Math.PI/2);const sc=RAD*growK/sp.height*D;cx.scale(sc*.95,sc*s.len*.8);cx.drawImage(sp,-sp.width/D/2,0,sp.width/D,sp.height/D);cx.restore();
+  if(f&&on>.05){const d=RAD*.7*growK;cx.globalAlpha=al*on;cx.drawImage(f,x-d/2,y-d/2,d,d);cx.globalAlpha=1}
+  if(s.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(x,y,5+Math.sin(t/200)*1.5,0,7);cx.fill()}}
 let running=false;
 function wake(){if(!running&&W){running=true;requestAnimationFrame(frame)}}
 function frame(t){
   cx.clearRect(0,0,W,H);
   growK=Math.min(1,growK+(reduce?1:.012));
-  // the stem and the head
-  if(HEAD.complete&&HEAD.naturalWidth){const k=RAD*.24/94,bx=CXc-56*k,by=CYc+262*k; // head.webp: receptacle 94px wide centred at (97,30); stem ends at (41,292)
-    cx.strokeStyle='#76663a';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke();
-    cx.drawImage(HEAD,CXc-97*k,CYc-30*k,145*k,298*k)}
-  else{cx.strokeStyle='#7d9a58';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(CXc-14,(CYc+H)/2,CXc,CYc+6);cx.stroke()}
-  const sw=reduce?0:Math.sin(t/1600)*.03;
-  for(const s of [...seeds].sort((a,b)=>b.depth-a.depth)){const a=s.a+sw*Math.sin(s.wob),r=RAD*s.len*growK,x=CXc+Math.cos(a)*r,y=CYc+Math.sin(a)*r*.92;
-    cx.save();cx.globalAlpha=(.45+.55*(1-s.depth))*growK;cx.translate(x,y);cx.rotate(a+Math.PI/2);const sp=spr(s),sc=RAD*s.len*growK/sp.height*D;cx.scale(sc,sc);cx.drawImage(sp,-sp.width/D/2,0,sp.width/D,sp.height/D);cx.restore();
-    if(s.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(x,y,5+Math.sin(t/200)*1.5,0,7);cx.fill()}}
+  const sw=reduce?0:Math.sin(t/1600)*.03,order=[...seeds].sort((a,b)=>b.depth-a.depth),back=order.filter(s=>s.z<0);
+  // the stem, the seeds on the far side, the head, then the seeds facing you
+  const k=RAD*.2/94,bx=CXc-56*k,by=CYc+262*k,head=HEAD.complete&&HEAD.naturalWidth; // head.webp: receptacle 94px wide centred at (97,30); stem ends at (41,292)
+  if(head){cx.strokeStyle='#76663a';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke()}
+  back.forEach(s=>clock(s,t,sw));
+  // the body of the fluff: thousands of fine hairs read as a soft solid ball, as on the clocks in the field; it thins as the seeds go
+  const fill=Math.min(1,seeds.length/120)*growK,br=RAD*.97*growK,bg=cx.createRadialGradient(CXc,CYc,0,CXc,CYc,br);
+  bg.addColorStop(0,`rgba(238,228,226,${.5*fill})`);bg.addColorStop(.72,`rgba(244,236,234,${.6*fill})`);bg.addColorStop(1,'rgba(244,236,234,0)');
+  cx.fillStyle=bg;cx.beginPath();cx.ellipse(CXc,CYc,br,br*.92,0,0,7);cx.fill();
+  if(head)cx.drawImage(HEAD,CXc-97*k,CYc-30*k,145*k,298*k);
+  // the core seen through the fluff: the seeds' brown bodies packed on the head, as on the clocks in the field
+  const cr=RAD*.24*growK,cg=cx.createRadialGradient(CXc,CYc,0,CXc,CYc,cr);cg.addColorStop(0,'#5b4232d0');cg.addColorStop(.6,'#7a5c46a0');cg.addColorStop(1,'#8a6e5a00');
+  cx.fillStyle=cg;cx.beginPath();cx.ellipse(CXc,CYc,cr,cr*.92,0,0,7);cx.fill();
+  if(!head){cx.strokeStyle='#7d9a58';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(CXc-14,(CYc+H)/2,CXc,CYc+6);cx.stroke()}
+  order.filter(s=>s.z>=0).forEach(s=>clock(s,t,sw));
   // seeds on the breeze: they rise, drift and turn
   for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.vx+=.012+Math.sin(t/900+f.ph)*.02;f.vy+=-.004+Math.cos(t/700+f.ph)*.01;f.vx*=.992;f.vy*=.992;f.x+=f.vx;f.y+=f.vy;f.rot+=f.vr+Math.sin(t/500+f.ph)*.004;
     if(f.x>W+80||f.y<-120||f.x<-120){flying.splice(i,1);const el=labels.get(f);el?.remove();labels.delete(f);continue}
