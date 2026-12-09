@@ -95,7 +95,7 @@ const cv=$('c'),cx=cv.getContext('2d'),meadow=$('meadow');let W=0,H=0,D=1,CXc=0,
 // one seed, drawn once to a small canvas and reused: a slender stalk and its feathery parachute
 let sprite=null,sprites=[],faces=[];
 // the seeds and the head are photographs; until they load, a drawn seed stands in
-const load=src=>Object.assign(new Image(),{src}),SEEDS=[1,2,3,4,5].map(k=>load(`dandelion/seed${k}.webp`)),HEAD=load('dandelion/head.webp');
+const load=src=>Object.assign(new Image(),{src}),SEEDS=[1,2,3,4,5].map(k=>load(`dandelion/seed${k}.webp`)),HEAD=load('dandelion/head-pale.webp');
 SEEDS.forEach(im=>im.onload=()=>{if(W)makeSprite()});
 function makeSprite(){sprites=SEEDS.filter(im=>im.complete&&im.naturalWidth).map(im=>{const c=document.createElement('canvas'),L=Math.round(RAD*1.05),w=L*im.naturalWidth/im.naturalHeight;
     c.width=Math.round(w*D);c.height=Math.round(L*D);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
@@ -171,7 +171,7 @@ function frame(t){
   const sw=reduce?0:Math.sin(t/1600)*.03,order=[...seeds].sort((a,b)=>b.depth-a.depth),back=order.filter(s=>s.z<0);
   // the stem, the seeds on the far side, the head, then the seeds facing you
   const k=RAD*.2/94,bx=CXc-56*k,by=CYc+262*k,head=HEAD.complete&&HEAD.naturalWidth; // head.webp: receptacle 94px wide centred at (97,30); stem ends at (41,292)
-  if(head){cx.strokeStyle='#76663a';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke()}
+  if(head){cx.strokeStyle='#b6c862';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke()}
   back.forEach(s=>clock(s,t,sw));
   // the body of the fluff: thousands of fine hairs read as a soft solid ball, as on the clocks in the field; it thins as the seeds go
   const fill=Math.min(1,seeds.length/120)*growK,br=RAD*.97*growK,bg=cx.createRadialGradient(CXc,CYc,0,CXc,CYc,br);
