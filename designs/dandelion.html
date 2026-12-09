@@ -20,7 +20,7 @@
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:#fbf1df}
 h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#fff1e2a6 0%,#fff1e240 24%,#0000 42%,#0000 62%,#1a14241f),url(dandelion/field.webp) 42% 60%/cover no-repeat,#8a7fa0}  /* a real meadow at golden hour, softened behind the dandelion */
+.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#f3f1e4c0 0%,#f3f1e466 22%,#0000 44%),url(dandelion/lake.webp) 50% 100%/cover no-repeat,#2f5a45}  /* a real meadow at golden hour, softened behind the dandelion */
 .meadow canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 .inv{position:absolute;z-index:1;left:0;right:0;top:calc(10vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s}
 .inv.on{opacity:1;transform:none}
@@ -28,7 +28,7 @@ h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margi
 .inv p{margin:10px auto 0;max-width:36ch;color:var(--soft);font-size:clamp(16px,2vw,20px);text-shadow:0 0 6px #fff4ec,0 0 14px #fff4ec,0 0 22px #fff4eccc}  /* a halo keeps it legible over the house and trees */
 .inv .togo{display:block;color:#8c5c1c;font-family:Marcellus,serif;margin-top:4px}
 .first{position:absolute;left:0;right:0;top:calc(12vh + var(--aw-top,0px));text-align:center;font:clamp(28px,5vw,48px) Marcellus,serif;color:var(--ink);pointer-events:none;transition:opacity 1s;padding:0 16px}
-.first small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:8px}
+.first small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:8px;text-shadow:0 0 6px #fff4ec,0 0 14px #fff4ec}
 .first.off{opacity:0}
 .ctl{position:absolute;left:0;right:0;bottom:max(18px,3vh);display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px}
 button{font:600 16px Nunito,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:#fff6e6}
@@ -175,7 +175,7 @@ function frame(t){
   back.forEach(s=>clock(s,t,sw));
   // the body of the fluff: thousands of fine hairs read as a soft solid ball, as on the clocks in the field; it thins as the seeds go
   const fill=Math.min(1,seeds.length/120)*growK,br=RAD*.97*growK,bg=cx.createRadialGradient(CXc,CYc,0,CXc,CYc,br);
-  bg.addColorStop(0,`rgba(238,228,226,${.5*fill})`);bg.addColorStop(.72,`rgba(244,236,234,${.6*fill})`);bg.addColorStop(1,'rgba(244,236,234,0)');
+  bg.addColorStop(0,`rgba(246,246,238,${.5*fill})`);bg.addColorStop(.72,`rgba(252,252,246,${.62*fill})`);bg.addColorStop(1,'rgba(252,252,246,0)');
   cx.fillStyle=bg;cx.beginPath();cx.ellipse(CXc,CYc,br,br*.92,0,0,7);cx.fill();
   if(head)cx.drawImage(HEAD,CXc-97*k,CYc-30*k,145*k,298*k);
   // the core seen through the fluff: the seeds' brown bodies packed on the head, as on the clocks in the field
