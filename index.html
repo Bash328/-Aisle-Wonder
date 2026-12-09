@@ -208,7 +208,8 @@ dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;backgrou
    then the hall turns to the ten works, each previewed live in its frame */
 #aisle{height:1900vh;height:1900svh;position:relative;background:#2a1a22;color:#fbefe2}
 .no-aisle #aisle{display:none}
-#aisle .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0b0d0c}
+/* no colour of its own: an iPhone's Safari fills the space behind its bars with the colour of a sticky panel at the edge, which hid the hall there */
+#aisle .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 #aisle canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* while the walk loads: a doorway that fills with light as each piece arrives (--p, 0 to 1, set by aisle.js) */
 #aisle .load{z-index:2;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:#0b0d0c;transition:opacity .8s,visibility .8s}
