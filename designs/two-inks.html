@@ -21,8 +21,10 @@ body{margin:0;background:var(--water);color:var(--ink);font:17px/1.6 Manrope,sys
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
 main{position:relative} /* no z-index: the hero title must blend with the canvas behind */
 h1,h2{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance;overflow-wrap:anywhere}
-.hero{min-height:100svh;display:grid;align-content:end;padding:0 max(5vw,16px) clamp(28px,6vh,72px)}
-.hero h1{font-size:clamp(64px,14vw,200px);letter-spacing:-.02em;color:var(--water);mix-blend-mode:difference}
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:calc(var(--aw-top,0px) + clamp(16px,4vh,40px)) max(5vw,16px) clamp(28px,6vh,72px)}
+/* the names fill the water like a poster: Ana up in her cobalt, Leo down in his vermilion, the ampersand where the inks meet */
+.hero h1{display:grid;grid-template-rows:auto 1fr auto;font-size:min(25svh,42vw,300px);line-height:.9;letter-spacing:-.02em;color:var(--water);mix-blend-mode:difference;overflow-wrap:normal;text-wrap:nowrap}
+.hero h1 span{white-space:nowrap}.hero h1 .na{justify-self:start}.hero h1 .amp{justify-self:center;align-self:center;font-size:.62em}.hero h1 .nb{justify-self:end}
 .hero p{margin:10px 0 0;font-weight:500;background:var(--water);display:inline-block;padding:8px 16px;border-radius:99px;justify-self:start}
 .panel{background:color-mix(in srgb,var(--water) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:clamp(22px,3.5vw,44px);max-width:560px}
 .sec{padding:22vh max(5vw,16px);display:flex}
@@ -62,7 +64,7 @@ button.no{background:transparent;color:var(--ink)}
 <canvas id="c" aria-hidden="true"></canvas>
 <main>
   <section class="hero">
-    <h1>Ana<br>&amp; Leo</h1>
+    <h1><span class="na">Ana</span><span class="amp">&amp;</span><span class="nb">Leo</span></h1>
     <p>18 September 2027 · Sintra · <span id="togo"></span> · stir the water</p>
   </section>
   <section class="sec"><div class="panel">
@@ -92,6 +94,9 @@ button.no{background:transparent;color:var(--ink)}
 <script>
 {
 const $=id=>document.getElementById(id);
+// longer names shrink until the widest fits the screen
+const h1=document.querySelector('.hero h1'),fit=()=>{h1.style.fontSize='';const w=Math.max(...[...h1.children].map(e=>e.offsetWidth)),m=h1.clientWidth;if(w>m)h1.style.fontSize=parseFloat(getComputedStyle(h1).fontSize)*m/w+'px'};
+addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);fit();
 const sched=[['16:00','Ceremony'],['17:30','Drinks in the garden'],['19:30','Dinner'],['22:00','Dancing']];
 $('sched').innerHTML=sched.map(([t,h])=>`<li><time>${t}</time><span>${h}</span></li>`).join('');
 const COLS=['#0f9d76','#ffb000','#e83e8c','#00a3d9','#6b3fa0','#1b1b1b'],CN=['Green','Amber','Pink','Sky blue','Violet','Black'];
