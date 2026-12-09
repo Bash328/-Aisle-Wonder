@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;overflow-wrap:anywhere;background:radial-gradient(ellipse at 50% 30%,#55182a,var(--velvet) 55%,var(--deep));color:var(--text);font:17px/1.6 Jost,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 h1,h2{font-family:Italiana,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
-header{text-align:center;padding:clamp(24px,4vw,48px) 16px 8px}
+header{text-align:center;padding:calc(clamp(24px,4vw,48px) + var(--aw-top,0px)) 16px 8px}
 header h1{font-size:clamp(40px,7vw,80px)}
 header p{color:var(--soft);margin:8px auto 0;max-width:46ch}
 .table{max-width:1000px;margin:auto;padding:16px max(4vw,12px)}
