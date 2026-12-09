@@ -39,16 +39,17 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .lamp::before{content:"";position:absolute;left:50%;top:9%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
 @keyframes hum{50%{opacity:.8}}
 .rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 8px 10px #0007);
-  --lw:calc(max(100svh,600px)*.092);--bw:calc(max(100svh,600px)*.13)}
+  --lw:40px;--bw:60px}  /* set from the railing's height in slots() */
 /* the railing is a photographed cast-iron section, repeated post to post. A lock is drawn twice: its shackle behind the iron
    (#shk, under a second copy of the railing, .front) and its body in front (#locks), so the rail passes through the shackle.
-   They hang on the top rail and clip round the balusters; --b: where the body starts, down the lock's picture */
+   They clip round the balusters and the uprights; --b: where the body starts, down the lock's picture */
 #shk,#locks{position:absolute;inset:0}#shk{z-index:1}.rail .front{position:absolute;inset:0;z-index:2;background:inherit;pointer-events:none}#locks{z-index:3}
 .lk{position:absolute;width:var(--lw);aspect-ratio:290/428;transform-origin:50% 10%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);--b:40%}
 .lk.big{width:var(--bw);aspect-ratio:302/416}
 .shk img{display:block;width:100%;height:100%;clip-path:inset(0 0 calc(97% - var(--b)) 0)}
 .rail .lock img{clip-path:inset(var(--b) 0 0 0)}
 .lock{border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rail .lock::after{content:"";position:absolute;inset:-6px -9px}.rail .lock .wds{display:none}  /* small as real locks: a bigger finger target, and no words too small to read */
 .lock{container-type:inline-size}
 .lock .ini,.lock .wds{position:absolute;left:8%;right:8%;text-align:center;pointer-events:none;mix-blend-mode:multiply;line-height:1;white-space:nowrap;overflow:hidden}
 .lock .ini{top:57%;left:18%;right:18%;font:600 19cqw Fraunces,serif;color:#3b2a10}.lock .wds{top:77%;font:600 9cqw Figtree,sans-serif;mix-blend-mode:normal;opacity:.85}  /* initials on the brass plate, a word or two on the enamel */
@@ -169,24 +170,25 @@ let locks=RSVP.live?[]:SAMPLE.map(([n,c,m])=>({n,c,m,w:''}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('locks-mine'))}catch(e){}
 if(mine?.n&&!locks.some(l=>l.me))locks.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:pick(r.extra?.c),w:String(r.extra?.w||'').slice(0,12),m:''})));draw()}).catch(()=>{});
-// where locks hang, worked out from the railing as it repeats across the screen: on the top rail between the balusters, and
-// clipped round the balusters themselves (BAL: their places across one post-to-post section). The middle of the top rail is the couple's
-const TW=1201/676,BAL=[.0587,.206,.353,.5,.647,.794,.941];
+// where locks clip on, worked out from the railing as it repeats across the screen: round the thin shafts of the balusters, above
+// and below their urns, and round the slim uprights either side of each rosette (fractions of one post-to-post section and of its
+// height). The top rail is far too thick for a padlock's shackle. Locks are sized to the iron: a body about a third of a bay wide
+const TW=1201/676,BAL=[.0587,.206,.353,.5,.647,.794,.941],BAR=.0285;
 let fresh=null,shown=[];
 function slots(){
-  const r=$('rail'),W=r.clientWidth,H=r.clientHeight,tw=H*TW,x0=(W-tw)/2,top=[],bal=[];
+  const r=$('rail'),W=r.clientWidth,H=r.clientHeight,tw=H*TW,x0=(W-tw)/2,out=[],ok=x=>x>H*.06&&x<W-H*.06;
+  r.style.setProperty('--lw',H*.085+'px');r.style.setProperty('--bw',H*.13+'px');
   for(let n=Math.floor(-x0/tw)-1;n*tw+x0<W;n++)BAL.forEach((f,j)=>{const x=x0+(n+f)*tw,m=x+tw*.0735;
-    if(x>H*.12&&x<W-H*.12)bal.push(x);if(j<6&&m>H*.12&&m<W-H*.12&&Math.abs(m-W/2)>H*.3)top.push(m)});
-  return[top,bal]}
+    if(ok(x)&&Math.abs(x-W/2)>H*.1)out.push([x,25.5]);if(ok(x))out.push([x,66]);
+    if(j<6)for(const d of[-BAR,BAR])if(ok(m+d*tw))out.push([m+d*tw,d<0?43:45])});
+  return out.sort((a,b)=>a[0]-b[0])}
 function draw(){
-  const [top,bal]=slots(),lock=(k,cls,x,y,tilt,d,inner)=>[`<span class="lk shk${cls}" data-k="${k}" style="left:calc(${x}px - var(--${cls?'bw':'lw'})/2);top:${y}%;--tilt:${tilt}deg;--d:${d}s">${inner.match(/<img[^>]*>/)[0]}</span>`,
+  const S=slots(),lock=(k,cls,x,y,tilt,d,inner)=>[`<span class="lk shk${cls}" data-k="${k}" style="left:calc(${x}px - var(--${cls?'bw':'lw'})/2);top:${y}%;--tilt:${tilt}deg;--d:${d}s">${inner.match(/<img[^>]*>/)[0]}</span>`,
     `<button class="lk lock${cls}" data-k="${k}" style="left:calc(${x}px - var(--${cls?'bw':'lw'})/2);top:${y}%;--tilt:${tilt}deg;--d:${d}s"`];
-  const ours=`<img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span>`,[s0,b0]=lock(-1,' big',$('rail').clientWidth/2,14.4,-1,0,ours);
+  const ours=`<img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span>`,[s0,b0]=lock(-1,' big',$('rail').clientWidth/2,23.5,-1,0,ours);  // on the middle baluster
   let sh=s0,h=`${b0} aria-label="${esc(C.a)} and ${esc(C.b)}'s lock">${ours}</button>`;
-  shown=locks.slice(-(top.length+bal.length));
-  const nb=Math.min(bal.length,shown.length>>1),nt=shown.length-nb,S=[...Array.from({length:nt},(_,j)=>[0,top[Math.floor((j+.5)*top.length/nt)]]),...Array.from({length:nb},(_,j)=>[1,bal[Math.floor((j+.5)*bal.length/nb)]])];  // half on the top rail, half on the balusters, each spread evenly
-  S.sort((a,b)=>a[1]-b[1]);
-  shown.forEach((l,i)=>{const [bar,x]=S[i],inner=lockSVG(l.c,initials(l.n),l.w),[a,b]=lock(i,l===fresh?' new':'',x,bar?44:15,((i*37)%7-3),-(i*0.7)%4,inner); // left to right, oldest first
+  shown=locks.slice(-S.length);
+  shown.forEach((l,i)=>{const g=S.length/shown.length,[x,y]=S[Math.floor(i*g)+(g>=3?(i*2)%3:0)],inner=lockSVG(l.c,initials(l.n),l.w),[a,b]=lock(i,l===fresh?' new':'',x,y,((i*37)%7-3),-(i*0.7)%4,inner); // spread evenly along the railing, a step along within each share so the heights vary
     sh+=a;h+=`${b} aria-label="Lock from ${esc(l.n)}">${inner}</button>`});
   $('shk').innerHTML=sh;$('locks').innerHTML=h;fresh=null;
 }
