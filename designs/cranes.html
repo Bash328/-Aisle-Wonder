@@ -27,9 +27,9 @@ h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin
 .strings{position:absolute;inset:0 0 34% 0;pointer-events:none}
 .str{position:absolute;top:0;width:2px;transform-origin:50% 0;animation:sway var(--t,7s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
 .str::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#1d1b1933}
-.crane{position:absolute;left:calc(clamp(32px,3.6vw,48px) / -2);width:clamp(32px,3.6vw,48px);aspect-ratio:40/34;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.crane svg{display:block;width:100%;height:100%;overflow:visible}
-.crane.me svg{filter:drop-shadow(0 0 6px #d8432b88)}
+.crane{position:absolute;left:calc(clamp(40px,4.4vw,60px) / -2);width:clamp(40px,4.4vw,60px);aspect-ratio:263/229;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.crane img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px #1d1b1930)}
+.crane.me img{filter:drop-shadow(0 0 7px #d8432bcc)}
 .crane.flap{animation:flap .5s ease-in-out 2}
 @keyframes flap{50%{scale:1 .7;rotate:-6deg}}
 @keyframes sway{from{rotate:calc(var(--a,2deg) * -1)}to{rotate:var(--a,2deg)}}
@@ -127,20 +127,21 @@ $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Tea and cake
 $('togo').textContent=window.AW_TOGO?.()||'';
 // washi papers: plain colours and three traditional patterns
 const PAPERS={
-  vermilion:'#d8432b',indigo:'#2b3a67',gold:'linear-gradient(135deg,#e9c26a,#b8892e)',
-  waves:'radial-gradient(circle at 50% 100%,#0000 9px,#fff 9px 11px,#0000 11px 15px,#fff 15px 17px,#0000 17px) 0 0/24px 12px,#3a6ea5',
-  blossom:'radial-gradient(circle,#fff 2.4px,#0000 2.8px) 0 0/14px 14px,radial-gradient(circle,#ffd0dc 2px,#0000 2.4px) 7px 7px/14px 14px,#e8768f',
-  check:'conic-gradient(#1d1b19 25%,#e9dcc6 0 50%,#1d1b19 0 75%,#e9dcc6 0) 0 0/16px 16px'};
-const FILL={vermilion:'#d8432b',indigo:'#2b3a67',gold:'#d4a84a',waves:'#3a6ea5',blossom:'#e8768f',check:'#5a5148'};
-const crane=(c,id)=>`<svg viewBox="0 0 40 34" aria-hidden="true"><path d="M2 12 14 22 20 2 24 22 36 8 38 9 28 24 22 30 12 27 6 18Z" fill="${c}"/><path d="M20 2 22 26M14 22 22 26 28 24" fill="none" stroke="#0003" stroke-width=".7"/><path d="M20 2 24 22 36 8" fill="#fff" opacity=".18"/></svg>`;
+  coral:'#e7705f',hemp:'radial-gradient(circle,#f4e6d8 1.3px,#0000 1.7px) 0 0/10px 10px,#a82a2c',
+  waves:'radial-gradient(circle at 50% 100%,#0000 9px,#fff 9px 11px,#0000 11px 15px,#fff 15px 17px,#0000 17px) 0 0/24px 12px,#26365f',
+  blossom:'radial-gradient(circle,#fff 2.4px,#0000 2.8px) 0 0/14px 14px,radial-gradient(circle,#d9a441 1.4px,#0000 1.8px) 7px 7px/14px 14px,#eba5b2',
+  gold:'linear-gradient(135deg,#d9b866,#9c7a35)',mint:'#a9d8bd',sky:'#8fc0e3',ivory:'#eee3cc'};
+// each paper hangs as a photograph of a crane folded from it; older replies named papers we no longer offer
+const OLD={vermilion:'coral',indigo:'waves',check:'hemp'},paperOf=p=>PAPERS[p]?p:OLD[p]||'coral';
+const crane=p=>`<img src="cranes/c-${paperOf(p)}.webp" alt="" draggable="false">`;
 // the strings: sample cranes from family and friends, then the guests who reply (a live site shows its own)
 const FOLKS=['Marta','Kenji','Avó Rosa','Priya','Tom','Inês','Sam','Hannah','Omar','Clara','Rui','Lea','Noah','Teresa','Luca','Mia'];
 const WISHES={Marta:'Dance every Saturday.','Avó Rosa':'Patience, and good bread.',Kenji:'A thousand more trips.',Hannah:'Laugh at the same things forever.',Priya:'A house full of plants and friends.'};
-const kinds=Object.keys(FILL);
+const kinds=Object.keys(PAPERS);
 let cranes=RSVP.live?[]:FOLKS.map((n,i)=>({n,p:kinds[i%kinds.length],w:WISHES[n]||''}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('cranes-mine'))}catch(e){}
 if(mine?.n)cranes.push({...mine,me:true});
-if(RSVP.live)RSVP.list().then(rs=>{cranes=cranes.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,p:FILL[r.extra?.p]?r.extra.p:'vermilion',w:''})));hang()}).catch(()=>{});
+if(RSVP.live)RSVP.list().then(rs=>{cranes=cranes.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,p:paperOf(r.extra?.p),w:''})));hang()}).catch(()=>{});
 const BASE=RSVP.live?0:384; // cranes the couple and families folded themselves: a real site counts only real ones (set it if they fold some); the preview's 384 is a sample
 let shown=0;
 function count(){const n=Math.min(1000,BASE+cranes.length),k=performance.now();const from=shown;shown=n;
@@ -152,7 +153,7 @@ function hang(){
   for(let c=0;c<cols;c++){
     const list=cranes.filter((_,i)=>i%cols===c),len=list.length;
     h+=`<div class="str" style="left:${(c+.5)/cols*100}%;height:${30+len*16}%;--t:${6+c%3}s;--d:-${c*.7}s;--a:${1.2+(c%4)*.5}deg">`+
-      list.map((cr,j)=>`<button class="crane${cr.me?' me':''}${cr===fresh?' flap':''}" style="top:${(j+.6)/(len+.4)*100}%;transform:translateY(-50%) scaleX(${(c+j)%2?1:-1})" data-i="${cranes.indexOf(cr)}" aria-label="Crane folded by ${esc(cr.n)}">${crane(FILL[cr.p]||'#d8432b')}</button>`).join('')+'</div>';
+      list.map((cr,j)=>`<button class="crane${cr.me?' me':''}${cr===fresh?' flap':''}" style="top:${(j+.6)/(len+.4)*100}%;transform:translateY(-50%) scaleX(${(c+j)%2?1:-1})" data-i="${cranes.indexOf(cr)}" aria-label="Crane folded by ${esc(cr.n)}">${crane(cr.p)}</button>`).join('')+'</div>';
   }
   S.innerHTML=h;count();
 }
