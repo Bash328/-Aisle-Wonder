@@ -71,8 +71,8 @@ nav ul a:hover{text-decoration:underline}
 .room::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(#111,#2a2a2a);box-shadow:0 3px 6px #0005}
 .room-in{max-width:1240px;margin:auto;padding:clamp(64px,8vw,110px) max(5vw,16px) 0}
 /* rooms out of sight are not drawn until you come near them: seventeen framed prints cost a phone nothing until then */
-.room{content-visibility:auto;contain-intrinsic-size:auto 1250px}
-@media(max-width:860px){.room{contain-intrinsic-size:auto 2300px}}
+.room{content-visibility:auto;contain-intrinsic-size:auto calc(600px + 800px * var(--rows,1))}   /* close to the real height, so nothing jumps as rooms come in (measured: about 800px a row of works) */
+@media(max-width:860px){.room{contain-intrinsic-size:auto calc(940px * var(--n,3) - 60px)}}   /* phones: about 940px a work */
 .room h3{font-size:clamp(40px,6.4vw,88px);letter-spacing:-.035em;line-height:.95;margin:0;opacity:.94}
 .room .rs{margin:12px 0 0;max-width:46ch;color:var(--rsoft);font-size:clamp(16px,1.5vw,19px)}
 .hangline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(110px,10vw,140px) clamp(40px,5vw,72px);padding:clamp(130px,12vw,170px) 0 clamp(64px,7vw,96px)}
@@ -432,7 +432,7 @@ function counts(){
 function render(){
   const work=i=>{const w=W[i],[,wd]=LOOK[i],[fi,fw,fh,l,t,r,b]=FRAMES[i];return`<article class="work" style="--w:${wd}px"><button type="button" class="fix" aria-pressed="true" aria-label="Picture light over ${w.t}"><i></i></button><div class="frame" style="--fi:url(img/${fi}.webp);--sl:${t} ${fw-r} ${fh-b} ${l};--bt:${t/fw};--br:${(fw-r)/fw};--bb:${(fh-b)/fw};--bl:${l/fw};--ma:${r-l}/${b-t}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
     <div class="label"><h4>${w.t}</h4><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`};
-  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--beamo:${r.beamo};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><img class="bench" src="img/bench.webp" width="392" height="105" alt="" loading="lazy"></div></section>`).join('');
+  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--n:${r.works.length};--rows:${Math.ceil(r.works.length/3)};--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--beamo:${r.beamo};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><img class="bench" src="img/bench.webp" width="392" height="105" alt="" loading="lazy"></div></section>`).join('');
   $('feature').innerHTML=work(0);
   document.querySelectorAll('.work').forEach(w=>io?io.observe(w):w.classList.add('lit'));
   const own=C.a||C.b;
