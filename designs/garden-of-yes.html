@@ -22,8 +22,8 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-h
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:calc(18px + var(--aw-top,0px)) max(5vw,16px) 18px;color:var(--soft);font-size:14px}
 .top b{color:var(--ink);font-weight:500}
-/* the meadow photo (flowers/meadow.webp) fills the garden's screen: sized from the script so the back row of flowers always stands in the grass just below the horizon; the sky deepened only at the very top, behind the words, and the grass fading into the page below */
-.hero{position:relative;background:linear-gradient(#0b2a46b8,#0b2a4652 20%,#0b2a4600 40%),linear-gradient(#0000 84%,var(--bg)),url(flowers/meadow.webp) no-repeat var(--bg)}
+/* the meadow photo (flowers/meadow.webp) fills the garden's screen: sized from the script so the back row of flowers always stands in the grass just below the horizon; the sky deepened only at the very top, behind the words, and the grass fading into the page below (drawn on the garden's canvas, so the front flowers fade with it) */
+.hero{position:relative;background:linear-gradient(#0b2a46b8,#0b2a4652 20%,#0b2a4600 40%),url(flowers/meadow.webp) no-repeat var(--bg)}
 .hero .txt{text-shadow:0 1px 2px #0007,0 2px 18px #0009}
 .hero .txt p{color:var(--ink)}
 .hero .txt{position:relative;z-index:1;padding:clamp(16px,3vw,40px) max(5vw,16px) 0;max-width:760px}
@@ -154,7 +154,8 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
     const im=pic(kind,big);if(!im)return;
     const [W,H]=dims(F,s),e=1-(1-g)**3,sw=reduce?0:Math.sin(t)*.04+pk*Math.sin(t*7)*.07,r=Math.min(W,H)*.42*(1+.12*pk);
     cx.save();cx.translate(x,y);cx.rotate(sw);cx.scale(.5+.5*e,e*(1+.05*pk*Math.sin(t*9)));
-    cx.drawImage(glowOf(c),(F[3]-F[2])*W-r*1.6,-(1-F[4])*H-r*1.6,r*3.2,r*3.2);cx.drawImage(im,-F[2]*W,-H,W,H);cx.restore();return}
+    if(big)cx.drawImage(glowOf(c),(F[3]-F[2])*W-r*1.6,-(1-F[4])*H-r*1.6,r*3.2,r*3.2); // a glow only in the pot: in the sunlit meadow it looked pasted on
+    cx.drawImage(im,-F[2]*W,-H,W,H);cx.restore();return}
   // a drawn stem, for a head photographed without one
   const lift=1+.14*pk*Math.sin(t*9),top=y-s*g*3.2*lift,sw=reduce?0:Math.sin(t)*s*.25+pk*Math.sin(t*7)*s*.35;
   cx.strokeStyle='#5f9a63';cx.lineWidth=Math.max(1.2,s*.12);cx.lineCap='round';
@@ -162,7 +163,7 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
   if(g>.4){cx.fillStyle='#4f8a56';cx.beginPath();cx.ellipse(x-s*.35,y-s*1.2,s*.45,s*.14,-.6,0,7);cx.fill()}
   const b=Math.max(0,(g-.6)/.4);if(!b)return;
   const r=s*b*(1+.12*pk);cx.save();cx.translate(x+sw,top);
-  cx.drawImage(glowOf(c),-r*1.6,-r*1.6,r*3.2,r*3.2);cx.fillStyle=c;
+  if(big)cx.drawImage(glowOf(c),-r*1.6,-r*1.6,r*3.2,r*3.2);cx.fillStyle=c;
   const im=pic(kind,big);if(im){const w=r*2.6,h=w/F[1];cx.drawImage(im,-w/2,-h/2,w,h)}
   cx.restore();
 }
@@ -171,8 +172,22 @@ const g=document.getElementById('g'),gx=g.getContext('2d'),fig=document.getEleme
 let GW=0,GH=0;const flies=Array.from({length:24},()=>({x:rnd(),y:rnd()*.8,p:rnd()*6,dx:0,dy:0}));
 function size(cv,cx){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
 const hero=fig.parentElement,MW=1200,MH=1680,MZ=1220; // the meadow photo's size, and the height in it of the near slope, where the back row of flowers stands
-function meadow(){const HW=hero.clientWidth,HH=hero.clientHeight,yh=fig.offsetTop+GH*.45,s=Math.max(HW/MW,(HH-yh)/(MH-MZ),yh/MZ),w=MW*s;
-  hero.style.backgroundSize=`100% 100%,100% 100%,${w}px ${MH*s}px`;hero.style.backgroundPosition=`0 0,0 0,${(HW-w)/2}px ${yh-MZ*s}px`}
+function meadow(){const HW=hero.clientWidth,HH=hero.clientHeight,yh=fig.offsetTop+GH*.45,w=Math.ceil(MW*Math.max(HW/MW,(HH-yh)/(MH-MZ),yh/MZ)),s=w/MW,h=Math.round(MH*s),x=Math.round((HW-w)/2),y=Math.round(yh-MZ*s);
+  // whole pixels, so the grass copied onto the canvas lines up exactly with the photo behind it
+  hero.style.backgroundSize=`100% 100%,${w}px ${h}px`;hero.style.backgroundPosition=`0 0,${x}px ${y}px`;
+  M={x,y:y-fig.offsetTop,s:w/MW,sy:h/MH,fade:HH*.16}}
+// the meadow photo again, for the grass in front of each flower's foot
+const MIMG=Object.assign(new Image(),{src:'flowers/meadow.webp'});let M=null;
+// the meadow's own grass, copied from the photo behind into a small sprite that fades in from above and out at the sides and below,
+// laid over a flower's foot so its stem grows out of the grass; made once per flower and place, not every frame
+function grass(f,x,y,w,h){
+  if(!M||!MIMG.complete||!MIMG.naturalWidth)return;
+  const d=Math.min(devicePixelRatio||1,2),x0=Math.round((x-w/2)*d)/d,y0=Math.round((y-h)*d)/d,key=`${x0},${y0},${w},${h},${M.x},${M.y},${M.s}`;
+  if(f.gk!==key){const c=f.gs||(f.gs=document.createElement('canvas')),k=c.getContext('2d');c.width=Math.round(w*d);c.height=Math.round(h*1.25*d);
+    k.imageSmoothingQuality='high';k.drawImage(MIMG,(x0-M.x)/M.s,(y0-M.y)/M.sy,w/M.s,h*1.25/M.sy,0,0,c.width,c.height);k.globalCompositeOperation='destination-in';
+    let g=k.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#0000');g.addColorStop(.55,'#000');g.addColorStop(.8,'#000');g.addColorStop(1,'#0000');k.fillStyle=g;k.fillRect(0,0,c.width,c.height);
+    g=k.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'#0000');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'#0000');k.fillStyle=g;k.fillRect(0,0,c.width,c.height);f.gk=key}
+  gx.drawImage(f.gs,x0,y0,w,h*1.25)}
 const gro=new ResizeObserver(()=>{[GW,GH]=size(g,gx);meadow();wake()});gro.observe(g);
 const pos=f=>{const s=(GW<600?12:15)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
 let order=[];const reorder=()=>{order=[...flowers].sort((a,b)=>(a.me?1:0)-(b.me?1:0)||a.z-b.z)};reorder(); // painted back to front, your own last so it is never hidden; sorted only when one is planted
@@ -181,7 +196,8 @@ let hand=null,watering=0;const drops=[],petals=[];
 let butterfly=null; // comes to rest on your own flower once it has bloomed
 function drawGarden(t){
   gx.clearRect(0,0,GW,GH);
-  for(const f of order){const p=pos(f);f.pk=(f.pk||0)*.985;bloom(gx,p.x,p.y,p.s,f.kind,col(f),f.g,t/1300+f.ph,reduce?0:f.pk);
+  for(const f of order){const p=pos(f);f.pk=(f.pk||0)*.985;gx.globalAlpha=f.me?1:.84+.16*f.z; // the back rows a touch hazier, as far things are
+    bloom(gx,p.x,p.y,p.s,f.kind,col(f),f.g,t/1300+f.ph,reduce?0:f.pk);gx.globalAlpha=1;grass(f,p.x,p.y,p.s*4.2,p.s*1.9);
     if(f.me&&f.g>=1){gx.fillStyle='#f6f1e7';gx.font='500 13px DM Sans,sans-serif';gx.textAlign='center';gx.fillText('you',p.x,p.y+16)}}
   // water: drops fall from the hand and the flowers they land near perk up
   if(watering&&hand&&!reduce&&t-watering>0)for(let k=0;k<2;k++)drops.push({x:hand.x+(Math.random()-.5)*26,y:hand.y,vy:1+Math.random()*1.5});
@@ -195,6 +211,7 @@ function drawGarden(t){
     if(hand&&!reduce){fl.dx+=((hand.x/GW-fl.x)-fl.dx)*.004;fl.dy+=((hand.y/GH-fl.y)-fl.dy)*.004}else{fl.dx*=.99;fl.dy*=.99}
     const a=.4+.6*Math.sin(t/700+fl.p);gx.fillStyle=`rgba(255,240,150,${a*.8})`;gx.beginPath();gx.arc((fl.x+fl.dx*.55+Math.sin(t/4000+fl.p)*.03)*GW,(fl.y+fl.dy*.55+Math.cos(t/3000+fl.p)*.03)*GH,1.8,0,7);gx.fill()}
   if(butterfly)drawButterfly(t);
+  if(M){const y0=GH-M.fade,fd=gx.createLinearGradient(0,y0,0,GH);fd.addColorStop(0,'#1d332600');fd.addColorStop(1,'#1d3326');gx.fillStyle=fd;gx.fillRect(0,y0,GW,M.fade)} // into the page below
 }
 const BOPEN=Object.assign(new Image(),{src:'flowers/butterfly.webp'}),BSIDE=Object.assign(new Image(),{src:'flowers/butterfly-side.webp'});
 function drawButterfly(t){
