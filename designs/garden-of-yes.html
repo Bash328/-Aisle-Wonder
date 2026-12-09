@@ -111,6 +111,7 @@ document.getElementById('sched').innerHTML=sched.map(([t,h,s])=>`<li><time>${t}<
 // the photographed flowers (flowers/*.webp): name, width/height, foot of the stem x, head x, head y (fractions of the
 // picture), glow colour, and 1 for a head photographed without its stem
 const FL={'red-poppy':['Red poppy',.45,.53,.52,.20,'#e2383a'],'red-rose':['Red rose',.56,.62,.62,.20,'#d93644'],'pink-tulip':['Pink tulip',.47,.52,.54,.18,'#ef5d9c'],'daisy':['Daisy',.57,.35,.50,.21,'#f6f1e7'],'sunflower':['Sunflower',.41,.42,.51,.20,'#deb837'],'coral-peony':['Peony',.87,.60,.55,.21,'#d95774'],'hydrangea':['Hydrangea',.83,.50,.51,.23,'#90acd9'],'white-lily':['White lily',.59,.45,.50,.24,'#f6f1e7'],'pink-rose':['Pink rose',.61,.49,.51,.21,'#ee3c6d'],'yellow-rose':['Yellow rose',.38,.49,.47,.19,'#f8c93e'],'blush-rose':['Blush rose',.55,.49,.59,.18,'#d9796b'],'red-tulip':['Red tulip',.52,.46,.48,.19,'#d93936'],'pale-tulip':['Pale tulip',.23,.41,.49,.15,'#d98c8e'],'yellow-poppy':['Yellow poppy',.40,.55,.51,.15,'#efc53c'],'white-cosmos':['White cosmos',.68,.48,.48,.21,'#f6f1e7'],'pink-cosmos':['Pink cosmos',.53,.50,.50,.22,'#d98d9b'],'pink-gerbera':['Gerbera',.71,.51,.50,.23,'#df7287'],'pink-camellia':['Camellia',.72,.50,.52,.22,'#f4a7b9'],'pink-lily':['Pink lily',.58,.50,.51,.23,'#dc7f8a'],'pink-lily-2':['Little lily',.42,.50,.45,.19,'#da7389'],'lily-head':['Lily bloom',1.12,.50,.51,.22,'#e292a7',1],'white-calla':['Calla lily',.27,.27,.42,.15,'#f6f1e7'],'daffodil':['Daffodil',.38,.44,.50,.20,'#d9b051'],'freesia':['Freesia',.48,.69,.52,.19,'#d992a9'],'red-anemone':['Red anemone',.68,.17,.49,.22,'#d93638'],'white-anemone':['White anemone',.58,.54,.50,.23,'#f6f1e7'],'blue-anemone':['Blue anemone',.51,.51,.48,.20,'#3664d9'],'red-dahlia':['Dahlia',.34,.59,.49,.19,'#d93636'],'pompons':['Pompons',.71,.64,.55,.21,'#d9367e'],'white-allium':['Allium',.48,.50,.53,.17,'#f6f1e7'],'blue-star':['Blue star',1.03,.50,.49,.23,'#5381d9',1]},FLK=Object.keys(FL),FMN='#8fb8ff';
+FL.fmn=['Forget-me-not',.70,.46,.47,.17,FMN]; // a "sadly no" grows a photographed forget-me-not; added after FLK, so it is not one of the choices
 const OLD={poppy:'red-poppy',daisy:'daisy',tulip:'pink-tulip'}; // flowers planted before there were photographs
 const kindOf=k=>Object.hasOwn(FL,k)?k:Object.hasOwn(OLD,k)?OLD[k]:FLK[0],col=f=>FL[f.kind]?.[5]||FMN;
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -151,7 +152,7 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
     const [W,H]=dims(F,s),e=1-(1-g)**3,sw=reduce?0:Math.sin(t)*.04+pk*Math.sin(t*7)*.07,r=Math.min(W,H)*.42*(1+.12*pk);
     cx.save();cx.translate(x,y);cx.rotate(sw);cx.scale(.5+.5*e,e*(1+.05*pk*Math.sin(t*9)));
     cx.drawImage(glowOf(c),(F[3]-F[2])*W-r*1.6,-(1-F[4])*H-r*1.6,r*3.2,r*3.2);cx.drawImage(im,-F[2]*W,-H,W,H);cx.restore();return}
-  // a drawn stem: the forget-me-not's, and for a head photographed without one
+  // a drawn stem, for a head photographed without one
   const lift=1+.14*pk*Math.sin(t*9),top=y-s*g*3.2*lift,sw=reduce?0:Math.sin(t)*s*.25+pk*Math.sin(t*7)*s*.35;
   cx.strokeStyle='#5f9a63';cx.lineWidth=Math.max(1.2,s*.12);cx.lineCap='round';
   cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x-s*.3,y-s*1.6*g,x+sw,top);cx.stroke();
@@ -159,8 +160,7 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
   const b=Math.max(0,(g-.6)/.4);if(!b)return;
   const r=s*b*(1+.12*pk);cx.save();cx.translate(x+sw,top);
   cx.drawImage(glowOf(c),-r*1.6,-r*1.6,r*3.2,r*3.2);cx.fillStyle=c;
-  if(F){const im=pic(kind,big);if(im){const w=r*2.6,h=w/F[1];cx.drawImage(im,-w/2,-h/2,w,h)}}
-  else{for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){for(let i=0;i<5;i++){const a=i*1.2566;cx.beginPath();cx.arc(dx*r+Math.cos(a)*r*.2,dy*r+Math.sin(a)*r*.2,r*.17,0,7);cx.fill()}}cx.fillStyle='#ffe066';for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){cx.beginPath();cx.arc(dx*r,dy*r,r*.07,0,7);cx.fill()}}
+  const im=pic(kind,big);if(im){const w=r*2.6,h=w/F[1];cx.drawImage(im,-w/2,-h/2,w,h)}
   cx.restore();
 }
 
@@ -191,14 +191,16 @@ function drawGarden(t){
     const a=.4+.6*Math.sin(t/700+fl.p);gx.fillStyle=`rgba(255,240,150,${a*.8})`;gx.beginPath();gx.arc((fl.x+fl.dx*.55+Math.sin(t/4000+fl.p)*.03)*GW,(fl.y+fl.dy*.55+Math.cos(t/3000+fl.p)*.03)*GH,1.8,0,7);gx.fill()}
   if(butterfly)drawButterfly(t);
 }
+const BOPEN=Object.assign(new Image(),{src:'flowers/butterfly.webp'}),BSIDE=Object.assign(new Image(),{src:'flowers/butterfly-side.webp'});
 function drawButterfly(t){
   const me=flowers.find(x=>x.me);if(!me||me.g<1){return}
   const p=pos(me),h=head(me,p),hx=h.x,hy=h.y-h.r*.55,b=butterfly,k=Math.min(1,(t-b.t0)/3200),e=1-(1-k)**3;
   const x=b.x0+(hx-b.x0)*e+(1-e)*Math.sin(t/260)*24,y=b.y0+(hy-b.y0)*e-(1-e)*Math.abs(Math.sin(t/190))*30;
   const flap=k<1?Math.abs(Math.sin(t/70)):.35+.65*Math.abs(Math.sin(t/900))**8; // flutters in, then rests with a slow open and close
-  gx.save();gx.translate(x,y);gx.rotate(k<1?Math.sin(t/300)*.3:-.15);gx.scale(1.6,1.6);
-  for(const sd of [-1,1]){gx.save();gx.scale(sd*Math.max(.15,flap),1);gx.fillStyle='#ffd166';gx.beginPath();gx.ellipse(6,-4,7,5.5,-.5,0,7);gx.fill();gx.fillStyle='#ff9f6e';gx.beginPath();gx.ellipse(4.5,4,4.5,3.6,.4,0,7);gx.fill();gx.restore()}
-  gx.fillStyle='#24131a';gx.beginPath();gx.ellipse(0,0,1.3,6,0,0,7);gx.fill();gx.restore();
+  gx.save();gx.translate(x,y);gx.rotate(k<1?Math.sin(t/300)*.3:-.15);
+  if(k>=1&&flap<.5&&BSIDE.complete){gx.drawImage(BSIDE,-17,-30,34,33)} // at rest, wings closed: seen from the side
+  else if(BOPEN.complete){gx.scale(Math.max(.12,flap),1);gx.drawImage(BOPEN,-22,-15,44,30)}
+  gx.restore();
   if(k>=1&&!b.said){b.said=1;say(`A butterfly found your flower${me.n?', '+me.n:''}.`)}
 }
 const say=m=>{let o=document.getElementById('said');if(!o){o=document.createElement('p');o.id='said';o.className='vh';o.setAttribute('role','status');document.body.append(o)}o.textContent=m};
@@ -223,13 +225,15 @@ const pc=document.getElementById('p'),px=pc.getContext('2d'),f=document.getEleme
 const pro=new ResizeObserver(()=>{[PW,PH]=size(pc,px);wake()});pro.observe(pc);
 const choice=()=>({kind:f.a.value==='n'?'fmn':f.k.value});
 f.addEventListener('input',()=>{pg=.55;document.getElementById('potName').textContent=f.n.value.trim()||'Your flower';document.getElementById('kindName').textContent=FL[f.k.value][0];document.getElementById('kindLab').style.opacity=f.a.value==='n'?.4:1;wake()});
+const POT=Object.assign(new Image(),{src:'flowers/pot.webp'}),MARK=Object.assign(new Image(),{src:'flowers/marker.webp'});
+POT.onload=MARK.onload=()=>wake();
+const potBox=()=>{const w=Math.min(PW*.36,PH*.34),h=w*416/420;return{w,h,x:PW/2-w/2,y:PH*.56-h*.14}}; // pot.webp: the soil sits at 8-20% of its height
 function marker(name){
-  if(!name)return;const x=PW*.3,y=PH*.66;px.save();px.translate(x,y);px.rotate(-.08);
-  px.fillStyle='#b88a5a';px.fillRect(-2.5,0,5,PH*.2);
-  px.font='15px "Young Serif",Georgia,serif';const w=Math.min(PW*.42,px.measureText(name).width+22);
-  px.fillStyle='#e9d3b0';px.beginPath();px.roundRect?px.roundRect(-w/2,-30,w,30,5):px.rect(-w/2,-30,w,30);px.fill();
-  px.fillStyle='#3b2a1a';px.textAlign='center';px.textBaseline='middle';px.fillText(name,0,-15,w-12);px.restore();
+  if(!name||!MARK.complete)return;const p=potBox(),h=p.h*1.15,w=h*200/380;px.save();px.translate(p.x+p.w*.24,p.y+p.h*.16);px.rotate(-.1);
+  px.drawImage(MARK,-w/2,-h*.86,w,h); // its stake goes down into the soil
+  px.font=`${Math.round(w*.17)}px "Young Serif",Georgia,serif`;px.fillStyle='#3b2a1aee';px.textAlign='center';px.textBaseline='middle';px.fillText(name,0,-h*.86+h*.15,w*.84);px.restore();
 }
+function pot(){if(!POT.complete)return;const p=potBox();px.drawImage(POT,p.x,p.y,p.w,p.h)}
 
 const cnt=document.getElementById('cnt');let shownCnt=-1;
 // draw only what is on screen, and only while something moves
@@ -240,7 +244,7 @@ function loop(t){
   for(const fl of flowers)if(fl.g<1){fl.g=reduce?1:Math.min(1,fl.g+.008);growing=true}
   pg=reduce?1:Math.min(1,pg+.012);
   if(seen.get(g)&&GW)drawGarden(t);
-  if(seen.get(pc)&&PW){px.clearRect(0,0,PW,PH);const ch=choice();bloom(px,PW/2,PH*.82,PH/9,ch.kind,col(ch),pg,t/1300,0,true);marker(f.n.value.trim())}
+  if(seen.get(pc)&&PW){px.clearRect(0,0,PW,PH);const ch=choice();marker(f.n.value.trim());bloom(px,PW/2,PH*.56,PH/11,ch.kind,col(ch),pg,t/1300,0,true);pot()}
   if(flowers.length!==shownCnt){cnt.textContent=shownCnt=flowers.length;document.getElementById('cntw').textContent=shownCnt===1?'flower':'flowers'}
   if((seen.get(g)||seen.get(pc))&&!document.hidden&&(!reduce||growing||drops.length||petals.length))requestAnimationFrame(loop);else running=false;
 }
