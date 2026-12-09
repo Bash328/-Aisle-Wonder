@@ -6,13 +6,13 @@
 <title>The Garden of Yes</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design where the guest list is a living garden: every RSVP plants a flower that grows in a shared night meadow, and declining guests plant a forget-me-not. Visitors hover flowers to read guests' names and notes, pick their own from thirty-one photographed flowers and watch it grow. Deep moss green with glowing flowers and fireflies.">
+<meta name="claude:search" content="A wedding website design where the guest list is a living garden: every RSVP plants a flower that grows in a shared meadow at dusk, and declining guests plant a forget-me-not. Visitors hover flowers to read guests' names and notes, pick their own from thirty-one photographed flowers and watch it grow. Deep moss green with glowing flowers and fireflies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, generous; a party invitation that wants to hear back.
    IDEA: a seed packet and a garden bed: the guest list grows instead of filling a spreadsheet.
-   PICTURE: a night meadow of photographed flowers, one per guest, with fireflies.
+   PICTURE: a photographed meadow at dusk, rolling hills under a pink sky; the guests' photographed flowers grow in it, one each, with fireflies.
    COLOUR and TYPE: deep moss field to the edges, warm white text, poppy accent; Young Serif + DM Sans.
    LAYOUT: garden as the first screen, then a planting bench (form + live preview), then the day. */
 :root{color-scheme:dark;--bg:#1d3326;--deep:#132219;--ink:#f6f1e7;--soft:#b9c7b8;--acc:#ff7a59;--line:#335240}
@@ -22,7 +22,8 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-h
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:calc(18px + var(--aw-top,0px)) max(5vw,16px) 18px;color:var(--soft);font-size:14px}
 .top b{color:var(--ink);font-weight:500}
-.hero{position:relative;background:linear-gradient(var(--deep),var(--bg) 60%)}
+/* the meadow photo (flowers/meadow.webp) fills the garden's screen: sized from the script so the back row of flowers always stands on its near slope, never on the far hills; dimmed behind the words, and fading into the page below */
+.hero{position:relative;background:linear-gradient(#132219e6,#13221999 26%,#13221914 52%,#1322190d 82%,var(--bg)),url(flowers/meadow.webp) no-repeat var(--bg)}
 .hero .txt{position:relative;z-index:1;padding:clamp(16px,3vw,40px) max(5vw,16px) 0;max-width:760px}
 .hero h1{font-size:clamp(40px,7vw,76px)}
 .hero p{color:var(--soft);max-width:56ch;margin:14px 0 0}
@@ -30,7 +31,7 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-h
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .count{position:absolute;left:max(5vw,16px);bottom:16px;font-size:14px;color:var(--soft)}
 .count b{color:var(--ink);font-family:"Young Serif",serif;font-weight:400;font-size:22px}
-.count{pointer-events:none;padding-right:16px}
+.count{pointer-events:none;padding-right:16px;text-shadow:0 1px 3px #000,0 0 14px #000c}
 .togo::before{content:" · "}.togo:empty::before{content:none}
 .togo{color:var(--acc)}
 .fig canvas{cursor:pointer}
@@ -167,7 +168,10 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
 const g=document.getElementById('g'),gx=g.getContext('2d'),fig=document.getElementById('gfig'),tip=document.getElementById('tip');
 let GW=0,GH=0;const flies=Array.from({length:24},()=>({x:rnd(),y:rnd()*.8,p:rnd()*6,dx:0,dy:0}));
 function size(cv,cx){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
-const gro=new ResizeObserver(()=>{[GW,GH]=size(g,gx);wake()});gro.observe(g);
+const hero=fig.parentElement,MW=1200,MH=1520,MZ=1080; // the meadow photo's size, and the height in it of the near slope, where the back row of flowers stands
+function meadow(){const HW=hero.clientWidth,HH=hero.clientHeight,yh=fig.offsetTop+GH*.45,s=Math.max(HW/MW,(HH-yh)/(MH-MZ),yh/MZ),w=MW*s;
+  hero.style.backgroundSize=`100% 100%,${w}px ${MH*s}px`;hero.style.backgroundPosition=`0 0,${(HW-w)/2}px ${yh-MZ*s}px`}
+const gro=new ResizeObserver(()=>{[GW,GH]=size(g,gx);meadow();wake()});gro.observe(g);
 const pos=f=>{const s=(GW<600?12:15)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
 let order=[];const reorder=()=>{order=[...flowers].sort((a,b)=>(a.me?1:0)-(b.me?1:0)||a.z-b.z)};reorder(); // painted back to front, your own last so it is never hidden; sorted only when one is planted
 // the gardener's hand: fireflies drift towards it, holding it down waters the flowers beneath, a touch makes a flower bob
@@ -175,7 +179,6 @@ let hand=null,watering=0;const drops=[],petals=[];
 let butterfly=null; // comes to rest on your own flower once it has bloomed
 function drawGarden(t){
   gx.clearRect(0,0,GW,GH);
-  gx.fillStyle='#24402e';gx.beginPath();gx.moveTo(0,GH*.48);for(let x=0;x<GW+40;x+=40)gx.lineTo(x,GH*.46+Math.sin(x/90)*8);gx.lineTo(GW,GH);gx.lineTo(0,GH);gx.fill();
   for(const f of order){const p=pos(f);f.pk=(f.pk||0)*.985;bloom(gx,p.x,p.y,p.s,f.kind,col(f),f.g,t/1300+f.ph,reduce?0:f.pk);
     if(f.me&&f.g>=1){gx.fillStyle='#f6f1e7';gx.font='500 13px DM Sans,sans-serif';gx.textAlign='center';gx.fillText('you',p.x,p.y+16)}}
   // water: drops fall from the hand and the flowers they land near perk up
