@@ -6,14 +6,14 @@
 <title>Sealed with Love</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design shaped like a real letter: a cream envelope on a green leather desk, sealed with oxblood wax and the couple's initials. Guests press and hold the seal to break it; the flap opens, a pressed flower slips out, and the letter rises and unfolds with the story, the day and the place. The reply card is sealed with the guest's own initial in a wax colour they choose, then joins a bundle of replies.">
+<meta name="claude:search" content="A wedding website design shaped like a real letter: a dusty-blue envelope on a green leather desk, tied with baby's breath under an ivory wax seal. Guests press and hold the seal to break it; the flap opens, a pressed flower slips out, and the letter rises and unfolds with the story, the day and the place. The reply card is sealed with the guest's own initial in a wax colour they choose, then joins a bundle of replies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, unhurried, a letter you keep in a drawer.
    IDEA: the invitation arrives as a real letter, sealed with wax; each guest seals their reply with their own initial.
    PICTURE: the envelope itself on a writing desk: a photographed wax seal to break, a flap that opens, a letter that rises and unfolds.
-   COLOUR and TYPE: deep green leather desk, cream laid paper, oxblood wax, navy ink; Cormorant Garamond + Pinyon Script.
+   COLOUR and TYPE: deep green leather desk, a dusty-blue envelope with ivory wax and baby's breath, cream laid paper, navy ink; Cormorant Garamond + Pinyon Script.
    LAYOUT: the sealed envelope is the first screen; then the letter, the reply card, and the bundle of replies. */
 :root{color-scheme:light;--desk:#1f3a33;--deep:#142722;--paper:#f7f1e6;--paper2:#efe6d6;--ink:#22304a;--soft:#5d5a57;--wax:#8e1f2c;--gold:#c8a35a}
 *{box-sizing:border-box;min-width:0}
@@ -37,26 +37,25 @@ h1,h2{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 @media(max-width:700px){.props .p1{top:-34px}.props .p2{bottom:-30px}.props .p3{left:4%;bottom:12%}.props .p4{right:6%;top:auto;bottom:22%}}
 .from{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.1;color:#f3e6cc}
 .from small{display:block;font:italic 400 18px "Cormorant Garamond",serif;color:#cfdcd4;margin-bottom:4px}
-.env{position:relative;width:min(560px,88vw);aspect-ratio:1.55;perspective:1400px;margin-top:clamp(40px,12vh,120px)}
+.env{position:relative;width:min(600px,90vw);aspect-ratio:627/364;perspective:1400px;margin-top:clamp(40px,12vh,120px)}
 .env>*{position:absolute}
-.body{inset:0;border-radius:5px;background:var(--paper);box-shadow:0 34px 50px -26px #000c,0 3px 0 #0000001f}
+.body{inset:0;border-radius:5px;background:url(envelope/blue-body.webp) 0 0/100% 100%;box-shadow:0 34px 50px -26px #000c,0 3px 0 #0000001f}
 .sheet{left:5%;right:5%;top:5%;height:90%;z-index:1;border-radius:2px;background:#fffdf8;box-shadow:0 1px 3px #0003;padding:6% 7%;text-align:left;color:var(--ink);overflow:hidden;transition:transform 1.2s cubic-bezier(.3,.7,.2,1)}
 .sheet .script{font-size:clamp(24px,5vw,34px)}
 .sheet p{margin:6px 0 0;font-size:clamp(13px,2.6vw,17px);color:var(--soft)}
 .open .sheet{transform:translateY(-64%);transition-delay:.55s}
-.pocket{inset:0;z-index:2;pointer-events:none;border-radius:5px;overflow:hidden}
-.pocket i{position:absolute;inset:0}
-.pocket .l{background:linear-gradient(100deg,#e8dfcd,#f1e9da);clip-path:polygon(0 0,51% 56%,0 100%)}
-.pocket .r{background:linear-gradient(260deg,#e8dfcd,#f1e9da);clip-path:polygon(100% 0,49% 56%,100% 100%)}
-.pocket .b{background:linear-gradient(0deg,#f6efe2,#ece3d2);clip-path:polygon(0 100%,50% 46%,100% 100%)}
-.flap{left:0;right:0;top:0;height:62%;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
-.flap i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden}
-.flap .o{background:linear-gradient(180deg,#ede4d3,#f4ecde 70%,#e9dfcc)}
-.flap .in{transform:rotateX(180deg);background:radial-gradient(circle at 25% 25%,#c8a35a 1.2px,#0000 1.6px) 0 0/14px 14px,radial-gradient(circle at 75% 75%,#c8a35a88 1px,#0000 1.4px) 0 0/14px 14px,#22304a}
+/* the envelope is photographed: a clean one that opens (pocket, flap and its inside), and over it the closed photo with its
+   baby's breath, which fades the moment the seal breaks */
+.pocket{inset:0;z-index:2;pointer-events:none;background:url(envelope/blue-pocket.webp) 0 0/100% 100%}
+.cover{inset:0;z-index:3;pointer-events:none;background:url(envelope/blue-cover.webp) 0 0/100% 100%;transition:opacity .35s}
+.open .cover{opacity:0}
+.flap{left:0;right:0;top:0;height:61.9%;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
+.flap i{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:url(envelope/blue-flap.webp) 0 0/100% 100%}
+.flap .in{transform:rotateX(180deg);background-image:url(envelope/blue-flapin.webp)}
 .open .flap{transform:rotateX(178deg)}
 .flat .flap{z-index:0}
 /* the wax seal: hold it to break it */
-.seal{left:50%;top:62%;width:24%;aspect-ratio:1;z-index:4;translate:-50% -50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.seal{left:49.3%;top:61%;width:23%;aspect-ratio:1;z-index:4;translate:-50% -50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .seal svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0006)}
 .seal .h1{clip-path:polygon(0 0,54% 0,46% 38%,56% 62%,48% 100%,0 100%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
 .seal .h2{clip-path:polygon(54% 0,100% 0,100% 100%,48% 100%,56% 62%,46% 38%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
@@ -150,8 +149,9 @@ button.go:hover{background:#731824}
     <div class="env" id="env">
       <div class="body"></div>
       <div class="sheet" aria-hidden="true"><div class="script">Dearest friend,</div><p>We have news, and we wanted you to hear it in a letter.</p></div>
-      <div class="pocket" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+      <div class="pocket" aria-hidden="true"></div>
       <div class="flap" aria-hidden="true"><i class="o"></i><i class="in"></i></div>
+      <div class="cover" aria-hidden="true"></div>
       <button class="seal" id="seal" type="button" aria-label="Break the seal and open the letter"></button>
     </div>
     <p class="hint" id="hint" aria-live="polite">Press and hold the seal to open</p>
@@ -223,9 +223,9 @@ let ac=null;const sfx=(kind)=>{try{ac=ac||new(window.AudioContext||window.webkit
   for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**(kind==='crack'?2:5);
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=kind==='thud'?'lowpass':'bandpass';f.frequency.value=kind==='thud'?380:2200;g.gain.value=kind==='thud'?.9:.45;s.connect(f).connect(g).connect(ac.destination);s.start(t)}catch(e){}};
 
-// the couple's seal on the envelope, in two halves so it can break
-const mono=`${ini(C.a)}&${ini(C.b)}`;
-$('seal').innerHTML=wax('oxblood',mono).replace('<svg ','<svg class="h1" ')+wax('oxblood',mono).replace('<svg ','<svg class="h2" ')+'<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
+// the envelope's own ivory seal, pressed with baby's breath, in two halves so it can break
+const half=k=>`<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true"><image href="envelope/blue-seal.webp" width="100" height="100"/></svg>`;
+$('seal').innerHTML=half('h1')+half('h2')+'<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
 
 // hold the seal to break it (a quick tap only wiggles it); Enter or Space opens at once
 const seal=$('seal'),ring=seal.querySelector('.ring circle'),env=$('env');let holdT=0,holdStart=0,raf=0,opened=false;
