@@ -283,10 +283,10 @@ let kpNow=0;
 const X=(arr,w,i,time)=>{i=Math.max(0,Math.min(arr.length-1,i));const [bx,by]=base(i,w),sway=reduce?0:Math.sin(time/1400+i*.05+w)*1.2*Math.min(1,(arr.length-1-i)/20);return pull(bx+arr[i].d+sway,by)};
 // a knot is the thread itself: through the knot's height it leaves its path, loops round in a tangle and comes back to it.
 // As the knot loosens, the loops open from the ends inward and lie down along the path, until only the thread is left
-function knot(k,arr,w,time,put){
+function knot(k,arr,w,time,put,reach=1e9){
   const e=ease(k.l),S=Math.PI*6;
   for(let s=0;s<=S+.01;s+=.05){
-    const u=s/S,y=k.y-KR+2*KR*u,lx=X(arr,w,Math.round((y-startY)/STEP),time);
+    const u=s/S,y=k.y-KR+2*KR*u;if(y>reach)break;const lx=X(arr,w,Math.round((y-startY)/STEP),time);
     const tx=k.x+30*(.6*Math.cos(s+w)+.45*Math.cos(2.7*s+2*w)),ty=k.y+22*(.6*Math.sin(1.4*s+w)+.4*Math.sin(3.1*s));
     const q=ease(Math.max(0,Math.min(1,e*1.8-.8*(1-Math.abs(2*u-1))))),en=Math.min(1,Math.min(u,1-u)/.3),a=1-(1-q)*en*en*(3-2*en);
     put(tx+(lx-tx)*a,ty+(y-ty)*a-scrollY);
@@ -302,7 +302,7 @@ function draw(time){
     cx.beginPath();let first=true;const put=(x,y)=>{first?cx.moveTo(x,y):cx.lineTo(x,y);first=false},tied=new Set();
     for(let i=i0;i<=i1;i++){
       const y=startY+i*STEP,k=K.find(k=>k.l<1&&Math.abs(y-k.y)<KR);
-      if(k){if(!tied.has(k)){tied.add(k);knot(k,arr,w,time,put)}continue}
+      if(k){if(!tied.has(k)){tied.add(k);knot(k,arr,w,time,put,reach)}continue}
       put(X(arr,w,i,time),y-scrollY);
     }
     cx.stroke();
