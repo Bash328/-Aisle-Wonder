@@ -1,9 +1,10 @@
-// Shared RSVP store for the designs. A real wedding turns it on from the script tag:
-//   <script src="rsvp.js" data-site="ana-and-leo" data-api="https://aisle-wonder-rsvp.<account>.workers.dev"></script>
-// Without data-site the page is a preview: RSVP.live is false and designs keep their sample guests.
+// Shared RSVP store for the designs. A real wedding turns it on from the script tag (data-api only to use another server):
+//   <script src="rsvp.js" data-site="ana-and-leo"></script>
+// Without data-site the page is a preview: RSVP.live is false, designs keep their sample guests and show their .aw-sample notes.
 window.RSVP = (() => {
-  const tag = document.currentScript, site = tag?.dataset.site, api = (tag?.dataset.api || '').replace(/\/$/, '');
-  const live = !!(site && api), url = `${api}/api/${site}/rsvps`, store = `rsvp:${site}`;
+  const tag = document.currentScript, site = tag?.dataset.site, api = (tag?.dataset.api || 'https://aisle-wonder-rsvp.cwakiku.workers.dev').replace(/\/$/, '');
+  const live = !!site, url = `${api}/api/${site}/rsvps`, store = `rsvp:${site}`;
+  if (live) document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.aw-sample').forEach(e => e.remove())); // "sample wedding" notes are for previews only
   const mine = () => { try { return JSON.parse(localStorage.getItem(store)) || null; } catch { return null; } };
   const req = async (u, opt) => {
     const oops = 'Your reply did not go through. Please check your connection and try again.';

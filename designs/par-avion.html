@@ -6,7 +6,7 @@
 <title>Par Avion</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="An airmail-themed wedding website prototype: a sky full of paper planes, each a guest's reply. Visitors read the wedding details on a postcard, write their reply and a note to be opened on the first anniversary, fold it into a paper plane and throw it into the sky; tapping any plane shows who sent it. Sky blue with airmail red and blue stripes.">
+<meta name="claude:search" content="An airmail-themed wedding website design: a sky full of paper planes, each a guest's reply. Visitors read the wedding details on a postcard, write their reply and a note to be opened on the first anniversary, fold it into a paper plane and throw it into the sky; tapping any plane shows who sent it. Sky blue with airmail red and blue stripes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Instrument+Sans:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
@@ -117,7 +117,7 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
     <div id="aim"><span>Drag the plane back, then let go to throw it</span><button type="button" id="throw">Or just throw it</button></div>
   </section>
 </main>
-<p class="foot">Prototype · names, notes, place and times are sample text</p>
+<p class="foot aw-sample">Sample wedding · names, notes, place and times are examples</p>
 <script>
 // the stamp splits day and month, which personalize.js can't match; copy the personalised postmark date in once it has run
 addEventListener('DOMContentLoaded',()=>{const [d,...r]=document.querySelector('.pm text:last-of-type').textContent.split(' '),s=document.querySelector('.stamp span');s.firstChild.textContent=d;s.lastChild.textContent=r.join(' ')});

@@ -47,4 +47,15 @@ assert.match(r.body.split('\r\n')[1], /^"'=HYPERLINK/, 'sorted by name');
 assert.deepEqual(await call('POST', '/api/ana-and-leo/rsvps', { name: 'Big', attending: true, pad: 'x'.repeat(5000) }), { status: 413, body: { error: 'Reply is too large' } });
 r = await worker.fetch(new Request('https://x/api/ana-and-leo/rsvps', { method: 'POST', body: '{bad' }), { DB });
 assert.equal(r.status, 400);
+
+// storefront order requests: stored, validated, never readable over the API
+r = await call('POST', '/api/orders', { design: 'The Red Thread', tier: 'Signature', a: ' Maya ', b: 'Sam', d: '2027-06-12', email: 'maya@example.com', m: 'Hi' });
+assert.equal(r.status, 201);
+assert.deepEqual({ ...db.prepare('SELECT design, tier, name_a, wedding_date, email FROM orders').get() }, { design: 'The Red Thread', tier: 'Signature', name_a: 'Maya', wedding_date: '2027-06-12', email: 'maya@example.com' });
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Signature', email: 'not-an-email' })).status, 400);
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Gold', email: 'a@b.co' })).status, 400);
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', d: '12/06/2027' })).status, 400);
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', m: 'x'.repeat(801) })).status, 400);
+assert.equal((await call('GET', '/api/orders')).status, 405, 'orders are never listed');
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co' })).status, 201, 'names, date and message are optional');
 console.log('worker ok');

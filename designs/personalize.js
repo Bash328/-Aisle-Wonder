@@ -3,8 +3,10 @@
   addEventListener('hashchange', () => location.reload()); // the storefront re-titles an open preview by changing only the hash
   const p = new URLSearchParams(location.hash.slice(1));
   const a = (p.get('a') || '').trim().slice(0, 40), b = (p.get('b') || '').trim().slice(0, 40), d = p.get('d') || '';
-  // the wedding day (the couple's, or the sample's) and the days left until it, for designs that count down
-  { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00') : null; window.AW_DATE = t && !isNaN(t) ? t : new Date('2027-09-18T12:00'); }
+  // the wedding day and the days left until it, for designs that count down: a preview's #d, else a real site's own
+  // <script src="personalize.js" data-date="2027-06-12">, else the sample's
+  { const day = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00')) ? new Date(s + 'T12:00') : null;
+    window.AW_DATE = day(d) || day(document.currentScript?.dataset.date || '') || new Date('2027-09-18T12:00'); }
   window.AW_DAYS = () => { const n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((window.AW_DATE - n) / 864e5); };
   // a guest's own link (…#g=Marta, or ?g=Marta): every design fills in their name on the reply, and may greet them
   { const g = (p.get('g') || new URLSearchParams(location.search).get('g') || '').trim().slice(0, 40);

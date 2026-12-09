@@ -6,7 +6,7 @@
 <title>A Thousand Cranes</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website prototype built on the legend of the thousand paper cranes: fold a thousand and a wish is granted. Strings of paper cranes hang across a washi-paper page and sway; every guest chooses a patterned paper, writes a wish for the couple, folds their own crane step by step, and it flies up to join the strings as the count rises towards a thousand.">
+<meta name="claude:search" content="A wedding website design built on the legend of the thousand paper cranes: fold a thousand and a wish is granted. Strings of paper cranes hang across a washi-paper page and sway; every guest chooses a patterned paper, writes a wish for the couple, folds their own crane step by step, and it flies up to join the strings as the count rises towards a thousand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,500;1,300&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
   </div>
   <div class="sheet" aria-hidden="true"><div class="pw"><div class="paper" id="paper"></div></div><p id="step">A square of paper</p></div>
 </div></section>
-<p class="foot">Prototype · names, wishes, place and times are sample text · the count is a sample</p>
+<p class="foot aw-sample">Sample wedding · names, wishes, place, times and the count are examples</p>
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -135,7 +135,7 @@ let cranes=RSVP.live?[]:FOLKS.map((n,i)=>({n,p:kinds[i%kinds.length],w:WISHES[n]
 let mine=null;try{mine=JSON.parse(localStorage.getItem('cranes-mine'))}catch(e){}
 if(mine?.n)cranes.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{cranes=cranes.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,p:FILL[r.extra?.p]?r.extra.p:'vermilion',w:''})));hang()}).catch(()=>{});
-const BASE=384; // folded so far by the families (a sample count)
+const BASE=RSVP.live?0:384; // cranes the couple and families folded themselves: a real site counts only real ones (set it if they fold some); the preview's 384 is a sample
 let shown=0;
 function count(){const n=Math.min(1000,BASE+cranes.length),k=performance.now();const from=shown;shown=n;
   const step=t=>{const a=reduce?1:Math.min(1,(t-k)/1400);$('cnt').textContent=Math.round(from+(n-from)*(1-(1-a)**3)).toLocaleString();if(a<1)requestAnimationFrame(step)};requestAnimationFrame(step);

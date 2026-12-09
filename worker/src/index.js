@@ -3,6 +3,7 @@
 //   POST /api/:site/rsvps        {name, attending, note?, extra?} -> {id, key}
 //   PUT  /api/:site/rsvps/:id    same body + key, to change your own reply
 //   GET  /api/:site/export       CSV with notes; header Authorization: Bearer <admin_token>
+//   POST /api/orders             {design, tier, a?, b?, d?, email, m?} -> {ok}: a storefront order request, kept in the orders table
 // shortcut: no rate limiting; add a Cloudflare rate-limit rule on /api/* if spam shows up.
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' };
@@ -20,6 +21,19 @@ export function clean(b) {
   const extra = JSON.stringify(b.extra && typeof b.extra === 'object' && !Array.isArray(b.extra) ? b.extra : {});
   if (extra.length > 500) return [null, 'extra is too large'];
   return [{ name, attending: b.attending ? 1 : 0, note, extra }, null];
+}
+
+// Validate a storefront order request; returns [clean, error].
+export function order(b) {
+  if (!b || typeof b !== 'object') return [null, 'Send JSON'];
+  const t = k => typeof b[k] === 'string' ? b[k].trim() : '';
+  const o = { design: t('design'), tier: t('tier'), a: t('a'), b: t('b'), d: t('d'), email: t('email'), m: t('m') };
+  if (o.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) return [null, 'Please add an email address we can reply to, like name@example.com.'];
+  if (!o.design || o.design.length > 60) return [null, 'Please choose a design.'];
+  if (o.tier !== 'Signature' && o.tier !== 'Bespoke') return [null, 'Please choose Signature or Bespoke.'];
+  if (o.d && !/^\d{4}-\d{2}-\d{2}$/.test(o.d)) return [null, 'Please check the wedding date.'];
+  if (o.a.length > 40 || o.b.length > 40 || o.m.length > 800) return [null, 'Part of your request is too long.'];
+  return [o, null];
 }
 
 // "Tom Baker" -> "Tom B.", "Marta" -> "Marta". shortcut: names written without spaces (e.g. 王美咲) show whole; add per-script rules if a couple asks.
@@ -44,7 +58,18 @@ async function body(req) {
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    const m = new URL(req.url).pathname.match(/^\/api\/([a-z0-9-]{1,60})\/(rsvps|export)(?:\/(\d+))?\/?$/);
+    const path = new URL(req.url).pathname;
+    if (path === '/api/orders' || path === '/api/orders/') {
+      if (req.method !== 'POST') return fail(405, 'Method not allowed');
+      const b = await body(req);
+      if (typeof b === 'string') return fail(b === 'Send JSON' ? 400 : 413, b);
+      const [o, err] = order(b);
+      if (err) return fail(400, err);
+      await env.DB.prepare('INSERT INTO orders (design, tier, name_a, name_b, wedding_date, email, message) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(o.design, o.tier, o.a, o.b, o.d, o.email, o.m).run();
+      return json({ ok: true }, 201);
+    }
+    const m = path.match(/^\/api\/([a-z0-9-]{1,60})\/(rsvps|export)(?:\/(\d+))?\/?$/);
     if (!m) return fail(404, 'Not found');
     const [, slug, what, id] = m;
     const site = await env.DB.prepare('SELECT slug, admin_token FROM sites WHERE slug = ?').bind(slug).first();

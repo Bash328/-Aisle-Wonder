@@ -6,7 +6,7 @@
 <title>Side A / Side B</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website prototype shaped like a vinyl record on a turntable. Side A holds the couple's story and Side B the wedding day; visitors drop the needle on a track to read its liner notes, flip the record, scratch it by dragging, and reply on a bonus RSVP track. Tangerine album-sleeve colours with a black record and pink label.">
+<meta name="claude:search" content="A wedding website design shaped like a vinyl record on a turntable. Side A holds the couple's story and Side B the wedding day; visitors drop the needle on a track to read its liner notes, flip the record, scratch it by dragging, and reply on a bonus RSVP track. Tangerine album-sleeve colours with a black record and pink label.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -134,7 +134,7 @@ ol .req{font-size:12px;opacity:.75;display:block;font-weight:400}
     <div class="notes" id="notes"></div>
   </section>
 </main>
-<p class="foot">Prototype · names, story, place and times are sample text · drag the record to scratch it</p>
+<p class="foot">Drag the record to scratch it<span class="aw-sample"> · sample wedding: names, story, place and times are examples</span></p>
 <script>
 // long names would spill off the record label: shrink them to fit once personalize.js and the fonts have loaded
 addEventListener('DOMContentLoaded',()=>document.fonts.ready.then(()=>{for(const t of document.querySelectorAll('[data-max]')){const w=t.getComputedTextLength(),m=+t.dataset.max;if(w>m)t.setAttribute('font-size',(parseFloat(getComputedStyle(t).fontSize)*m/w).toFixed(2))}}));

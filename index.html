@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d0c">
 <title>Aisle &amp; Wonder</title>
-<meta name="claude:search" content="Storefront prototype for Aisle & Wonder, a studio that makes interactive wedding websites. Visitors type their names and date onto a gallery title wall, the ten designs hang as framed works retitled with their names, and each opens full-screen as their own personalised wedding site; prices and an order form follow. Gallery exhibition look: oxblood title wall, pale plaster walls, framed works with museum labels.">
+<meta name="claude:search" content="Storefront for Aisle & Wonder, a studio that makes interactive wedding websites. Visitors type their names and date onto a gallery title wall, the ten designs hang as framed works retitled with their names, and each opens full-screen as their own personalised wedding site; prices and an order form follow. Gallery exhibition look: oxblood title wall, pale plaster walls, framed works with museum labels.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,6 +151,7 @@ form.of{display:grid;gap:18px}
 .tier input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
 .of .btn{background:var(--red);color:var(--redink);justify-self:start}
 .of .btn:hover{background:#5e161c}
+.of .btn:disabled{opacity:.6;cursor:wait}
 .of [aria-invalid=true]{border-color:var(--red)}
 .status{margin:0;font-weight:500;min-height:1.4em}
 .done{border-left:0;background:light-dark(#fff,#151514);border:1px solid var(--line);border-radius:4px;padding:22px}
@@ -174,6 +175,7 @@ dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;backgrou
 .bar .txt{white-space:nowrap}
 .bar.slim .txt{display:none}
 .bar.slim #vclose{padding:0}
+#view.full .bar{justify-content:flex-end}#view.full .bar>:not(.grp),#view.full .grp>:not(#vfull){display:none} /* full screen: only the way back out stays, where it was */
 /* the work's name, said once as it opens, then out of the way */
 .vt{position:absolute;z-index:2;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:calc(100% - 28px);margin:0;padding:9px 16px;border-radius:99px;background:#1b1214cc;color:#fff7f4;font:700 14px/1.3 "Schibsted Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .vt span{font-weight:400;color:var(--redsoft)}
@@ -355,7 +357,7 @@ if(!document.documentElement.classList.contains('no-aisle')){
   </div>
 </section>
 
-<footer class="in"><span>Aisle &amp; Wonder</span><span>Prototype. Ana &amp; Leo are a fictional sample couple; the order form does not send anything yet.</span></footer>
+<footer class="in"><span>Aisle &amp; Wonder</span><span>Ana &amp; Leo are a fictional sample couple; your site is written with your own story.</span></footer>
 
 <dialog id="view" aria-labelledby="vt"><div class="vbox">
   <iframe id="frame" title="Design preview"></iframe>
@@ -364,7 +366,7 @@ if(!document.documentElement.classList.contains('no-aisle')){
     <div class="grp">
       <button id="vprev" class="ic" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="vnext" class="ic" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button id="vfull" class="ic" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="vfull" class="ic" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button id="vorder" class="p">Order<span class="txt">&nbsp;this design</span></button>
     </div>
   </div>
@@ -489,9 +491,9 @@ addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
 window.awShow=i=>{opener=document.activeElement;open(i)}; // the 3D hall's "Step inside"
 $('vclose').addEventListener('click',shut);
-dlg.addEventListener('cancel',e=>{e.preventDefault();if(!fsEl())shut()}); // Esc: leaves full screen first, then closes
+dlg.addEventListener('cancel',e=>{e.preventDefault();if(dlg.classList.contains('full'))full(false);else shut()}); // Esc: leaves full screen first, then closes
 dlg.addEventListener('close',()=>{
-  frame('');if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});
+  frame('');full(false);
   if(history.state?.awView)history.back(); // closed some other way: take our entry back off
   unlock();const f=after;after=null;if(f)f();else opener?.focus({preventScroll:true});
   dispatchEvent(new Event('aw-view'));
@@ -499,31 +501,39 @@ dlg.addEventListener('close',()=>{
 $('vprev').addEventListener('click',()=>show(cur-1));$('vnext').addEventListener('click',()=>show(cur+1));
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 $('vorder').addEventListener('click',()=>{const i=cur;opener=null;after=()=>{$('design').value=String(i);$('order').scrollIntoView();$('oe').focus({preventScroll:true})};shut()});
-// true full screen where the browser allows it (Android, desktop, iPad): the browser's own bars go too. iPhones keep the pills over a full-size page
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const fsOn=document.fullscreenEnabled||document.webkitFullscreenEnabled;
-if(fsOn){
-  const b=$('vfull');b.hidden=false;
-  b.addEventListener('click',()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(box.requestFullscreen||box.webkitRequestFullscreen).call(box)?.catch?.(()=>{})});   // the box inside the dialog: a modal dialog itself may not go full screen
-  const sync=()=>{const on=!!fsEl();b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Leave full screen':'Full screen');
-    b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
-  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
+// full screen: our pills step aside so the design has the whole screen, on every phone; where the browser allows it
+// (desktop, Android, iPad) its own bars go too. Some never do (iPhone, in-app browsers), so the button can't rely on that alone
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,vf=$('vfull');
+function full(on){
+  dlg.classList.toggle('full',on);vf.setAttribute('aria-pressed',on);vf.setAttribute('aria-label',on?'Leave full screen':'Full screen');
+  vf.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  if(on&&!fsEl())(box.requestFullscreen||box.webkitRequestFullscreen)?.call(box)?.catch?.(()=>{}); // the box inside the dialog: a modal dialog itself may not go full screen
+  if(!on&&fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});
 }
+vf.addEventListener('click',()=>full(!dlg.classList.contains('full')));
+const left=()=>{if(!fsEl()&&dlg.classList.contains('full'))full(false)}; // the browser's own way out (Esc, a swipe) leaves ours too
+document.addEventListener('fullscreenchange',left);document.addEventListener('webkitfullscreenchange',left);
 
-// order (prototype: nothing is sent)
+// order: the request goes to the studio's database (worker/, orders table); nothing is charged here
 const today=new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
 $('od').min=today; // greys out past days in the picker
-$('of').addEventListener('submit',e=>{
-  e.preventDefault();const f=e.target,em=$('oe'),od=$('od');
+$('of').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,em=$('oe'),od=$('od'),btn=f.querySelector('button');if(btn.disabled)return;
   if(od.value&&od.value<today){od.setAttribute('aria-invalid','true');$('ostatus').textContent='That date has already passed. Please check the wedding date, or leave it empty if it isn’t set yet.';od.focus();return}
   od.removeAttribute('aria-invalid');
   if(!em.value.trim()||!em.checkValidity()){em.setAttribute('aria-invalid','true');$('ostatus').textContent='Please add an email address we can reply to, like name@example.com.';em.focus();return}
   em.removeAttribute('aria-invalid');$('ostatus').textContent='';
-  const d=f.design.value==='bespoke'?'a bespoke design':W[+f.design.value].t;
+  const d=f.design.value==='bespoke'?'a bespoke design':W[+f.design.value].t,oops='Your request did not go through. Please check your connection and try again.';
+  btn.disabled=true;$('ostatus').textContent='Sending…';
+  try{
+    const r=await fetch('https://aisle-wonder-rsvp.cwakiku.workers.dev/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({design:d,tier:f.tier.value,a:f.a.value,b:f.b.value,d:od.value,email:em.value.trim(),m:f.m.value})}).catch(()=>{throw new Error(oops)});
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||oops);
+  }catch(err){$('ostatus').textContent=err.message;btn.disabled=false;return}
   const box=document.createElement('div');box.className='done';box.setAttribute('role','status');
-  box.innerHTML=`<h3></h3><p></p><p class="note">This is a prototype: nothing was sent and no one will be charged.</p>`;
-  box.querySelector('h3').textContent=`Thank you${f.a.value.trim()?', '+f.a.value.trim():''}.`;
-  box.querySelector('p').textContent=`In the real shop, we'd now email ${em.value.trim()} about ${d} (${f.tier.value}) to confirm details, timing and payment.`;
+  box.innerHTML=`<h3></h3><p></p><p class="note">Nothing has been charged. We'll agree everything with you first.</p>`;
+  box.querySelector('h3').textContent=`Thank you${f.a.value.trim()?', '+f.a.value.trim():''}. We have your request.`;
+  box.querySelector('p').textContent=`We'll write to ${em.value.trim()} about ${d} (${f.tier.value}) to confirm the details, timing and payment before anything is built.`;
   $('orderBox').replaceChildren(box);box.tabIndex=-1;box.focus();
 });
 }

@@ -32,11 +32,12 @@ Free builders (Joy, Zola, The Knot) give every couple the same templates; bespok
 
 ## Capabilities and Constraints
 
-- Ten signature designs exist as working prototypes: The Red Thread, The Garden of Yes, Side A / Side B, By Candlelight, Two Inks, Par Avion, The Pop-up Book, The Lovers' Deck, The Wrong Train, Sparklers. These ten hang in the 3D walk and in the collection.
+- Ten signature designs are finished and ready to sell: The Red Thread, The Garden of Yes, Side A / Side B, By Candlelight, Two Inks, Par Avion, The Pop-up Book, The Lovers' Deck, The Wrong Train, Sparklers. These ten hang in the 3D walk and in the collection.
 - Newer designs hang in the collection only (rooms Keepsakes, At the party, and Wishes and promises), not in the 3D walk: Sealed with Love, The Music Box, The Glitter Globe, The Polaroid Wall, The Wedding Cake, The Long Table, Love Locks, A Thousand Cranes, The Dandelion, Written in the Stars.
-- Designs currently use sample content (Ana & Leo, 18 September 2027, Sintra) and keep guest replies only in the guest's browser; a shared backend does not exist yet.
+- In the storefront, designs show sample content (Ana & Leo, 18 September 2027, Sintra) and keep a visitor's reply only in their browser.
+- A couple's site is a copy of a design with their text written in, `data-site="<slug>"` on its `rsvp.js` tag (plus a row in the `sites` table) and `data-date="YYYY-MM-DD"` on its `personalize.js` tag. Guest replies then go to the shared backend (`worker/`, Cloudflare D1), guests see each other's replies, the sample notes disappear, and the couple downloads the list from `guests.html`.
 - Tiers confirmed for display: Signature $299 (an existing design with the couple's details) and Bespoke from $1,500 (a new design from the couple's story). Currency handling for other countries is undecided.
-- No payments, accounts, or order backend yet; the prototype order form cannot send anything.
+- Order requests from the storefront go into the `orders` table of the same database (read them in the Cloudflare dashboard); nobody is notified by email yet. No payments or accounts.
 - Undecided: turnaround time, languages offered, hosting duration, add-on prices, domain availability for the name.
 
 ## Brand Commitments
@@ -45,7 +46,7 @@ Free builders (Joy, Zola, The Knot) give every couple the same templates; bespok
 
 ## Evidence on Hand
 
-- The ten design prototypes in `designs/`.
+- The twenty designs in `designs/`.
 - No customers, testimonials, reviews, press, or sales figures exist. None may be invented.
 
 ## Product Principles
