@@ -490,15 +490,18 @@ function frame(src){
   fr.replaceWith(f);fr=f;return f;
 }
 // inside the design: its own buttons near the top move down below ours (--aw-top), and scrolling down slims our pills
+const tintCss=document.head.appendChild(document.createElement('style')),themeMeta=document.querySelector('meta[name=theme-color]'),theme0=themeMeta.content;
 function fitted(f){
   try{
     const w=f.contentWindow,de=f.contentDocument.documentElement;de.style.setProperty('--aw-top',bar.offsetHeight+'px');
-    // an iPhone's Safari draws its bars over what lies behind the preview: give that the design's own colour, not the gallery wall
-    // the colour along the design's bottom edge: the first background going up from there, a gradient's last colour
+    // an iPhone's Safari tints its bars from what lies at the screen's edges: while a design is open, that is the dialog's
+    // backdrop (a full-screen layer of its own), the dialog and the frame, and on older iPhones the theme-color. All take the
+    // colour along the design's bottom edge (the first background going up from there, a gradient's last colour), kept up as it scrolls
     const col=e=>{const s=w.getComputedStyle(e);if(!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor))return s.backgroundColor;return s.backgroundImage.match(/rgba?\([^)]*\)/g)?.pop()};
-    let e=f.contentDocument.elementFromPoint(w.innerWidth/2,w.innerHeight-2),bg;for(;e&&!bg;e=e.parentElement)bg=col(e);
-    dlg.style.background=document.documentElement.style.background=bg||'#000';
-    let y0=0;w.addEventListener('scroll',()=>{const y=w.scrollY;if(Math.abs(y-y0)<24&&y>8)return;bar.classList.toggle('slim',y>y0&&y>80);y0=y},{passive:true});
+    const tint=()=>{let e=f.contentDocument.elementFromPoint(w.innerWidth/2,w.innerHeight-2),bg;for(;e&&!bg;e=e.parentElement)bg=col(e);bg=bg||'#000';
+      if(bg===tintCss.dataset.bg)return;tintCss.dataset.bg=bg;tintCss.textContent=`dialog::backdrop{background:${bg}}`;themeMeta.content=dlg.style.background=f.style.background=document.documentElement.style.background=bg};
+    tint();
+    let y0=0;w.addEventListener('scroll',()=>{const y=w.scrollY;if(Math.abs(y-y0)<24&&y>8)return;bar.classList.toggle('slim',y>y0&&y>80);y0=y;tint()},{passive:true});
   }catch(e){}
 }
 function show(i){
@@ -540,7 +543,7 @@ function inSight(c){try{
 picks.addEventListener('change',e=>{const i=e.target,id=i.name.slice(3),c=chosen()?.find(c=>c.id===id);if(!c)return;fr.contentWindow.AW_PICK(id,i.value);i.closest('fieldset').querySelector('legend span').textContent=c.o.find(o=>o[0]===i.value)[1];inSight(c)});
 picks.addEventListener('click',e=>{if(e.target.closest('.pdone')){pickShut();vpick.focus()}});
 dlg.addEventListener('close',()=>{
-  frame('');full(false);document.documentElement.style.background=dlg.style.background='';
+  frame('');full(false);document.documentElement.style.background=dlg.style.background=tintCss.textContent=tintCss.dataset.bg='';themeMeta.content=theme0;
   if(history.state?.awView)history.back(); // closed some other way: take our entry back off
   unlock();const f=after;after=null;if(f)f();else opener?.focus({preventScroll:true});
   dispatchEvent(new Event('aw-view'));
