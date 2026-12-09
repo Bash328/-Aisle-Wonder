@@ -12,7 +12,7 @@
 <style>
 /* VOICE: candid, playful, nostalgic; the photos everyone keeps from a wedding.
    IDEA: an instant camera: every press prints a moment from the couple's story; every reply prints the guest's own, pegged on the wall.
-   PICTURE: a mint retro camera, photos that develop from dark as you shake them; a photographed warm plaster wall with strings of lights, real bulbs and wooden pegs holding the photos.
+   PICTURE: a photographed mint instant camera whose own button takes the picture, photos that develop from dark as you shake them; a photographed warm plaster wall with strings of lights, real bulbs and wooden pegs holding the photos.
    COLOUR and TYPE: warm cream wall, mint and coral camera, photo-white borders, marker black; Bricolage Grotesque + Caveat.
    LAYOUT: the camera is the first screen; the wall of photos; the day; then your own photo. */
 :root{color-scheme:light;--wall:#f6efe3;--ink:#22201c;--soft:#6a6257;--mint:#9fd8c6;--coral:#ff7b5c;--string:#6e4b33}
@@ -25,16 +25,21 @@ h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing
 .hero h1{font-size:clamp(40px,8vw,84px)}
 .hero .sub{margin:0;color:var(--soft);font-size:clamp(16px,2vw,19px)}
 .hero .togo{margin:0;font:700 24px Caveat,cursive;color:var(--coral)}
-.cam{position:relative;width:min(300px,74vw);margin-top:8px}
-.cam svg{display:block;width:100%;height:auto}
-.shutter{position:absolute;right:8%;top:6%;width:17%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#ff9d85,var(--coral) 60%,#c94a30);box-shadow:0 4px 0 #a33a24,0 6px 10px #0003;cursor:pointer;transition:translate .08s,box-shadow .08s}
-.shutter:active{translate:0 3px;box-shadow:0 1px 0 #a33a24,0 2px 4px #0003}
+.cam{position:relative;width:min(270px,66vw);margin-top:8px;filter:drop-shadow(0 18px 18px #5a3d2244)}
+.cam img{display:block;width:100%;height:auto}
+.camname{position:absolute;left:0;right:0;top:64.5%;text-align:center;font:700 clamp(15px,4.4vw,20px)/1 Caveat,cursive;color:#2a3b35;opacity:.85;pointer-events:none}
+.shutter{position:absolute;left:13%;top:34.6%;width:16%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:0;background:none;cursor:pointer;transition:scale .08s} /* over the camera's own round button */
+.shutter::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--coral);animation:ping 1.8s ease-out infinite}
+.shutter.used::before{animation:none;opacity:0}
+.shutter:active{scale:.9;background:#0001}
+@keyframes ping{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.shutter::before{animation:none}}
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
 .out{position:relative;width:min(240px,62vw);margin-top:-18px;min-height:40px;z-index:2}
 /* an instant photo: white frame, the picture, the caption in marker; it develops from dark */
 .pol{--dev:1;position:relative;background:#fffdf8;padding:7% 7% 22%;box-shadow:0 6px 16px -6px #0005,0 1px 2px #0002;touch-action:none;user-select:none;-webkit-user-select:none}
 .pol .pic{position:relative;aspect-ratio:1;overflow:hidden;background:#2d2a24}
-.pol .pic svg{display:block;width:100%;height:100%;filter:saturate(calc(var(--dev) * 1.05)) brightness(calc(.35 + .65 * var(--dev))) sepia(calc((1 - var(--dev)) * .6))}
+.pol .pic img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(calc(var(--dev) * 1.05)) brightness(calc(.35 + .65 * var(--dev))) sepia(calc((1 - var(--dev)) * .6))}
 .pol .pic::after{content:"";position:absolute;inset:0;background:#3a3428;opacity:calc(1 - var(--dev));pointer-events:none}
 .pol .cap{position:absolute;left:7%;right:7%;bottom:3%;text-align:center;font:700 clamp(18px,4.6vw,24px)/1.1 Caveat,cursive;color:#2a2622;opacity:calc(.25 + .75 * var(--dev))}
 .out .pol{cursor:grab}
@@ -102,16 +107,8 @@ button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:
   <p class="sub">Saturday 18 September 2027 · Sintra · press the button for a picture</p>
   <p class="togo" id="togo"></p>
   <div class="cam">
-    <svg viewBox="0 0 300 220" aria-hidden="true">
-      <rect x="10" y="40" width="280" height="170" rx="26" fill="#9fd8c6"/><rect x="10" y="150" width="280" height="60" rx="0" fill="#7fc3ae"/><rect x="10" y="182" width="280" height="28" rx="12" fill="#7fc3ae"/>
-      <rect x="10" y="40" width="280" height="22" rx="14" fill="#b9e6d8"/>
-      <rect x="40" y="18" width="90" height="34" rx="10" fill="#22201c"/><rect x="52" y="26" width="38" height="18" rx="4" fill="#4a5a70"/>
-      <circle cx="150" cy="120" r="58" fill="#22201c"/><circle cx="150" cy="120" r="44" fill="#3d3a35"/><circle cx="150" cy="120" r="30" fill="#141a26"/><circle cx="140" cy="108" r="9" fill="#fff" opacity=".3"/>
-      <rect x="216" y="62" width="44" height="26" rx="6" fill="#fffdf8"/><circle cx="238" cy="75" r="7" fill="#ffd36e"/>
-      <g fill="#ff7b5c"><rect x="30" y="96" width="10" height="34" rx="3"/><rect x="30" y="134" width="10" height="34" rx="3" fill="#ffd36e"/></g>
-      <rect x="60" y="196" width="180" height="8" rx="4" fill="#22201c"/>
-      <text x="150" y="188" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="20" fill="#22201c" id="camName">Ana &amp; Leo</text>
-    </svg>
+    <img src="polaroids/camera.webp" width="288" height="337" alt="">
+    <span class="camname" id="camName">Ana &amp; Leo</span>
     <button class="shutter" id="shutter" type="button" aria-label="Take a picture"></button>
   </div>
   <div class="out" id="out" aria-live="polite"></div>
@@ -145,7 +142,7 @@ button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:
   </div>
   <div class="proof" aria-hidden="true"><div id="proof"></div><p id="proofHint">Your picture, before it's printed</p></div>
 </div></section>
-<p class="foot">The pictures are drawings; no camera is used<span class="aw-sample"> · sample wedding: names, notes, place and times are examples</span></p>
+<p class="foot">No camera is used: the pictures are sample photos<span class="aw-sample"> · sample wedding: names, notes, place and times are examples</span></p>
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,19 +150,18 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const C=window.COUPLE||{a:'Ana',b:'Leo'};$('camName').textContent=`${C.a} & ${C.b}`;
 $('togo').textContent=window.AW_TOGO?.('till the big day')||'';
 $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks, and photos'],['19:30','Dinner on the lawn'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
-// little drawn scenes (no photographs, no camera): from the couple's story, and for guests to choose
-const fig=(x,y,c,s=1,dress)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-17" r="4" fill="#3a2a22"/>${dress?`<path d="M-5 0l2-13h6l2 13z" fill="${c}"/>`:`<rect x="-3.5" y="-13" width="7" height="13" rx="2" fill="${c}"/>`}</g>`;
+// the pictures (photographs in polaroids/<scene>.webp): from the couple's story, and for guests to choose. The studio swaps in the couple's own
 const SC={
-  station:{t:'Rossio, 2019',s:`<rect width="100" height="100" fill="#cfe6f5"/><rect y="62" width="100" height="38" fill="#9a9184"/><rect y="70" width="100" height="3" fill="#6b645a"/><rect x="4" y="34" width="62" height="28" rx="5" fill="#f2b705"/>${[10,24,38,52].map(x=>`<rect x="${x}" y="40" width="9" height="9" rx="2" fill="#bfe3ff"/>`).join('')}${fig(76,62,'#c94b5d',1,1)}${fig(86,62,'#2b3a67')}`},
-  walk:{t:'The long walk back',s:`<rect width="100" height="100" fill="#ffe2b8"/><circle cx="76" cy="26" r="11" fill="#ffb347"/><path d="M0 64Q30 44 60 58T100 52V100H0Z" fill="#8fbf74"/><path d="M40 100Q46 80 58 70T70 56" stroke="#f3e1b8" stroke-width="7" fill="none"/>${fig(54,74,'#c94b5d',.9,1)}${fig(62,72,'#2b3a67',.9)}`},
-  beach:{t:'The question, 2026',s:`<rect width="100" height="100" fill="#ffd0b5"/><circle cx="50" cy="56" r="16" fill="#ff9f6e"/><rect y="58" width="100" height="16" fill="#5aa0c8"/><rect y="74" width="100" height="26" fill="#f1d9a8"/>${fig(40,84,'#c94b5d',1,1)}<g transform="translate(56 84)"><circle cx="0" cy="-11" r="4" fill="#3a2a22"/><rect x="-3.5" y="-8" width="7" height="8" rx="2" fill="#2b3a67"/></g><path d="M47 70l2-3 2 3-2 3z" fill="#fff"/>`},
-  orchard:{t:'Sintra, very soon',s:`<rect width="100" height="100" fill="#2b3555"/><path d="M0 18Q25 30 50 20T100 22" stroke="#ffd36e" stroke-width=".8" fill="none"/>${[8,22,36,50,64,78,92].map((x,i)=>`<circle cx="${x}" cy="${21+Math.sin(i)*3}" r="2.2" fill="#ffe9a8"/>`).join('')}<rect y="66" width="100" height="34" fill="#3f5a3c"/>${[14,86].map(x=>`<rect x="${x-1.5}" y="50" width="3" height="18" fill="#6b4a2a"/><circle cx="${x}" cy="46" r="10" fill="#2f6b3c"/><circle cx="${x-4}" cy="44" r="1.6" fill="#ff9f1c"/><circle cx="${x+4}" cy="48" r="1.6" fill="#ff9f1c"/>`).join('')}${fig(46,80,'#fbf3ee',1.1,1)}${fig(56,80,'#22201c',1.1)}`},
-  toast:{t:'Cheers!',s:`<rect width="100" height="100" fill="#ffe9c9"/><g fill="#fffdf8" stroke="#22201c" stroke-width="1.4"><path d="M34 30h16l-2 22a6 6 0 0 1-12 0z" transform="rotate(14 42 50)"/><path d="M52 30h16l-2 22a6 6 0 0 1-12 0z" transform="rotate(-14 60 50)"/></g><path d="M38 36h10l-1 10a4 4 0 0 1-8 0z" fill="#ffd36e" transform="rotate(14 42 50)"/><path d="M56 36h10l-1 10a4 4 0 0 1-8 0z" fill="#ffd36e" transform="rotate(-14 60 50)"/>${[[50,20],[44,14],[57,15],[51,9]].map(([x,y])=>`<path d="M${x} ${y-3}v6M${x-3} ${y}h6" stroke="#ff7b5c" stroke-width="1.4"/>`).join('')}<rect x="38" y="62" width="2" height="16" fill="#22201c" transform="rotate(14 42 50)"/><rect x="60" y="62" width="2" height="16" fill="#22201c" transform="rotate(-14 60 50)"/>`},
-  dance:{t:'Dance floor',s:`<rect width="100" height="100" fill="#3a2f5b"/>${[12,28,44,60,76,92].map((x,i)=>`<circle cx="${x}" cy="${14+(i%2)*5}" r="2.4" fill="#ffd36e"/>`).join('')}<rect y="74" width="100" height="26" fill="#52437d"/>${fig(40,80,'#ff7b5c',1.3,1)}${fig(58,80,'#9fd8c6',1.3)}<path d="M44 60q6-6 10 0" stroke="#fff" stroke-width="1.4" fill="none"/>`},
-  hug:{t:'Big hug',s:`<rect width="100" height="100" fill="#ffd9e0"/><path d="M50 74C30 60 22 50 22 40a12 12 0 0 1 28-6 12 12 0 0 1 28 6c0 10-8 20-28 34z" fill="#ff7b5c"/><path d="M50 66C36 56 30 48 30 41" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`},
-  wave:{t:'Hello!',s:`<rect width="100" height="100" fill="#cdeee3"/><g fill="#f2c9a0" stroke="#22201c" stroke-width="1.2"><path d="M40 78V44a4 4 0 0 1 8 0v20V36a4 4 0 0 1 8 0v26V40a4 4 0 0 1 8 0v24-14a4 4 0 0 1 8 0v20c0 12-8 20-18 20h-4c-8 0-12-4-16-10l-10-14a4 4 0 0 1 6-6l10 10"/></g><path d="M26 30q-4 6 0 12M20 26q-6 10 0 20" stroke="#22201c" stroke-width="1.4" fill="none"/>`}};
+  station:{t:'Rossio, 2019'},
+  walk:{t:'The long walk back'},
+  beach:{t:'The question, 2026'},
+  orchard:{t:'Sintra, very soon'},
+  toast:{t:'Cheers!'},
+  dance:{t:'Dance floor'},
+  hug:{t:'Big hug'},
+  wave:{t:'Hello!'}};
 const STORY=['station','walk','beach','orchard'];
-const inner=(sc,cap)=>`<div class="pic"><svg viewBox="0 0 100 100" aria-hidden="true">${SC[sc].s}</svg></div><div class="cap">${esc(cap)}</div>`;
+const inner=(sc,cap)=>`<div class="pic"><img src="polaroids/${sc}.webp" width="360" height="360" alt="" draggable="false"></div><div class="cap">${esc(cap)}</div>`;
 const polHTML=(sc,cap,dev=1)=>`<div class="pol" style="--dev:${dev}">${inner(sc,cap)}</div>`;
 
 // the camera: press, a flash, the whirr, and a photo slides out dark. Shake it (or wait) to develop it
@@ -187,7 +183,7 @@ function develop(el,onDone){
 }
 let shot=0,busy=false;
 $('shutter').addEventListener('click',()=>{
-  if(busy)return;busy=true;const sc=STORY[shot++%STORY.length];flash();whirr();navigator.vibrate?.(25);
+  $('shutter').classList.add('used');if(busy)return;busy=true;const sc=STORY[shot++%STORY.length];flash();whirr();navigator.vibrate?.(25);
   $('out').innerHTML=polHTML(sc,SC[sc].t,0);const p=$('out').firstElementChild;p.classList.add('slide');p.setAttribute('aria-label',`A photo: ${SC[sc].t}`);
   $('hint').textContent='Shake it! (drag it about)';
   develop(p,()=>{$('hint').textContent=shot<STORY.length?'Press again for the next one.':'That\'s the story so far. The next picture is yours.';busy=false});
