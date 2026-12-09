@@ -102,7 +102,7 @@ $('sched').innerHTML=sched.map(([t,h])=>`<li><time>${t}</time><span>${h}</span><
 const COLS=['#0f9d76','#ffb000','#e83e8c','#00a3d9','#6b3fa0','#1b1b1b'],CN=['Green','Amber','Pink','Sky blue','Violet','Black'];
 $('sw').innerHTML=COLS.map((c,i)=>`<label style="--c:${c}"><input type="radio" name="c" value="${c}" ${i?'':'checked'} aria-label="${CN[i]}"><span></span></label>`).join('');
 
-const cv=$('c'),gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+const cv=$('c');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MAXD=12,drops=[];let sent=false,placing=null;
 const lab=$('dl');
@@ -110,87 +110,142 @@ const lab=$('dl');
 function drip(x,y,go){if(reduce)return go();const d=$('drp'),at=(dy,s=1)=>({opacity:1,transform:`translate(-50%,-100%) translateY(${dy}px) scaleY(${s})`});d.style.left=x+'px';d.style.top=y+'px';
   d.animate([{...at(-70),opacity:0},at(-6),at(-6,.95),at(-12),{...at(-80),opacity:0}],{duration:1300,easing:'ease-in-out'});setTimeout(go,520)}
 const nameOf=c=>CN[COLS.indexOf(c)]||'colour';
-if(!gl){document.body.style.background='linear-gradient(120deg,#1f4fd1,#eef1f4 50%,#ff4f2e)'}else{
+// The water is a real fluid (stable fluids, on the GPU): the inks are carried by it, curl into eddies, and keep moving after your finger has gone.
+// Drag to stir and pour the ink of the side you're on, tap to drop a blot; scrolling stirs it too, and the inks mix more the further you read
+const glOpt={alpha:false,depth:false,stencil:false,antialias:false,preserveDrawingBuffer:false};
+let gl=cv.getContext('webgl2',glOpt);const G2=!!gl;if(!gl)gl=cv.getContext('webgl',glOpt);
+let HF=null,LIN=false;   // a half-float texture the fluid can be drawn into, and whether it can be sampled smoothly
+if(gl){if(G2){gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');HF={int:gl.RGBA16F,fmt:gl.RGBA,type:gl.HALF_FLOAT};LIN=true}
+  else{const e=gl.getExtension('OES_texture_half_float');LIN=!!gl.getExtension('OES_texture_half_float_linear');if(e)HF={int:gl.RGBA,fmt:gl.RGBA,type:e.HALF_FLOAT_OES}}
+  if(HF){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,HF.int,4,4,0,HF.fmt,HF.type,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)HF=null;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
+if(!gl||!HF){document.body.style.background='linear-gradient(120deg,#1f4fd1,#eef1f4 50%,#ff4f2e)'}else{
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
-const fs=`precision highp float;
-uniform vec2 R;uniform float T,MIX,STIR,HEART;uniform vec2 M,MV,HC;uniform vec4 D[${MAXD}];uniform vec3 DC[${MAXD}];
-float h(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);} // sin-free hash: sin() of big numbers loses precision on phone GPUs and the ink turns blocky
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+17.1;a*=.5;}return v;}
-float dot2(vec2 v){return dot(v,v);}
-float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-sqrt(2.)/4.;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}
-void main(){
-  vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
-  vec2 d=uv-M;float s=exp(-dot(d,d)*7.)*STIR;float c=cos(s),si=sin(s);
-  vec2 p=M+mat2(c,-si,si,c)*d-MV*exp(-dot(d,d)*10.)*.6;
-  float t=T*.04;
-  vec2 q=vec2(fbm(p*1.3+t),fbm(p*1.3+vec2(5.2,1.3)-t));
-  vec2 r=vec2(fbm(p*1.3+3.5*q+vec2(1.7,9.2)+t*.6),fbm(p*1.3+3.5*q+vec2(8.3,2.8)));
-  float f=fbm(p*1.4+3.*r);
-  float side=uv.x*(1.-MIX*.85)+(f-.5)*(.9+1.6*MIX);
-  float ta=smoothstep(.12,-.12,side);
-  vec3 A=vec3(.12,.31,.82),B=vec3(1.,.31,.18),C=vec3(.36,.16,.30);
-  vec3 ink=mix(B,A,ta);
-  float edge=1.-abs(ta*2.-1.);ink=mix(ink,C,clamp(edge*(.4+MIX)+MIX*MIX*.35,0.,1.));
-  float bands=smoothstep(.35,.62,f)*(.55+.45*sin(f*40.+r.x*6.));
-  float dens=clamp(bands*(.55+.45*MIX)+smoothstep(.55,.7,f)*.4,0.,1.);
-  vec3 col=mix(vec3(.933,.945,.957),ink,dens*.92);
-  // at the end the two inks are combed into one heart: rings of cobalt and vermilion, marbled by the water
-  if(HEART>.001){
-    vec2 hp=(uv-HC)/.34+vec2(0.,.62);float hd=heart(hp)+(f-.5)*.22;
-    float ring=smoothstep(.2,.5,abs(fract(hd*7.)-.5)*2.);
-    vec3 hc=mix(A,B,step(.5,fract(hd*3.5)));
-    float inside=smoothstep(.06,-.04,hd);
-    col=mix(col,mix(hc,vec3(.95,.93,.92),ring*.55),inside*HEART*.9);
-  }
-  for(int i=0;i<${MAXD};i++){vec4 k=D[i];if(k.w<.5)continue;
-    float age=T-k.z;float rad=.28*(1.-exp(-age*.5));
-    float dd=length(uv-k.xy)+(f-.5)*.25;float m=smoothstep(rad,rad*.3,dd)*(.6+.4*sin(dd*60.-age));
-    col=mix(col,DC[i],clamp(m,0.,1.)*.85);}
-  gl_FragColor=vec4(col,1.);}`;
+const A=[.12,.31,.82],B=[1,.31,.18],WATER=[.933,.945,.957];   // cobalt (Ana), vermilion (Leo), milky water
+const VS=`precision highp float;attribute vec2 p;varying vec2 vUv,vL,vR,vT,vB;uniform vec2 tx;void main(){vUv=p*.5+.5;vL=vUv-vec2(tx.x,0.);vR=vUv+vec2(tx.x,0.);vT=vUv+vec2(0.,tx.y);vB=vUv-vec2(0.,tx.y);gl_Position=vec4(p,0.,1.);}`;
+const HEAD=`${LIN?'':'#define MANUAL\n'}precision highp float;precision highp sampler2D;varying vec2 vUv,vL,vR,vT,vB;uniform vec2 tx;\n`;
+const FS={
+  copy:`uniform sampler2D u;uniform float k;void main(){gl_FragColor=k*texture2D(u,vUv);}`,
+  splat:`uniform sampler2D u;uniform float asp,r;uniform vec2 pt;uniform vec4 c;void main(){vec2 d=vUv-pt;d.x*=asp;gl_FragColor=texture2D(u,vUv)+exp(-dot(d,d)/r)*c;}`,
+  advect:`uniform sampler2D vel,src;uniform vec2 stx;uniform float dt,diss;
+    vec4 bl(sampler2D s,vec2 uv,vec2 t){vec2 st=uv/t-.5,i=floor(st),f=fract(st);return mix(mix(texture2D(s,(i+vec2(.5,.5))*t),texture2D(s,(i+vec2(1.5,.5))*t),f.x),mix(texture2D(s,(i+vec2(.5,1.5))*t),texture2D(s,(i+vec2(1.5,1.5))*t),f.x),f.y);}
+    void main(){
+    #ifdef MANUAL
+      vec2 co=vUv-dt*bl(vel,vUv,tx).xy*tx;vec4 r=bl(src,co,stx);
+    #else
+      vec2 co=vUv-dt*texture2D(vel,vUv).xy*tx;vec4 r=texture2D(src,co);
+    #endif
+      gl_FragColor=r/(1.+diss*dt);}`,
+  div:`uniform sampler2D v;void main(){float L=texture2D(v,vL).x,R=texture2D(v,vR).x,T=texture2D(v,vT).y,B=texture2D(v,vB).y;vec2 C=texture2D(v,vUv).xy;
+    if(vL.x<0.)L=-C.x;if(vR.x>1.)R=-C.x;if(vT.y>1.)T=-C.y;if(vB.y<0.)B=-C.y;gl_FragColor=vec4(.5*(R-L+T-B),0.,0.,1.);}`,
+  curl:`uniform sampler2D v;void main(){float L=texture2D(v,vL).y,R=texture2D(v,vR).y,T=texture2D(v,vT).x,B=texture2D(v,vB).x;gl_FragColor=vec4(.5*(R-L-T+B),0.,0.,1.);}`,
+  vort:`uniform sampler2D v,cu;uniform float curl,dt;void main(){float L=texture2D(cu,vL).x,R=texture2D(cu,vR).x,T=texture2D(cu,vT).x,B=texture2D(cu,vB).x,C=texture2D(cu,vUv).x;
+    vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L));f/=length(f)+.0001;f*=curl*C;f.y*=-1.;gl_FragColor=vec4(clamp(texture2D(v,vUv).xy+f*dt,-1000.,1000.),0.,1.);}`,
+  press:`uniform sampler2D p,dv;void main(){gl_FragColor=vec4((texture2D(p,vL).x+texture2D(p,vR).x+texture2D(p,vB).x+texture2D(p,vT).x-texture2D(dv,vUv).x)*.25,0.,0.,1.);}`,
+  grad:`uniform sampler2D p,v;void main(){gl_FragColor=vec4(texture2D(v,vUv).xy-vec2(texture2D(p,vR).x-texture2D(p,vL).x,texture2D(p,vT).x-texture2D(p,vB).x),0.,1.);}`,
+  // the ink on milky water, with a little light across its swells, as on a wet surface
+  show:`uniform sampler2D d;void main(){vec4 k=texture2D(d,vUv);float a=clamp(k.a,0.,1.);vec3 ink=k.rgb/max(k.a,.001);
+    float l=texture2D(d,vL).a,r=texture2D(d,vR).a,t=texture2D(d,vT).a,b=texture2D(d,vB).a;vec3 n=normalize(vec3(l-r,b-t,.35));float lit=clamp(dot(n,normalize(vec3(-.4,.5,1.)))+.15,.75,1.12);
+    gl_FragColor=vec4(mix(vec3(${WATER}),ink*lit,a*.94),1.);}`,
+  // at the reply the two inks are poured into one heart, rings of cobalt and vermilion with milk between
+  heart:`uniform sampler2D u;uniform float asp,k;uniform vec2 hc;float dot2(vec2 v){return dot(v,v);}
+    float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-sqrt(2.)/4.;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}
+    void main(){vec2 uv=vec2((vUv.x-.5)*asp,vUv.y-.5),hp=(uv-hc)/.34+vec2(0.,.62);float hd=heart(hp),inside=smoothstep(.02,-.02,hd)*k;
+      float amt=step(.42,fract(hd*7.));vec3 c=mix(vec3(${A}),vec3(${B}),step(.5,fract(hd*3.5)));gl_FragColor=texture2D(u,vUv)*(1.-inside)+vec4(c,1.)*amt*inside;}`};
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const U={};for(const k of['R','T','MIX','STIR','HEART','M','MV','HC','D','DC'])U[k]=gl.getUniformLocation(pr,k); // looked up once, not every frame
-const Dv=new Float32Array(MAXD*4),DCv=new Float32Array(MAXD*3);
-let W,H,mx=0,my=0,vx=0,vy=0,stir=0,mix=0,heartK=0;
-// the ink is soft anyway: draw it at a fraction of the screen's pixels, less on phones, and less again if frames run slow
-let q=matchMedia('(pointer: coarse)').matches?.6:.75,slow=0;
-function size(){const d=Math.min(devicePixelRatio||1,1.5)*q;W=innerWidth;H=innerHeight;cv.width=W*d|0;cv.height=H*d|0;gl.viewport(0,0,cv.width,cv.height)}
+const P={};for(const k in FS){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+FS[k]));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
+  const u={};for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i--;){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}P[k]={p,u}}
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+let cur=null;const use=(k,set)=>{cur=P[k];gl.useProgram(cur.p);for(const n in set){const v=set[n],l=cur.u[n];if(l==null)continue;
+  if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v)}};
+const bind=(name,fbo,id)=>{gl.activeTexture(gl.TEXTURE0+id);gl.bindTexture(gl.TEXTURE_2D,fbo.t);if(cur.u[name]!=null)gl.uniform1i(cur.u[name],id)};
+function fbo(w,h,lin){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const f=lin&&LIN?gl.LINEAR:gl.NEAREST;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,HF.int,w,h,0,HF.fmt,HF.type,null);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return{t,fb,w,h,tx:[1/w,1/h]}}
+function pair(w,h,lin){let a=fbo(w,h,lin),b=fbo(w,h,lin);return{get r(){return a},get w(){return b},swap(){[a,b]=[b,a]},tx:a.tx,W:w,H:h}}
+const blit=o=>{if(o){gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.viewport(0,0,o.w,o.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}gl.drawArrays(gl.TRIANGLES,0,3)};
+const phone=matchMedia('(pointer: coarse)').matches,SIMR=phone?112:144,DYER=phone?512:1024;
+const res=(r,asp)=>asp>=1?[Math.round(r*asp),r]:[r,Math.round(r/asp)];
+let vel,dye,pres,dv,cu,simAsp=0;
+// the fluid is sized to the screen's shape once; it is only rebuilt (keeping its ink) when the shape really changes, not when a phone's toolbar slides
+function build(){const asp=innerWidth/innerHeight;if(simAsp&&Math.abs(Math.log(asp/simAsp))<.25)return;
+  const [sw,sh2]=res(SIMR,asp),[dw,dh]=res(DYER,asp),oldDye=dye,oldVel=vel;
+  vel=pair(sw,sh2,true);dye=pair(dw,dh,true);pres=pair(sw,sh2,false);dv=fbo(sw,sh2,false);cu=fbo(sw,sh2,false);
+  if(oldDye){use('copy',{k:1,tx:dye.tx});bind('u',oldDye.r,0);blit(dye.w);dye.swap();use('copy',{k:1,tx:vel.tx});bind('u',oldVel.r,0);blit(vel.w);vel.swap()}
+  simAsp=asp}
+let W,H,q=phone?.6:.75,slow=0;
+function size(){const d=Math.min(devicePixelRatio||1,1.5)*q;W=innerWidth;H=innerHeight;cv.width=W*d|0;cv.height=H*d|0;build()}
 addEventListener('resize',size);size();
-const toUV=e=>[(e.clientX-W/2)/H,(H/2-e.clientY)/H];
-addEventListener('pointermove',e=>{const [x,y]=toUV(e);vx=x-mx;vy=y-my;mx=x;my=y;stir=Math.min(stir+Math.hypot(vx,vy)*6,2.5)},{passive:true});
+let last=performance.now(),running=false,mix=0,hearted=false,nextPour=0,side=0,lastSY=scrollY;const px=new Uint8Array(4);
+// pour: velocity (in texels a second) and ink (colour, amount) at a point (0..1 across and up the water)
+function splat(x,y,dx,dy,c,amt,r=.0025){const asp=W/H;r*=asp>1?1:1/asp;
+  use('splat',{tx:vel.tx,asp,r,pt:[x,y],c:[dx,dy,0,0]});bind('u',vel.r,0);blit(vel.w);vel.swap();
+  if(c&&amt){use('splat',{tx:dye.tx,asp,r,pt:[x,y],c:[c[0]*amt,c[1]*amt,c[2]*amt,amt]});bind('u',dye.r,0);blit(dye.w);dye.swap()}}
+function step(dt){
+  use('curl',{tx:vel.tx});bind('v',vel.r,0);blit(cu);
+  use('vort',{tx:vel.tx,curl:reduce?0:26,dt});bind('v',vel.r,0);bind('cu',cu,1);blit(vel.w);vel.swap();
+  use('div',{tx:vel.tx});bind('v',vel.r,0);blit(dv);
+  use('copy',{tx:vel.tx,k:.8});bind('u',pres.r,0);blit(pres.w);pres.swap();
+  use('press',{tx:vel.tx});bind('dv',dv,1);for(let i=0;i<20;i++){bind('p',pres.r,0);blit(pres.w);pres.swap()}
+  use('grad',{tx:vel.tx});bind('p',pres.r,0);bind('v',vel.r,1);blit(vel.w);vel.swap();
+  use('advect',{tx:vel.tx,stx:vel.tx,dt,diss:.25});bind('vel',vel.r,0);bind('src',vel.r,0);blit(vel.w);vel.swap();
+  use('advect',{tx:vel.tx,stx:dye.tx,dt,diss:.035});bind('vel',vel.r,0);bind('src',dye.r,1);blit(dye.w);dye.swap()}
+const toUV=e=>[(e.clientX-W/2)/H,(H/2-e.clientY)/H];   // the page's own water coordinates: centred, in screen heights
+const toTex=(x,y)=>[x*H/W+.5,y+.5];
+// the two inks pour in from either side and meet; the sample guests' colours are already in the water
+const pour=(side,k=1)=>{const x=side?.92:.08,y=.2+Math.random()*.6,a=(side?Math.PI:0)+(Math.random()-.5)*1.1,s=(500+Math.random()*500)*k;splat(x,y,Math.cos(a)*s,Math.sin(a)*s,side?B:A,.55,.004)};
+for(let i=0;i<7;i++){pour(0,1.4);pour(1,1.4)}
+const dropIn=d=>{const [x,y]=toTex(d.x,d.y);splat(x,y,(Math.random()-.5)*120,(Math.random()-.5)*120,d.c,.95,.0045)};
+// guests' drops: kept with their colour so a touch can say whose it is
+window.__addDrop=(c,n='',x=(Math.random()-.5)*W/H*.8,y=(Math.random()-.5)*.6)=>{const d={x,y,c:hex(c),n,cn:nameOf(c)};drops.push(d);if(drops.length>MAXD)drops.shift();dropIn(d);wake()};
+if(!RSVP.live)[['#0f9d76','Marta'],['#ffb000','Kenji'],['#00a3d9','Priya'],['#e83e8c','Tom']].forEach(([c,n],i)=>window.__addDrop(c,n,[-.6,.5,-.2,.7][i],[.25,-.2,-.35,.3][i]));
+else RSVP.list().then(rs=>{if(sent)return;rs.filter(r=>/^#[0-9a-f]{6}$/i.test(r.extra?.c)).slice(-MAXD).forEach((r,i)=>window.__addDrop(r.extra.c,r.name,((i*.618+.3)%1-.5)*1.4,((i*.382+.2)%1-.5)*.7))}).catch(()=>{});
+// your fingers (and on a computer, the pointer): each stirs the water and pours the ink of the side it is on
+let probe=null,moved=0;
+const stir=(p,x,y,amt)=>{const dx=x-p.x,dy=y-p.y;p.x=x;p.y=y;if(!dx&&!dy)return;moved+=Math.abs(dx)+Math.abs(dy);
+  const u=x/W,v=1-y/H;splat(u,v,dx/W*7000*(W/H),-dy/H*7000,u<.5?A:B,amt)};
 addEventListener('pointerdown',e=>{
   if(e.target.closest('input,button,label,a,textarea,.panel'))return;
   const [x,y]=toUV(e);
   if(placing){const pl=placing;placing=null;drip(e.clientX,e.clientY,()=>{window.__addDrop(pl.c,pl.n,x,y);show(pl.n+"'s "+nameOf(pl.c).toLowerCase(),e.clientX,e.clientY,3500);pl.done?.();navigator.vibrate?.(14)});return}
-  // a touch on someone's colour says whose it is
-  let best=null,bd=.16;for(const d of drops){const k=Math.hypot(d.x-x,d.y-y);if(k<bd&&d.n){bd=k;best=d}}
-  if(best){show(best.n+"'s "+best.cn.toLowerCase(),e.clientX,e.clientY,2200);return}
-  if(e.pointerType==='mouse')return;mx=x;my=y;vx=vy=0;stir=2.5; // a phone can't hover: a tap swirls the water where it lands
+  probe={cx:e.clientX,cy:e.clientY,m:moved};
 },{passive:true});
-window.__addDrop=(c,n='',x=(Math.random()-.5)*W/H*.8,y=(Math.random()-.5)*.6)=>{drops.push({x,y,t:performance.now()/1000,c:hex(c),n,cn:nameOf(c)});if(drops.length>MAXD)drops.shift();wake()};
-// sample guests' drops already in the water, each with its guest
-if(!RSVP.live)[['#0f9d76','Marta'],['#ffb000','Kenji'],['#00a3d9','Priya'],['#e83e8c','Tom']].forEach(([c,n],i)=>drops.push({x:[-.6,.5,-.2,.7][i],y:[.25,-.2,-.35,.3][i],t:-30,c:hex(c),n,cn:nameOf(c)}));
-else RSVP.list().then(rs=>{if(sent)return;rs.filter(r=>/^#[0-9a-f]{6}$/i.test(r.extra?.c)).slice(-MAXD).forEach((r,i)=>drops.push({x:((i*.618+.3)%1-.5)*1.4,y:((i*.382+.2)%1-.5)*.7,t:-30,c:hex(r.extra.c),n:r.name,cn:nameOf(r.extra.c)}))}).catch(()=>{});
-const t0=performance.now();let last=t0,running=false;
+// a mouse stirs as it passes and pours while pressed
+const mouse={x:0,y:0,down:false,on:false};
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(!mouse.on){mouse.on=true;mouse.x=e.clientX;mouse.y=e.clientY}stir(mouse,e.clientX,e.clientY,mouse.down?.28:.05)},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')mouse.down=true},{passive:true});
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mouse.down=false});
+// a finger stirs even while it scrolls the page: the browser stops pointer events once a scroll starts, touch events keep coming
+const tp=new Map();
+addEventListener('touchstart',e=>{for(const t of e.changedTouches)tp.set(t.identifier,{x:t.clientX,y:t.clientY})},{passive:true});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){const p=tp.get(t.identifier);if(p)stir(p,t.clientX,t.clientY,.28)}},{passive:true});
+const lift=e=>{for(const t of e.changedTouches)tp.delete(t.identifier)};
+addEventListener('touchend',lift);addEventListener('touchcancel',lift);
 function frame(now){
   if(document.hidden){running=false;return}
-  const dt=now-last;last=now;
-  if(dt>0&&dt<200){slow=slow*.95+(dt>24?1:0)*.05;if(slow>.6&&q>.4){q-=.1;slow=0;size()}} // keeps dropping a little until it keeps up
-  const T=reduce?20:(now-t0)/1000;
+  const ms=now-last;last=now;const dt=Math.min(ms/1000,1/30);
+  if(ms>0&&ms<200){slow=slow*.95+(ms>24?1:0)*.05;if(slow>.6&&q>.4){q-=.1;slow=0;size()}} // keeps dropping a little until it keeps up
   const max=document.documentElement.scrollHeight-innerHeight;mix+=((max>0?scrollY/max:0)-mix)*.06;
-  heartK+=((mix>.82?1:0)-heartK)*.02; // the heart is combed in as you reach the reply
-  stir*=.95;vx*=.9;vy*=.9;
-  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,T);gl.uniform1f(U.MIX,mix);gl.uniform1f(U.STIR,reduce?0:stir);gl.uniform1f(U.HEART,heartK);
-  gl.uniform2f(U.HC,W>H*1.1?W/H*.24:0,W>H*1.1?.04:.2);
-  gl.uniform2f(U.M,mx,my);gl.uniform2f(U.MV,reduce?0:vx,reduce?0:vy);
-  Dv.fill(0);DCv.fill(0);
-  drops.forEach((d,i)=>{Dv.set([d.x,d.y,d.t<0?d.t:(reduce?-30:d.t-t0/1000),1],i*4);DCv.set(d.c,i*3)});
-  gl.uniform4fv(U.D,Dv);gl.uniform3fv(U.DC,DCv);
-  gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);
+  if(!reduce){
+    // the water is never still: the inks keep pouring in, nearer the middle and more often the further you read
+    if(now>nextPour){side^=1;const k=.6+mix;const x=side?.92-.35*mix*Math.random():.08+.35*mix*Math.random(),y=.15+Math.random()*.7,a=(side?Math.PI:0)+(Math.random()-.5)*1.3,s=(350+Math.random()*450)*k;
+      splat(x,y,Math.cos(a)*s,Math.sin(a)*s,side?B:A,hearted?.12:.35,.0035);nextPour=now+(1500-900*mix)*(hearted?2:1)}
+    // scrolling stirs it, as if the bowl were tipped
+    const ds=scrollY-lastSY;if(Math.abs(ds)>1&&mix<.8)for(let i=0;i<3;i++)splat(.15+.35*i,.3+Math.random()*.4,(Math.random()-.5)*Math.min(Math.abs(ds),40)*4,Math.max(-220,Math.min(220,ds*5)),null,0,.012)}
+  lastSY=scrollY;
+  if(!hearted&&mix>.82){hearted=true;nextPour=now+8000;use('copy',{tx:vel.tx,k:.05});bind('u',vel.r,0);blit(vel.w);vel.swap(); // the water stills so the heart holds until someone stirs it
+    const hc=W>H*1.1?[W/H*.24,.04]:[0,.2];use('heart',{tx:dye.tx,asp:W/H,k:1,hc});bind('u',dye.r,0);blit(dye.w);dye.swap()}
+  step(dt);
+  use('show',{tx:dye.tx});bind('d',dye.r,0);blit(null);
+  // a touch: if it landed on a guest's colour, say whose; otherwise, a tap drops a blot of ink where it landed
+  if(probe){const pr=probe;probe=null;gl.readPixels(pr.cx/W*cv.width|0,(H-pr.cy)/H*cv.height|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    // thinned or lit, an ink still leans away from the water the same way: match that lean, not the exact colour
+    const lean=c=>{const v=c.map((x,i)=>x-WATER[i]),l=Math.hypot(...v);return[v.map(x=>x/(l||1)),l]},[sv,sl]=lean([px[0]/255,px[1]/255,px[2]/255]);let best=null,bd=.97;
+    if(sl>.12)for(const d of drops){if(!d.n)continue;const [dv]=lean(d.c),k=dv[0]*sv[0]+dv[1]*sv[1]+dv[2]*sv[2];if(k>bd){bd=k;best=d}}
+if(best)show(best.n+"'s "+best.cn.toLowerCase(),pr.cx,pr.cy,2200);
+    else setTimeout(()=>{if(moved-pr.m>12)return;const u=pr.cx/W,v=1-pr.cy/H;splat(u,v,(Math.random()-.5)*300,(Math.random()-.5)*300,u<.5?A:B,.8,.004)},140)}
+  requestAnimationFrame(frame);
 }
 function wake(){if(!running&&!document.hidden){running=true;last=performance.now();requestAnimationFrame(frame)}}
 document.addEventListener('visibilitychange',wake);wake();
