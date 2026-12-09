@@ -12,7 +12,7 @@
 <style>
 /* VOICE: tender, unhurried, a letter you keep in a drawer.
    IDEA: the invitation arrives as a real letter, sealed with wax; each guest seals their reply with their own initial.
-   PICTURE: the envelope itself on a writing desk: a seal to break, a flap that opens, a letter that rises and unfolds.
+   PICTURE: the envelope itself on a writing desk: a photographed wax seal to break, a flap that opens, a letter that rises and unfolds.
    COLOUR and TYPE: deep green leather desk, cream laid paper, oxblood wax, navy ink; Cormorant Garamond + Pinyon Script.
    LAYOUT: the sealed envelope is the first screen; then the letter, the reply card, and the bundle of replies. */
 :root{color-scheme:light;--desk:#1f3a33;--deep:#142722;--paper:#f7f1e6;--paper2:#efe6d6;--ink:#22304a;--soft:#5d5a57;--wax:#8e1f2c;--gold:#c8a35a}
@@ -211,15 +211,12 @@ const C=window.COUPLE||{a:'Ana',b:'Leo'},ini=s=>[...String(s).trim()][0]||'';
 // wax colours: [body, highlight, shadow]
 const WAX={oxblood:['#8e1f2c','#c2414f','#4f0d17'],forest:['#2f5d43','#5a9a72','#163323'],navy:['#24365e','#5068a6','#111a33'],gold:['#b8892e','#e9c26a','#6e4d12'],blush:['#c3707e','#eeaab4','#7f3a47']};
 let wid=0;
-// a seal of wax: an uneven pool, a pressed ring, and the letters embossed in it
+// a seal of wax: a photographed seal in the guest's colour (envelope/wax-<colour>.webp), the letters pressed into it
 function wax(col,txt){
-  const c=WAX[col]||WAX.oxblood,id='w'+(wid++),fs=[...txt].length>2?26:[...txt].length>1?34:44;
-  return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${c[1]}"/><stop offset=".58" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient></defs>
-<path d="M50 3c9 0 13 6 21 8s15 4 18 12 0 13 4 21 7 12 2 20-12 9-16 15-8 13-17 15-14-3-22-4-15-1-20-9-1-14-6-21-9-11-5-20 10-10 13-17 6-14 14-16 9-4 18-4z" fill="url(#${id})"/>
-<circle cx="50" cy="51" r="30" fill="none" stroke="${c[2]}" stroke-opacity=".6" stroke-width="2.4"/><circle cx="49.2" cy="50.2" r="30" fill="none" stroke="${c[1]}" stroke-opacity=".55" stroke-width="1"/>
-<text x="50.8" y="${51+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${c[2]}" opacity=".9">${esc(txt)}</text>
-<text x="49.6" y="${50+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${c[1]}" opacity=".7">${esc(txt)}</text>
-<ellipse cx="38" cy="30" rx="9" ry="4" fill="#fff" opacity=".18" transform="rotate(-30 38 30)"/></svg>`;
+  const c=WAX[col]?col:'oxblood',w=WAX[c],fs=[...txt].length>2?24:[...txt].length>1?30:40;
+  return`<svg viewBox="0 0 100 100" aria-hidden="true"><image href="envelope/wax-${c}.webp" width="100" height="100"/>
+<text x="50.8" y="${51+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${w[2]}">${esc(txt)}</text>
+<text x="49.6" y="${50+fs*.3}" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="${fs}" fill="${w[1]}" opacity=".9">${esc(txt)}</text></svg>`;
 }
 // a tiny pop, a crack and a thud, made on the spot (only after a touch: no sound plays by itself)
 let ac=null;const sfx=(kind)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=kind==='crack'?.09:.05,b=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate),x=b.getChannelData(0);
