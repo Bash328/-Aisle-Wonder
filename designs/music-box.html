@@ -17,6 +17,7 @@
    LAYOUT: the box is the first screen with its key; the day; then the note you add to the tune. */
 :root{color-scheme:light;--rose:#e9cfcf;--deep:#6b3a3e;--ink:#3a2326;--soft:#7a5b5d;--brass:#c9a04a;--wood:#5a3624}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* the key reaches past the box; never a sideways scroll, on Safari too */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 50% 20%,#f6e7e3,var(--rose) 55%,#d5b3b4)}
 h1,h2{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--deep);outline-offset:3px}
@@ -88,6 +89,7 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
         <clipPath id="cyl"><rect x="453" y="674" width="197" height="46" rx="8"/></clipPath>
         <clipPath id="mirc"><ellipse cx="512" cy="322" rx="172" ry="110"/></clipPath>
         <radialGradient id="stageg"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <mask id="stagem"><ellipse cx="512.5" cy="601" rx="60" ry="40" fill="url(#stageg)"/></mask>
         <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#3a2326" flood-opacity=".45"/></filter>
       </defs>
@@ -95,7 +97,10 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
       <!-- a couple photographed all the way round brings its own base: the box's stage goes under velvet, copied from just beside it -->
       <g id="velvet" mask="url(#stagem)" display="none"><use href="#boximg" transform="translate(118 0)"/></g>
       <!-- the mirror in the lid shows the dancers -->
-      <g clip-path="url(#mirc)" opacity=".35"><use href="#dancers" transform="translate(512 436) scale(-.8 .8) translate(-512 -604)"/></g>
+      <!-- it faces their backs: a couple photographed all the way round shows the far side, mirrored, standing on the stage's reflection -->
+      <g clip-path="url(#mirc)"><g id="mirU" opacity=".35"><use href="#dancers" transform="translate(512 436) scale(-.8 .8) translate(-512 -604)"/></g>
+        <g id="mirT" opacity=".86" transform="translate(512 418) scale(-.33 .33)"></g>
+        <ellipse cx="512" cy="322" rx="172" ry="110" fill="url(#sheen)"/></g>
       <!-- under the glass: the cylinder's pins roll towards the comb, and a tooth lights as it plays -->
       <g clip-path="url(#cyl)"><g id="pins"></g></g>
       <g id="comb"></g>
@@ -189,15 +194,17 @@ function flash(i,m,t,g){const ms=Math.max(0,(t-ac.currentTime)*1000);setTimeout(
 },ms)}
 // the dancers: a couple photographed all the way round turns through its angles, each fading into the next (TURNS: the angle of
 // each picture, couples/<name>-<n>.webp, standing on its own base over the box's stage); the others still turn as one picture
-const TURNS={waltz:[0,45,90,180,270,330]};let turns=null;
+const TURNS=window.AW_TURNS={waltz:[0,45,90,180,270,330]};let turns=null;
 function couple(v){turns=TURNS[v]||null;$('cpl').setAttribute('href',`couples/${v}.webp`);$('cpl').style.display=turns?'none':'';$('velvet').setAttribute('display',turns?'inline':'none');
-  $('turn').innerHTML=turns?turns.map((_,n)=>`<image href="couples/${v}-${n}.webp" x="-180" y="-416" width="360" height="500" opacity="${n?0:1}"/>`).join(''):'';turnTo(spinA,Math.cos(spinA))}
+  $('turn').innerHTML=$('mirT').innerHTML=turns?turns.map((_,n)=>`<image href="couples/${v}-${n}.webp" x="-180" y="-416" width="360" height="500" opacity="${n?0:1}"/>`).join(''):'';
+  $('mirU').setAttribute('display',turns?'none':'inline');turnTo(spinA,Math.cos(spinA))}
 function turnTo(a,c){
   if(!turns){$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);return}
-  $('pair').removeAttribute('transform');
+  $('pair').removeAttribute('transform');fade($('turn'),a);fade($('mirT'),a+Math.PI)}   // the mirror sees the far side
+function fade(box,a){
   const d=((a*180/Math.PI)%360+360)%360,N=turns.length,i=turns.findLastIndex(t=>t<=d),j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360,u=Math.min(1,Math.max(0,((d-turns[i])/span-.3)/.4)),t=u*u*(3-2*u);
   // each angle holds, and the change comes quickly mid-way; the later picture fades in over the earlier, so nothing is see-through
-  [...$('turn').children].forEach((im,n)=>im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0))}
+  [...box.children].forEach((im,n)=>im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0))}
 couple('waltz');
 // the cylinder turns, the key unwinds, the dancers spin while the music plays
 let raf=0;function anim(){cancelAnimationFrame(raf);const step=()=>{
@@ -251,7 +258,7 @@ f.addEventListener('submit',async e=>{
 window.AW_CHOICES?.([
   {id:'box',t:'The box',el:'#boximg',o:[['walnut','Walnut'],['white','White lacquer'],['black','Black lacquer'],['green','Green lacquer'],['burgundy','Burgundy lacquer'],['ivory','Ivory'],['mahogany','Mahogany'],['maple','Maple'],['rosewood','Rosewood']]
     .map(([v,t])=>[v,t,`boxes/${v}.webp`]),set:v=>document.getElementById('boximg').setAttribute('href',`boxes/${v}.webp`)},
-  {id:'couple',t:'The couple',el:'#cpl',o:AW_COUPLES.map(([v,t])=>[v,t,`couples/${v}${TURNS[v]?'-0':''}.webp`]),set:couple},
+  {id:'couple',t:'The couple',el:'#cpl',o:AW_COUPLES.map(([v,t])=>[v,t,`couples/${v}${window.AW_TURNS?.[v]?'-0':''}.webp`]),set:couple},
   {id:'key',t:'The key',el:'#keyimg',o:[['wings','Wings'],['butterfly','Butterfly'],['heart','Heart'],['scroll','Scrollwork'],['bow','Bow'],['flower','Flower'],['star','Star'],['clover','Four hearts'],['swans','Swans'],['crown','Crown']]
     .map(([v,t])=>[v,t,`keys/${v}.webp`]),set:v=>{for(const i of document.querySelectorAll('#wings img'))i.src=`keys/${v}.webp`}}
 ]);
