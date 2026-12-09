@@ -67,7 +67,7 @@ input,textarea{font:17px Nunito,sans-serif;color:var(--ink);background:#fffaf0;b
   <div class="inv" id="inv"><h1 id="t">Ana &amp; Leo</h1><p>are getting married, and they made a wish. Saturday 18 September 2027, in an orchard in Sintra.<span class="togo" id="togo"></span></p></div>
   <p class="first" id="first" aria-hidden="true">Make a wish, and blow.<small>Swipe across the dandelion</small></p>
   <canvas id="c" aria-label="A dandelion clock; swipe across it to blow the seeds away"></canvas>
-  <div class="ctl"><button id="blow" type="button">Blow</button><button id="again" type="button" class="ghost" hidden>Grow another</button></div>
+  <div class="ctl"><button id="blow" type="button">Blow</button><button id="mic" type="button" class="ghost" aria-pressed="false" hidden>Blow for real</button><button id="again" type="button" class="ghost" hidden>Grow another</button></div>
 </section>
 
 <section class="band"><div class="wrap two">
@@ -134,6 +134,21 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener
 // touch a seed in the air: whose wish is it?
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=40*40;for(const f of flying){if(!f.wish)continue;const d=(f.x-x)**2+(f.y-y)**2;if(d<bd){bd=d;best=f}}if(best){best.t0=performance.now();best.label=null}});
 $('blow').addEventListener('click',gust);
+// blowing for real: the microphone hears your breath (a rush of low, loud sound) and the seeds go with it, more the harder you blow.
+// It is only measured here, on the device: nothing is recorded or sent
+let mic=null;if(navigator.mediaDevices?.getUserMedia)$('mic').hidden=false;
+function breath(k){const n=Math.min(seeds.length,Math.ceil(k*5));for(let i=0;i<n;i++){const s=seeds[Math.random()*seeds.length|0];release(s,1.5+k*3+Math.random()*2,-.8-Math.random()*1.2-k)}if(n)firstBlow()}
+function stopMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null;$('mic').setAttribute('aria-pressed','false');$('mic').textContent='Blow for real'}
+$('mic').addEventListener('click',async()=>{if(mic){stopMic();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const a=new(window.AudioContext||window.webkitAudioContext)(),an=a.createAnalyser();an.fftSize=512;a.createMediaStreamSource(st).connect(an);
+    mic={st,ac:a,an,buf:new Uint8Array(an.frequencyBinCount),quiet:performance.now()};$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Stop listening';
+    $('first').querySelector('small')?.replaceChildren('Blow at your screen. Your breath is only heard here, never recorded or sent.');
+    const listen=()=>{if(!mic)return;mic.an.getByteFrequencyData(mic.buf);let lo=0;for(let i=1;i<14;i++)lo+=mic.buf[i];lo/=13;   // under about 1.2 kHz, where breath on a microphone is loudest
+      if(lo>150){breath((lo-150)/60);mic.quiet=performance.now();wake()}
+      if(performance.now()-mic.quiet>30000||document.hidden){stopMic();return}   // stop listening once it has been quiet a while
+      requestAnimationFrame(listen)};listen()}
+  catch(err){$('mic').hidden=true;$('first').querySelector('small')?.replaceChildren('No microphone here: swipe across the dandelion instead.')}});
 $('again').addEventListener('click',()=>{grow();$('again').hidden=true;wake()});
 // labels for the wishes in flight
 const labels=new Map();
