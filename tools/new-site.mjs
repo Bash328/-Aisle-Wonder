@@ -40,7 +40,7 @@ page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(p
 page = page
   .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"></script>`)
   .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
-  .replace(/(["`])(candles|train)\//g, '$1../designs/$2/')
+  .replace(/(["'`])(candles|train|flowers)\//g, '$1../designs/$2/')
   .replace(/<title>[^<]*<\/title>/, `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace('</body>', '<p style="margin:0;padding:0 16px 24px;text-align:center;font-size:12px;opacity:.75"><a href="../privacy.html" style="color:inherit">Privacy</a></p>\n</body>');

@@ -6,13 +6,13 @@
 <title>The Garden of Yes</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design where the guest list is a living garden: every RSVP plants a flower that grows in a shared night meadow, and declining guests plant a forget-me-not. Visitors hover flowers to read guests' names and notes, design their own flower and watch it grow. Deep moss green with glowing flowers and fireflies.">
+<meta name="claude:search" content="A wedding website design where the guest list is a living garden: every RSVP plants a flower that grows in a shared night meadow, and declining guests plant a forget-me-not. Visitors hover flowers to read guests' names and notes, pick their own from thirty-one photographed flowers and watch it grow. Deep moss green with glowing flowers and fireflies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, generous; a party invitation that wants to hear back.
    IDEA: a seed packet and a garden bed: the guest list grows instead of filling a spreadsheet.
-   PICTURE: a night meadow of hand-drawn generative flowers, one per guest, with fireflies.
+   PICTURE: a night meadow of photographed flowers, one per guest, with fireflies.
    COLOUR and TYPE: deep moss field to the edges, warm white text, poppy accent; Young Serif + DM Sans.
    LAYOUT: garden as the first screen, then a planting bench (form + live preview), then the day. */
 :root{color-scheme:dark;--bg:#1d3326;--deep:#132219;--ink:#f6f1e7;--soft:#b9c7b8;--acc:#ff7a59;--line:#335240}
@@ -49,8 +49,12 @@ input[type=text],textarea{font:16px "DM Sans",sans-serif;color:var(--ink);backgr
 .chip input:checked+span{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 .err{color:#ffb4a1;margin:0}
 .chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
-.sw span{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;background:var(--c)}
-.sw input:checked+span{background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.seed{position:relative;cursor:pointer}.seed input{position:absolute;opacity:0;inset:0;margin:0}
+.seed img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;padding:5px;background:var(--deep);border:1px solid var(--line);border-radius:12px}
+.seed input:checked+img{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 0 16px #f6f1e72e}
+.seed input:focus-visible+img{outline:2px solid var(--acc);outline-offset:3px}
+#kindLab b{color:var(--ink);font-weight:500}
 button{font:500 16px "DM Sans",sans-serif;background:var(--acc);color:#2a0f06;border:0;border-radius:99px;padding:14px 26px;min-height:50px;cursor:pointer;justify-self:start}
 .pot{position:relative;aspect-ratio:1;max-height:460px;width:100%;background:radial-gradient(circle at 50% 70%,#2a4a36,var(--deep) 70%);border-radius:24px}
 .pot canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -85,8 +89,7 @@ foot,.foot{display:block;text-align:center;color:var(--soft);font-size:13px;padd
       <form id="f">
         <label>Your name<input type="text" name="n" required autocomplete="name" maxlength="40"></label>
         <div class="lab">Coming?<div class="row" id="att"></div></div>
-        <div class="lab" id="kindLab">Your flower<div class="row" id="kinds"></div></div>
-        <div class="lab">Colour<div class="row" id="cols"></div></div>
+        <div class="lab" id="kindLab"><span>Your flower · <b id="kindName">Red poppy</b></span><div class="seeds" id="kinds" role="radiogroup" aria-label="Your flower"></div></div>
         <label>A note for us (optional)<textarea name="m" rows="2" maxlength="140"></textarea></label>
         <button>Plant it in the garden</button>
       </form>
@@ -105,30 +108,50 @@ foot,.foot{display:block;text-align:center;color:var(--soft);font-size:13px;padd
 {
 const sched=[["15:30","Arrive","Lemonade under the orange trees"],["16:00","Ceremony","In the orchard, short and sweet"],["17:00","Drinks","Garden games and a string trio"],["19:30","Dinner","Long tables on the lawn"],["22:00","Dancing","Until the fireflies give up"]];
 document.getElementById('sched').innerHTML=sched.map(([t,h,s])=>`<li><time>${t}</time><div><b>${h}</b><br><span>${s}</span></div></li>`).join('');
-const KINDS={poppy:'Poppy',daisy:'Daisy',tulip:'Tulip'},COLS=['#ff6b4a','#ffd166','#f7a8c9','#f6f1e7','#c39bff','#7fd3ff'],FMN='#8fb8ff';
+// the photographed flowers (flowers/*.webp): name, width/height, foot of the stem x, head x, head y (fractions of the
+// picture), glow colour, and 1 for a head photographed without its stem
+const FL={'red-poppy':['Red poppy',.45,.53,.52,.20,'#e2383a'],'red-rose':['Red rose',.56,.62,.62,.20,'#d93644'],'pink-tulip':['Pink tulip',.47,.52,.54,.18,'#ef5d9c'],'daisy':['Daisy',.57,.35,.50,.21,'#f6f1e7'],'sunflower':['Sunflower',.41,.42,.51,.20,'#deb837'],'coral-peony':['Peony',.87,.60,.55,.21,'#d95774'],'hydrangea':['Hydrangea',.83,.50,.51,.23,'#90acd9'],'white-lily':['White lily',.59,.45,.50,.24,'#f6f1e7'],'pink-rose':['Pink rose',.61,.49,.51,.21,'#ee3c6d'],'yellow-rose':['Yellow rose',.38,.49,.47,.19,'#f8c93e'],'blush-rose':['Blush rose',.55,.49,.59,.18,'#d9796b'],'red-tulip':['Red tulip',.52,.46,.48,.19,'#d93936'],'pale-tulip':['Pale tulip',.23,.41,.49,.15,'#d98c8e'],'yellow-poppy':['Yellow poppy',.40,.55,.51,.15,'#efc53c'],'white-cosmos':['White cosmos',.68,.48,.48,.21,'#f6f1e7'],'pink-cosmos':['Pink cosmos',.53,.50,.50,.22,'#d98d9b'],'pink-gerbera':['Gerbera',.71,.51,.50,.23,'#df7287'],'pink-camellia':['Camellia',.72,.50,.52,.22,'#f4a7b9'],'pink-lily':['Pink lily',.58,.50,.51,.23,'#dc7f8a'],'pink-lily-2':['Little lily',.42,.50,.45,.19,'#da7389'],'lily-head':['Lily bloom',1.12,.50,.51,.22,'#e292a7',1],'white-calla':['Calla lily',.27,.27,.42,.15,'#f6f1e7'],'daffodil':['Daffodil',.38,.44,.50,.20,'#d9b051'],'freesia':['Freesia',.48,.69,.52,.19,'#d992a9'],'red-anemone':['Red anemone',.68,.17,.49,.22,'#d93638'],'white-anemone':['White anemone',.58,.54,.50,.23,'#f6f1e7'],'blue-anemone':['Blue anemone',.51,.51,.48,.20,'#3664d9'],'red-dahlia':['Dahlia',.34,.59,.49,.19,'#d93636'],'pompons':['Pompons',.71,.64,.55,.21,'#d9367e'],'white-allium':['Allium',.48,.50,.53,.17,'#f6f1e7'],'blue-star':['Blue star',1.03,.50,.49,.23,'#5381d9',1]},FLK=Object.keys(FL),FMN='#8fb8ff';
+const OLD={poppy:'red-poppy',daisy:'daisy',tulip:'pink-tulip'}; // flowers planted before there were photographs
+const kindOf=k=>Object.hasOwn(FL,k)?k:Object.hasOwn(OLD,k)?OLD[k]:FLK[0],col=f=>FL[f.kind]?.[5]||FMN;
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 document.getElementById('att').innerHTML=[['y','Joyfully yes'],['n','Sadly no']].map(([v,l],i)=>`<label class="chip"><input type="radio" name="a" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('');
-document.getElementById('kinds').innerHTML=Object.entries(KINDS).map(([k,l],i)=>`<label class="chip"><input type="radio" name="k" value="${k}" ${i?'':'checked'}><span>${l}</span></label>`).join('');
-document.getElementById('cols').innerHTML=COLS.map((c,i)=>`<label class="chip sw" style="--c:${c}"><input type="radio" name="c" value="${c}" ${i?'':'checked'} aria-label="Colour ${i+1}"><span></span></label>`).join('');
+document.getElementById('kinds').innerHTML=FLK.map((k,i)=>`<label class="seed"><input type="radio" name="k" value="${k}" ${i?'':'checked'} aria-label="${FL[k][0]}"><img src="flowers/${k}.webp" alt="" loading="lazy" decoding="async"></label>`).join('');
 
 // seeded sample guests
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const names='Marta,João,Priya,Sam,Inês,Tom,Clara,Rui,Aisha,Ben,Sofia,Miguel,Hannah,Duarte,Lea,Omar,Beatriz,Kenji,Rita,Noah,Teresa,Luca,Mia,Pedro,Zoe,Carlos,Ivy,André,Nora,Tiago,Elena,Max,Avó Rosa,Uncle Dan'.split(',');
 const notes={Marta:'Saving you the first dance!','Avó Rosa':'I knew it the first day.',Kenji:'Flying in from Osaka',Hannah:'Bringing tissues',Tom:'Will there be cake? (yes)'};
-const flowers=RSVP.live?[]:names.map((n,i)=>{const no=rnd()<.12;return{n,note:notes[n]||'',kind:no?'fmn':Object.keys(KINDS)[i%3],c:no?FMN:COLS[Math.floor(rnd()*COLS.length)],x:rnd(),z:rnd(),h:.7+rnd()*.5,g:1,ph:rnd()*6}});
+const flowers=RSVP.live?[]:names.map((n,i)=>{const no=rnd()<.12;return{n,note:notes[n]||'',kind:no?'fmn':FLK[i*7%FLK.length],x:rnd(),z:rnd(),h:.7+rnd()*.5,g:1,ph:rnd()*6}});
 let mine=null;try{mine=JSON.parse(localStorage.getItem('garden-mine'))}catch(e){}
-if(mine&&mine.n&&(!RSVP.live||mine.id&&mine.id===RSVP.mine()?.id)){mine.g=1;mine.me=true;flowers.push(mine)} // a live site only shows a flower this browser really sent there
+if(mine&&mine.n&&(!RSVP.live||mine.id&&mine.id===RSVP.mine()?.id)){mine.g=1;mine.me=true;if(mine.kind!=='fmn')mine.kind=kindOf(mine.kind);flowers.push(mine)} // a live site only shows a flower this browser really sent there
 // a real site grows its own guests' flowers (yes replies only, no notes); this browser's own flower is already drawn from mine
-if(RSVP.live)RSVP.list().then(rs=>{const own=RSVP.mine()?.id;for(const r of rs)if(r.id!==own)flowers.push({n:r.name,note:'',kind:KINDS[r.extra.kind]?r.extra.kind:'poppy',c:COLS.includes(r.extra.c)?r.extra.c:COLS[0],x:rnd(),z:rnd()*.8,h:.7+rnd()*.5,g:1,ph:rnd()*6});reorder();wake()}).catch(()=>{});
+if(RSVP.live)RSVP.list().then(rs=>{const own=RSVP.mine()?.id;for(const r of rs)if(r.id!==own)flowers.push({n:r.name,note:'',kind:kindOf(r.extra?.kind),x:rnd(),z:rnd()*.8,h:.7+rnd()*.5,g:1,ph:rnd()*6});reorder();wake()}).catch(()=>{});
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // each flower's glow is a soft sprite drawn behind its head: canvas shadow blur on every flower, every frame, was the
 // heaviest thing on the page for a phone
 const glows=new Map();
 const glowOf=c=>{let g=glows.get(c);if(!g){g=document.createElement('canvas');g.width=g.height=64;const x=g.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c+'99');r.addColorStop(.45,c+'33');r.addColorStop(1,c+'00');x.fillStyle=r;x.fillRect(0,0,64,64);glows.set(c,g)}return g};
-function bloom(cx,x,y,s,kind,c,g,t,pk=0){
-  // stem
+// a photograph's size in the garden: its area follows s, so tall and wide flowers carry the same weight
+const dims=(F,s)=>{const H=s*3.6/Math.sqrt(F[1]);return[H*F[1],H]};
+// each photograph is drawn once at garden size (sharp when small, and cheap every frame); the pot uses the full picture
+const pics={};
+function pic(k,big){
+  let p=pics[k];
+  if(!p){p=pics[k]={im:new Image(),sm:null};p.im.onload=()=>{const z=Math.min(1,256/p.im.naturalHeight),c=document.createElement('canvas');c.width=Math.round(p.im.naturalWidth*z);c.height=Math.round(p.im.naturalHeight*z);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(p.im,0,0,c.width,c.height);p.sm=c;wake()};p.im.src=`flowers/${k}.webp`}
+  return p.sm&&(big?p.im:p.sm);
+}
+// where a flower's head is: for touching it, its name tag, its petals and the butterfly
+const head=(f,p)=>{const F=FL[f.kind];if(!F||F[6])return{x:p.x,y:p.y-p.s*3.2,r:p.s*2.4};const[W,H]=dims(F,p.s);return{x:p.x+(F[3]-F[2])*W,y:p.y-(1-F[4])*H,r:Math.max(p.s*2.4,W*.45)}};
+function bloom(cx,x,y,s,kind,c,g,t,pk=0,big=false){
   if(g<=0)return;
+  const F=FL[kind];
+  if(F&&!F[6]){ // a photographed flower grows up out of the ground and sways from its foot
+    const im=pic(kind,big);if(!im)return;
+    const [W,H]=dims(F,s),e=1-(1-g)**3,sw=reduce?0:Math.sin(t)*.04+pk*Math.sin(t*7)*.07,r=Math.min(W,H)*.42*(1+.12*pk);
+    cx.save();cx.translate(x,y);cx.rotate(sw);cx.scale(.5+.5*e,e*(1+.05*pk*Math.sin(t*9)));
+    cx.drawImage(glowOf(c),(F[3]-F[2])*W-r*1.6,-(1-F[4])*H-r*1.6,r*3.2,r*3.2);cx.drawImage(im,-F[2]*W,-H,W,H);cx.restore();return}
+  // a drawn stem: the forget-me-not's, and for a head photographed without one
   const lift=1+.14*pk*Math.sin(t*9),top=y-s*g*3.2*lift,sw=reduce?0:Math.sin(t)*s*.25+pk*Math.sin(t*7)*s*.35;
   cx.strokeStyle='#5f9a63';cx.lineWidth=Math.max(1.2,s*.12);cx.lineCap='round';
   cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x-s*.3,y-s*1.6*g,x+sw,top);cx.stroke();
@@ -136,10 +159,8 @@ function bloom(cx,x,y,s,kind,c,g,t,pk=0){
   const b=Math.max(0,(g-.6)/.4);if(!b)return;
   const r=s*b*(1+.12*pk);cx.save();cx.translate(x+sw,top);
   cx.drawImage(glowOf(c),-r*1.6,-r*1.6,r*3.2,r*3.2);cx.fillStyle=c;
-  if(kind==='daisy'){for(let i=0;i<12;i++){cx.rotate(Math.PI/6);cx.beginPath();cx.ellipse(r*.55,0,r*.5,r*.14,0,0,7);cx.fill()}cx.fillStyle='#ffc23d';cx.beginPath();cx.arc(0,0,r*.25,0,7);cx.fill()}
-  else if(kind==='tulip'){cx.beginPath();cx.moveTo(-r*.55,-r*.1);cx.quadraticCurveTo(-r*.6,r*.6,0,r*.55);cx.quadraticCurveTo(r*.6,r*.6,r*.55,-r*.1);cx.lineTo(r*.3,-r*.7);cx.lineTo(0,-r*.2);cx.lineTo(-r*.3,-r*.7);cx.closePath();cx.fill()}
-  else if(kind==='fmn'){for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){for(let i=0;i<5;i++){const a=i*1.2566;cx.beginPath();cx.arc(dx*r+Math.cos(a)*r*.2,dy*r+Math.sin(a)*r*.2,r*.17,0,7);cx.fill()}}cx.fillStyle='#ffe066';for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){cx.beginPath();cx.arc(dx*r,dy*r,r*.07,0,7);cx.fill()}}
-  else{for(let i=0;i<5;i++){cx.rotate(1.2566);cx.beginPath();cx.ellipse(r*.42,0,r*.48,r*.4,0,0,7);cx.fill()}cx.fillStyle='#24131a';cx.beginPath();cx.arc(0,0,r*.22,0,7);cx.fill()}
+  if(F){const im=pic(kind,big);if(im){const w=r*2.6,h=w/F[1];cx.drawImage(im,-w/2,-h/2,w,h)}}
+  else{for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){for(let i=0;i<5;i++){const a=i*1.2566;cx.beginPath();cx.arc(dx*r+Math.cos(a)*r*.2,dy*r+Math.sin(a)*r*.2,r*.17,0,7);cx.fill()}}cx.fillStyle='#ffe066';for(const [dx,dy] of [[0,0],[-.7,.4],[.7,.3],[.1,-.7]]){cx.beginPath();cx.arc(dx*r,dy*r,r*.07,0,7);cx.fill()}}
   cx.restore();
 }
 
@@ -147,15 +168,15 @@ const g=document.getElementById('g'),gx=g.getContext('2d'),fig=document.getEleme
 let GW=0,GH=0;const flies=Array.from({length:24},()=>({x:rnd(),y:rnd()*.8,p:rnd()*6,dx:0,dy:0}));
 function size(cv,cx){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
 const gro=new ResizeObserver(()=>{[GW,GH]=size(g,gx);wake()});gro.observe(g);
-const pos=f=>{const s=(GW<600?12:13)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
-let order=[];const reorder=()=>{order=[...flowers].sort((a,b)=>a.z-b.z)};reorder(); // painted back to front; sorted only when one is planted
+const pos=f=>{const s=(GW<600?12:15)*(0.6+f.z*.6)*f.h;return{x:20+f.x*(GW-40),y:GH*.45+f.z*GH*.5,s}};
+let order=[];const reorder=()=>{order=[...flowers].sort((a,b)=>(a.me?1:0)-(b.me?1:0)||a.z-b.z)};reorder(); // painted back to front, your own last so it is never hidden; sorted only when one is planted
 // the gardener's hand: fireflies drift towards it, holding it down waters the flowers beneath, a touch makes a flower bob
 let hand=null,watering=0;const drops=[],petals=[];
 let butterfly=null; // comes to rest on your own flower once it has bloomed
 function drawGarden(t){
   gx.clearRect(0,0,GW,GH);
-  gx.fillStyle='#24402e';gx.beginPath();gx.moveTo(0,GH*.48);for(let x=0;x<=GW;x+=40)gx.lineTo(x,GH*.46+Math.sin(x/90)*8);gx.lineTo(GW,GH);gx.lineTo(0,GH);gx.fill();
-  for(const f of order){const p=pos(f);f.pk=(f.pk||0)*.985;bloom(gx,p.x,p.y,p.s,f.kind,f.c,f.g,t/1300+f.ph,reduce?0:f.pk);
+  gx.fillStyle='#24402e';gx.beginPath();gx.moveTo(0,GH*.48);for(let x=0;x<GW+40;x+=40)gx.lineTo(x,GH*.46+Math.sin(x/90)*8);gx.lineTo(GW,GH);gx.lineTo(0,GH);gx.fill();
+  for(const f of order){const p=pos(f);f.pk=(f.pk||0)*.985;bloom(gx,p.x,p.y,p.s,f.kind,col(f),f.g,t/1300+f.ph,reduce?0:f.pk);
     if(f.me&&f.g>=1){gx.fillStyle='#f6f1e7';gx.font='500 13px DM Sans,sans-serif';gx.textAlign='center';gx.fillText('you',p.x,p.y+16)}}
   // water: drops fall from the hand and the flowers they land near perk up
   if(watering&&hand&&!reduce&&t-watering>0)for(let k=0;k<2;k++)drops.push({x:hand.x+(Math.random()-.5)*26,y:hand.y,vy:1+Math.random()*1.5});
@@ -172,7 +193,7 @@ function drawGarden(t){
 }
 function drawButterfly(t){
   const me=flowers.find(x=>x.me);if(!me||me.g<1){return}
-  const p=pos(me),hx=p.x,hy=p.y-p.s*3.2-p.s*.7,b=butterfly,k=Math.min(1,(t-b.t0)/3200),e=1-(1-k)**3;
+  const p=pos(me),h=head(me,p),hx=h.x,hy=h.y-h.r*.55,b=butterfly,k=Math.min(1,(t-b.t0)/3200),e=1-(1-k)**3;
   const x=b.x0+(hx-b.x0)*e+(1-e)*Math.sin(t/260)*24,y=b.y0+(hy-b.y0)*e-(1-e)*Math.abs(Math.sin(t/190))*30;
   const flap=k<1?Math.abs(Math.sin(t/70)):.35+.65*Math.abs(Math.sin(t/900))**8; // flutters in, then rests with a slow open and close
   gx.save();gx.translate(x,y);gx.rotate(k<1?Math.sin(t/300)*.3:-.15);gx.scale(1.6,1.6);
@@ -181,27 +202,27 @@ function drawButterfly(t){
   if(k>=1&&!b.said){b.said=1;say(`A butterfly found your flower${me.n?', '+me.n:''}.`)}
 }
 const say=m=>{let o=document.getElementById('said');if(!o){o=document.createElement('p');o.id='said';o.className='vh';o.setAttribute('role','status');document.body.append(o)}o.textContent=m};
-function nearest(mx,my){let best=null,bd=900;
-  for(const f of flowers){const p=pos(f),d=(p.x-mx)**2+(p.y-p.s*3.2-my)**2;if(d<bd&&d<(p.s*2.4)**2+200){bd=d;best=[f,p]}}return best}
+function nearest(mx,my){let best=null,bd=1/0;
+  for(const f of flowers){const p=pos(f),h=head(f,p),d=(h.x-mx)**2+(h.y-my)**2;if(d<bd&&d<h.r**2+200){bd=d;best=[f,h]}}return best}
 function hover(e){
   const r=g.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;hand={x:mx,y:my};wake();
   const best=nearest(mx,my);
   if(!best){tip.style.opacity=0;return}
-  const [f,p]=best;tip.innerHTML=`<b>${esc(f.n)}</b>${f.kind==='fmn'?'Can\'t come, sends love':''}${f.note?esc(f.note):''}`;
-  tip.style.left=Math.min(Math.max(p.x,110),GW-110)+'px';tip.style.top=(p.y-p.s*3.2)+'px';tip.style.opacity=1;
+  const [f,h]=best;tip.innerHTML=`<b>${esc(f.n)}</b>${f.kind==='fmn'?'Can\'t come, sends love':''}${f.note?esc(f.note):''}`;
+  tip.style.left=Math.min(Math.max(h.x,110),GW-110)+'px';tip.style.top=(h.y-h.r*.5)+'px';tip.style.opacity=1;
   return best;
 }
 g.addEventListener('pointermove',hover);
 g.addEventListener('pointerdown',e=>{const best=hover(e);watering=performance.now()+260; // a tap only shows a name; holding waters
-  if(best&&!reduce){const [f,p]=best;f.pk=1;for(let k=0;k<5;k++)petals.push({x:p.x,y:p.y-p.s*3.2,vx:(Math.random()-.5)*1.4,vy:-.6-Math.random()*.6,c:f.c,t0:performance.now()});navigator.vibrate?.(8)}});
+  if(best&&!reduce){const [f,h]=best;f.pk=1;for(let k=0;k<5;k++)petals.push({x:h.x,y:h.y,vx:(Math.random()-.5)*1.4,vy:-.6-Math.random()*.6,c:col(f),t0:performance.now()});navigator.vibrate?.(8)}});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{watering=0});
 g.addEventListener('pointerleave',()=>{tip.style.opacity=0;hand=null;watering=0});
 
 // live preview pot, with a little wooden marker bearing the guest's name
 const pc=document.getElementById('p'),px=pc.getContext('2d'),f=document.getElementById('f');let PW=0,PH=0,pg=0;
 const pro=new ResizeObserver(()=>{[PW,PH]=size(pc,px);wake()});pro.observe(pc);
-const choice=()=>{const no=f.a.value==='n';return{kind:no?'fmn':f.k.value,c:no?FMN:f.c.value}};
-f.addEventListener('input',()=>{pg=.55;document.getElementById('potName').textContent=f.n.value.trim()||'Your flower';document.getElementById('kindLab').style.opacity=f.a.value==='n'?.4:1;wake()});
+const choice=()=>({kind:f.a.value==='n'?'fmn':f.k.value});
+f.addEventListener('input',()=>{pg=.55;document.getElementById('potName').textContent=f.n.value.trim()||'Your flower';document.getElementById('kindName').textContent=FL[f.k.value][0];document.getElementById('kindLab').style.opacity=f.a.value==='n'?.4:1;wake()});
 function marker(name){
   if(!name)return;const x=PW*.3,y=PH*.66;px.save();px.translate(x,y);px.rotate(-.08);
   px.fillStyle='#b88a5a';px.fillRect(-2.5,0,5,PH*.2);
@@ -219,7 +240,7 @@ function loop(t){
   for(const fl of flowers)if(fl.g<1){fl.g=reduce?1:Math.min(1,fl.g+.008);growing=true}
   pg=reduce?1:Math.min(1,pg+.012);
   if(seen.get(g)&&GW)drawGarden(t);
-  if(seen.get(pc)&&PW){px.clearRect(0,0,PW,PH);const ch=choice();bloom(px,PW/2,PH*.82,PH/9,ch.kind,ch.c,pg,t/1300);marker(f.n.value.trim())}
+  if(seen.get(pc)&&PW){px.clearRect(0,0,PW,PH);const ch=choice();bloom(px,PW/2,PH*.82,PH/9,ch.kind,col(ch),pg,t/1300,0,true);marker(f.n.value.trim())}
   if(flowers.length!==shownCnt){cnt.textContent=shownCnt=flowers.length;document.getElementById('cntw').textContent=shownCnt===1?'flower':'flowers'}
   if((seen.get(g)||seen.get(pc))&&!document.hidden&&(!reduce||growing||drops.length||petals.length))requestAnimationFrame(loop);else running=false;
 }
@@ -233,7 +254,7 @@ f.addEventListener('submit',async e=>{
   e.preventDefault();
   const ch=choice(),me={n:f.n.value.trim(),note:f.m.value.trim(),...ch,x:.15+rnd()*.7,z:.7,h:1.1,g:0,ph:0,me:true};
   const btn=f.querySelector('button');btn.disabled=true;f.querySelector('.err')?.remove();
-  try{me.id=(await RSVP.send({name:me.n,attending:f.a.value!=='n',note:me.note,extra:{kind:ch.kind,c:ch.c}})).id}
+  try{me.id=(await RSVP.send({name:me.n,attending:f.a.value!=='n',note:me.note,extra:{kind:ch.kind}})).id}
   catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
   btn.disabled=false;
   const old=flowers.findIndex(x=>x.me);if(old>-1)flowers.splice(old,1);
