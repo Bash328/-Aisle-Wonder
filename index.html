@@ -169,7 +169,7 @@ dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;backgrou
 .bar button.ic{padding:0}
 .bar button.p{background:var(--red);border-color:#ffffff40}
 @media(hover:hover){.bar button:hover{background:#2c1f22e6}.bar button.p:hover{background:#5e161c}}
-.bar button:focus-visible{outline:3px solid #fff7f4;outline-offset:2px}
+.bar button:focus-visible{outline:3px solid #fff7f4;outline-offset:2px}.bar #vclose.quiet:focus-visible{outline:none}
 .bar .grp{display:flex;gap:6px}
 .bar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bar .txt{white-space:nowrap}
@@ -509,7 +509,9 @@ const lock=()=>{lockY=scrollY;Object.assign(bs,{position:'fixed',top:-lockY+'px'
 const unlock=()=>{if(bs.position!=='fixed')return;bs.position=bs.top=bs.left=bs.right='';scrollTo({top:lockY,behavior:'instant'})};
 // the phone's own back button closes the design, as the on-page Back does: opening adds one history entry, closing takes it away
 if(history.state?.awView)history.replaceState(null,''); // a reload while a design was open
-const open=i=>{show(i);if(!history.state?.awView)history.pushState({awView:1},'');lock();dlg.showModal();$('vclose').focus();dispatchEvent(new Event('aw-view'))}; // the entry first, so going back restores this very spot
+// Back takes focus on opening, but shows its ring only to someone using the keys: opened by a tap or click it stays unlit
+let byKey=false;addEventListener('keydown',()=>{byKey=true;$('vclose').classList.remove('quiet')},true);addEventListener('pointerdown',()=>byKey=false,true);
+const open=i=>{show(i);if(!history.state?.awView)history.pushState({awView:1},'');lock();dlg.showModal();$('vclose').classList.toggle('quiet',!byKey);$('vclose').focus();dispatchEvent(new Event('aw-view'))}; // the entry first, so going back restores this very spot
 const shut=()=>{if(history.state?.awView)history.back();else if(dlg.open)dlg.close()}; // back fires popstate, which closes
 addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
