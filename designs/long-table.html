@@ -64,7 +64,13 @@ input{font:17px Karla,sans-serif;color:var(--ink);background:#fffdf8;border:1.5p
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
 .chip span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;border:1.5px solid #2d2a2433;border-radius:99px;cursor:pointer;background:#fffdf8}
-.chip span svg{width:22px;height:22px}
+/* the dinner: three photographed plates to choose from */
+.plate{position:relative;flex:1 1 0;max-width:150px}.plate input{position:absolute;opacity:0;inset:0;min-height:0}
+.plate span{display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer}
+.plate img{width:100%;height:auto;border-radius:50%;filter:drop-shadow(0 6px 8px #0003);transition:scale .25s,box-shadow .25s}
+.plate input:checked+span img{box-shadow:0 0 0 3px #fffdf8,0 0 0 5px var(--ink);scale:1.04}
+.plate input:checked+span{font-weight:700}
+.plate input:focus-visible+span img{outline:2px solid var(--terra);outline-offset:6px}
 .chip input:checked+span{background:var(--ink);color:var(--linen);border-color:var(--ink)}
 .chip input:focus-visible+span{outline:2px solid var(--terra);outline-offset:3px}
 button.go{background:var(--terra);border-color:var(--terra);color:#fff;justify-self:start}
@@ -118,9 +124,7 @@ $('togo').textContent=window.AW_TOGO?.('until dinner')||'';
 $('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks under the trees'],['19:30','Dinner at the long table'],['22:00','Dancing, then more dancing']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
 $('lights').innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${4+i*3.7}%;top:${8+Math.sin(i*.8)*4+(i%2)*3}px;--d:-${(i*.37)%3}s"></i>`).join('')+Array.from({length:26},(_,i)=>`<i style="left:${4+i*3.7}%;bottom:${12+Math.cos(i*.8)*4}px;--d:-${(i*.53)%3}s"></i>`).join('');
 // the menu, each with a little drawing for its button
-const DISH={fish:['Sea bass','<svg viewBox="0 0 40 40"><path d="M6 20c6-8 18-10 26 0-8 10-20 8-26 0zM32 20l6-6v12z" fill="#c9d6dd" stroke="#8aa0ab"/><circle cx="12" cy="18" r="1.4" fill="#2d2a24"/><path d="M10 26h20" stroke="#6f7d4a" stroke-width="2" stroke-linecap="round"/></svg>'],
-  lamb:['Lamb with rosemary','<svg viewBox="0 0 40 40"><path d="M10 24c0-8 8-12 14-10s8 8 4 12-18 6-18-2z" fill="#b5634a"/><path d="M26 14l8-6" stroke="#efe7d8" stroke-width="3" stroke-linecap="round"/><path d="M8 30q6-4 10 0t10 0" stroke="#6f7d4a" stroke-width="1.6" fill="none"/></svg>'],
-  risotto:['Wild mushroom risotto','<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="12" fill="#efe0b8"/><circle cx="15" cy="18" r="3" fill="#8a6a48"/><circle cx="24" cy="24" r="2.6" fill="#8a6a48"/><circle cx="23" cy="15" r="2" fill="#8a6a48"/><path d="M12 26l2-2M26 18l2-2" stroke="#6f7d4a" stroke-width="1.6"/></svg>']};
+const DISH={fish:['Sea bass'],lamb:['Lamb with rosemary'],risotto:['Wild mushroom risotto']}; // each is photographed: table/plate-*.webp
 // the guests already seated (a real site shows its own), and empty seats waiting
 const SAMPLE=[['Marta','fish','To the first dance, which is mine.'],['Kenji','lamb','To a thousand more trips.'],['Avó Rosa','risotto','I knew it the first day. To you both.'],['Priya','fish','To houses full of friends.'],['Tom','lamb','To cake. And love. Mostly cake.'],['Hannah','risotto','To laughing at the same things forever.'],['Sam','fish',''],['Inês','risotto','To wrong trains and right people.']];
 let seats=RSVP.live?[]:SAMPLE.map(([n,d,t])=>({n,d,t}));
@@ -165,7 +169,7 @@ $('raise').addEventListener('click',()=>{const gs=[...document.querySelectorAll(
 
 // setting your own place
 const f=$('f');
-$('dishes').innerHTML=Object.entries(DISH).map(([k,[name,svg]],i)=>`<label class="chip"><input type="radio" name="d" value="${k}" ${i?'':'checked'}><span>${svg}${name}</span></label>`).join('');
+$('dishes').innerHTML=Object.entries(DISH).map(([k,[name]],i)=>`<label class="plate"><input type="radio" name="d" value="${k}" ${i?'':'checked'}><span><img src="table/plate-${k}.webp" width="240" height="240" alt="">${name}</span></label>`).join('');
 f.addEventListener('submit',async e=>{
   e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',d=f.d.value,t=f.m.value.trim(),btn=f.querySelector('button');if(!n){f.n.focus();return}
   btn.disabled=true;f.querySelector('.err')?.remove();
