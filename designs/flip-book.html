@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Flip Book</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website design shaped like a printed wedding guide you leaf through like a magazine. Guests drag a page by its corner and it curls over with its shadow, or swipe and tap the arrows; on a phone one page at a time, on a computer the open spread. Pages: the cover, a welcome with a photo or the couple's film, how they met, the proposal, the day's schedule, a live map, travel and stay, snapshots, and a reply form. Editorial look: paper-white pages, deep green serif type, thin rules and dotted grids, real photos, over a blurred photo backdrop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Albert+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, editorial, a guide you'd keep: the wedding as a printed magazine.
+   IDEA: a flip book: real pages that curl over from the corner you pull, with the paper's shadow under them.
+   PICTURE: the open book on a blurred photo of the orchard; each page a magazine layout of real photos and type.
+   COLOUR and TYPE: paper white, deep green ink, grey rules and dotted grids; Prata + Albert Sans.
+   LAYOUT: a toolbar of round buttons above, the book filling the screen, arrows at its sides. */
+:root{color-scheme:light;--paper:#fdfcf8;--ink:#103229;--text:#2b302d;--soft:#5d6560;--bar:#f3f2ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.5 "Albert Sans",system-ui,sans-serif;color:var(--text);background:#2c3a33;display:flex;flex-direction:column;overflow:hidden}
+/* the orchard, out of focus, behind the book */
+body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orchard.webp) 50% 50%/cover;filter:blur(28px) brightness(.62) saturate(.9);z-index:-1}
+.bar{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,10px);padding:calc(8px + var(--aw-top,0px)) 10px 8px;background:#f3f2eee6;box-shadow:0 1px 0 #0000001a;flex-wrap:wrap}
+.bar button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--ink);color:#fdfcf8;cursor:pointer}
+.bar button:disabled{opacity:.3;cursor:default}
+.bar button[aria-pressed=false]{background:#8a938e}
+.bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .at{font:600 14px "Albert Sans",sans-serif;color:var(--ink);min-width:5.2em;text-align:center}
+:focus-visible{outline:3px solid #e0b44c;outline-offset:2px}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+.book{position:relative;transition:translate .5s cubic-bezier(.3,.7,.3,1);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book.turning{transition:none}
+.book::before{content:"";position:absolute;inset:0;box-shadow:0 18px 50px -10px #000a,0 4px 12px #0005;pointer-events:none;left:var(--sl,0);right:var(--sr,0)}
+.arr{position:absolute;top:50%;translate:0 -50%;width:48px;height:72px;border:0;background:#0000;color:#fff;cursor:pointer;z-index:9;padding:0;filter:drop-shadow(0 1px 3px #0009)}
+.arr svg{width:30px;height:46px;fill:#fffffff0}
+.arr.p{left:max(4px,calc(50% - var(--bw)/2 - 60px))}.arr.n{right:max(4px,calc(50% - var(--bw)/2 - 60px))}
+.arr[hidden]{display:none}
+.foot{margin:0;text-align:center;font-size:13px;color:#e8ece9;padding:6px 12px calc(8px + env(safe-area-inset-bottom));text-shadow:0 1px 2px #0008}
+
+/* a page: everything on it is measured in its own width (cqw) and height (cqh), so it scales as one */
+.pg{position:absolute;top:0;left:0;width:var(--w);height:var(--h);background:var(--paper);container-type:size;overflow:hidden;visibility:hidden;transform-origin:0 0;
+  font:400 3.25cqw/1.5 "Albert Sans",sans-serif;color:var(--text)}
+.pg.on{visibility:visible}
+.turning .pg{pointer-events:none}
+/* the paper curves into the spine */
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8}
+.two .pg.L::after{background:linear-gradient(270deg,#0000002e,#0000000d 4%,#0000 12%)}
+.two .pg.R::after{background:linear-gradient(90deg,#00000033,#0000000f 4%,#0000 12%)}
+.pg .lit{position:absolute;inset:0;pointer-events:none;z-index:9;display:none}
+.pg.back .lit{display:block}
+.blank{background:linear-gradient(90deg,#eeece6,var(--paper) 30%,#f6f5f0)}
+#ush{position:absolute;top:0;width:var(--w);height:var(--h);pointer-events:none;display:none;z-index:2}
+#fsw{position:absolute;inset:0;pointer-events:none;filter:blur(7px);display:none;z-index:4}
+#fs{position:absolute;inset:0;background:#000}
+
+.vl{position:absolute;left:4.3cqw;top:7.5cqh;writing-mode:vertical-rl;font-size:2.3cqw;letter-spacing:.34em;text-transform:uppercase;color:var(--soft)}
+.no{position:absolute;left:4.3cqw;top:40cqh;writing-mode:vertical-rl;font-weight:800;font-size:2.7cqw;color:var(--ink)}
+.dots{position:absolute;background:radial-gradient(circle,#7d8580 .28cqw,#0000 .36cqw) 0 0/2.7cqw 2.7cqw;pointer-events:none}
+.rule{position:absolute;left:13cqw;right:6cqw;bottom:5.5cqh;border-top:max(1px,.22cqw) solid var(--text)}
+.in{position:absolute;inset:7.5cqh 6cqw 9cqh 13cqw;display:flex;flex-direction:column}
+.pg h2{font:400 10.5cqw/1.02 Prata,Georgia,serif;color:var(--ink);margin:0 0 3.2cqw;letter-spacing:-.01em}
+.pg h3{font:800 2.5cqw/1.3 "Albert Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);margin:0 0 .8cqw}
+.pg p{margin:0 0 2.4cqw}
+.ph{display:block;width:100%;height:100%;object-fit:cover;background:#d9dcd6}
+.cols{columns:2;column-gap:5cqw;font-size:3.05cqw}
+.cols>*{break-inside:avoid-column;margin:0 0 2.4cqw}
+.sample{font-style:italic;color:var(--soft);font-size:2.6cqw}
+
+/* cover */
+.cv .a{position:absolute;left:13cqw;top:7.5cqh;width:13cqw;height:60cqh}
+.cv .b{position:absolute;left:29cqw;right:6cqw;top:7.5cqh;height:60cqh}
+.cv h1{position:absolute;left:13cqw;right:6cqw;top:70.5cqh;margin:0;font:400 11.5cqw/1 Prata,Georgia,serif;color:var(--ink);text-transform:uppercase;white-space:nowrap;letter-spacing:.01em}
+.cv .row{position:absolute;left:13cqw;right:6cqw;top:81cqh;display:flex;gap:2.4cqw;align-items:center}
+.cv .row p{flex:1;margin:0;font-size:2.9cqw;line-height:1.4;color:var(--soft)}
+.cv .row img{width:19cqw;height:9.5cqh}
+/* the full-bleed photo page */
+.bleed{padding:0}
+.bleed .ph{position:absolute;inset:0}
+.bleed .vl{color:#fffc;z-index:1}
+.bleed .cap{position:absolute;left:0;right:0;bottom:0;padding:30cqh 7cqw 7cqh 13cqw;background:linear-gradient(#0000,#0b1d18d9 55%);color:#fdfcf8}
+.bleed .cap h2{color:#fff}.bleed .cap h3{color:#e0c98c}
+.media{height:34cqh;flex:none;margin-bottom:3.4cqw;position:relative}
+.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tl{display:grid;gap:2.6cqw}
+.tl div{display:grid;grid-template-columns:15cqw 1fr;gap:3cqw;align-items:baseline}
+.tl b{font:400 6cqw/1 Prata,Georgia,serif;color:var(--ink)}
+.tl h3{margin-bottom:.4cqw}.tl p{margin:0;font-size:3.05cqw}
+.sched{list-style:none;margin:0 0 3cqw;padding:0;border-top:max(1px,.2cqw) solid #c9ccc6}
+.sched li{display:grid;grid-template-columns:16cqw 1fr;gap:3cqw;padding:2cqw 0;border-bottom:max(1px,.2cqw) solid #c9ccc6;align-items:baseline}
+.sched time{font:400 5cqw/1 Prata,Georgia,serif;color:var(--ink)}
+.big{font:400 5.2cqw/1.25 Prata,Georgia,serif;color:var(--ink);margin:0 0 3cqw}
+.map{flex:1;min-height:0;position:relative;margin:0 0 2.6cqw;background:#e4e9df}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pg a{color:var(--ink);font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw;flex:1;min-height:0}
+.grid figure{margin:0;display:flex;flex-direction:column;min-height:0}
+.grid img{flex:1;min-height:0}
+.grid figcaption{font-size:2.6cqw;color:var(--soft);padding-top:1cqw}
+/* the reply */
+.pg label{display:block;font-weight:800;font-size:2.6cqw;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 0 1cqw}
+.pg input[type=text],.pg textarea{width:100%;font:max(16px,3.4cqw) "Albert Sans",sans-serif;border:0;border-bottom:max(1px,.25cqw) solid var(--ink);background:#0000;padding:1.4cqw 0;margin:0 0 3.4cqw;color:var(--text);border-radius:0}
+.pg textarea{resize:none;height:15cqw}
+.btns{display:flex;gap:2.4cqw;flex-wrap:wrap}
+.pg button{font:800 max(14px,3.1cqw) "Albert Sans",sans-serif;border-radius:99px;padding:2.4cqw 4.6cqw;min-height:44px;border:max(1px,.3cqw) solid var(--ink);background:var(--ink);color:#fdfcf8;cursor:pointer}
+.pg button.ghost{background:#0000;color:var(--ink)}
+.pg button:disabled{opacity:.4}
+.err{color:#b3261e;font-size:3cqw}
+.thanks{font:400 5.6cqw/1.3 Prata,Georgia,serif;color:var(--ink)}
+/* back cover */
+.bc{background:var(--ink);color:#e9efe9;display:grid;place-items:center;text-align:center;padding:10cqw}
+.bc .mono{font:400 22cqw/1 Prata,Georgia,serif;color:#fdfcf8}
+.bc p{margin:4cqw 0 0;font-size:3.6cqw;letter-spacing:.18em;text-transform:uppercase}
+.bc .dots{background-image:radial-gradient(circle,#ffffff40 .28cqw,#0000 .36cqw)}
+
+/* every page, in a list */
+dialog{border:0;border-radius:14px;padding:18px;max-width:min(680px,94vw);width:100%;background:var(--paper);box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#0b1d18b3}
+dialog h2{font:400 26px Prata,Georgia,serif;color:var(--ink);margin:0 0 12px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.thumbs button{width:100%;border:0;background:#0000;padding:0;text-align:left;cursor:pointer;font:600 13px "Albert Sans",sans-serif;color:var(--text)}
+.thumbs span.t{display:block;aspect-ratio:1/1.414;background:#e9e8e2 50%/cover;border-radius:3px;box-shadow:0 2px 6px #0003;margin-bottom:6px;outline-offset:2px}
+.thumbs button[aria-current=page] span.t{outline:3px solid #e0b44c}
+dialog form{text-align:right;margin-top:14px}
+dialog form button{font:800 15px "Albert Sans",sans-serif;border:0;border-radius:99px;padding:10px 20px;min-height:44px;background:var(--ink);color:#fff;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:60px;translate:-50% 0;background:#103229;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){.book{transition:none}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Book">
+  <button id="first" aria-label="Back to the cover"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
+  <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <span class="at" id="at" aria-hidden="true">Cover</span>
+  <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button id="all" aria-label="All pages"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+  <button id="share" aria-label="Share this book"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button>
+  <button id="fs" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="snd" aria-label="Page sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11"/></svg></button>
+</nav>
+<main class="stage" id="stage">
+  <button class="arr p" id="ap" aria-label="Previous page"><svg viewBox="0 0 30 46"><path d="M24 2L4 23l20 21z"/></svg></button>
+  <div class="book" id="book">
+
+  <section class="pg cv" data-t="Cover" data-img="polaroids/walk.webp">
+    <span class="vl">The wedding guide</span>
+    <img class="ph a" src="polaroids/orchard.webp" alt="" draggable="false">
+    <img class="ph b" src="polaroids/walk.webp" alt="The two of us walking down a lane at sunset" draggable="false">
+    <div class="dots" style="left:4.3cqw;top:52cqh;width:6cqw;height:38cqh"></div>
+    <h1 id="title">Ana &amp; Leo</h1>
+    <div class="row"><p>18 September 2027<br>Sintra, Portugal<br><span id="togo"></span></p><img class="ph" src="polaroids/beach.webp" alt="" draggable="false"><img class="ph" src="polaroids/toast.webp" alt="" draggable="false"></div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="Welcome" data-img="polaroids/hug.webp">
+    <span class="vl">The wedding guide</span><span class="no">01</span>
+    <div class="dots" style="right:0;top:0;width:34cqw;height:15cqh"></div>
+    <div class="in">
+      <h2>Welcome</h2>
+      <div class="media" id="film"><img class="ph" src="polaroids/hug.webp" alt="The two of us hugging under string lights" draggable="false"></div>
+      <div class="cols">
+        <p>We're getting married, and this little guide has everything you need: how we got here, where to be and when, and how to tell us you're coming.</p>
+        <p>Turn the pages by their corners, or swipe. The last page is for your reply, and there's space for a note, a song request or anything we should know.</p>
+      </div>
+    </div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="How we met" data-img="polaroids/station.webp">
+    <span class="vl">The wedding guide</span><span class="no">02</span>
+    <div class="in">
+      <h2>How we met</h2>
+      <div class="tl">
+        <div><b>1996</b><span><h3>Two cities</h3><p>Born the same week, 9,000 km apart: one in Porto, one in Toronto. Neither had a clue.</p></span></div>
+        <div><b>2015</b><span><h3>The borrowed book</h3><p>A library copy of the same novel, returned by one and borrowed by the other the next morning. There was a note in the margin.</p></span></div>
+        <div><b>2019</b><span><h3>The wrong train</h3><p>Two strangers, one missed stop near Sintra, and a long walk back, talking the whole way.</p></span></div>
+      </div>
+      <div class="media" style="margin:4cqw 0 0;flex:1;height:auto"><img class="ph" src="polaroids/station.webp" alt="The station where we missed our stop" draggable="false"></div>
+    </div>
+    <div class="dots" style="left:4.3cqw;bottom:9cqh;width:6cqw;height:26cqh"></div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg bleed" data-t="The question" data-img="polaroids/beach.webp">
+    <img class="ph" src="polaroids/beach.webp" alt="The two of us on the beach at sunset" draggable="false">
+    <span class="vl">The wedding guide</span>
+    <div class="cap"><h3>2026</h3><h2>The question</h2><p>On the beach where we missed our stop, seven years later. The ring nearly went in the sea.</p></div>
+  </section>
+
+  <section class="pg" data-t="The day" data-img="polaroids/orchard.webp">
+    <span class="vl">The wedding guide</span><span class="no">04</span>
+    <div class="dots" style="right:0;top:0;width:28cqw;height:13cqh"></div>
+    <div class="in">
+      <h2>The day</h2>
+      <p class="big">Saturday 18 September 2027<br>The Orchard House, Sintra</p>
+      <ol class="sched">
+        <li><time>16:00</time><span>Ceremony under the trees</span></li>
+        <li><time>17:30</time><span>Drinks and garden games</span></li>
+        <li><time>19:30</time><span>Dinner on the lawn</span></li>
+        <li><time>22:00</time><span>Dancing until late</span></li>
+      </ol>
+      <div class="media" style="flex:1;height:auto;margin:0"><img class="ph" src="polaroids/orchard.webp" alt="The orchard at night, strung with lights" draggable="false"></div>
+    </div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="The place" data-img="polaroids/orchard.webp">
+    <span class="vl">The wedding guide</span><span class="no">05</span>
+    <div class="in">
+      <h2>The place</h2>
+      <p>The Orchard House, Rua das Laranjeiras, Sintra, Portugal. Garden-party dress, and flat shoes for the lawn.</p>
+      <div class="map" id="map"></div>
+      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Sintra%2C%20Portugal" target="_blank" rel="noopener">Open in Google Maps ↗</a></p>
+    </div>
+    <div class="dots" style="left:4.3cqw;bottom:9cqh;width:6cqw;height:30cqh"></div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="Getting there" data-img="polaroids/station.webp">
+    <span class="vl">The wedding guide</span><span class="no">06</span>
+    <div class="dots" style="right:0;top:0;width:34cqw;height:15cqh"></div>
+    <div class="in">
+      <h2>Getting there</h2>
+      <div class="cols">
+        <div><h3>By train</h3>Forty minutes from Lisbon Rossio to Sintra, then a ten-minute walk up the hill. Mind your stop.</div>
+        <div><h3>By car</h3>Parking at the orchard gate. Taxis back to Lisbon are booked for midnight and 2:00.</div>
+        <div><h3>Where to stay</h3>We've held rooms at two guesthouses in the old town. Mention our names when you book.</div>
+        <div><h3>Dress</h3>Garden party. Bring a layer: Sintra evenings are cool, even in September.</div>
+      </div>
+      <div class="media" style="flex:1;height:auto;margin:2cqw 0 0"><img class="ph" src="polaroids/wave.webp" alt="" draggable="false"></div>
+    </div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="Snapshots" data-img="polaroids/dance.webp">
+    <span class="vl">The wedding guide</span><span class="no">07</span>
+    <div class="in">
+      <h2>Snapshots</h2>
+      <div class="grid">
+        <figure><img class="ph" src="polaroids/dance.webp" alt="" draggable="false"><figcaption>Practising the first dance</figcaption></figure>
+        <figure><img class="ph" src="polaroids/toast.webp" alt="" draggable="false"><figcaption>The engagement toast</figcaption></figure>
+        <figure><img class="ph" src="polaroids/walk.webp" alt="" draggable="false"><figcaption>The long walk back</figcaption></figure>
+        <figure><img class="ph" src="polaroids/beach.webp" alt="" draggable="false"><figcaption>Yes!</figcaption></figure>
+      </div>
+      <p class="sample aw-sample" style="margin:2cqw 0 0">Sample photos: your own go here.</p>
+    </div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg" data-t="Your reply" data-img="polaroids/hug.webp">
+    <span class="vl">The wedding guide</span><span class="no">08</span>
+    <div class="dots" style="right:0;top:0;width:28cqw;height:13cqh"></div>
+    <div class="in" id="reply">
+      <h2>Will you come?</h2>
+      <p>Please reply by 1 July 2027. One reply per guest; send another to change it.</p>
+      <form id="f">
+        <label for="n">Your name</label><input type="text" id="n" name="n" required maxlength="60" autocomplete="name">
+        <label for="note">A note for us <span style="font-weight:400;letter-spacing:0;text-transform:none">(optional)</span></label><textarea id="note" name="note" maxlength="500" placeholder="Dietary needs, a song for the dance floor…"></textarea>
+        <div class="btns"><button value="y">Count me in</button><button value="n" class="ghost">Can't come</button></div>
+      </form>
+    </div>
+    <div class="rule"></div>
+  </section>
+
+  <section class="pg bc" data-t="Back cover">
+    <div class="dots" style="left:8cqw;top:8cqh;width:20cqw;height:12cqh"></div>
+    <div><div class="mono" id="mono">A &amp; L</div><p>See you in the orchard</p><p style="margin-top:1.6cqw;letter-spacing:.1em;text-transform:none">18 September 2027</p></div>
+  </section>
+
+  <div class="pg blank" id="blank" aria-hidden="true"></div>
+  <div id="ush"></div>
+  <div id="fsw"><div id="fs"></div></div>
+  </div>
+  <button class="arr n" id="an" aria-label="Next page"><svg viewBox="0 0 30 46"><path d="M6 2l20 21L6 44z"/></svg></button>
+</main>
+<p class="foot">Drag a page by its corner, swipe, or use the arrows<span class="aw-sample"> · sample wedding: names, story, place and times are examples</span></p>
+<p class="sr" aria-live="polite" id="say"></p>
+<dialog id="pages" aria-labelledby="ph"><h2 id="ph">All pages</h2><ul class="thumbs" id="thumbs"></ul><form method="dialog"><button>Close</button></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const book=$('book'),stage=$('stage'),blank=$('blank'),ush=$('ush'),fsw=$('fsw'),fs=$('fs');
+const PG=[...book.querySelectorAll('section.pg')],N=PG.length; // an even count: the cover alone on the right, the back cover alone on the left
+for(const p of [...PG,blank])p.insertAdjacentHTML('beforeend','<i class="lit"></i>');
+$('togo').textContent=window.AW_TOGO?.()||'';
+{const c=window.COUPLE||{a:'Ana',b:'Leo'};$('mono').textContent=`${[...c.a][0]} & ${[...c.b][0]}`}
+// the couple's film on the welcome page, if they have one; otherwise their photo
+if(window.AW_FILM)$('film').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${window.AW_FILM}" title="Our film" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy"></iframe>`;
+$('map').innerHTML='<iframe title="Map of the orchard, Sintra" src="https://www.google.com/maps?q=Sintra%2C%20Portugal&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+
+// two pages side by side when there's room, else one at a time. k is the page you're reading; s the spread it's in
+let two=false,w=0,h=0,k=0,T=null,anim=0;
+const spread=()=>(k+1)>>1;
+function size(){
+  const r=stage.getBoundingClientRect(),wd=Math.min((r.width-150)/2,(r.height-20)/1.414);
+  two=wd>=260&&r.width>=720;w=Math.floor(two?wd:Math.min(r.width-12,(r.height-10)/1.414));h=Math.round(w*1.414);
+  book.classList.toggle('two',two);book.style.cssText=`--w:${w}px;--h:${h}px;width:${two?2*w:w}px;height:${h}px`;stage.style.setProperty('--bw',(two?2*w:w)+'px');
+  // the cover's names fill their line, but never run off it
+  const t=$('title');t.style.fontSize='';const room=w*.81;if(t.scrollWidth>room)t.style.fontSize=parseFloat(getComputedStyle(t).fontSize)*room/t.scrollWidth+'px';
+  if(T){cancelAnimationFrame(anim);anim=0;T=null}draw();
+}
+// a closed book sits in the middle: shifted right of centre on the cover, left of it on the back
+const shift=s=>!two?0:s===0?-w/2:s===N/2?w/2:0;
+function place(el,x,role){el.classList.add('on',...role.split(' '));el.style.left=x+'px'}
+function clear(){for(const p of [...PG,blank]){p.className=p.className.replace(/\b(on|L|R|back|front)\b/g,'').trim();p.style.cssText=''}ush.style.display=fsw.style.display='none'}
+function draw(){
+  clear();book.classList.toggle('turning',!!T);
+  if(T)return curl();
+  if(two){const s=spread();if(PG[2*s-1])place(PG[2*s-1],0,'L');if(PG[2*s])place(PG[2*s],w,'R');book.style.translate=shift(s)+'px 0';
+    book.style.setProperty('--sl',s===0?w+'px':'0');book.style.setProperty('--sr',s===N/2?w+'px':'0')}
+  else{place(PG[k],0,'R');book.style.translate='0 0';book.style.setProperty('--sl','0');book.style.setProperty('--sr','0')}
+  ui();
+}
+function ui(){
+  const s=spread(),atStart=two?s===0:k===0,atEnd=two?s===N/2:k===N-1;
+  $('prev').disabled=$('first').disabled=atStart;$('next').disabled=atEnd;$('ap').hidden=atStart;$('an').hidden=atEnd;
+  const lbl=two?(s===0?'Cover':s===N/2?'Back':`${2*s}–${2*s+1}`):(k===0?'Cover':k===N-1?'Back':String(k+1));
+  $('at').textContent=lbl+(lbl==='Cover'||lbl==='Back'?'':` / ${N}`);
+}
+
+// A turn: the right-hand page (front) folds over along the line halfway between its corner C and where that corner is now, P.
+// The part past the fold shows the page's other side (back), mirrored over; under it the next page (under) is revealed.
+// Turning back is the same turn of the page before, played from turned-over to flat.
+function prep(dir,top){
+  let from;
+  if(two){const s=spread();from=dir>0?s:s-1;if(from<0||!PG[2*from]||!PG[2*from+1])return null}
+  else{from=dir>0?k:k-1;if(from<0||from>=N-1)return null}
+  const C=[w,top?0:h];
+  return two?{from,dir,C,front:PG[2*from],back:PG[2*from+1],under:PG[2*from+2],left:PG[2*from-1],P:dir>0?[...C]:[-w,C[1]]}
+            :{from,dir,C,front:PG[from],back:blank,under:PG[from+1],left:null,P:dir>0?[...C]:[-w,C[1]]};
+}
+// the page is bound at the spine: its corner can't move further from the spine's ends than the paper reaches
+function bound(P,C){let p=[...P];const top=!C[1];for(const [A,r] of [[[0,top?0:h],w],[[0,top?h:0],Math.hypot(w,h)]]){const dx=p[0]-A[0],dy=p[1]-A[1],d=Math.hypot(dx,dy);if(d>r)p=[A[0]+dx/d*r,A[1]+dy/d*r]}return p}
+const cut=(ps,f)=>{const o=[];for(let j=0;j<ps.length;j++){const a=ps[j],b=ps[(j+1)%ps.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const q=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q])}}return o};
+const poly=(ps,ox=0)=>ps.length<3?'polygon(0 0,0 0,0 0)':`polygon(${ps.map(([x,y])=>`${(x+ox).toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+// a gradient across the fold line: angle and where the line falls, for a w x h box
+function across(n,M){const th=Math.atan2(n[0],-n[1]),L=Math.abs(w*Math.sin(th))+Math.abs(h*Math.cos(th));return[th,(M[0]-w/2)*n[0]+(M[1]-h/2)*n[1]+L/2]}
+function curl(){
+  const {C,front,back,under,left}=T,ox=two?w:0,P=T.P=bound(T.P,C);
+  const t=Math.min(1,Math.max(0,(C[0]-P[0])/(2*w)));
+  if(two)book.style.translate=(shift(T.from)+(shift(T.from+1)-shift(T.from))*t)+'px 0';
+  if(left)place(left,0,'L');if(under)place(under,ox,'R');place(front,ox,'R front');
+  const dx=C[0]-P[0],dy=C[1]-P[1],d=Math.hypot(dx,dy);
+  if(d<.5){front.style.clipPath='';return ui()}
+  const n=[dx/d,dy/d],M=[(C[0]+P[0])/2,(C[1]+P[1])/2],side=X=>(X[0]-M[0])*n[0]+(X[1]-M[1])*n[1],rect=[[0,0],[w,0],[w,h],[0,h]];
+  front.style.clipPath=poly(cut(rect,X=>-side(X)));
+  const fold=cut(rect,side);
+  // the back: mirrored so it reads the right way round once it lies over, then reflected across the fold
+  const a=1-2*n[0]*n[0],b=-2*n[0]*n[1],c=1-2*n[1]*n[1],m=2*(M[0]*n[0]+M[1]*n[1]);
+  place(back,ox,'L back');back.style.transform=`matrix(${-a},${-b},${b},${c},${a*w+m*n[0]},${b*w+m*n[1]})`;
+  back.style.clipPath=poly(fold.map(([x,y])=>[w-x,y]));
+  const st=Math.min(1,d/(w*.25))*(1-t*t);   // how much light the lifted paper takes away
+  {const nl=[-n[0],n[1]],[th,A]=across(nl,[w-M[0],M[1]]);
+   back.querySelector('.lit').style.background=`linear-gradient(${th}rad,#0000 ${A-1}px,#00000038 ${A}px,#0000000d ${A+w*.05}px,#ffffff2e ${A+w*.16}px,#0000 ${A+w*.45}px)`}
+  {const [th,A]=across(n,M);ush.style.cssText=`display:block;left:${ox}px;background:linear-gradient(${th}rad,#0000 ${A-1}px,rgba(0,0,0,${(.42*st).toFixed(3)}) ${A}px,#0000 ${A+w*(.04+.14*st)}px)`}
+  fsw.style.cssText=`display:block;opacity:${(.38*st).toFixed(3)}`;fs.style.clipPath=poly(fold.map(X=>{const s=2*side(X);return[X[0]-s*n[0],X[1]-s*n[1]]}),ox);
+  ui();
+}
+// carry the corner to where it's going, lifting it a little on the way, as a hand does
+function go(to,done){
+  cancelAnimationFrame(anim);const from=[...T.P],dist=Math.hypot(to[0]-from[0],to[1]-from[1]),ms=reduce?0:220+520*Math.min(1,dist/(2*w)),t0=performance.now(),lift=(T.C[1]?-1:1)*h*.1*Math.min(1,Math.abs(to[0]-from[0])/(2*w));
+  const f=now=>{const u=ms?Math.min(1,(now-t0)/ms):1,e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;
+    T.P=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e+lift*Math.sin(Math.PI*e)];draw();
+    if(u<1)anim=requestAnimationFrame(f);else{anim=0;done()}};
+  anim=requestAnimationFrame(f);
+}
+// let the page go: over (it lands on the next spread) or back where it came from
+function finish(over){
+  const tm=T;go(over?[-w,tm.C[1]]:[...tm.C],()=>{
+    const to=over?tm.from+1:tm.from,was=k;k=two?Math.max(0,2*to-1):to;T=null;draw();
+    if(k!==was){swish();const p=PG[k];$('say').textContent=`${p.dataset.t}, page ${k+1} of ${N}`}});
+}
+function flip(dir){
+  if(anim||T)return;const t=prep(dir,false);if(!t)return;T=t;
+  finish(dir>0);   // forward: the corner goes over; back: the page before comes back flat
+}
+function jump(n){if(anim)return;T=null;k=Math.max(0,Math.min(N-1,n));draw();swish()}
+$('prev').onclick=$('ap').onclick=()=>flip(-1);$('next').onclick=$('an').onclick=()=>flip(1);$('first').onclick=()=>jump(0);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,dialog'))return;if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+
+// your hand on the page: grab it anywhere and drag; on a computer a corner lifts as the pointer comes near it
+{let g=null;
+const at=e=>{const r=book.getBoundingClientRect(),z=r.width/(two?2*w:w);return[(e.clientX-r.left)/z-(two?w:0),(e.clientY-r.top)/z]}; // in the right page's own px
+book.addEventListener('pointerdown',e=>{
+  if(e.button>0||anim||e.target.closest('a,button,input,textarea,select,label,iframe'))return;
+  const [x,y]=at(e);g={id:e.pointerId,x0:e.clientX,y0:e.clientY,x,y,lx:e.clientX,lt:e.timeStamp,v:0,on:false};
+});
+book.addEventListener('pointermove',e=>{
+  if(!g){if(e.pointerType==='mouse'&&two&&!anim)peek(e);return}
+  if(e.pointerId!==g.id)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
+  if(!g.on){
+    if(Math.hypot(dx,dy)<8)return;
+    if(Math.abs(dy)>Math.abs(dx)*1.2&&!T){g=null;return} // a scroll, not a turn
+    const dir=two?(g.x>0?1:-1):(dx<0?1:-1);
+    if(!T||T.dir!==dir){T=prep(dir,g.y<h/2);if(!T){g=null;return}}
+    T.peek=false;g.on=true;g.P0=[...T.P];g.dir=dir;try{book.setPointerCapture(e.pointerId)}catch{}
+  }
+  // the corner keeps up with your hand: a grab near the spine still carries the page all the way over
+  const z=book.getBoundingClientRect().width/(two?2*w:w),q=two?Math.min(4,2*w/(g.dir>0?Math.max(w*.5,g.x+w):Math.max(w*.5,w-g.x))):2;
+  T.P=[g.P0[0]+dx/z*q,g.P0[1]+dy/z];draw();
+  const dt=e.timeStamp-g.lt;if(dt>0){g.v=(e.clientX-g.lx)/dt;g.lx=e.clientX;g.lt=e.timeStamp}
+});
+const up=(e,cancel)=>{
+  if(!g||e.pointerId!==g.id)return;const g0=g;g=null;
+  if(!g0.on){if(cancel)return; // a tap near an edge turns the page; anywhere else it's left alone for reading
+    if(T&&T.peek)return finish(T.dir<0);
+    const x=two?g0.x:g0.x/w;
+    if(two?x>w*.55:x>.72)flip(1);else if(two?x<-w*.55:x<.28)flip(-1);return}
+  if(!T)return;
+  finish(g0.v<-.35?true:g0.v>.35?false:T.P[0]<0);
+};
+book.addEventListener('pointerup',e=>up(e,false));book.addEventListener('pointercancel',e=>up(e,true));
+// the corner under the pointer lifts, and settles again when the pointer leaves it
+function peek(e){
+  const [x,y]=at(e),Z=Math.min(90,w*.2),near=Math.min(y,h-y)<Z,dir=x>w-Z&&x<=w&&near?1:x<-w+Z&&x>=-w&&near?-1:0;
+  if(dir&&(!T||T.peek)){if(!T){T=prep(dir,y<h/2);if(!T)return;T.peek=true}if(T.dir===dir){T.P=[x,y];draw()}}
+  else if(T&&T.peek){T.peek=false;finish(T.dir<0)}
+}
+book.addEventListener('pointerleave',e=>{if(!g&&T&&T.peek){T.peek=false;finish(T.dir<0)}});}
+
+// a soft paper swish, made on the spot (no sound file)
+let ac=null,muted=localStorage.getItem('fb:mute')==='1';
+const snd=$('snd'),showSnd=()=>snd.setAttribute('aria-pressed',!muted);showSnd();
+snd.onclick=()=>{muted=!muted;localStorage.setItem('fb:mute',muted?'1':'0');showSnd()};
+function swish(){if(muted||reduce)return;try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();const d=.34,b=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),x=b.getChannelData(0);
+  for(let j=0;j<x.length;j++){const t=j/x.length;x[j]=(Math.random()*2-1)*Math.sin(Math.PI*Math.sqrt(t))**2}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain(),t0=ac.currentTime;s.buffer=b;
+  f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2600,t0);f.frequency.exponentialRampToValueAtTime(700,t0+d);gn.gain.value=.2;
+  s.connect(f).connect(gn).connect(ac.destination);s.start()}catch{}}
+
+// every page at once, to jump to one
+$('thumbs').innerHTML=PG.map((p,j)=>`<li><button type="button" data-k="${j}"><span class="t" style="${p.dataset.img?`background-image:url(${p.dataset.img})`:'background:#103229'}"></span>${j+1}. ${p.dataset.t}</button></li>`).join('');
+$('all').onclick=()=>{for(const b of $('thumbs').querySelectorAll('button'))+b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('pages').showModal()};
+$('thumbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pages').close();jump(+b.dataset.k)};
+// share the guide, or copy its link
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200)};
+$('share').onclick=async()=>{const url=location.href.split('#')[0];
+  if(navigator.share)try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{toast(url)}};
+// full screen: the whole screen where the browser allows it (not on iPhone)
+$('fs').hidden=!document.fullscreenEnabled;
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+addEventListener('fullscreenchange',()=>$('fs').setAttribute('aria-pressed',!!document.fullscreenElement));
+
+// the reply
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,yes=e.submitter?.value!=='n',name=f.n.value.trim(),note=f.note.value.trim()||undefined;
+  const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);f.querySelector('.err')?.remove();
+  try{await RSVP.send({name,attending:yes,note})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btns.forEach(b=>b.disabled=false);return}
+  const p=document.createElement('p');p.className='thanks';p.setAttribute('role','status');p.tabIndex=-1;
+  p.textContent=yes?`Thank you, ${name}. See you in the orchard.`:`We'll miss you, ${name}. Thank you for letting us know.`;
+  f.replaceWith(p);p.focus({preventScroll:true});
+});
+
+new ResizeObserver(()=>size()).observe(stage);
+}
+</script>
+</body>
+</html>

@@ -23,6 +23,10 @@
     // "spotify=<id>", else (in a preview only) the sample's, Spotify's own Wedding Songs
     { const id = s => (String(s || '').match(/(?:playlist[/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/) || [])[1] || null;
       window.AW_SPOTIFY = id(p.get('sp')) || (real ? id(baked.spotify) : '37i9dQZF1DX3Z99viCDp7Q'); }
+    // the couple's film, for a design that shows one (the flip book's welcome page): a preview's #yt=<YouTube link or id>, a couple's
+    // own site's data-picks "film=<id>"; none in the sample
+    { const yt = s => (String(s || '').match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/) || [])[1] || null;
+      window.AW_FILM = yt(p.get('yt')) || (real ? yt(baked.film) : null); }
     window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = list };
     window.AW_PICK = (id, v) => {
       const c = window.AW_CHOSEN?.find(c => c.id === id); if (!c || !ok(c, v)) return;
