@@ -12,7 +12,7 @@
 <style>
 /* VOICE: bright, light-hearted, a postcard from someone you love.
    IDEA: airmail: replies travel by paper plane; the sky fills with them; some carry letters for the first anniversary.
-   PICTURE: a live sky of paper planes behind everything, a postcard, a letter that folds itself.
+   PICTURE: a live sky of photographed paper planes and real clouds behind everything, a postcard, a letter that folds itself.
    COLOUR and TYPE: open sky blue, airmail red and blue stripes, paper white; Abril Fatface + Instrument Sans, Courier Prime for handwriting-by-machine.
    LAYOUT: postmarked title in the sky, a postcard with the details, the letter to fold and throw. */
 :root{color-scheme:light;--sky:#bfe0ff;--paper:#fffdf8;--ink:#14213d;--soft:#41506e;--red:#cc2936;--blue:#1d3fa3}
@@ -73,7 +73,7 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 @keyframes frank{to{opacity:.9;transform:scale(1) rotate(-18deg)}}
 .togo{display:block;margin-top:10px;font-family:"Courier Prime",monospace;color:var(--red);font-weight:700}
 .sealed{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:15px;color:var(--soft);text-align:left;max-width:420px}
-.sealed svg{flex:none;width:58px;height:42px}
+.sealed .env{flex:none;position:relative;width:66px}.sealed .env img{display:block;width:100%;height:auto}.sealed .env img+img{position:absolute;width:22px;left:22px;top:13px;filter:drop-shadow(0 1px 1px #0004)}
 .pm{cursor:pointer;pointer-events:auto;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .pm:active{transform:rotate(-4deg) scale(.94)}
 @media(prefers-reduced-motion:reduce){#letter{transition:none}.stamp.franked::after{animation:none;opacity:.9;transform:scale(1) rotate(-18deg)}}
@@ -131,12 +131,13 @@ const sample=[['Marta','Saving you the first dance'],['Kenji','Flying in from Os
 let s=3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const planes=(RSVP.live?[]:sample).map(([n,m])=>({n,m,x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5}));
 if(RSVP.live)RSVP.list().then(rs=>{for(const r of rs)planes.push({n:r.name,m:r.extra.sealed?'Sealed for the anniversary ✉':'',x:rnd()*W,y:rnd()*H,a:rnd()*6.28,sp:.6+rnd()*.7,w:rnd()*6,sz:.8+rnd()*.5})}).catch(()=>{});
+// photographed paper planes, white, and an airmail one for your own reply
+const PL=new Image(),AM=new Image();PL.src='air/plane.webp';AM.src='air/airmail.webp';
 function drawPlane(p){
-  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(p.sz*1.3,p.sz*1.3);
-  cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-9);cx.lineTo(-5,0);cx.closePath();cx.fill();
-  cx.fillStyle='#dfe7f3';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,7);cx.lineTo(-5,0);cx.closePath();cx.fill();
-  cx.strokeStyle='#9fb2cf';cx.lineWidth=.6;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-5,0);cx.stroke();
-  if(p.me){cx.fillStyle='#cc2936';cx.beginPath();cx.moveTo(-6,-5);cx.lineTo(-10,-9);cx.lineTo(-8,-4);cx.fill()}
+  const im=p.me?AM:PL;if(!im.naturalWidth)return;
+  const w=44*p.sz,h=w*im.naturalHeight/im.naturalWidth;
+  // the photo's nose points left: mirror it to fly forward, and turn it right way up when it heads left
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(-1,Math.cos(p.a)<0?-1:1);cx.drawImage(im,-w/2,-h/2,w,h);
   cx.restore();
   if(p.me){cx.fillStyle='#14213d';cx.font='600 13px Instrument Sans,sans-serif';cx.textAlign='center';cx.fillText(p.n,p.x,p.y+26)}
 }
@@ -155,17 +156,16 @@ function step(p,t){
   }
   const m=40;if(p.x<-m)p.x=W+m;if(p.x>W+m)p.x=-m;if(p.y<-m)p.y=H+m;if(p.y>H+m)p.y=-m;
 }
-// clouds: drawn once each, then only moved; they drift slower than the planes and rise as you scroll, for depth
-const clouds=Array.from({length:6},(_,k)=>{const c=document.createElement('canvas'),w=220+rnd()*160,h=w*.42;c.width=w;c.height=h;const g=c.getContext('2d');
-  g.fillStyle='rgba(255,255,255,.75)';for(let j=0;j<9;j++){g.beginPath();g.arc(w*(.18+.64*rnd()),h*(.55+.2*(rnd()-.5)),h*(.22+.18*rnd()),0,7);g.fill()}
-  return{c,x:rnd()*(W+300)-150,y:rnd()*H*.9,v:.08+rnd()*.12,d:.05+rnd()*.15}});
+// six photographed clouds; they drift slower than the planes and rise as you scroll, for depth
+const clouds=Array.from({length:6},(_,k)=>{const c=new Image();c.src=`air/cloud${k+1}.webp`;
+  return{c,w:200+rnd()*160,x:rnd()*(W+300)-150,y:rnd()*H*.9,v:.08+rnd()*.12,d:.05+rnd()*.15}});
 // skywriting: a thrown reply draws a heart in the sky before it settles into cruising
 const trail=[];
 function skyHeart(p){const cxh=Math.min(Math.max(p.x,W*.3),W*.7),cyh=Math.min(Math.max(p.y,H*.25),H*.45);p.hw={t:0,cx:cxh,cy:cyh,r:Math.min(W,H)*.0125}}
 function frame(t){
   if(document.hidden){running=false;return}
   cx.clearRect(0,0,W,H);
-  for(const c of clouds){if(!reduce)c.x+=c.v;if(c.x>W+200)c.x=-c.c.width-50;let y=(c.y-scrollY*c.d)%(H+200);if(y<-150)y+=H+200;cx.drawImage(c.c,c.x,y)}
+  cx.globalAlpha=.92;for(const c of clouds){if(!reduce)c.x+=c.v;if(c.x>W+200)c.x=-c.w-50;let y=(c.y-scrollY*c.d)%(H+200);if(y<-150)y+=H+200;if(c.c.naturalWidth)cx.drawImage(c.c,c.x,y,c.w,c.w*c.c.naturalHeight/c.c.naturalWidth)}cx.globalAlpha=1;
   // the trail fades as it ages
   if(trail.length){cx.lineCap='round';for(let k=1;k<trail.length;k++){const a=1-(t-trail[k].t)/9000;if(a<=0)continue;cx.strokeStyle=`rgba(255,255,255,${a*.9})`;cx.lineWidth=5*a+1;cx.beginPath();cx.moveTo(trail[k-1].x,trail[k-1].y);cx.lineTo(trail[k].x,trail[k].y);cx.stroke()}
     while(trail.length&&t-trail[0].t>9000)trail.shift()}
@@ -212,8 +212,8 @@ function launch(vx,vy){
   $('aim').innerHTML='';const h=document.createElement('h2');h.style.fontSize='34px';
   h.textContent=`Off it goes, ${mine.n}. Look up.`;h.setAttribute('role','status');h.tabIndex=-1;$('aim').append(h);h.focus({preventScroll:true});
   if(sealed){const an=new Date(window.AW_DATE||'2027-09-18T12:00');an.setFullYear(an.getFullYear()+1);const n=Math.max(0,Math.round((an-new Date())/864e5)),d=document.createElement('p');d.className='sealed';
-    d.innerHTML=`<svg viewBox="0 0 58 42" aria-hidden="true"><rect x="1" y="1" width="56" height="40" rx="3" fill="#fffdf8" stroke="#1d3fa3"/><path d="M1 3l28 20L57 3" fill="none" stroke="#1d3fa3"/><circle cx="29" cy="24" r="7" fill="#cc2936"/><path d="M26 24l2 2 4-4" stroke="#fff" fill="none" stroke-width="1.5"/></svg><span></span>`;
-    d.querySelector('span').textContent=`Your letter is sealed. They'll open it on their first anniversary, ${n.toLocaleString()} days from now.`;$('aim').append(d)}
+    d.innerHTML=`<span class="env" aria-hidden="true"><img src="air/envelope.webp" alt=""><img src="air/seal.webp" alt=""></span><span></span>`;
+    d.querySelector('span:last-child').textContent=`Your letter is sealed. They'll open it on their first anniversary, ${n.toLocaleString()} days from now.`;$('aim').append(d)}
   scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 L.addEventListener('pointerdown',e=>{if(!L.classList.contains('folded'))return;drag=[e.clientX,e.clientY];L.setPointerCapture(e.pointerId)});
