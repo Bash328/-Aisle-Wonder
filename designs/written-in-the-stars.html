@@ -20,7 +20,10 @@
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
 h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.04em}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.sky{position:relative;height:100svh;min-height:580px;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 100%,#1c2550,var(--night) 60%,#05070f)}
+.sky{position:relative;height:100svh;min-height:580px;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 100%,#1c2550b3,#0b1026d9 60%,#05070ff0),url(stars/nebula.webp) center/cover,var(--night)}  /* a real nebula, dimmed under the drawn sky */
+.chart{position:absolute;left:50%;top:52%;width:min(98vmin,860px);aspect-ratio:1;translate:-50% -50%;background:url(stars/chart.webp) center/contain no-repeat;opacity:.2;mix-blend-mode:screen;animation:turn 480s linear infinite;pointer-events:none}  /* an old star chart, turning slowly */
+@keyframes turn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.chart{animation:none}}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .title{position:absolute;left:0;right:0;top:calc(7vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none}
 .title h1{font-size:clamp(30px,5.4vw,56px)}
@@ -39,7 +42,7 @@ ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff1c}
 li time{font-family:Cinzel,serif;font-size:20px;color:var(--gold);white-space:nowrap}
 li span{color:var(--soft)}
-.add{background:#0f1533}
+.add{background:linear-gradient(#0f1533e6,#0f1533cc),url(stars/gold.webp) center/560px auto,#0f1533}  /* gold constellations, faint */
 .add .wrap{max-width:600px}
 form{display:grid;gap:16px}
 label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
@@ -62,6 +65,7 @@ button.go{font:600 16px "Nunito Sans",sans-serif;border:0;border-radius:99px;pad
 </head>
 <body>
 <section class="sky" id="sky" aria-labelledby="t">
+  <div class="chart" aria-hidden="true"></div>
   <canvas id="c" aria-label="A night sky. The couple's constellation is a heart; touch a star to read about it."></canvas>
   <div class="title"><h1 id="t">Ana &amp; Leo</h1><p>It was always written in the stars. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
   <div class="tip" id="tip" role="status"></div>

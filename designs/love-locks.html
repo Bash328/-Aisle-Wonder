@@ -45,7 +45,10 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .rail .posts{position:absolute;left:0;right:0;top:14%;bottom:0;background:repeating-linear-gradient(90deg,#0000 0 calc(8.33% - 8px),#1a1720 calc(8.33% - 8px) 8.33%)}
 .lock{position:absolute;width:clamp(40px,6vw,62px);aspect-ratio:40/58;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 8%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);-webkit-tap-highlight-color:transparent;z-index:1}
 .lock svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 5px #0008);overflow:visible}
-.lock.big{width:clamp(70px,10vw,104px);z-index:2}
+.lock.big{width:clamp(70px,10vw,104px);aspect-ratio:299/368;z-index:2}
+.lock img{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 5px #0008)}  /* the couple's own: a real antique brass lock */
+.lock .eng{position:absolute;left:0;right:0;top:47%;text-align:center;font:600 clamp(9px,1.3vw,13px) Fraunces,serif;color:#4a3714;opacity:.8;mix-blend-mode:multiply;pointer-events:none}
+.snap{display:block;width:min(100%,250px);height:auto;margin-top:22px;border:8px solid #f4efe6;border-bottom-width:30px;rotate:-3deg;box-shadow:0 18px 30px -16px #000c}
 .lock.swing{animation:swing 1.4s cubic-bezier(.3,.7,.3,1)}
 .lock.new{animation:clip 1s cubic-bezier(.3,1.4,.5,1),sway 4s 1s ease-in-out infinite}
 @keyframes sway{50%{rotate:calc(var(--tilt,0deg) + 2.5deg)}}
@@ -71,7 +74,7 @@ li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;
 li time{font-family:Fraunces,serif;font-size:24px;color:var(--warm);white-space:nowrap}
 li span{color:var(--soft)}
 /* adding your lock */
-.add{background:linear-gradient(#1c1828,#16131f)}
+.add{background:linear-gradient(#1c1828e0,#16131fe6),url(locks/fence.webp) center/cover,#1c1828}  /* a real lovers' bridge, in the dark */
 .maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(24px,5vw,60px);align-items:center}
 form{display:grid;gap:16px}
 label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
@@ -114,7 +117,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 </section>
 
 <section class="band"><div class="wrap two">
-  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Garden-party dress; the lawn is soft, so bring flat shoes for later.</p><p>Lisbon airport is 40 minutes away; a shuttle leaves Sintra station at 15:15.</p></div>
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Garden-party dress; the lawn is soft, so bring flat shoes for later.</p><p>Lisbon airport is 40 minutes away; a shuttle leaves Sintra station at 15:15.</p><img class="snap" src="locks/forever.webp" width="560" height="840" alt="" loading="lazy"></div>
   <ol id="sched"></ol>
 </div></section>
 
@@ -168,7 +171,7 @@ if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.m
 const SLOTS=[];for(const bar of [0,1])for(let k=0;k<12;k++){const x=3+k*7.7+(bar?3.6:0);if(!bar&&x>39&&x<58)continue;SLOTS.push([bar,x])}
 let fresh=null;
 function draw(){
-  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:calc(14% + 4px);--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock">${lockSVG('',`${initials(C.a)[0]}♥${initials(C.b)[0]}`,ds,true)}</button>`;
+  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:calc(14% + 4px);--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock"><img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span></button>`;
   locks.slice(-SLOTS.length).forEach((l,i)=>{const [bar,x]=SLOTS[(i*7)%SLOTS.length];
     h+=`<button class="lock${l===fresh?' new':''}" data-k="${i}" style="left:${x}%;top:calc(${bar?58:14}% + 4px);--tilt:${((i*37)%11-5)}deg;--d:-${(i*0.7)%4}s" aria-label="Lock from ${esc(l.n)}">${lockSVG(l.c,initials(l.n),l.w)}</button>`});
   L.innerHTML=h;

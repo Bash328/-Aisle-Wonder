@@ -20,7 +20,8 @@
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Mulish,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 50% 30%,#2c3a63,var(--room) 55%,var(--deep))}
 h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:12px;padding:calc(24px + var(--aw-top,0px)) 16px 28px;text-align:center}
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:12px;padding:calc(24px + var(--aw-top,0px)) 16px 28px;text-align:center;position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(globe/bokeh.webp) 50% 0/max(100%,900px) auto no-repeat;opacity:.65;-webkit-mask:linear-gradient(#000 40%,#0000 90%);mask:linear-gradient(#000 40%,#0000 90%)}  /* a real ballroom's chandelier and sconces, out of focus */
 .hero h1{font-size:clamp(36px,6.4vw,64px)}
 .hero h1 i{color:var(--gold)}
 .hero .sub{margin:0;color:var(--soft)}
@@ -41,6 +42,7 @@ button.ghost{background:transparent;color:var(--ink)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
 .band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
 .two p{color:var(--soft);margin:0 0 12px}
+.snap{display:block;width:min(100%,250px);height:auto;margin-top:22px;border:8px solid #f6f1e7;border-bottom-width:30px;rotate:2deg;box-shadow:0 18px 30px -14px #000c}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff1f}
 li time{font-family:"Playfair Display",serif;font-size:24px;color:var(--gold);white-space:nowrap}
@@ -79,7 +81,7 @@ input{font:17px Mulish,sans-serif;color:var(--ink);background:#ffffff10;border:1
 <div class="tag" id="tag" role="status"></div>
 
 <section class="band"><div class="wrap two">
-  <div><h2>The day</h2><p>Saturday 18 September 2027 at The Orchard House, Rua das Laranjeiras, Sintra. <span id="togo"></span></p><p>Garden-party dress; flat shoes for the lawn.</p></div>
+  <div><h2>The day</h2><p>Saturday 18 September 2027 at The Orchard House, Rua das Laranjeiras, Sintra. <span id="togo"></span></p><p>Garden-party dress; flat shoes for the lawn.</p><img class="snap" src="globe/couple.webp" width="440" height="483" alt="" loading="lazy"></div>
   <ol id="sched"></ol>
 </div></section>
 

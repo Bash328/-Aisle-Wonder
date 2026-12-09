@@ -34,6 +34,11 @@ h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin
 @keyframes flap{50%{scale:1 .7;rotate:-6deg}}
 @keyframes sway{from{rotate:calc(var(--a,2deg) * -1)}to{rotate:var(--a,2deg)}}
 .hero h1{font-size:clamp(46px,9vw,110px);position:relative}
+.real{position:absolute;right:max(4vw,12px);bottom:clamp(90px,16vh,170px);width:min(36vw,430px);height:auto;pointer-events:none;filter:drop-shadow(0 26px 22px #1d1b1933);animation:hover 7s ease-in-out infinite}  /* one real folded crane */
+@keyframes hover{50%{translate:0 -12px;rotate:-2deg}}
+@media(max-width:700px){.real{width:40vw;bottom:auto;top:calc(70px + var(--aw-top,0px))}}
+@media(prefers-reduced-motion:reduce){.real{animation:none}}
+.snap{display:block;width:min(100%,240px);height:auto;margin-top:22px;border:8px solid #fffdf8;border-bottom-width:30px;rotate:2.5deg;box-shadow:0 18px 30px -18px #1d1b1999}
 .hero h1 i{color:var(--ver);font-style:italic}
 .hero p{position:relative;margin:12px 0 0;max-width:46ch;color:var(--soft);font-size:clamp(16px,2vw,19px)}
 .count{position:relative;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:18px}
@@ -87,6 +92,7 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 <section class="hero" id="hero" aria-labelledby="t">
   <div class="strings" id="strings"></div>
   <div class="tag" id="tag" role="status"></div>
+  <img class="real" src="cranes/blue.webp" width="559" height="475" alt="">
   <h1 id="t">Ana <i>&amp;</i> Leo</h1>
   <p>An old story says that whoever folds a thousand paper cranes is granted a wish. Ours is a long and happy life together. Saturday 18 September 2027, Sintra.</p>
   <div class="count"><b id="cnt">0</b><span>of 1,000 cranes folded · <span id="togo"></span></span></div>
@@ -94,7 +100,7 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 </section>
 
 <section class="band"><div class="wrap two">
-  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Every crane will hang over the long table at dinner.</p><p>Garden-party dress; flat shoes for the lawn.</p></div>
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Every crane will hang over the long table at dinner.</p><p>Garden-party dress; flat shoes for the lawn.</p><img class="snap" src="cranes/hanging.webp" width="408" height="728" alt="" loading="lazy"></div>
   <ol id="sched"></ol>
 </div></section>
 

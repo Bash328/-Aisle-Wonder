@@ -27,7 +27,7 @@ h1,h2{font-family:Lora,Georgia,serif;font-weight:400;line-height:1.08;margin:0;t
 .top p{margin:8px auto 0;max-width:46ch;color:var(--soft)}
 .top .togo{display:block;color:var(--terra);font-family:Lora,serif;font-style:italic;margin-top:4px}
 /* the lawn, the lights, the table */
-.lawn{position:relative;padding:40px 0 60px;background:radial-gradient(ellipse 70% 50% at 50% 30%,#7d9b62,var(--lawn) 70%,#4b6438)}
+.lawn{position:relative;padding:40px 0 60px;background:url(table/grass.webp) 0 0/300px auto,radial-gradient(ellipse 70% 50% at 50% 30%,#7d9b62,var(--lawn) 70%,#4b6438);background-blend-mode:soft-light,normal}  /* real grass, in the lawn's own colour */
 .lights{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lights i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe7a8;box-shadow:0 0 12px 4px #ffd36e66;animation:tw 3s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes tw{50%{opacity:.55}}
@@ -65,6 +65,7 @@ button.go,.ctl button{font:600 16px Karla,sans-serif;border-radius:99px;padding:
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
 .band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
 .two p{color:var(--soft);margin:0 0 12px}
+.snap{display:block;width:min(100%,240px);height:auto;margin-top:22px;border:8px solid #fffdf8;border-bottom-width:30px;rotate:-2deg;box-shadow:0 18px 30px -16px #2d2a2480}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #2d2a241f}
 li time{font-family:Lora,serif;font-size:22px;color:var(--terra);white-space:nowrap}
@@ -105,7 +106,7 @@ button.go{background:var(--terra);border-color:var(--terra);color:#fff;justify-s
 <div class="tip" id="tip" role="status"></div>
 
 <section class="band"><div class="wrap two">
-  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Dinner is one long table on the lawn, family style; bring a cardigan for later.</p></div>
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Dinner is one long table on the lawn, family style; bring a cardigan for later.</p><img class="snap" src="table/dusk.webp" width="440" height="586" alt="" loading="lazy"></div>
   <ol id="sched"></ol>
 </div></section>
 

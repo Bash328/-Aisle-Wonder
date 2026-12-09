@@ -26,7 +26,15 @@ h1,h2{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 
 /* the desk and the sealed envelope */
-.desk{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:22px;padding:calc(48px + var(--aw-top,0px)) 16px 40px;color:var(--paper);text-align:center}
+.desk{position:relative;overflow:hidden;min-height:100svh;display:grid;align-content:center;justify-items:center;gap:22px;padding:calc(48px + var(--aw-top,0px)) 16px 40px;color:var(--paper);text-align:center}
+.desk>:not(.props){position:relative;z-index:1}
+/* letters already on the desk: photographed envelopes and seals, behind everything */
+.props img{position:absolute;pointer-events:none;filter:drop-shadow(0 18px 16px #000a)}
+.props .p1{width:clamp(130px,24vw,330px);left:clamp(-60px,-3vw,-24px);top:13%;rotate:-14deg}
+.props .p2{width:clamp(120px,21vw,290px);right:clamp(-60px,-3vw,-20px);bottom:9%;rotate:11deg}
+.props .p3{width:clamp(60px,8vw,110px);left:13%;bottom:8%;rotate:-18deg}
+.props .p4{width:clamp(40px,5vw,70px);right:16%;top:11%;rotate:14deg}
+@media(max-width:700px){.props .p1{top:-34px}.props .p2{bottom:-30px}.props .p3{left:4%;bottom:12%}.props .p4{right:6%;top:auto;bottom:22%}}
 .from{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.1;color:#f3e6cc}
 .from small{display:block;font:italic 400 18px "Cormorant Garamond",serif;color:#cfdcd4;margin-bottom:4px}
 .env{position:relative;width:min(560px,88vw);aspect-ratio:1.55;perspective:1400px;margin-top:clamp(40px,12vh,120px)}
@@ -109,11 +117,11 @@ button.go{font:600 19px "Cormorant Garamond",serif;letter-spacing:.02em;border:0
 button.go:hover{background:#731824}
 .err{color:#a3161f;margin:0;font-size:17px}
 /* sealing the reply: a small envelope, a drop of wax, the seal pressed into it */
-.post{position:relative;width:min(300px,76vw);aspect-ratio:1.55;display:none}
+.post{position:relative;width:min(300px,76vw);aspect-ratio:1.335;display:none}
 .post.on{display:block}
-.post .mini{position:absolute;inset:0}
+.post .mini{position:absolute;inset:0;width:100%;filter:drop-shadow(0 18px 14px #000b)}
 .post .stamp{position:absolute;left:50%;top:-90%;width:22%;translate:-50% 0;z-index:6}
-.post .drop{position:absolute;left:50%;top:62%;width:26%;aspect-ratio:1;translate:-50% -50%;z-index:5}
+.post .drop{position:absolute;left:50%;top:70%;width:25%;aspect-ratio:1;translate:-50% -50%;z-index:5}
 .post .drop svg,.post .stamp svg{width:100%;height:auto;display:block}
 .status{margin:0;text-align:center;color:#f3e6cc;font-size:22px;font-style:italic;min-height:1.6em;max-width:30ch}
 /* the bundle of replies */
@@ -121,10 +129,9 @@ button.go:hover{background:#731824}
 .bundle h2{font-family:"Pinyon Script",cursive;font-weight:400;font-size:clamp(38px,6vw,52px);color:#f3e6cc}
 .bundle p{margin:4px 0 18px;color:#cfdcd4;font-style:italic}
 .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;padding:6px 0 10px}
-.mini-env{position:relative;width:132px;aspect-ratio:1.55;border:0;padding:0;cursor:pointer;background:none;rotate:var(--r);transition:translate .3s,rotate .3s}
+.mini-env{position:relative;width:132px;border:0;padding:0;cursor:pointer;background:none;rotate:var(--r);transition:translate .3s,rotate .3s}
 .mini-env:hover,.mini-env:focus-visible,.mini-env.lift{translate:0 -6px;rotate:0deg}
-.mini-env .bd{position:absolute;inset:0;border-radius:3px;background:var(--paper);box-shadow:0 10px 16px -10px #000c}
-.mini-env .fl{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(#e9dfcc,#f3ebdd);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mini-env img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 7px #0009)}
 .mini-env .wx{position:absolute;left:50%;top:60%;width:32%;translate:-50% -50%}
 .mini-env .wx svg{display:block;width:100%;height:auto}
 .mini-env.fresh{animation:land .8s cubic-bezier(.3,1.4,.5,1)}
@@ -139,6 +146,7 @@ button.go:hover{background:#731824}
 <main>
   <section class="desk" aria-labelledby="from">
     <h1 class="from script" id="from"><small>A letter for you, with love from</small>Ana &amp; Leo</h1>
+    <div class="props" aria-hidden="true"><img class="p1" src="envelope/velvet-card.webp" alt=""><img class="p2" src="envelope/lace.webp" alt=""><img class="p3" src="envelope/seal-youre-invited.webp" alt=""><img class="p4" src="envelope/seal-rose.webp" alt=""></div>
     <div class="env" id="env">
       <div class="body"></div>
       <div class="sheet" aria-hidden="true"><div class="script">Dearest friend,</div><p>We have news, and we wanted you to hear it in a letter.</p></div>
@@ -263,8 +271,10 @@ if(mine?.n){replies.unshift(mine);$('dear').textContent=`Dearest ${mine.n},`}   
 else if(window.GUEST){$('dear').textContent=`Dearest ${window.GUEST},`;document.querySelector('.sheet .script').textContent=`Dearest ${window.GUEST},`;document.querySelector('.from small').textContent=`A letter for ${window.GUEST}, with love from`}   // a guest's own link
 if(RSVP.live)RSVP.list().then(rs=>{replies=replies.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,w:WAX[r.extra?.w]?r.extra.w:'oxblood',m:'',y:r.attending})));pile()}).catch(()=>{});
 let fresh=null;
+// each reply comes in a real envelope: [picture, seal x %, seal y %, seal width %] (the wax covers the picture's own seal)
+const ENVS=[['embossed-ivory',50,70,25],['blue-ivory-seal',50,55,25],['embossed-scallop',50,71,25],['burgundy-gold-seal',50,65,22]];
 function pile(){
-  $('pile').innerHTML=replies.map((r,i)=>`<button type="button" class="mini-env${r===fresh?' fresh':''}" data-i="${i}" style="--r:${((i*37)%9-4)}deg" aria-label="Reply from ${esc(r.n)}"><span class="bd"></span><span class="fl"></span><span class="wx">${wax(r.w,ini(r.n))}</span></button>`).join('');
+  $('pile').innerHTML=replies.map((r,i)=>`<button type="button" class="mini-env${r===fresh?' fresh':''}" data-i="${i}" style="--r:${((i*37)%9-4)}deg" aria-label="Reply from ${esc(r.n)}"><img src="envelope/${ENVS[i%4][0]}.webp" alt=""><span class="wx" style="left:${ENVS[i%4][1]}%;top:${ENVS[i%4][2]}%;width:${ENVS[i%4][3]}%">${wax(r.w,ini(r.n))}</span></button>`).join('');
 }
 pile();
 $('pile').addEventListener('click',e=>{const b=e.target.closest('.mini-env');if(!b)return;const r=replies[+b.dataset.i];
@@ -281,7 +291,7 @@ f.addEventListener('submit',async e=>{
   try{await RSVP.send({name,attending:yes,note,extra:{w}})}
   catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
   const post=$('post');
-  post.innerHTML=`<div class="mini"><span class="bd" style="position:absolute;inset:0;border-radius:3px;background:var(--paper);box-shadow:0 18px 26px -16px #000c"></span><span style="position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(#e9dfcc,#f3ebdd);clip-path:polygon(0 0,100% 0,50% 100%)"></span></div>
+  post.innerHTML=`<img class="mini" src="envelope/embossed-ivory.webp" alt="">
     <div class="drop">${wax(w,ini(name))}</div>
     <div class="stamp"><svg viewBox="0 0 60 120" aria-hidden="true"><defs><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a5a24"/><stop offset=".5" stop-color="#e8c873"/><stop offset="1" stop-color="#7a5a24"/></linearGradient><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#3b2416"/><stop offset=".5" stop-color="#7a4b2e"/><stop offset="1" stop-color="#3b2416"/></linearGradient></defs><rect x="18" y="0" width="24" height="70" rx="12" fill="url(#wd)"/><rect x="14" y="68" width="32" height="10" rx="3" fill="url(#br)"/><rect x="20" y="76" width="20" height="26" fill="url(#br)"/><rect x="8" y="100" width="44" height="12" rx="4" fill="url(#br)"/></svg></div>`;
   f.style.display='none';post.classList.add('on');post.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});

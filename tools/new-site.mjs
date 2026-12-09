@@ -11,6 +11,7 @@ const root = new URL('../', import.meta.url), at = p => new URL(p, root);
 const [design, slug, a, b, date] = process.argv.slice(2).map(s => s?.trim());
 const stop = m => { console.error(m); process.exit(1); };
 const designs = readdirSync(at('designs/')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
+const pictures = readdirSync(at('designs/'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);   // candles/, flowers/, train/ ...
 if (!designs.includes(design)) stop(`Usage: node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD>\nDesigns: ${designs.join(', ')}`);
 if (!/^[a-z0-9-]{1,60}$/.test(slug || '')) stop('The slug is the web address: lowercase letters, digits and dashes, like maya-and-sam.');
 if (existsSync(at(slug)) || existsSync(at(slug + '.html'))) stop(`/${slug} is taken in this folder. Choose another slug.`);
@@ -40,7 +41,7 @@ page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(p
 page = page
   .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"></script>`)
   .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
-  .replace(/(["'`])(candles|train|flowers)\//g, '$1../designs/$2/')
+  .replace(new RegExp(`(["'\`(])(${pictures.join('|')})/`, 'g'), '$1../designs/$2/')   // the page moves one folder down; url(...) too
   .replace(/<title>[^<]*<\/title>/, `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace('</body>', '<p style="margin:0;padding:0 16px 24px;text-align:center;font-size:12px;opacity:.75"><a href="../privacy.html" style="color:inherit">Privacy</a></p>\n</body>');

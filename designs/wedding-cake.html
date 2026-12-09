@@ -54,6 +54,7 @@ button[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
 .band h2,.slice h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
 .two p{color:var(--soft);margin:0 0 12px}
+.snap{display:block;width:min(100%,220px);height:auto;margin-top:22px;border:8px solid #fffdf8;border-bottom-width:30px;rotate:2deg;box-shadow:0 18px 30px -16px #3b2a2a80}
 ol.sched{list-style:none;margin:0;padding:0}
 ol.sched li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #3b2a2a1f}
 ol.sched time{font:600 26px "Dancing Script",cursive;color:var(--rasp);white-space:nowrap}
@@ -135,7 +136,7 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
 </div></section>
 
 <section class="band"><div class="wrap2 two">
-  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. The cake is cut at ten, and there is enough for seconds.</p></div>
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. The cake is cut at ten, and there is enough for seconds.</p><img class="snap" src="cake/toile.webp" width="440" height="782" alt="" loading="lazy"></div>
   <ol class="sched" id="sched"></ol>
 </div></section>
 

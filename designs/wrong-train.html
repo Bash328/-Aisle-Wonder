@@ -31,11 +31,16 @@ body{margin:0;overflow-wrap:anywhere;background:var(--car);color:var(--ink);font
 @keyframes slide{to{transform:translateX(-50%)}}
 .far{animation-duration:60s}.mid{animation-duration:24s}.near{animation-duration:6s}
 .stopped .layer{animation-play-state:paused}
+.pano{width:600%;background:url(train/view.webp) 0 0/50% 100% repeat-x;animation-duration:90s;transition:opacity 2s}  /* photographed countryside, looping */
+.pano.o{background-image:url(train/orchard.webp);opacity:0}.orchard .pano.o{opacity:1}
+.sun,.far,.mid{display:none}
 .sun{position:absolute;right:12%;top:14%;width:9%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 40px #ffd23f}
 .orchard .mid circle{display:block}.mid circle{display:none}
 .sign{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);background:#1d4e89;color:#fff;font:600 clamp(11px,2vw,16px) "Work Sans",sans-serif;padding:6px 14px;border-radius:4px;border:2px solid #fff;display:none;white-space:nowrap}
 .stopped .sign{display:block}
-.page{background:var(--page);border-radius:16px;margin-top:34px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 40px -20px #0008}
+.page{position:relative;background:var(--page);border-radius:16px;margin-top:34px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 40px -20px #0008}
+.stub{position:absolute;right:clamp(-10px,-1vw,-4px);top:-104px;width:clamp(50px,7vw,64px);rotate:12deg;pointer-events:none;filter:drop-shadow(0 8px 8px #0006);transition:width .6s,rotate .6s}  /* a ticket tucked in the page */
+.stub.big{width:clamp(120px,22vw,190px);rotate:6deg;top:-80px}
 .loc{font:600 14px "Work Sans",sans-serif;color:var(--car)}
 #txt{min-height:7.5em;margin:6px 0 20px;font-size:clamp(18px,2.2vw,21px)}
 #txt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 10px;font-weight:600;text-wrap:balance}
@@ -89,6 +94,7 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
   <div class="win" id="win">
     <div class="view">
     <div class="sun"></div>
+    <div class="layer pano" aria-hidden="true"></div><div class="layer pano o" aria-hidden="true"></div>
     <div class="layer far"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 Q50 40 100 62 T200 58 T300 60 T400 70 V100H0Z" fill="#8fb996"/></svg></div>
     <div class="layer mid"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 80 Q30 60 70 75 T150 72 T230 78 T310 70 T400 80 V100H0Z" fill="#4f8a5b"/><g id="trees"></g></svg></div>
     <div class="layer near"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><rect y="88" width="400" height="12" fill="#3b3b3b"/><g fill="#5a4636"><rect x="40" y="30" width="2.5" height="60"/><rect x="240" y="30" width="2.5" height="60"/></g><path d="M0 34 Q100 40 200 34 T400 34" stroke="#333" stroke-width=".6" fill="none"/></svg></div>
@@ -99,6 +105,7 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
     <img class="cab" id="cab" src="train/alps.webp" width="900" height="563" alt="">
   </div>
   <div class="page">
+    <img class="stub" id="stub" src="ticket/railroad.webp" alt="">
     <div class="loc" id="loc"></div>
     <div id="txt" aria-live="polite"></div>
     <div class="ch" id="ch"></div>
@@ -167,6 +174,7 @@ function go(id){
 }
 function end(){
   $('win').classList.remove('stopped');$('win').classList.add('orchard');
+  $('stub').src='ticket/love-train-card.webp';$('stub').classList.add('big');
   $('loc').textContent='Saturday 18 September 2027';
   const route=trail.filter(t=>STOP[t]).map(t=>`<li>${STOP[t]}</li>`).join('');
   type($('txt'),`<h1>And now it's your turn to get on the train.</h1>${route?`<ol class="route" aria-label="Your route">${route}</ol>Every path ends here. `:''}We're getting married at The Orchard House, Rua das Laranjeiras, Sintra. The right station this time, we promise.<ol><li><b>15:15</b><span>Shuttle from Sintra station</span></li><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until the last train</span></li></ol>`);
