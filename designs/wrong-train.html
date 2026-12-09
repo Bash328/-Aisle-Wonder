@@ -42,6 +42,10 @@ body{margin:0;overflow-wrap:anywhere;background:var(--car);color:var(--ink);font
 .page{position:relative;background:var(--page);border-radius:16px;margin-top:34px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 40px -20px #0008}
 .stub{position:absolute;right:clamp(-10px,-1vw,-4px);top:-104px;width:clamp(50px,7vw,64px);rotate:12deg;pointer-events:none;filter:drop-shadow(0 8px 8px #0006);transition:width .6s,rotate .6s}  /* a ticket tucked in the page */
 .stub.big{width:clamp(120px,22vw,190px);rotate:6deg;top:-80px}
+.stub{container-type:inline-size}.stub img{display:block;width:100%;height:auto}
+/* the blank tickets: at the end, the couple's names are printed in the middle panel */
+.stub b{display:none;position:absolute;left:var(--tx);top:var(--ty);translate:-50% -50%;font:italic 400 9cqw/1 Literata,serif;color:var(--tc);white-space:nowrap}
+.stub.big.blank b{display:block}
 .loc{font:600 14px "Work Sans",sans-serif;color:var(--car)}
 #txt{min-height:7.5em;margin:6px 0 20px;font-size:clamp(18px,2.2vw,21px)}
 #txt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 10px;font-weight:600;text-wrap:balance}
@@ -104,7 +108,7 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
     <img class="cab" id="cab" src="train/alps.webp" width="900" height="563" alt="">
   </div>
   <div class="page">
-    <img class="stub" id="stub" src="ticket/railroad.webp" alt="">
+    <div class="stub" id="stub"><img id="stubImg" src="ticket/railroad.webp" alt=""><b id="stubTxt"></b></div>
     <div class="loc" id="loc"></div>
     <div id="txt" aria-live="polite"></div>
     <div class="ch" id="ch"></div>
@@ -115,6 +119,14 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the ticket, the couple's choice: tucked into the page as a stub, then the whole ticket at the end. The printed one first;
+// the others are blank, so the names go in their middle panel: [name, ink, x %, y %]
+const TICKETS={railroad:['Golden age'],edwardian:['Edwardian','#6b1d2a',45.5,48],guilloche:['Pale green','#24492f',39,44],deco:['Black and gold','#e2c06a',51,48],excursion:['Holiday excursion','#6e4c4c',41,45]};
+let T='railroad',ended=false;
+function ticket(k){T=TICKETS[k]?k:'railroad';const[,ink,x,y]=TICKETS[T],st=$('stub'),C=window.COUPLE||{a:'Ana',b:'Leo'};
+  $('stubImg').src=T==='railroad'?(ended?'ticket/love-train-card.webp':'ticket/railroad.webp'):`ticket/${ended?'card':'stub'}-${T}.webp`;
+  st.classList.toggle('blank',T!=='railroad');$('stubTxt').textContent=`${C.a} & ${C.b}`;if(ink){st.style.setProperty('--tc',ink);st.style.setProperty('--tx',x+'%');st.style.setProperty('--ty',y+'%')}}
+window.AW_CHOICES?.([{id:'ticket',t:'The ticket',el:'#stub',o:Object.entries(TICKETS).map(([k,[n]])=>[k,n,`ticket/${k==='railroad'?'love-train-card':'card-'+k}.webp`]),set:ticket}]);
 // carriage photos with the glass cut out; numbers are where the glass sits, top and bottom, in % of the photo
 const CARS={alps:[2.1,73.2],pullman:[15.2,81.8],ferry:[9.2,59.7],night:[3,70.9]};
 {const c=new URLSearchParams(location.search).get('car'),g=CARS[c]||CARS.alps;
@@ -176,7 +188,7 @@ function go(id){
 }
 function end(){
   $('win').classList.remove('stopped');$('win').classList.add('orchard');
-  $('stub').src='ticket/love-train-card.webp';$('stub').classList.add('big');
+  ended=true;ticket(T);$('stub').classList.add('big');
   $('loc').textContent='Saturday 18 September 2027';
   const route=trail.filter(t=>STOP[t]).map(t=>`<li>${STOP[t]}</li>`).join('');
   type($('txt'),`<h1>And now it's your turn to get on the train.</h1>${route?`<ol class="route" aria-label="Your route">${route}</ol>Every path ends here. `:''}We're getting married at The Orchard House, Rua das Laranjeiras, Sintra. The right station this time, we promise.<ol><li><b>15:15</b><span>Shuttle from Sintra station</span></li><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until the last train</span></li></ol>`);
