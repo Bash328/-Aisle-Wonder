@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Music Box</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype shaped like a wind-up music box: wind the brass key and an original waltz plays on the comb while a tiny couple turns on a mirrored stage, slowing as the spring runs down. Every guest who replies pins a note onto the brass cylinder, and the tune ends with everyone's notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: delicate and nostalgic, a keepsake from a grandmother's drawer.
+   IDEA: a wind-up music box that plays the couple's tune; every guest's reply pins a note onto its cylinder.
+   PICTURE: an open walnut box, rose velvet, a mirror in the lid, a brass comb and cylinder, a tiny couple turning.
+   COLOUR and TYPE: walnut and brass on dusty rose, mirror silver, ivory text; Gilda Display + Nunito Sans.
+   LAYOUT: the box is the first screen with its key; the day; then the note you add to the tune. */
+:root{color-scheme:light;--rose:#e9cfcf;--deep:#6b3a3e;--ink:#3a2326;--soft:#7a5b5d;--brass:#c9a04a;--wood:#5a3624}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 50% 20%,#f6e7e3,var(--rose) 55%,#d5b3b4)}
+h1,h2{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:10px;padding:calc(28px + var(--aw-top,0px)) 16px 30px;text-align:center}
+.hero h1{font-size:clamp(38px,7vw,72px)}
+.hero h1 i{color:var(--deep)}
+.hero .sub{margin:0;color:var(--soft);font-size:clamp(16px,2vw,19px)}
+.hero .togo{color:var(--deep);font-family:"Gilda Display",serif;font-size:19px;margin:0}
+.box{width:min(560px,94vw);position:relative;margin-top:6px}
+.box svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
+#key{cursor:grab;touch-action:none}
+#key:active{cursor:grabbing}
+#lid{cursor:pointer}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 16px "Nunito Sans",sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--deep);background:var(--deep);color:#fff4f1}
+button.ghost{background:transparent;color:var(--deep)}
+.spring{width:min(280px,70vw);height:8px;border-radius:4px;background:#0000001a;overflow:hidden}
+.spring i{display:block;height:100%;width:calc(var(--e,0)*100%);background:linear-gradient(90deg,var(--brass),#f0d38a);border-radius:4px;transition:width .3s}
+.hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #6b3a3e2a}
+li time{font-family:"Gilda Display",serif;font-size:24px;color:var(--deep);white-space:nowrap}
+li span{color:var(--soft)}
+.add{background:#f7ecea}
+.add .wrap{max-width:620px;text-align:center}
+.add p.lead{color:var(--soft);margin:-4px auto 24px;max-width:46ch}
+form{display:grid;gap:16px;text-align:left}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border:1px solid #6b3a3e40;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid #6b3a3e55;border-radius:99px;cursor:pointer;background:#fff}
+.chip input:checked+span{background:var(--deep);color:#fff4f1;border-color:var(--deep)}
+.chip input:focus-visible+span{outline:2px solid var(--deep);outline-offset:3px}
+/* the glockenspiel you choose your note on */
+.bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;padding:6px 0 2px}
+.bars label{position:relative;display:block}
+.bars input{position:absolute;opacity:0;inset:0;min-height:0}
+.bars span{display:grid;place-items:end center;width:44px;height:var(--h);padding-bottom:6px;border-radius:6px;background:linear-gradient(90deg,#b4893b,#f0d38a 45%,#b4893b);box-shadow:0 3px 0 #7a5a24;font:600 13px "Nunito Sans",sans-serif;color:#4a3410;cursor:pointer;transition:translate .1s}
+.bars input:checked+span{box-shadow:0 0 0 3px #f7ecea,0 0 0 5px var(--deep),0 3px 0 #7a5a24}
+.bars input:focus-visible+span{outline:2px solid var(--deep);outline-offset:6px}
+.bars span:active{translate:0 2px}
+.err{color:#a3161f;margin:0}
+.done{font-family:"Gilda Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0;text-align:center}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="t">
+  <h1 id="t">Ana <i>&amp;</i> Leo</h1>
+  <p class="sub">wrote a little waltz for their first dance. Wind the key to hear it.</p>
+  <p class="togo" id="togo"></p>
+  <div class="box">
+    <svg viewBox="0 0 400 330" role="img" aria-label="An open music box with a mirror in its lid, a brass cylinder and comb, and a tiny couple on a round stage">
+      <defs>
+        <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a30"/><stop offset="1" stop-color="#3d2316"/></linearGradient>
+        <linearGradient id="wdf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2b1b"/><stop offset=".5" stop-color="#6e4329"/><stop offset="1" stop-color="#4a2b1b"/></linearGradient>
+        <linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset=".45" stop-color="#b9c4cc"/><stop offset=".55" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eabb4"/></linearGradient>
+        <linearGradient id="vel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b85d6a"/><stop offset="1" stop-color="#7d3240"/></linearGradient>
+        <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d993"/><stop offset=".5" stop-color="#c9a04a"/><stop offset="1" stop-color="#8a6a28"/></linearGradient>
+        <linearGradient id="brx" x1="0" x2="1"><stop offset="0" stop-color="#8a6a28"/><stop offset=".5" stop-color="#f3d993"/><stop offset="1" stop-color="#8a6a28"/></linearGradient>
+        <clipPath id="cyl"><rect x="62" y="196" width="150" height="44" rx="6"/></clipPath>
+        <clipPath id="mirc"><rect x="86" y="22" width="228" height="122" rx="4"/></clipPath>
+      </defs>
+      <!-- the lid, open, with its mirror (which shows the dancers) -->
+      <g id="lid">
+        <rect x="70" y="6" width="260" height="154" rx="10" fill="url(#wd)"/>
+        <rect x="86" y="22" width="228" height="122" rx="4" fill="url(#mir)"/>
+        <g clip-path="url(#mirc)" opacity=".38"><use href="#dancers" transform="translate(580 -104) scale(-1 1)"/></g>
+        <path d="M100 30l40 0-60 100v-60z" fill="#fff" opacity=".25" clip-path="url(#mirc)"/>
+      </g>
+      <!-- the box: velvet inside, the mechanism under a glass, the round stage -->
+      <path d="M40 168h320l-14 18H54z" fill="#2c1810"/>
+      <rect x="54" y="184" width="292" height="70" fill="url(#vel)"/>
+      <rect x="58" y="190" width="160" height="58" rx="6" fill="#3a2a22"/>
+      <g clip-path="url(#cyl)"><rect x="62" y="196" width="150" height="44" fill="url(#brx)"/><g id="pins"></g></g>
+      <g id="comb"></g>
+      <rect x="58" y="190" width="160" height="58" rx="6" fill="#fff" opacity=".08"/>
+      <ellipse cx="290" cy="237" rx="44" ry="11" fill="#9a7a42"/><ellipse cx="290" cy="232" rx="44" ry="11" fill="url(#br)"/>
+      <g id="dancers"><g id="spin" transform="translate(290 232) scale(1.9)">
+        <g id="pair">
+          <path d="M-3 0l-9 0 5-20c2-6 6-6 7 0z" fill="#fbf3ee"/><circle cx="-4" cy="-26" r="4" fill="#3a2326"/><path d="M-8-20q4 4 10 0" stroke="#fbf3ee" stroke-width="2" fill="none"/>
+          <rect x="2" y="-20" width="7" height="20" rx="2" fill="#2a2228"/><circle cx="5.5" cy="-25" r="4" fill="#3a2326"/><path d="M2-16l-6 2" stroke="#2a2228" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      </g></g>
+      <!-- the front of the box, and its key on the side -->
+      <path d="M40 254h320v52a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10z" fill="url(#wdf)"/>
+      <path d="M40 254h320v6H40z" fill="#000" opacity=".25"/>
+      <rect x="186" y="272" width="28" height="30" rx="5" fill="url(#br)"/><circle cx="200" cy="284" r="3.5" fill="#3a2326"/><rect x="198.5" y="285" width="3" height="10" rx="1.5" fill="#3a2326"/>
+      <g id="key" transform="translate(372 282)" role="button" tabindex="0" aria-label="The key. Drag round it to wind the music box, or press Enter">
+        <circle r="34" fill="#0000"/>
+        <rect x="-14" y="-3" width="16" height="6" fill="url(#br)"/>
+        <g id="wings"><path d="M2 0c6-16 26-18 26-4 0 6-6 8-12 6 6 2 12 4 12 10 0 14-20 12-26-4z" fill="url(#br)" stroke="#8a6a28" stroke-width="1"/><circle cx="2" r="4" fill="url(#br)" stroke="#8a6a28"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="spring" id="spring" aria-hidden="true"><i></i></div>
+  <p class="hint" id="hint" aria-live="polite">Drag round the brass key to wind it (or tap Wind it). Tap the lid to close the box.</p>
+  <div class="ctl"><button id="wind" type="button">Wind it</button><button id="hush" class="ghost" type="button">Hush</button></div>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>Saturday 18 September 2027, The Orchard House, Rua das Laranjeiras, Sintra. The first dance is at nine, to this very tune, played by a real string quartet.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap">
+  <h2>Add your note</h2>
+  <p class="lead">Every guest who replies pins one note onto the cylinder. The tune ends with all of them, so by the wedding it will be a little longer, and it will have you in it.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>With dancing shoes</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <div class="lab" id="noteL">Your note (touch one to hear it)<div class="bars" id="bars" role="radiogroup" aria-labelledby="noteL"></div></div>
+    <button>Pin my note</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, place and times are sample text · the waltz is original to this design</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['19:30','Dinner on the lawn'],['21:00','The first dance'],['21:15','Everybody else']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('togo').textContent=window.AW_TOGO?.('until the first dance')||'';
+const midi=m=>440*2**((m-69)/12);
+// the waltz: 16 bars of 3/4, one note per beat (0 = hold), with a soft bass on each bar's first beat
+const TUNE=[67,72,76, 74,72,71, 72,76,79, 81,0,0, 79,77,76, 74,76,77, 76,74,72, 74,0,0, 67,72,76, 74,72,71, 69,72,77, 76,0,0, 74,76,77, 76,74,71, 72,0,0, 0,0,0];
+const BASS=[48,43,48,41, 48,43,48,43, 48,43,41,48, 43,43,48,0];
+const NOTE_NAMES={72:'C',74:'D',76:'E',79:'G',81:'A'};
+// guests' notes: played one by one at the end of each round, after the waltz
+const SAMPLE=[['Marta',76],['Kenji',79],['Avó Rosa',72],['Priya',81],['Tom',74],['Hannah',79],['Sam',76]];
+let guests=RSVP.live?[]:SAMPLE.map(([n,m])=>({n,m}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('musicbox-mine'))}catch(e){}
+if(mine?.n){guests=guests.filter(g=>g.n!==mine.n);guests.push({...mine,me:true})}
+if(RSVP.live)RSVP.list().then(rs=>{guests=guests.concat(rs.filter(r=>r.id!==RSVP.mine()?.id&&r.attending&&NOTE_NAMES[r.extra?.m]).map(r=>({n:r.name,m:r.extra.m})));pins()}).catch(()=>{});
+const seq=()=>TUNE.concat(guests.slice(-8).map(g=>g.m),[0,0]);
+
+// the cylinder's pins (one column per beat, row by pitch) and the comb's teeth, drawn from the tune itself
+const ROWS=[67,69,71,72,74,76,77,79,81];
+// the pins roll towards the comb: the note playing now is at the comb, the next ones are on their way
+const PW=150/12;let bf=0;
+function pins(){const s=seq();let h='';
+  s.forEach((m,i)=>{if(!m)return;const r=ROWS.indexOf(m);const g=i>=TUNE.length?guests.slice(-8)[i-TUNE.length]:null;
+    h+=`<circle class="pin" data-i="${i}" cy="${236-r*4.4}" r="${g?2.2:1.5}" fill="${g?(g.me?'#fff7d6':'#f8e3a0'):'#5c4318'}"${g?.me?' stroke="#c94b5d" stroke-width="1"':''}/>`});
+  $('pins').innerHTML=h;roll();}
+function roll(){const N=seq().length;for(const p of $('pins').children){const k=((+p.dataset.i-bf)%N+N)%N;p.setAttribute('cx',(208-k*PW).toFixed(1))}}
+$('comb').innerHTML=ROWS.map((m,r)=>`<rect class="tooth" data-m="${m}" x="214" y="${232-r*4.4}" width="${40-r*2.2}" height="2.6" rx="1.2" fill="#d8c08a"/>`).join('');
+pins();
+
+// sound: a music box note is a bright sine with a quick shimmer and a long fade, made on the spot
+let ac=null,master=null;
+function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function ping(f,t,v=.16,len=1.8){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.frequency.value=f;o2.frequency.value=f*4.01;g2.gain.value=.12;
+  o2.connect(g2).connect(g);o.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0006,t+len);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05)}
+
+// the spring: winding stores energy; playing spends it; the tune slows as it runs down
+let energy=0,beat=0,nextT=0,timer=0,lidOpen=true,angle=0,spinA=0,lastBeatAt=0;
+const show=()=>$('spring').style.setProperty('--e',energy.toFixed(3));
+function wind(turns){energy=Math.min(1,energy+turns*.25);show();if(!timer)start();$('hint').textContent=energy>=1?'Fully wound.':'Winding…'}
+function start(){if(!audio()||!lidOpen||energy<=0)return;nextT=ac.currentTime+.08;timer=setInterval(schedule,25);anim()}
+function stop(){clearInterval(timer);timer=0}
+function schedule(){
+  if(!lidOpen||energy<=0){stop();if(energy<=0){$('hint').textContent='The spring has run down. Wind it again?';energy=0;show()}return}
+  while(nextT<ac.currentTime+.12){
+    const s=seq(),i=beat%s.length,m=s[i],dur=.34/(.42+.58*Math.min(1,energy*1.4)); // slower as the spring runs down
+    if(m){const g=i>=TUNE.length?guests.slice(-8)[i-TUNE.length]:null;ping(midi(m),nextT,g?.me?.2:.15);flash(i,m,nextT,g)}
+    if(i<TUNE.length&&i%3===0&&BASS[i/3])ping(midi(BASS[i/3]),nextT,.07,2.4);
+    nextT+=dur;beat++;energy=Math.max(0,energy-.0042);
+  }
+  show();
+}
+// the pin and the tooth light as they play; your own note says so
+const said=new Set();
+function flash(i,m,t,g){const ms=Math.max(0,(t-ac.currentTime)*1000);setTimeout(()=>{
+  const tooth=document.querySelector(`.tooth[data-m="${m}"]`),pin=document.querySelector(`.pin[data-i="${i}"]`);
+  tooth?.setAttribute('fill','#fff7d6');setTimeout(()=>tooth?.setAttribute('fill','#d8c08a'),140);
+  if(pin){pin.setAttribute('r',3.4);setTimeout(()=>pin.setAttribute('r',g?2.2:1.5),220)}
+  lastBeatAt=performance.now();
+  if(g){$('hint').textContent=g.me?`That one is you, ${g.n}.`:`${g.n}'s note`;if(g.me&&!said.has(i)){said.add(i);navigator.vibrate?.(12)}}
+  else if(i===0)$('hint').textContent='Playing their waltz…';
+},ms)}
+// the cylinder turns, the key unwinds, the dancers spin while the music plays
+let raf=0;function anim(){cancelAnimationFrame(raf);const step=()=>{
+  const playing=!!timer;if(!reduce&&playing){spinA+=.025+.03*energy;angle-=.6*energy}
+  const c=Math.cos(spinA);$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);
+  $('wings').setAttribute('transform',`rotate(${angle.toFixed(1)})`);
+  const N=seq().length,target=beat-3;bf+=((((target-bf)%N)+N*1.5)%N-N/2)*.18;roll();
+  if(playing||Math.abs(c)<.999)raf=requestAnimationFrame(step)};step()}
+
+// winding by hand: drag round the key; each full turn is a quarter of the spring
+{const key=$('key'),svg=key.ownerSVGElement;let a0=null,acc=0;
+ const ang=e=>{const r=svg.getBoundingClientRect(),cx=r.left+372/400*r.width,cy=r.top+282/330*r.height;return Math.atan2(e.clientY-cy,e.clientX-cx)};
+ key.addEventListener('pointerdown',e=>{a0=ang(e);acc=0;key.setPointerCapture(e.pointerId);audio()});
+ key.addEventListener('pointermove',e=>{if(a0==null)return;let a=ang(e),d=a-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a0=a;if(d>0){acc+=d;angle+=d*180/Math.PI;$('wings').setAttribute('transform',`rotate(${angle.toFixed(1)})`);
+   if(acc>Math.PI/2){wind(.25);acc=0;tick()}}});
+ for(const ev of['pointerup','pointercancel'])key.addEventListener(ev,()=>a0=null);
+ key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}});}
+function tick(){if(!audio())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.02,t);g.gain.exponentialRampToValueAtTime(.0001,t+.02);o.connect(g).connect(master);o.start(t);o.stop(t+.03)}
+function turn(){angle+=90;$('wings').setAttribute('transform',`rotate(${angle})`);tick();wind(.25)}
+$('wind').addEventListener('click',()=>{audio();turn()});
+$('hush').addEventListener('click',()=>{energy=0;stop();show();$('hint').textContent='Hushed.'});
+// the lid: close it and the music stops; open it and it carries on
+$('lid').addEventListener('click',()=>{lidOpen=!lidOpen;const l=$('lid');
+  l.animate([{transform:lidOpen?'scale(1,.08)':'scale(1,1)'},{transform:lidOpen?'scale(1,1)':'scale(1,.08)'}],{duration:reduce?0:500,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  l.style.transformOrigin='200px 160px';l.style.transformBox='view-box';
+  if(lidOpen){$('hint').textContent=energy>0?'And on it goes.':'Wind the key to hear it.';start()}else{stop();$('hint').textContent='Closed. Tap the lid to open it again.'}});
+
+// your note: the glockenspiel, then pinned onto the cylinder
+const NOTES=[72,74,76,79,81];
+$('bars').innerHTML=NOTES.map((m,i)=>`<label><input type="radio" name="m" value="${m}" ${i===2?'checked':''} aria-label="Note ${NOTE_NAMES[m]}"><span style="--h:${86-i*9}px">${NOTE_NAMES[m]}</span></label>`).join('');
+$('bars').addEventListener('change',e=>{if(e.target.name==='m'&&audio())ping(midi(+e.target.value),ac.currentTime+.01,.2)});
+$('bars').addEventListener('click',e=>{if(e.target.matches('span')&&audio())ping(midi(+e.target.previousElementSibling.value),ac.currentTime+.01,.2)});
+const f=$('f');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',m=+f.m.value,btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,extra:{m}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const me={n,m,me:true};guests=guests.filter(g=>!g.me);if(yes)guests.push(me);try{localStorage.setItem('musicbox-mine',JSON.stringify(me))}catch(err){}
+  pins();
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+  d.textContent=yes?`Your ${NOTE_NAMES[m]} is pinned on, ${n}. Wind the box and listen to the end: that's you.`:`We'll miss you, ${n}. We'll hum your note on the day.`;
+  f.replaceWith(d);d.focus({preventScroll:true});
+  if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, so you hear your note
+});
+}
+</script>
+</body>
+</html>

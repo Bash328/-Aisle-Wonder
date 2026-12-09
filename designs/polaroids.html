@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Polaroid Wall</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype built around an instant camera: press the shutter and a photo slides out dark, then develops as you shake it into a little drawn scene from the couple's story. Guests' instant photos hang pegged on a string across the wall; touch one to flip it and read the note on the back. Replying prints your own photo with a scene and a caption in marker, which you shake to develop and peg on the wall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: candid, playful, nostalgic; the photos everyone keeps from a wedding.
+   IDEA: an instant camera: every press prints a moment from the couple's story; every reply prints the guest's own, pegged on the wall.
+   PICTURE: a mint retro camera, photos that develop from dark as you shake them, a string of pegged photos across a warm wall.
+   COLOUR and TYPE: warm cream wall, mint and coral camera, photo-white borders, marker black; Bricolage Grotesque + Caveat.
+   LAYOUT: the camera is the first screen; the wall of photos; the day; then your own photo. */
+:root{color-scheme:light;--wall:#f6efe3;--ink:#22201c;--soft:#6a6257;--mint:#9fd8c6;--coral:#ff7b5c;--string:#a9824f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip;background:var(--wall)}
+h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:14px;padding:calc(26px + var(--aw-top,0px)) 16px 40px;text-align:center;position:relative}
+.hero h1{font-size:clamp(40px,8vw,84px)}
+.hero .sub{margin:0;color:var(--soft);font-size:clamp(16px,2vw,19px)}
+.hero .togo{margin:0;font:700 24px Caveat,cursive;color:var(--coral)}
+.cam{position:relative;width:min(300px,74vw);margin-top:8px}
+.cam svg{display:block;width:100%;height:auto}
+.shutter{position:absolute;right:8%;top:6%;width:17%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#ff9d85,var(--coral) 60%,#c94a30);box-shadow:0 4px 0 #a33a24,0 6px 10px #0003;cursor:pointer;transition:translate .08s,box-shadow .08s}
+.shutter:active{translate:0 3px;box-shadow:0 1px 0 #a33a24,0 2px 4px #0003}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.out{position:relative;width:min(240px,62vw);margin-top:-18px;min-height:40px;z-index:2}
+/* an instant photo: white frame, the picture, the caption in marker; it develops from dark */
+.pol{--dev:1;position:relative;background:#fffdf8;padding:7% 7% 22%;box-shadow:0 6px 16px -6px #0005,0 1px 2px #0002;touch-action:none;user-select:none;-webkit-user-select:none}
+.pol .pic{position:relative;aspect-ratio:1;overflow:hidden;background:#2d2a24}
+.pol .pic svg{display:block;width:100%;height:100%;filter:saturate(calc(var(--dev) * 1.05)) brightness(calc(.35 + .65 * var(--dev))) sepia(calc((1 - var(--dev)) * .6))}
+.pol .pic::after{content:"";position:absolute;inset:0;background:#3a3428;opacity:calc(1 - var(--dev));pointer-events:none}
+.pol .cap{position:absolute;left:7%;right:7%;bottom:3%;text-align:center;font:700 clamp(18px,4.6vw,24px)/1.1 Caveat,cursive;color:#2a2622;opacity:calc(.25 + .75 * var(--dev))}
+.out .pol{cursor:grab}
+.out .pol:active{cursor:grabbing}
+.slide{animation:slide 1.4s cubic-bezier(.3,.7,.3,1) both}
+@keyframes slide{from{transform:translateY(-70%) scaleY(.2);opacity:.4}}
+.hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+/* the wall: rows of string, photos pegged on */
+.wallsec{padding:clamp(40px,7vw,90px) max(4vw,12px) 30px}
+.wallsec h2{font-size:clamp(34px,5vw,54px);text-align:center}
+.wallsec>p{text-align:center;color:var(--soft);margin:8px auto 24px;max-width:46ch}
+.wall{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:252px;justify-items:center;
+  background:repeating-linear-gradient(#0000 0 18px,var(--string) 18px 20px,#0000 20px 252px)}
+.peg{position:relative;width:150px;margin-top:10px;perspective:900px;rotate:var(--r);transform-origin:50% 0;animation:swing 6s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes swing{to{rotate:calc(var(--r) * -1)}}
+.peg::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:30px;translate:-50% 0;border-radius:3px;background:linear-gradient(90deg,#c9a36c,#e6c89a 50%,#b88f55);box-shadow:0 2px 3px #0003;z-index:3}
+.peg button{all:unset;display:block;width:100%;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.peg button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
+.peg.flip button{transform:rotateY(180deg)}
+.peg .pol,.peg .back{backface-visibility:hidden}
+.peg .back{position:absolute;inset:0;transform:rotateY(180deg);background:#fbf6ea;box-shadow:0 6px 16px -6px #0005;padding:18px 14px;display:grid;align-content:center;text-align:center;font:700 22px/1.15 Caveat,cursive;color:#2a2622}
+.peg .back small{display:block;font:500 13px "Bricolage Grotesque",sans-serif;color:var(--soft);margin-top:8px}
+.peg .cap{font-size:20px}
+.peg.new{animation:pin .9s cubic-bezier(.3,1.4,.5,1),swing 6s 1s ease-in-out infinite alternate}
+@keyframes pin{from{transform:translateY(-90px) rotate(-14deg);opacity:0}}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #22201c1f}
+li time{font:700 26px Caveat,cursive;color:var(--coral);white-space:nowrap}
+li span{color:var(--soft)}
+.mine{background:#ece4d4}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(24px,5vw,60px);align-items:start}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px "Bricolage Grotesque",sans-serif;color:var(--ink);background:#fffaf2;border:1.5px solid #22201c33;border-radius:12px;padding:12px 14px;min-height:46px}
+input.hand{font:700 24px Caveat,cursive}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;min-height:44px;border:1.5px solid #22201c33;border-radius:99px;cursor:pointer;background:#fffaf2}
+.chip input:checked+span{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--coral);outline-offset:3px}
+button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:99px;padding:14px 26px;min-height:50px;background:var(--coral);color:#fff;cursor:pointer;justify-self:start}
+.proof{display:grid;justify-items:center;gap:10px}
+.proof .pol{width:min(230px,60vw)}
+.proof p{margin:0;color:var(--soft);font-size:14px;text-align:center;min-height:1.5em}
+.err{color:#a3161f;margin:0}
+.done{font:700 clamp(26px,3.4vw,34px)/1.2 Caveat,cursive;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two,.studio{grid-template-columns:minmax(0,1fr)}.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.slide,.peg,.peg.new{animation:none}.peg button{transition:none}}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="t">
+  <h1 id="t">Ana &amp; Leo</h1>
+  <p class="sub">Saturday 18 September 2027 · Sintra · press the button for a picture</p>
+  <p class="togo" id="togo"></p>
+  <div class="cam">
+    <svg viewBox="0 0 300 220" aria-hidden="true">
+      <rect x="10" y="40" width="280" height="170" rx="26" fill="#9fd8c6"/><rect x="10" y="150" width="280" height="60" rx="0" fill="#7fc3ae"/><rect x="10" y="182" width="280" height="28" rx="12" fill="#7fc3ae"/>
+      <rect x="10" y="40" width="280" height="22" rx="14" fill="#b9e6d8"/>
+      <rect x="40" y="18" width="90" height="34" rx="10" fill="#22201c"/><rect x="52" y="26" width="38" height="18" rx="4" fill="#4a5a70"/>
+      <circle cx="150" cy="120" r="58" fill="#22201c"/><circle cx="150" cy="120" r="44" fill="#3d3a35"/><circle cx="150" cy="120" r="30" fill="#141a26"/><circle cx="140" cy="108" r="9" fill="#fff" opacity=".3"/>
+      <rect x="216" y="62" width="44" height="26" rx="6" fill="#fffdf8"/><circle cx="238" cy="75" r="7" fill="#ffd36e"/>
+      <g fill="#ff7b5c"><rect x="30" y="96" width="10" height="34" rx="3"/><rect x="30" y="134" width="10" height="34" rx="3" fill="#ffd36e"/></g>
+      <rect x="60" y="196" width="180" height="8" rx="4" fill="#22201c"/>
+      <text x="150" y="188" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="20" fill="#22201c" id="camName">Ana &amp; Leo</text>
+    </svg>
+    <button class="shutter" id="shutter" type="button" aria-label="Take a picture"></button>
+  </div>
+  <div class="out" id="out" aria-live="polite"></div>
+  <p class="hint" id="hint">Each picture is a moment from our story.</p>
+</section>
+<div class="flash" id="flash"></div>
+
+<section class="wallsec" aria-labelledby="wh">
+  <h2 id="wh">Everyone's pictures</h2>
+  <p>Every guest who replies prints a photo for the wall. Touch one to turn it over and read the back.</p>
+  <div class="wall" id="wall"></div>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. There will be a real instant camera on every table: fill the album.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band mine" id="mine"><div class="wrap studio">
+  <div>
+    <h2>Print yours</h2>
+    <p style="color:var(--soft);margin:-4px 0 22px">Pick a picture, write on it, and shake it till it's ready. It goes on the wall with everyone else's.</p>
+    <form id="f">
+      <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+      <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Say cheese</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Can't make it</span></label></div></div>
+      <div class="lab" id="scL">Your picture<div class="row" id="scenes" role="radiogroup" aria-labelledby="scL"></div></div>
+      <label>Write on it<input class="hand" name="cap" maxlength="22" placeholder="See you there!"></label>
+      <label>On the back, for us (optional)<input name="m" maxlength="90"></label>
+      <button class="go">Print it</button>
+    </form>
+  </div>
+  <div class="proof" aria-hidden="true"><div id="proof"></div><p id="proofHint">Your picture, before it's printed</p></div>
+</div></section>
+<p class="foot">Prototype · names, notes, place and times are sample text · the pictures are drawings, no camera is used</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=window.COUPLE||{a:'Ana',b:'Leo'};$('camName').textContent=`${C.a} & ${C.b}`;
+$('togo').textContent=window.AW_TOGO?.('till the big day')||'';
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks, and photos'],['19:30','Dinner on the lawn'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+// little drawn scenes (no photographs, no camera): from the couple's story, and for guests to choose
+const fig=(x,y,c,s=1,dress)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-17" r="4" fill="#3a2a22"/>${dress?`<path d="M-5 0l2-13h6l2 13z" fill="${c}"/>`:`<rect x="-3.5" y="-13" width="7" height="13" rx="2" fill="${c}"/>`}</g>`;
+const SC={
+  station:{t:'Rossio, 2019',s:`<rect width="100" height="100" fill="#cfe6f5"/><rect y="62" width="100" height="38" fill="#9a9184"/><rect y="70" width="100" height="3" fill="#6b645a"/><rect x="4" y="34" width="62" height="28" rx="5" fill="#f2b705"/>${[10,24,38,52].map(x=>`<rect x="${x}" y="40" width="9" height="9" rx="2" fill="#bfe3ff"/>`).join('')}${fig(76,62,'#c94b5d',1,1)}${fig(86,62,'#2b3a67')}`},
+  walk:{t:'The long walk back',s:`<rect width="100" height="100" fill="#ffe2b8"/><circle cx="76" cy="26" r="11" fill="#ffb347"/><path d="M0 64Q30 44 60 58T100 52V100H0Z" fill="#8fbf74"/><path d="M40 100Q46 80 58 70T70 56" stroke="#f3e1b8" stroke-width="7" fill="none"/>${fig(54,74,'#c94b5d',.9,1)}${fig(62,72,'#2b3a67',.9)}`},
+  beach:{t:'The question, 2026',s:`<rect width="100" height="100" fill="#ffd0b5"/><circle cx="50" cy="56" r="16" fill="#ff9f6e"/><rect y="58" width="100" height="16" fill="#5aa0c8"/><rect y="74" width="100" height="26" fill="#f1d9a8"/>${fig(40,84,'#c94b5d',1,1)}<g transform="translate(56 84)"><circle cx="0" cy="-11" r="4" fill="#3a2a22"/><rect x="-3.5" y="-8" width="7" height="8" rx="2" fill="#2b3a67"/></g><path d="M47 70l2-3 2 3-2 3z" fill="#fff"/>`},
+  orchard:{t:'Sintra, very soon',s:`<rect width="100" height="100" fill="#2b3555"/><path d="M0 18Q25 30 50 20T100 22" stroke="#ffd36e" stroke-width=".8" fill="none"/>${[8,22,36,50,64,78,92].map((x,i)=>`<circle cx="${x}" cy="${21+Math.sin(i)*3}" r="2.2" fill="#ffe9a8"/>`).join('')}<rect y="66" width="100" height="34" fill="#3f5a3c"/>${[14,86].map(x=>`<rect x="${x-1.5}" y="50" width="3" height="18" fill="#6b4a2a"/><circle cx="${x}" cy="46" r="10" fill="#2f6b3c"/><circle cx="${x-4}" cy="44" r="1.6" fill="#ff9f1c"/><circle cx="${x+4}" cy="48" r="1.6" fill="#ff9f1c"/>`).join('')}${fig(46,80,'#fbf3ee',1.1,1)}${fig(56,80,'#22201c',1.1)}`},
+  toast:{t:'Cheers!',s:`<rect width="100" height="100" fill="#ffe9c9"/><g fill="#fffdf8" stroke="#22201c" stroke-width="1.4"><path d="M34 30h16l-2 22a6 6 0 0 1-12 0z" transform="rotate(14 42 50)"/><path d="M52 30h16l-2 22a6 6 0 0 1-12 0z" transform="rotate(-14 60 50)"/></g><path d="M38 36h10l-1 10a4 4 0 0 1-8 0z" fill="#ffd36e" transform="rotate(14 42 50)"/><path d="M56 36h10l-1 10a4 4 0 0 1-8 0z" fill="#ffd36e" transform="rotate(-14 60 50)"/>${[[50,20],[44,14],[57,15],[51,9]].map(([x,y])=>`<path d="M${x} ${y-3}v6M${x-3} ${y}h6" stroke="#ff7b5c" stroke-width="1.4"/>`).join('')}<rect x="38" y="62" width="2" height="16" fill="#22201c" transform="rotate(14 42 50)"/><rect x="60" y="62" width="2" height="16" fill="#22201c" transform="rotate(-14 60 50)"/>`},
+  dance:{t:'Dance floor',s:`<rect width="100" height="100" fill="#3a2f5b"/>${[12,28,44,60,76,92].map((x,i)=>`<circle cx="${x}" cy="${14+(i%2)*5}" r="2.4" fill="#ffd36e"/>`).join('')}<rect y="74" width="100" height="26" fill="#52437d"/>${fig(40,80,'#ff7b5c',1.3,1)}${fig(58,80,'#9fd8c6',1.3)}<path d="M44 60q6-6 10 0" stroke="#fff" stroke-width="1.4" fill="none"/>`},
+  hug:{t:'Big hug',s:`<rect width="100" height="100" fill="#ffd9e0"/><path d="M50 74C30 60 22 50 22 40a12 12 0 0 1 28-6 12 12 0 0 1 28 6c0 10-8 20-28 34z" fill="#ff7b5c"/><path d="M50 66C36 56 30 48 30 41" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`},
+  wave:{t:'Hello!',s:`<rect width="100" height="100" fill="#cdeee3"/><g fill="#f2c9a0" stroke="#22201c" stroke-width="1.2"><path d="M40 78V44a4 4 0 0 1 8 0v20V36a4 4 0 0 1 8 0v26V40a4 4 0 0 1 8 0v24-14a4 4 0 0 1 8 0v20c0 12-8 20-18 20h-4c-8 0-12-4-16-10l-10-14a4 4 0 0 1 6-6l10 10"/></g><path d="M26 30q-4 6 0 12M20 26q-6 10 0 20" stroke="#22201c" stroke-width="1.4" fill="none"/>`}};
+const STORY=['station','walk','beach','orchard'];
+const inner=(sc,cap)=>`<div class="pic"><svg viewBox="0 0 100 100" aria-hidden="true">${SC[sc].s}</svg></div><div class="cap">${esc(cap)}</div>`;
+const polHTML=(sc,cap,dev=1)=>`<div class="pol" style="--dev:${dev}">${inner(sc,cap)}</div>`;
+
+// the camera: press, a flash, the whirr, and a photo slides out dark. Shake it (or wait) to develop it
+let ac=null;const whirr=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.9|0,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*.5*(1+Math.sin(i/30));
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=3;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.05);g.gain.setValueAtTime(.25,t+.7);g.gain.exponentialRampToValueAtTime(.0001,t+.9);s.connect(f).connect(g).connect(ac.destination);s.start(t);
+  const c=ac.createOscillator(),cg=ac.createGain();c.type='square';c.frequency.value=2600;cg.gain.setValueAtTime(.06,t);cg.gain.exponentialRampToValueAtTime(.0001,t+.03);c.connect(cg).connect(ac.destination);c.start(t);c.stop(t+.04)}catch(e){}};
+function flash(){if(reduce)return;$('flash').animate([{opacity:.85},{opacity:0}],{duration:450,easing:'ease-out'})}
+// develop: on its own over about nine seconds; shaking it (dragging it about) hurries it along
+function develop(el,onDone){
+  let dev=0,last=performance.now(),drag=null,done=false;el.style.setProperty('--dev',0);
+  const tick=now=>{const dt=now-last;last=now;dev=Math.min(1,dev+(reduce?1:dt/9000));el.style.setProperty('--dev',dev.toFixed(3));
+    if(!drag){const tr=el.style.transform.match(/-?\d+(\.\d+)?/g);if(tr)el.style.transform=`translate(${(+tr[0]*.88).toFixed(1)}px,${(+tr[1]*.88).toFixed(1)}px) rotate(${(+tr[2]*.88).toFixed(2)}deg)`}
+    if(dev<1)requestAnimationFrame(tick);else if(!done){done=true;el.style.transform='';onDone?.()}};
+  requestAnimationFrame(tick);
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:e.clientX};el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;dev=Math.min(1,dev+Math.abs(e.clientX-drag.px)*.0016);drag.px=e.clientX;
+    el.style.transform=`translate(${dx*.6}px,${dy*.3}px) rotate(${dx*.06}deg)`});
+  for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,()=>{drag=null});
+}
+let shot=0,busy=false;
+$('shutter').addEventListener('click',()=>{
+  if(busy)return;busy=true;const sc=STORY[shot++%STORY.length];flash();whirr();navigator.vibrate?.(25);
+  $('out').innerHTML=polHTML(sc,SC[sc].t,0);const p=$('out').firstElementChild;p.classList.add('slide');p.setAttribute('aria-label',`A photo: ${SC[sc].t}`);
+  $('hint').textContent='Shake it! (drag it about)';
+  develop(p,()=>{$('hint').textContent=shot<STORY.length?'Press again for the next one.':'That\'s the story so far. The next picture is yours.';busy=false});
+});
+
+// the wall: sample guests (a real site shows its own), pegged on string; touch to turn one over
+const SAMPLE=[['Marta','dance','First dance is mine!','Saving you the first dance.'],['Kenji','wave','From Osaka!','Flying in, the real kind of plane.'],['Avó Rosa','hug','My darlings','I knew it the first day.'],['Tom','toast','Cake?','Will there be cake? (Please.)'],['Priya','toast','Cheers to you two',''],['Hannah','hug','Tissues packed','Bringing tissues.'],['Sam','dance','Macarena?','I have been practising.'],['Inês','wave','Olá!','']];
+let pics=RSVP.live?[]:SAMPLE.map(([n,sc,cap,m])=>({n,sc,cap,m}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('pol-mine'))}catch(e){}
+if(mine?.n)pics.unshift({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{pics=pics.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,sc:SC[r.extra?.sc]?r.extra.sc:'wave',cap:String(r.extra?.cap||'').slice(0,22),m:''})));pin()}).catch(()=>{});
+let fresh=null;
+function pin(){$('wall').innerHTML=pics.map((p,i)=>`<div class="peg${p===fresh?' new':''}" style="--r:${((i*37)%9-4)*.8}deg;--d:-${(i*1.3)%6}s"><button type="button" aria-label="Photo from ${esc(p.n)}. Turn it over."><div class="pol">${inner(p.sc,p.cap||p.n)}</div><div class="back">${p.m?esc(p.m):'With love'}<small>from ${esc(p.n)}${p.me?' (that\'s you)':''}</small></div></button></div>`).join('')}
+pin();
+$('wall').addEventListener('click',e=>{const b=e.target.closest('.peg button');if(!b)return;const pg=b.parentElement;pg.classList.toggle('flip');b.setAttribute('aria-label',pg.classList.contains('flip')?'The back of the photo. Turn it back.':'A photo. Turn it over.')});
+
+// your own picture
+const f=$('f');
+$('scenes').innerHTML=['toast','dance','hug','wave'].map((k,i)=>`<label class="chip"><input type="radio" name="sc" value="${k}" ${i?'':'checked'}><span>${SC[k].t.replace('!','')}</span></label>`).join('');
+const proof=()=>{$('proof').innerHTML=polHTML(f.sc.value,f.cap.value.trim()||f.n.value.trim()||'See you there!')};
+f.addEventListener('input',proof);proof();
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',sc=f.sc.value,cap=f.cap.value.trim()||(yes?'See you there!':'Miss you!'),m=f.m.value.trim(),btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,note:m,extra:{sc,cap}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  // the print: flash, whirr, and it comes out dark; shake it, then it goes up on the wall
+  flash();whirr();navigator.vibrate?.(25);
+  $('proof').innerHTML=polHTML(sc,cap,0);const p=$('proof').firstElementChild;p.classList.add('slide');p.style.cursor='grab';
+  $('proofHint').textContent='Shake it till it\'s ready!';$('proof').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  const me={n,sc,cap,m,me:true};
+  develop(p,()=>{
+    pics=pics.filter(x=>!x.me);pics.unshift(me);fresh=me;try{localStorage.setItem('pol-mine',JSON.stringify(me))}catch(err){}
+    $('proofHint').textContent='Lovely. Up it goes.';
+    setTimeout(()=>{pin();document.querySelector('.wallsec').scrollIntoView({behavior:reduce?'auto':'smooth'});
+      const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+      d.textContent=yes?`You're on the wall, ${n}. First one, top left.`:`You're on the wall anyway, ${n}. We'll miss you.`;f.replaceWith(d)},reduce?0:900);
+  });
+});
+}
+</script>
+</body>
+</html>

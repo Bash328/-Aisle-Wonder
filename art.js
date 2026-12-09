@@ -203,5 +203,168 @@ ${Array.from({ length: 28 }, () => { const a = r(0, Math.PI * 2), l = r(2, 7); r
 ${grain('a10g', .07)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks];
+  // 11 Sealed with Love: a cream envelope on a green leather desk, sealed with a heart in oxblood wax, a sprig of lavender beside it
+  const envelope = (() => {
+    const blob = 'M50 41c3 0 4.5 2 7 2.6s5 1.4 6 4 0 4.4 1.4 7-1 5-3.4 6.6-3 3.4-5.6 4.6-5 .8-7.4-.2-5-.2-6.8-2.4-1.6-4.4-2.6-6.8.4-4.6 1.4-6.8 2.2-3.4 4.6-4.4 3.4-1.4 6.4-1.4z';
+    const lav = Array.from({ length: 3 }, (_, k) => { const x0 = 74 + k * 4, y0 = 92 - k * 3; return `<path d="M${x0} ${y0} Q${x0 + 6} ${y0 - 26} ${x0 + 12 - k * 2} ${y0 - 52}" fill="none" stroke="#6f7f5a" stroke-width=".7"/>` + Array.from({ length: 9 }, (_, j) => { const t = .45 + j * .06, x = x0 + 12 * t * t + 6 * 2 * t * (1 - t) - k * 2 * t * t, y = y0 - 52 * t; return `<ellipse cx="${(x + (j % 2 ? 1.2 : -1.2)).toFixed(1)}" cy="${y.toFixed(1)}" rx="1.1" ry="1.9" fill="${j % 3 ? '#9b86c4' : '#b6a3dc'}" transform="rotate(${j % 2 ? 25 : -25} ${x.toFixed(1)} ${y.toFixed(1)})"/>` }).join('') }).join('');
+    return sv(`<defs><radialGradient id="a11d" cx=".5" cy=".32" r=".8"><stop offset="0" stop-color="#2f5549"/><stop offset=".7" stop-color="#1d382f"/><stop offset="1" stop-color="#132620"/></radialGradient>
+<linearGradient id="a11p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f3e8"/><stop offset="1" stop-color="#ebe1cf"/></linearGradient>
+<radialGradient id="a11w" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c84655"/><stop offset=".6" stop-color="#8e1f2c"/><stop offset="1" stop-color="#4f0d17"/></radialGradient>
+<filter id="a11s" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<rect width="100" height="125" fill="url(#a11d)"/>
+<g transform="translate(0 -12)">${lav}
+<g transform="rotate(-6 50 46)">
+<rect x="15" y="28" width="70" height="45" rx="1.5" fill="#000" opacity=".45" filter="url(#a11s)"/>
+<rect x="14" y="24" width="72" height="45" rx="1.5" fill="url(#a11p)"/>
+<path d="M14 69 L50 44 L86 69" fill="none" stroke="#d6c9b2" stroke-width=".5"/><path d="M14 24 L45 47 M86 24 L55 47" fill="none" stroke="#e2d7c3" stroke-width=".4"/>
+<path d="M14 24 L86 24 L50 52 Z" fill="#efe6d5" stroke="#d3c5ab" stroke-width=".4"/>
+<path d="${blob}" transform="translate(0 1)" fill="#000" opacity=".35"/>
+<path d="${blob}" fill="url(#a11w)"/>
+<circle cx="50" cy="52.5" r="6.2" fill="none" stroke="#4f0d17" stroke-opacity=".6" stroke-width=".6"/>
+<path d="M50 56c-2.6-2-4.6-3.4-4.6-5.4 0-1.4 1-2.3 2.2-2.3 1 0 1.8.6 2.4 1.5.6-.9 1.4-1.5 2.4-1.5 1.2 0 2.2.9 2.2 2.3 0 2-2 3.4-4.6 5.4z" fill="#5a0f19" opacity=".85"/>
+<ellipse cx="47" cy="47.6" rx="2.2" ry="1" fill="#fff" opacity=".22" transform="rotate(-30 47 47.6)"/>
+</g></g>
+${grain('a11g', .08)}`);
+  })();
+
+  // 12 Love Locks: an iron railing at dusk hung with painted padlocks, a brass one in the middle with a heart, the river below
+  const locks = (() => {
+    const lock = (x, y, c1, c2, s = 1, heart = false) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${r(-8, 8).toFixed(1)})"><path d="M-3.4 0v-3.4a3.4 3.4 0 0 1 6.8 0V0" fill="none" stroke="#cfcad6" stroke-width="1.3"/><rect x="-5" y="-.6" width="10" height="9.4" rx="2" fill="${c1}"/><rect x="-5" y="5.4" width="10" height="3.4" rx="1.4" fill="${c2}" opacity=".55"/><circle cx="0" cy="5" r=".8" fill="#0007"/>${heart ? '<path d="M0 3.4c-1-.8-1.9-1.4-1.9-2.2 0-.6.4-.9.9-.9.4 0 .8.3 1 .6.2-.3.6-.6 1-.6.5 0 .9.3.9.9 0 .8-.9 1.4-1.9 2.2z" fill="#7a5416"/>' : ''}</g>`;
+    return sv(`<defs><linearGradient id="a12s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231d40"/><stop offset=".38" stop-color="#5a3c66"/><stop offset=".55" stop-color="#d07a7a"/><stop offset=".62" stop-color="#f3ad70"/><stop offset=".62" stop-color="#4a3450"/><stop offset="1" stop-color="#1c1626"/></linearGradient>
+<linearGradient id="a12b" x1="0" x2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#9c7420"/></linearGradient>${glow('a12l', '#ffcf8a', .7)}</defs>
+<rect width="100" height="125" fill="url(#a12s)"/>
+${Array.from({ length: 22 }, () => `<circle cx="${r(0, 100).toFixed(1)}" cy="${r(0, 36).toFixed(1)}" r="${r(.15, .4).toFixed(2)}" fill="#fff" opacity="${r(.3, .9).toFixed(2)}"/>`).join('')}
+<path d="M0 78V64Q18 56 32 60T58 55L62 50H63L64 46H66L67 50H70L74 54Q86 58 100 60V78Z" fill="#3a2b4c"/>
+${Array.from({ length: 12 }, () => `<rect x="${r(54, 74).toFixed(1)}" y="${r(54, 62).toFixed(1)}" width=".7" height=".9" fill="#ffd79a"/>`).join('')}
+<rect x="0" y="77.5" width="100" height="47.5" fill="#211a2e"/><path d="M0 80h100M0 84h100M0 89h100" stroke="#f3ad70" stroke-opacity=".18" stroke-width=".5"/>
+<circle cx="12" cy="44" r="12" fill="url(#a12l)"/><rect x="11.4" y="44" width="1.2" height="36" fill="#0d0b11"/><rect x="10" y="41" width="4" height="4" fill="#ffcf8a"/>
+<rect x="-2" y="58" width="104" height="2.6" rx="1.3" fill="#141218"/><rect x="-2" y="74" width="104" height="2.2" rx="1.1" fill="#141218"/>
+${Array.from({ length: 9 }, (_, k) => `<rect x="${(4 + k * 11.5).toFixed(1)}" y="60" width="1.2" height="20" fill="#141218"/>`).join('')}
+${lock(14, 63, '#d23b4a', '#8d1d2a')}${lock(27, 64, '#2fb7a8', '#16695f')}${lock(39, 63, '#b493e6', '#6a4c9e')}${lock(62, 64, '#4a7fd6', '#243f7a')}${lock(74, 63, '#ff8a65', '#b3502f')}${lock(87, 64, '#f29bbd', '#a54a72')}
+${lock(50, 63, 'url(#a12b)', '#9c7420', 1.45, true)}
+${lock(20, 78, '#f0c35a', '#9c7420', .9)}${lock(45, 78, '#d23b4a', '#8d1d2a', .9)}${lock(68, 78, '#2fb7a8', '#16695f', .9)}
+${grain('a12g', .07)}`);
+  })();
+
+  // 13 The Music Box: an open walnut music box on dusty rose, a mirror in its lid, a tiny couple dancing, notes floating up
+  const musicbox = (() => sv(`<defs><radialGradient id="a13b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#f6e6e3"/><stop offset=".7" stop-color="#e2c1c2"/><stop offset="1" stop-color="#c99ea2"/></radialGradient>
+<linearGradient id="a13w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a30"/><stop offset="1" stop-color="#3d2316"/></linearGradient>
+<linearGradient id="a13m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset=".5" stop-color="#b9c4cc"/><stop offset="1" stop-color="#dfe6ea"/></linearGradient>
+<linearGradient id="a13g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d993"/><stop offset="1" stop-color="#9a7832"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a13b)"/>
+<rect x="24" y="12" width="52" height="30" rx="2.5" fill="url(#a13w)"/><rect x="27.5" y="15.5" width="45" height="23" rx="1" fill="url(#a13m)"/><path d="M30 17h9l-10 17z" fill="#fff" opacity=".35"/>
+<path d="M18 44h64l-3 4H21z" fill="#2c1810"/><rect x="21" y="48" width="58" height="12" fill="#a24a5a"/>
+<rect x="23" y="50" width="26" height="8" rx="1" fill="url(#a13g)"/>${Array.from({ length: 9 }, (_, k) => `<circle cx="${(25 + k * 2.6).toFixed(1)}" cy="${(51.5 + (k * 5 % 5)).toFixed(1)}" r=".45" fill="#5c4318"/>`).join('')}
+<ellipse cx="64" cy="57" rx="9" ry="2.4" fill="url(#a13g)"/>
+<g transform="translate(64 56)"><path d="M-1.2 0h-3l1.6-6.4c.6-1.6 1.6-1.6 2 0z" fill="#fbf3ee"/><circle cx="-1.4" cy="-8.2" r="1.3" fill="#3a2326"/><rect x=".6" y="-6.4" width="2.4" height="6.4" rx=".7" fill="#2a2228"/><circle cx="1.8" cy="-8" r="1.3" fill="#3a2326"/></g>
+<path d="M18 60h64v14a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z" fill="url(#a13w)"/><rect x="47" y="64" width="6" height="7" rx="1" fill="url(#a13g)"/>
+<path d="M82 66h4c1-3 6-4 6-1 0 1.4-1.4 2-2.8 1.4 1.4.6 2.8 1 2.8 2.4 0 3-5 2-6-1h-4z" fill="url(#a13g)"/>
+<g fill="#6b3a3e" font-family="Georgia,serif" opacity=".7"><text x="70" y="34" font-size="6">♪</text><text x="80" y="22" font-size="5">♫</text><text x="15" y="30" font-size="5">♩</text><text x="86" y="40" font-size="4">♪</text></g>
+${grain('a13n', .06)}`))();
+
+  // 14 A Thousand Cranes: strings of folded paper cranes in vermilion, indigo and gold, hanging over washi paper
+  const cranes = (() => {
+    const cr = (x, y, c, f) => `<path transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1) scale(.32)" d="M-18 -5-6 5 0-15 4 5 16-9 18-8 8 7 2 13-8 10-14 1Z" fill="${c}"/>`;
+    const C = ['#d8432b', '#2b3a67', '#d4a84a', '#3a6ea5', '#e8768f', '#d8432b'];
+    let h = '';
+    for (let k = 0; k < 7; k++) { const x = 10 + k * 13.3, n = 3 + (k % 3); h += `<path d="M${x} 0V${8 + n * 10}" stroke="#1d1b19" stroke-opacity=".28" stroke-width=".3"/>`; for (let j = 0; j < n; j++) h += cr(x, 9 + j * 10, C[(k + j) % C.length], (k + j) % 2) }
+    return sv(`<defs><linearGradient id="a14b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#e9e0d0"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a14b)"/>
+${Array.from({ length: 30 }, () => `<path d="M0 ${r(0, 125).toFixed(1)}h100" stroke="#a89a82" stroke-opacity="${r(.04, .12).toFixed(2)}" stroke-width="${r(.2, .8).toFixed(2)}"/>`).join('')}
+<circle cx="74" cy="70" r="10" fill="#d8432b" opacity=".9"/>
+${h}
+${grain('a14g', .07)}`);
+  })();
+
+  // 15 The Glitter Globe: a snow globe on a walnut base, a tiny house and an orange tree inside, gold glitter swirling
+  const globe = (() => sv(`<defs><radialGradient id="a15r" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#34447a"/><stop offset=".7" stop-color="#1b2440"/><stop offset="1" stop-color="#10162a"/></radialGradient>
+<linearGradient id="a15s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a68"/><stop offset="1" stop-color="#a7b6d8"/></linearGradient>
+<linearGradient id="a15w" x1="0" x2="1"><stop offset="0" stop-color="#3d2316"/><stop offset=".45" stop-color="#8a5838"/><stop offset="1" stop-color="#3d2316"/></linearGradient>
+<radialGradient id="a15h" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></radialGradient>
+<clipPath id="a15c"><circle cx="50" cy="40" r="27"/></clipPath></defs>
+<rect width="100" height="125" fill="url(#a15r)"/>
+<g clip-path="url(#a15c)"><rect x="20" y="10" width="60" height="60" fill="url(#a15s)"/><ellipse cx="50" cy="64" rx="32" ry="10" fill="#3f6b4c"/>
+<rect x="38" y="47" width="14" height="10" fill="#f3e6cc"/><path d="M36 47l9-7 9 7z" fill="#c8553d"/><rect x="40" y="50" width="3" height="3" fill="#ffd27a"/><rect x="47" y="50" width="3" height="3" fill="#ffd27a"/>
+<rect x="60" y="48" width="1.6" height="8" fill="#6b4a2a"/><circle cx="60.8" cy="45" r="5" fill="#2f6b3c"/><circle cx="59" cy="44" r=".9" fill="#ff9f1c"/><circle cx="62.5" cy="46" r=".9" fill="#ff9f1c"/>
+${Array.from({ length: 70 }, () => { const a = r(0, 6.28), d = Math.sqrt(r()) * 25; return `<rect x="${(50 + Math.cos(a) * d).toFixed(1)}" y="${(40 + Math.sin(a) * d).toFixed(1)}" width="${r(.6, 1.4).toFixed(2)}" height="${r(.3, .8).toFixed(2)}" fill="${r() < .75 ? '#f0cf7a' : '#fff4f0'}" transform="rotate(${r(0, 180).toFixed(0)} ${(50 + Math.cos(a) * d).toFixed(1)} ${(40 + Math.sin(a) * d).toFixed(1)})"/>` }).join('')}</g>
+<circle cx="50" cy="40" r="27" fill="url(#a15h)" stroke="#ffffff55" stroke-width=".6"/>
+<path d="M27 62h46l3 10a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4z" fill="url(#a15w)"/><ellipse cx="50" cy="63" rx="23" ry="3" fill="#8a5838"/>
+<rect x="40" y="68" width="20" height="3.6" rx=".6" fill="#e9c26a"/>
+${grain('a15g', .06)}`))();
+
+  // 16 The Dandelion: a dandelion clock at golden hour, a few seeds already drifting away on the breeze
+  const dandelion = (() => {
+    const seed = (x, y, a, l, o = 1) => { const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; let t = `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#fff" stroke-width=".25" opacity="${o}"/>`;
+      for (let k = 0; k < 7; k++) { const b = a + (k / 6 - .5) * 2.2; t += `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}l${(Math.cos(b) * 3.2).toFixed(2)} ${(Math.sin(b) * 3.2).toFixed(2)}" stroke="#fff" stroke-width=".18" opacity="${(o * .9).toFixed(2)}"/>` } return t };
+    let head = ''; for (let i = 0; i < 90; i++) { const a = r(0, 6.28); head += seed(50, 44, a, r(11, 18), r(.55, 1)) }
+    let fly = ''; for (let i = 0; i < 9; i++) { const x = r(60, 96), y = r(10, 44), a = r(0, 6.28); fly += seed(x, y, a, 3.5, .9) }
+    return sv(`<defs><linearGradient id="a16s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a25e"/><stop offset=".55" stop-color="#f3c08a"/><stop offset=".62" stop-color="#bccb8f"/><stop offset="1" stop-color="#6f8f4e"/></linearGradient>${glow('a16g', '#fff', .55)}</defs>
+<rect width="100" height="125" fill="url(#a16s)"/>
+<path d="M51 125Q46 90 50 46" stroke="#7d9a58" stroke-width="1.1" fill="none"/>
+<circle cx="50" cy="44" r="22" fill="url(#a16g)"/>${head}<circle cx="50" cy="44" r="1.8" fill="#9c8a62"/>
+${fly}
+${grain('a16n', .06)}`);
+  })();
+
+  // 17 The Polaroid Wall: instant photos pegged on a string across a warm wall, one of them still developing
+  const polaroids = (() => {
+    const pol = (x, y, rot, art, dev = 1) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-12" y="0" width="24" height="29" fill="#fffdf8" filter="url(#a17d)"/><g transform="translate(-10 2)"><svg width="20" height="20" viewBox="0 0 100 100">${art}</svg>${dev < 1 ? '<rect width="20" height="20" fill="#3a3428" opacity=".75"/>' : ''}</g><rect x="-2" y="-4" width="4" height="8" rx="1" fill="#d2ad74"/></g>`;
+    const train = '<rect width="100" height="100" fill="#cfe6f5"/><rect y="62" width="100" height="38" fill="#9a9184"/><rect x="4" y="34" width="62" height="28" rx="5" fill="#f2b705"/><circle cx="78" cy="48" r="5" fill="#3a2a22"/><rect x="74" y="52" width="8" height="12" fill="#c94b5d"/><circle cx="88" cy="48" r="5" fill="#3a2a22"/><rect x="84" y="52" width="8" height="12" fill="#2b3a67"/>';
+    const heart = '<rect width="100" height="100" fill="#ffd9e0"/><path d="M50 78C28 62 18 50 18 38a14 14 0 0 1 32-6 14 14 0 0 1 32 6c0 12-10 24-32 40z" fill="#ff7b5c"/>';
+    const dance = '<rect width="100" height="100" fill="#3a2f5b"/><circle cx="20" cy="16" r="4" fill="#ffd36e"/><circle cx="50" cy="22" r="4" fill="#ffd36e"/><circle cx="80" cy="16" r="4" fill="#ffd36e"/><rect y="74" width="100" height="26" fill="#52437d"/><circle cx="42" cy="50" r="6" fill="#3a2a22"/><path d="M34 80l3-22h10l3 22z" fill="#ff7b5c"/><circle cx="60" cy="50" r="6" fill="#3a2a22"/><rect x="54" y="56" width="12" height="24" rx="3" fill="#9fd8c6"/>';
+    return sv(`<defs><linearGradient id="a17b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e5"/><stop offset="1" stop-color="#eadfcb"/></linearGradient><filter id="a17d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-opacity=".3"/></filter></defs>
+<rect width="100" height="125" fill="url(#a17b)"/>
+<path d="M-2 16Q50 24 102 14" stroke="#a9824f" stroke-width=".7" fill="none"/>
+${pol(22, 18, -6, train)}${pol(50, 21, 3, heart)}${pol(78, 17, -3, dance)}
+<path d="M-2 56Q50 62 102 54" stroke="#a9824f" stroke-width=".7" fill="none"/>
+${pol(36, 58, 5, heart, .4)}${pol(64, 57, -4, train)}
+${grain('a17g', .06)}`);
+  })();
+
+  // 18 The Wedding Cake: a white three-tier cake on a stand, sugar flowers, a couple on top, a slice cut from the bottom tier
+  const cake = (() => {
+    const fl = (x, y, c) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="1.1" ry="1.7" cy="-1.4" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r=".8" fill="#f3d993"/></g>`;
+    return sv(`<defs><linearGradient id="a18b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d6d4"/><stop offset="1" stop-color="#f1e6da"/></linearGradient>
+<linearGradient id="a18f" x1="0" x2="1"><stop offset="0" stop-color="#ece2d3"/><stop offset=".4" stop-color="#fffdf8"/><stop offset="1" stop-color="#e3d8c6"/></linearGradient>
+<linearGradient id="a18g" x1="0" x2="1"><stop offset="0" stop-color="#9c7420"/><stop offset=".5" stop-color="#f3d993"/><stop offset="1" stop-color="#9c7420"/></linearGradient></defs>
+<rect width="100" height="125" fill="url(#a18b)"/>
+<ellipse cx="50" cy="78" rx="34" ry="3.4" fill="#d8d0c6"/><path d="M42 82h16l-3-4H45z" fill="#d8d0c6"/>
+<rect x="22" y="56" width="56" height="21" rx="2" fill="url(#a18f)"/><rect x="22" y="74" width="56" height="2" fill="url(#a18g)"/>
+<rect x="29" y="39" width="42" height="18" rx="2" fill="url(#a18f)"/><rect x="29" y="54.5" width="42" height="1.6" fill="url(#a18g)"/>
+<rect x="36" y="25" width="28" height="15" rx="2" fill="url(#a18f)"/><rect x="36" y="37.6" width="28" height="1.4" fill="url(#a18g)"/>
+<rect x="60" y="57" width="8" height="19" fill="#f1d38f"/><rect x="60" y="63" width="8" height="1.6" fill="#c8325a"/><rect x="60" y="69" width="8" height="1.6" fill="#fff3e6"/>
+${fl(30, 64, '#f4a7b5')}${fl(42, 70, '#9ccbe8')}${fl(52, 61, '#c7a6e6')}${fl(37, 46, '#a9cfa0')}${fl(55, 49, '#f6d77a')}${fl(46, 31, '#f4a7b5')}
+<path d="M46 25l1-7h3l1 7z" fill="#fffdf8" stroke="#e4d9c6" stroke-width=".3"/><circle cx="48.5" cy="16.6" r="1.6" fill="#5a3a2a"/><rect x="51.5" y="18" width="3" height="7" rx=".6" fill="#2a2228"/><circle cx="53" cy="16.6" r="1.6" fill="#3a2326"/>
+${grain('a18n', .05)}`);
+  })();
+
+  // 19 The Long Table: the wedding dinner from above, one long linen table on the lawn under string lights
+  const table = (() => {
+    const plate = (x, y, d) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#fff" stroke="#e8e1d4" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="2.6" fill="${d}"/><circle cx="${x + (x < 50 ? 5 : -5)}" cy="${y - 4}" r="1.3" fill="#d9e7ee"/>`;
+    const D = ['#c9d6dd', '#b5634a', '#efe0b8'];
+    let s = '';
+    for (let k = 0; k < 4; k++) { const y = 23 + k * 11; s += plate(38, y, D[k % 3]) + plate(62, y, D[(k + 1) % 3]) + (k % 2 ? `<ellipse cx="50" cy="${y}" rx="1.6" ry="1.1" fill="#f4d35e"/>` : `<rect x="49.2" y="${y - 2}" width="1.6" height="4" fill="#fffdf8"/><circle cx="50" cy="${y - 3}" r="1.6" fill="#ffcf6e" opacity=".9"/>`) }
+    return sv(`<defs><radialGradient id="a19l" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#7d9b62"/><stop offset="1" stop-color="#4b6438"/></radialGradient></defs>
+<rect width="100" height="125" fill="url(#a19l)"/>
+${Array.from({ length: 14 }, (_, i) => `<circle cx="${4 + i * 7.1}" cy="${6 + Math.sin(i * .8) * 1.5}" r=".9" fill="#ffe7a8"/>`).join('')}
+<rect x="30" y="10" width="40" height="58" rx="2" fill="#f7f3ea"/><rect x="45" y="12" width="10" height="54" fill="#ece0c8"/>
+<circle cx="50" cy="15" r="3.6" fill="#fff" stroke="#e8e1d4" stroke-width=".5"/>
+${s}
+${grain('a19g', .05)}`);
+  })();
+
+  // 20 Written in the Stars: a midnight sky with a heart drawn star to star in gold, named stars around it
+  const stars = (() => {
+    const pts = Array.from({ length: 12 }, (_, i) => { const t = i / 12 * Math.PI * 2; return [50 + 16 * Math.sin(t) ** 3 * 1.35, 40 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 1.35] });
+    const st = (x, y, c, k = 1) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2.4 * k}" fill="url(#a20g)" opacity=".8"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${.55 * k}" fill="${c}"/>`;
+    return sv(`<defs><radialGradient id="a20s" cx=".5" cy="1" r="1.1"><stop offset="0" stop-color="#1c2550"/><stop offset=".6" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></radialGradient>${glow('a20g', '#ffe7b0', .9)}</defs>
+<rect width="100" height="125" fill="url(#a20s)"/>
+${Array.from({ length: 80 }, () => `<rect x="${r(0, 100).toFixed(1)}" y="${r(0, 125).toFixed(1)}" width="${r(.2, .5).toFixed(2)}" height="${r(.2, .5).toFixed(2)}" fill="#fff" opacity="${r(.3, .9).toFixed(2)}"/>`).join('')}
+<path d="M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="none" stroke="#e3c27a" stroke-width=".45"/>
+${pts.map(([x, y]) => st(x, y, '#fff')).join('')}
+${[[16, 30, '#ffb1c8'], [84, 24, '#9fc4ff'], [80, 62, '#ffd98a'], [20, 66, '#a8f0d4'], [66, 12, '#fff']].map(([x, y, c]) => `<path d="M${x} ${y}L${(x + 50) / 2} ${(y + 40) / 2}" stroke="#aab2cf" stroke-opacity=".35" stroke-width=".25" stroke-dasharray=".8 1.2"/>` + st(x, y, c, .8)).join('')}
+${grain('a20n', .05)}`);
+  })();
+
+  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table, stars];
 })();

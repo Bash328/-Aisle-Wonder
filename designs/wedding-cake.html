@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wedding Cake</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype built around a three-tier wedding cake: tap the topper and the little couple lean in for a kiss; draw the knife down to cut a slice, and its layers are the chapters of the couple's story; pipe icing with your finger on the cake board. Every guest who replies places a sugar flower in their colour wherever they like on the cake.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Quicksand:wght@500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sweet, generous, a little silly; the best part of every wedding.
+   IDEA: the cake as the invitation: its slice is the story, its decorations are the guests.
+   PICTURE: a tall white three-tier cake on a stand, a couple on top, sugar flowers, a knife, an icing bag.
+   COLOUR and TYPE: pistachio and blush bakery, ivory fondant, raspberry, gold leaf; Yeseva One + Quicksand, Dancing Script for icing.
+   LAYOUT: the cake is the first screen; the slice and the story; the day; then the flower you add. */
+:root{color-scheme:light;--bg:#f4efe6;--pist:#cfe3c4;--blush:#f7d6d4;--ink:#3b2a2a;--soft:#735f5c;--rasp:#c8325a;--gold:#c9a04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Quicksand,system-ui,sans-serif;font-weight:500;overflow-x:clip;background:linear-gradient(var(--blush),var(--bg) 60%)}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--rasp);outline-offset:3px}
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:8px;padding:calc(24px + var(--aw-top,0px)) 16px 30px;text-align:center}
+.hero h1{font-size:clamp(38px,7vw,74px)}
+.hero h1 i{font-style:normal;color:var(--rasp)}
+.hero .sub{margin:0;color:var(--soft)}
+.hero .togo{margin:0;font:600 26px "Dancing Script",cursive;color:var(--rasp)}
+.stage{position:relative;width:min(440px,90vw);margin-top:6px}
+.stage svg{display:block;width:100%;height:auto;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
+#pipe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#topper{cursor:pointer}
+#cake .tier{cursor:copy}
+.knife{cursor:grab}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:700 16px Quicksand,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff8f2}
+button.ghost{background:#fff8f2cc;color:var(--ink)}
+button[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+.tag{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:#fff8f2;padding:7px 12px;border-radius:10px;font-size:14px;translate:-50% calc(-100% - 12px);opacity:0;transition:opacity .2s}
+.tag.on{opacity:1}
+/* the slice, and the story in its layers */
+.slice{padding:clamp(40px,7vw,90px) max(5vw,16px);display:none}
+.slice.on{display:block}
+.slice .wrap{max-width:960px;margin:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,60px);align-items:center}
+.slice svg{display:block;width:100%;height:auto;max-width:330px;margin:auto}
+.layers{list-style:none;margin:0;padding:0}
+.layers li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #3b2a2a1f;opacity:0;translate:0 10px;transition:opacity .6s,translate .6s}
+.slice.on .layers li{opacity:1;translate:0 0}
+.layers li i{width:18px;height:18px;border-radius:4px;background:var(--c);margin-top:5px}
+.layers b{font-family:"Yeseva One",serif;font-weight:400;font-size:20px;display:block}
+.layers span{color:var(--soft)}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap2{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2,.slice h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol.sched{list-style:none;margin:0;padding:0}
+ol.sched li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #3b2a2a1f}
+ol.sched time{font:600 26px "Dancing Script",cursive;color:var(--rasp);white-space:nowrap}
+ol.sched span{color:var(--soft)}
+.add{background:#ece5d8}
+.add .wrap2{max-width:620px}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;border:1.5px solid #3b2a2a33;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid #3b2a2a33;border-radius:99px;cursor:pointer;background:#fffaf3}
+.chip input:checked+span{background:var(--ink);color:#fff8f2;border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--rasp);outline-offset:3px}
+.sw{position:relative}.sw input{position:absolute;opacity:0;inset:0;min-height:0}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 55%);cursor:pointer}
+.sw input:checked+span{box-shadow:0 0 0 3px #ece5d8,0 0 0 5px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--rasp);outline-offset:6px}
+.err{color:#a3161f;margin:0}
+.done{font-family:"Yeseva One",serif;font-size:clamp(24px,3vw,30px);line-height:1.25;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two,.slice .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.layers li{transition:none}}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="t">
+  <h1 id="t">Ana <i>&amp;</i> Leo</h1>
+  <p class="sub">Saturday 18 September 2027 · Sintra · there will be cake</p>
+  <p class="togo" id="togo"></p>
+  <div class="stage" id="stage">
+    <svg id="svg" viewBox="0 0 400 460" role="img" aria-label="A three-tier wedding cake on a stand with a couple on top and sugar flowers">
+      <defs>
+        <linearGradient id="fond" x1="0" x2="1"><stop offset="0" stop-color="#efe7da"/><stop offset=".35" stop-color="#fffdf8"/><stop offset=".7" stop-color="#fbf6ee"/><stop offset="1" stop-color="#e6dccb"/></linearGradient>
+        <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#9c7420"/><stop offset=".5" stop-color="#f3d993"/><stop offset="1" stop-color="#9c7420"/></linearGradient>
+        <linearGradient id="stand" x1="0" x2="1"><stop offset="0" stop-color="#c9c3bd"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b7b0a8"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="440" rx="150" ry="12" fill="#00000018"/>
+      <path d="M150 430h100l-20-30h-60z" fill="url(#stand)"/><ellipse cx="200" cy="400" rx="160" ry="16" fill="url(#stand)"/>
+      <g id="board"><ellipse cx="200" cy="392" rx="150" ry="14" fill="#f6efe3" stroke="#e4d9c6"/></g>
+      <g id="cake">
+        <g class="tier" data-t="0"><rect x="70" y="282" width="260" height="104" rx="8" fill="url(#fond)"/><ellipse cx="200" cy="282" rx="130" ry="10" fill="#fffdf8"/><path d="M70 300q16 12 32 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0" fill="none" stroke="#efe5d6" stroke-width="3"/><rect x="70" y="372" width="260" height="10" fill="url(#gold)" opacity=".85"/></g>
+        <g class="tier" data-t="1"><rect x="104" y="196" width="192" height="88" rx="8" fill="url(#fond)"/><ellipse cx="200" cy="196" rx="96" ry="8" fill="#fffdf8"/><path d="M104 212q12 10 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#efe5d6" stroke-width="3"/><rect x="104" y="272" width="192" height="8" fill="url(#gold)" opacity=".85"/></g>
+        <g class="tier" data-t="2"><rect x="136" y="124" width="128" height="74" rx="8" fill="url(#fond)"/><ellipse cx="200" cy="124" rx="64" ry="7" fill="#fffdf8"/><path d="M136 138q8 8 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#efe5d6" stroke-width="3"/><rect x="136" y="188" width="128" height="7" fill="url(#gold)" opacity=".85"/></g>
+        <g id="flowers"></g>
+        <g id="cut" opacity="0"><rect x="236" y="286" width="34" height="96" fill="#fffdf8"/><rect x="236" y="292" width="34" height="22" fill="#f1d38f"/><rect x="236" y="314" width="34" height="6" fill="#c8325a"/><rect x="236" y="320" width="34" height="22" fill="#f1d38f"/><rect x="236" y="342" width="34" height="6" fill="#fff3e6"/><rect x="236" y="348" width="34" height="22" fill="#e9c27a"/><path d="M236 286v96" stroke="#00000026" stroke-width="3"/><path d="M270 286v96" stroke="#ffffff80" stroke-width="1.5"/></g>
+      </g>
+      <g id="topper" role="button" tabindex="0" aria-label="The couple on top of the cake. Touch them.">
+        <g id="her"><path d="M182 122l4-30h14l4 30z" fill="#fffdf8" stroke="#e4d9c6"/><circle cx="193" cy="84" r="7" fill="#5a3a2a"/></g>
+        <g id="him"><rect x="204" y="92" width="14" height="30" rx="3" fill="#2a2228"/><circle cx="211" cy="84" r="7" fill="#3a2326"/></g>
+      </g>
+      <g id="hearts"></g>
+      <g class="knife" id="knife" role="button" tabindex="0" aria-label="The cake knife. Drag it down through the cake, or press Enter, to cut a slice." transform="translate(318 150)">
+        <rect x="-4" y="-70" width="8" height="40" rx="4" fill="#f6efe3" stroke="#c9b9a3"/><path d="M-4-30h8l2 90-6 10-6-10z" fill="url(#stand)" stroke="#a8a098"/><circle cx="0" cy="-60" r="2" fill="#c9b9a3"/>
+      </g>
+    </svg>
+    <canvas id="pipe" aria-hidden="true"></canvas>
+  </div>
+  <p class="hint" id="hint" aria-live="polite">Touch the couple. Draw the knife down the cake for a slice.</p>
+  <div class="ctl"><button id="icing" type="button" aria-pressed="false" class="ghost">Pipe some icing</button><button id="slice" type="button">Cut a slice</button></div>
+</section>
+<div class="tag" id="tag" role="status"></div>
+
+<section class="slice" id="sliceSec" aria-labelledby="sh"><div class="wrap">
+  <svg viewBox="0 0 300 260" aria-hidden="true">
+    <path d="M30 60L270 20V230L30 250Z" fill="#fffdf8"/><path d="M30 60L270 20" stroke="#efe5d6" stroke-width="6"/>
+    <path d="M30 72L270 34V78L30 112Z" fill="#f1d38f"/><path d="M30 112L270 78V92L30 128Z" fill="#c8325a"/><path d="M30 128L270 92V136L30 168Z" fill="#f1d38f"/><path d="M30 168L270 136V148L30 182Z" fill="#fff3e6"/><path d="M30 182L270 148V194L30 222Z" fill="#e9c27a"/><path d="M30 222L270 194V230L30 250Z" fill="#fffdf8"/>
+    <circle cx="90" cy="96" r="2" fill="#fff"/><circle cx="150" cy="140" r="2" fill="#fff"/><circle cx="210" cy="112" r="2" fill="#fff"/>
+  </svg>
+  <div>
+    <h2 id="sh">Every layer is a chapter</h2>
+    <ol class="layers">
+      <li style="--c:#f1d38f;transition-delay:.1s"><i></i><div><b>Sponge · 2015</b><span>The same library book, borrowed one morning after the other was done with it.</span></div></li>
+      <li style="--c:#c8325a;transition-delay:.25s"><i></i><div><b>Raspberry · 2019</b><span>A wrong train to Sintra, a missed stop, and a six-kilometre walk back, talking the whole way.</span></div></li>
+      <li style="--c:#fff3e6;transition-delay:.4s"><i></i><div><b>Cream · seven years</b><span>One flat, two cities, a very confused cat.</span></div></li>
+      <li style="--c:#e9c27a;transition-delay:.55s"><i></i><div><b>Almond · 2026</b><span>A beach, a question, and a ring that nearly went in the sea.</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap2 two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. The cake is cut at ten, and there is enough for seconds.</p></div>
+  <ol class="sched" id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap2">
+  <h2>Add a sugar flower</h2>
+  <p style="color:var(--soft);margin:-4px 0 22px">Every guest who replies decorates the cake. Choose a colour, then put your flower anywhere on it.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Save me a slice</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <div class="lab" id="colL">Your sugar flower<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
+    <button>Put it on the cake</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, story, place and times are sample text · your flower stays in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('togo').textContent=window.AW_TOGO?.('until cake')||'';
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['19:30','Dinner on the lawn'],['22:00','The cake is cut'],['22:15','Dancing, with cake']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+const svg=$('svg'),NS='http://www.w3.org/2000/svg';
+const pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*460]};
+const TIERS=[[70,282,330,386],[104,196,296,284],[136,124,264,198]];
+const onCake=([x,y])=>TIERS.some(([x0,y0,x1,y1])=>x>=x0+6&&x<=x1-6&&y>=y0+4&&y<=y1-8);
+// sugar flowers: five petals and a centre, a little shadow; each guest's has their name
+const COLS={blush:'#f4a7b5',lilac:'#c7a6e6',butter:'#f6d77a',sage:'#a9cfa0',sky:'#9ccbe8',white:'#fffdf8'};
+const flower=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="#0000001a" cx="1" cy="2"/>${[0,72,144,216,288].map(a=>`<ellipse rx="4.2" ry="6.4" cy="-5.2" fill="${c}" stroke="#0000001a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#f3d993"/></g>`;
+const SAMPLE=[['Marta','blush',150,320],['Kenji','sky',255,340],['Avó Rosa','white',200,236],['Priya','sage',130,252],['Tom','butter',272,240],['Hannah','lilac',180,162],['Sam','blush',228,170]];
+let blooms=RSVP.live?[]:SAMPLE.map(([n,c,x,y])=>({n,c,x,y}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('cake-mine'))}catch(e){}
+if(mine?.n)blooms.push({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{rs.filter(r=>r.id!==RSVP.mine()?.id).forEach((r,i)=>{const t=TIERS[i%3];blooms.push({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'blush',x:t[0]+20+((i*53)%(t[2]-t[0]-40)),y:t[1]+20+((i*29)%(t[3]-t[1]-40))})});draw()}).catch(()=>{});
+let fresh=null;
+function draw(){$('flowers').innerHTML=blooms.map((b,i)=>`<g class="bloom" data-i="${i}">${flower(b.x,b.y,COLS[b.c]||'#f4a7b5',b.me?1.25:1)}</g>`).join('');
+  if(fresh&&!reduce){const g=$('flowers').lastElementChild;g.animate([{transform:'translateY(-40px)',opacity:0},{transform:'translateY(4px)',opacity:1,offset:.7},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,1.4,.5,1)'})}fresh=null}
+draw();
+let tagT=0;const tag=(e,html)=>{const t=$('tag');t.innerHTML=html;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';t.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>t.classList.remove('on'),2200)};
+// a soft "boop", a little chime, made on the spot
+let ac=null;const tone=(f,len=.4,v=.08,type='sine')=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)}catch(e){}};
+
+// the topper: touch them and they lean in for a kiss, and a few hearts rise
+function kiss(){if(reduce){$('hint').textContent='Mwah.';return}
+  for(const [id,o,a] of [['her','193px 122px',8],['him','211px 122px',-8]]){const el=$(id);el.style.transformBox='view-box';el.style.transformOrigin=o;
+    el.animate([{transform:'none'},{transform:`rotate(${a}deg)`,offset:.4},{transform:`rotate(${a}deg)`,offset:.7},{transform:'none'}],{duration:1400,easing:'ease-in-out'})}
+  for(let k=0;k<5;k++){const h=document.createElementNS(NS,'path');h.setAttribute('d','M0 4c-3-2.4-6-4.4-6-7 0-1.8 1.2-3 2.8-3 1.3 0 2.4.8 3.2 2 .8-1.2 1.9-2 3.2-2 1.6 0 2.8 1.2 2.8 3 0 2.6-3 4.6-6 7z');h.setAttribute('fill','#c8325a');
+    $('hearts').append(h);const x=202+(k-2)*7;h.animate([{transform:`translate(${x}px,80px) scale(.4)`,opacity:0},{transform:`translate(${x+(k%2?6:-6)}px,60px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${x+(k%2?-4:4)}px,20px) scale(.8)`,opacity:0}],{duration:1600,delay:300+k*120,easing:'ease-out'}).finished.then(()=>h.remove())}
+  tone(880,.3,.05);setTimeout(()=>tone(1175,.5,.05),220);navigator.vibrate?.(10);$('hint').textContent='Mwah.'}
+$('topper').addEventListener('click',kiss);$('topper').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kiss()}});
+
+// the knife: draw it down through the bottom tier and a slice comes out; its layers tell the story
+let cutDone=false;
+function cut(){
+  const k=$('knife');$('cut').setAttribute('opacity',1);tone(160,.2,.12,'triangle');navigator.vibrate?.([12,40,12]);
+  if(!reduce)k.animate([{transform:'translate(250px,210px)'},{transform:'translate(250px,330px)'}],{duration:500,easing:'ease-in'});
+  setTimeout(()=>{k.setAttribute('transform','translate(318 150)');$('sliceSec').classList.add('on');if(!cutDone)$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'});cutDone=true;$('hint').textContent='There you go. Every layer is a chapter.'},reduce?0:650);
+}
+{const k=$('knife');let d=null;
+ k.addEventListener('pointerdown',e=>{d={y:pt(e)[1],x:pt(e)[0]};k.setPointerCapture(e.pointerId)});
+ k.addEventListener('pointermove',e=>{if(!d)return;const [x,y]=pt(e);k.setAttribute('transform',`translate(${x.toFixed(0)} ${y.toFixed(0)})`);if(y>330&&x>200&&x<330){d=null;cut()}});
+ k.addEventListener('pointerup',()=>{if(d){d=null;k.setAttribute('transform','translate(318 150)')}});
+ k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cut()}});}
+$('slice').addEventListener('click',cut);
+
+// piping: icing drawn with your finger, glossy and a little lumpy, on the cake and its board
+const pc=$('pipe'),px=pc.getContext('2d');let piping=false,lastP=null;
+const psize=()=>{const r=pc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const img=pc.width?px.getImageData(0,0,pc.width,pc.height):null;pc.width=r.width*d;pc.height=r.height*d;px.setTransform(d,0,0,d,0,0)};
+new ResizeObserver(psize).observe(pc);
+$('icing').addEventListener('click',e=>{piping=!piping;e.currentTarget.setAttribute('aria-pressed',piping);e.currentTarget.textContent=piping?'Done piping':'Pipe some icing';pc.style.pointerEvents=piping?'auto':'none';pc.style.touchAction=piping?'none':'';pc.style.cursor=piping?'crosshair':'';
+  $('hint').textContent=piping?'Draw on the cake: a heart, your initials, a squiggle.':'Lovely work.'});
+const ppos=e=>{const r=pc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+pc.addEventListener('pointerdown',e=>{lastP=ppos(e);pc.setPointerCapture(e.pointerId)});
+pc.addEventListener('pointermove',e=>{if(!lastP)return;const p=ppos(e),n=Math.max(1,Math.hypot(p[0]-lastP[0],p[1]-lastP[1])/2.5);
+  for(let i=1;i<=n;i++){const x=lastP[0]+(p[0]-lastP[0])*i/n,y=lastP[1]+(p[1]-lastP[1])*i/n,r=3.4+Math.sin((x+y)/3)*.6;
+    px.fillStyle='#e9dfd3';px.beginPath();px.arc(x+.8,y+1,r,0,7);px.fill();px.fillStyle='#fffdf8';px.beginPath();px.arc(x,y,r,0,7);px.fill();px.fillStyle='#ffffffcc';px.beginPath();px.arc(x-1,y-1.2,r*.35,0,7);px.fill()}
+  lastP=p});
+for(const ev of['pointerup','pointercancel'])pc.addEventListener(ev,()=>lastP=null);
+
+// whose flower is that?
+$('flowers').addEventListener('click',e=>{const g=e.target.closest('.bloom');if(!g)return;const b=blooms[+g.dataset.i];tag(e,`<b>${esc(b.n)}</b>${b.me?' (yours)':''}`);tone(1320,.25,.04)});
+
+// your flower: choose a colour, reply, then touch the cake where it should go
+const f=$('f');let placing=null;
+$('cols').innerHTML=Object.entries(COLS).map(([k,c],i)=>`<label class="sw"><input type="radio" name="c" value="${k}" ${i?'':'checked'} aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
+svg.addEventListener('click',e=>{if(!placing||e.target.closest('#topper,#knife'))return;const p=pt(e);if(!onCake(p)){$('hint').textContent='On the cake, please! Try again.';return}
+  const me={...placing,x:+p[0].toFixed(1),y:+p[1].toFixed(1),me:true};blooms=blooms.filter(b=>!b.me);blooms.push(me);fresh=me;draw();placing.done();placing=null;
+  try{localStorage.setItem('cake-mine',JSON.stringify({n:me.n,c:me.c,x:me.x,y:me.y}))}catch(err){}tone(1047,.3,.06);setTimeout(()=>tone(1319,.4,.05),140);navigator.vibrate?.(12)});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',c=f.c.value,btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,extra:{c}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+  d.textContent=`Now put your flower on the cake, ${n}: touch anywhere on it.`;f.replaceWith(d);
+  document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});$('hint').textContent=`Touch the cake where your flower should go, ${n}.`;
+  placing={n,c,done:()=>{d.textContent=yes?`Perfect, ${n}. Your flower's on the cake, and a slice is saved for you.`:`Your flower's on the cake anyway, ${n}. We'll eat a slice for you.`;$('hint').textContent=`There it is, ${n}.`}};
+});
+}
+</script>
+</body>
+</html>

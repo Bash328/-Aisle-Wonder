@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Glitter Globe</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype shaped like a snow globe for a September wedding: inside the glass a tiny orchard house, an orange tree and the couple. Guests shake the globe by dragging it (or tilting the phone) and gold glitter and orange blossom swirl and slowly settle, revealing the date; every guest who replies drops a coloured sparkle star into the globe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wondrous, playful, a little childlike; the thing everyone picks up and shakes.
+   IDEA: a snow globe for a September wedding: gold glitter and orange blossom settle over the couple's orchard.
+   PICTURE: a glass globe on a turned walnut base, a tiny world inside, glitter that really swirls and settles.
+   COLOUR and TYPE: twilight blue room, gold glitter, blossom white, walnut and brass; Playfair Display + Mulish.
+   LAYOUT: the globe is the first screen; the day; then the sparkle you drop in. */
+:root{color-scheme:dark;--room:#1b2440;--deep:#10162a;--ink:#f6f1e7;--soft:#c3c8d8;--gold:#e8c46a;--wood:#5a3624}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Mulish,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 50% 30%,#2c3a63,var(--room) 55%,var(--deep))}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:12px;padding:calc(24px + var(--aw-top,0px)) 16px 28px;text-align:center}
+.hero h1{font-size:clamp(36px,6.4vw,64px)}
+.hero h1 i{color:var(--gold)}
+.hero .sub{margin:0;color:var(--soft)}
+.globe{position:relative;width:min(84vw,430px);aspect-ratio:1/1.16;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.globe:active{cursor:grabbing}
+.globe canvas{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;display:block}
+.base{z-index:1;position:absolute;left:8%;right:8%;bottom:0;height:24%;border-radius:12% 12% 18% 18%/30% 30% 40% 40%;background:linear-gradient(90deg,#3d2316,#7a4a30 30%,#8a5838 50%,#5a3624 75%,#3d2316);box-shadow:0 26px 40px -18px #000c;display:grid;place-items:center}
+.base::before{content:"";position:absolute;left:4%;right:4%;top:-6%;height:20%;border-radius:50%;background:linear-gradient(#8a5838,#4a2b1b)}
+.plate{position:relative;padding:6px 16px;border-radius:4px;background:linear-gradient(#f3d993,#b4893b);color:#3a2610;font:600 clamp(11px,2.4vw,14px)/1.2 Mulish,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:inset 0 1px 0 #fff8,0 1px 2px #0006;margin-top:6%}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 16px Mulish,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--gold);background:var(--gold);color:#2a1d05}
+button.ghost{background:transparent;color:var(--ink)}
+.hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+.tag{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:#1b2440;padding:8px 13px;border-radius:10px;font-size:14px;translate:-50% calc(-100% - 10px);opacity:0;transition:opacity .2s}
+.tag.on{opacity:1}.tag b{display:block}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff1f}
+li time{font-family:"Playfair Display",serif;font-size:24px;color:var(--gold);white-space:nowrap}
+li span{color:var(--soft)}
+.add{background:#ffffff08}
+.add .wrap{max-width:600px}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px Mulish,sans-serif;color:var(--ink);background:#ffffff10;border:1px solid #ffffff2e;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid #ffffff3a;border-radius:99px;cursor:pointer}
+.chip input:checked+span{background:var(--ink);color:#1b2440}
+.chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.sw{position:relative}.sw input{position:absolute;opacity:0;inset:0;min-height:0}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%);cursor:pointer}
+.sw input:checked+span{box-shadow:0 0 0 3px var(--room),0 0 0 5px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--gold);outline-offset:6px}
+.err{color:#ffb4a8;margin:0}
+.done{font-family:"Playfair Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="t">
+  <h1 id="t">Ana <i>&amp;</i> Leo</h1>
+  <p class="sub">Pick it up and give it a shake.</p>
+  <div class="globe" id="globe" role="img" aria-label="A snow globe with a tiny orchard house and a couple inside; gold glitter and orange blossom swirl when shaken and settle to show the date">
+    <div class="base"><div class="plate" id="plate">Ana &amp; Leo · 18.09.2027</div></div>
+    <canvas id="c"></canvas>
+  </div>
+  <p class="hint" id="hint" aria-live="polite">Drag the globe from side to side, or tap Shake it.</p>
+  <div class="ctl"><button id="shake" type="button">Shake it</button></div>
+</section>
+<div class="tag" id="tag" role="status"></div>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>Saturday 18 September 2027 at The Orchard House, Rua das Laranjeiras, Sintra. <span id="togo"></span></p><p>Garden-party dress; flat shoes for the lawn.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap">
+  <h2>Drop in a sparkle</h2>
+  <p style="color:var(--soft);margin:-4px 0 22px">Every guest who replies adds a sparkle to the globe. Shake it and find yours among the glitter.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Wouldn't miss it</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <div class="lab" id="colL">Your sparkle<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
+    <button>Drop it in</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, place and times are sample text · your sparkle stays in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks and garden games'],['19:30','Dinner on the lawn'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('togo').textContent=window.AW_TOGO?.()?window.AW_TOGO()+'.':'';
+{const C=window.COUPLE||{a:'Ana',b:'Leo'},d=window.AW_DATE||new Date('2027-09-18T12:00');$('plate').textContent=`${C.a} & ${C.b} · ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`}
+const COLS={rose:'#ff8fab',sky:'#7fd3ff',mint:'#7ef0c0',lilac:'#c9a6ff',coral:'#ff9f6e',white:'#ffffff'};
+const cv=$('c'),cx=cv.getContext('2d'),globe=$('globe');let S=0,R=0,D=1;
+// the world inside the glass, drawn once to its own canvas: sky, hill, orange tree, the house, two tiny people
+let scene=null;
+function paintScene(){
+  scene=document.createElement('canvas');scene.width=scene.height=S*D;const g=scene.getContext('2d');g.scale(D,D);const c=S/2,r=R;
+  const sky=g.createLinearGradient(0,c-r,0,c+r);sky.addColorStop(0,'#24345f');sky.addColorStop(.6,'#5b6f9e');sky.addColorStop(1,'#a7b6d8');
+  g.save();g.beginPath();g.arc(c,c,r,0,7);g.clip();g.fillStyle=sky;g.fillRect(0,0,S,S);
+  g.fillStyle='#fff';for(let i=0;i<30;i++){g.globalAlpha=.3+Math.random()*.6;g.fillRect(c-r+Math.random()*2*r,c-r+Math.random()*r*.8,1.2,1.2)}g.globalAlpha=1;
+  g.fillStyle='#3f6b4c';g.beginPath();g.ellipse(c,c+r*.78,r*1.1,r*.42,0,0,7);g.fill();
+  g.fillStyle='#5a8a5f';g.beginPath();g.ellipse(c-r*.1,c+r*.66,r*.9,r*.16,0,Math.PI,0);g.fill();
+  // the house
+  const hx=c-r*.12,hy=c+r*.48,hw=r*.5,hh=r*.32;g.fillStyle='#f3e6cc';g.fillRect(hx-hw/2,hy-hh,hw,hh);
+  g.fillStyle='#c8553d';g.beginPath();g.moveTo(hx-hw/2-6,hy-hh);g.lineTo(hx,hy-hh-r*.22);g.lineTo(hx+hw/2+6,hy-hh);g.fill();
+  g.fillStyle='#ffd27a';for(const k of [-.28,.12])g.fillRect(hx+hw*k,hy-hh*.72,hw*.16,hh*.3);g.fillStyle='#6b3e2a';g.fillRect(hx-hw*.07,hy-hh*.5,hw*.14,hh*.5);
+  // the orange tree
+  const tx=c+r*.46,ty=c+r*.52;g.fillStyle='#6b4a2a';g.fillRect(tx-3,ty-r*.3,6,r*.3);g.fillStyle='#2f6b3c';g.beginPath();g.arc(tx,ty-r*.38,r*.2,0,7);g.fill();
+  g.fillStyle='#ff9f1c';for(let i=0;i<7;i++){const a=i*.9;g.beginPath();g.arc(tx+Math.cos(a)*r*.12,ty-r*.38+Math.sin(a)*r*.1,3,0,7);g.fill()}
+  // the couple, holding hands
+  const px=c+r*.16,py=c+r*.66;g.fillStyle='#fbf3ee';g.beginPath();g.moveTo(px-8,py);g.lineTo(px-2,py);g.lineTo(px-4,py-14);g.lineTo(px-6,py-14);g.fill();g.beginPath();g.arc(px-5,py-17,3,0,7);g.fillStyle='#3a2326';g.fill();
+  g.fillStyle='#2a2228';g.fillRect(px+1,py-14,5,14);g.beginPath();g.arc(px+3.5,py-17,3,0,7);g.fill();
+  g.restore();
+}
+// glitter: gold flakes that glint as they turn, and blossom petals; each guest's sparkle is a star
+const P=[];let stars=[];
+function seed(){P.length=0;const c=S/2;for(let i=0;i<240;i++){const a=Math.random()*6.28,d=Math.sqrt(Math.random())*R*.9;P.push({x:c+Math.cos(a)*d,y:c+R*.55+Math.random()*R*.25,vx:0,vy:0,rot:Math.random()*6,vr:0,k:i%5?'g':'p',s:i%5?1.4+Math.random()*1.6:2.6+Math.random()*1.6})}}
+const SAMPLE=[['Marta','rose'],['Kenji','sky'],['Avó Rosa','white'],['Priya','mint'],['Tom','coral'],['Hannah','lilac']];
+let guests=RSVP.live?[]:SAMPLE.map(([n,c])=>({n,c}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('globe-mine'))}catch(e){}
+if(mine?.n)guests.push({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{guests=guests.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'white'})));starsFrom();wake()}).catch(()=>{});
+function starsFrom(){const c=S/2;stars=guests.map((g,i)=>{const old=stars.find(s=>s.g===g);return old||{g,x:c+(i/(guests.length)-.5)*R*1.2,y:c+R*.6,vx:0,vy:0,rot:0,vr:0}})}
+function size(){const r=globe.getBoundingClientRect();S=r.width;R=S*.47;D=Math.min(devicePixelRatio||1,2);cv.width=cv.height=S*D;cx.setTransform(D,0,0,D,0,0);paintScene();if(!P.length)seed();starsFrom();wake()}
+new ResizeObserver(size).observe(globe);
+document.addEventListener('visibilitychange',wake);
+// a first gentle swirl when it comes into view, so it's plain that it moves
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(!reduce)setTimeout(()=>stir(9,5),700)}}).observe(globe);
+// shaking: the globe follows your hand a little; the water inside lags behind, so the glitter swirls
+let gx=0,gvx=0,gax=0,held=null,energy=1,settledAt=0,showDate=1;
+globe.addEventListener('pointerdown',e=>{held={x:e.clientX,gx};globe.setPointerCapture(e.pointerId);wake()});
+globe.addEventListener('pointermove',e=>{if(!held)return;const nx=Math.max(-60,Math.min(60,held.gx+e.clientX-held.x));gax=nx-gx-gvx;gvx=nx-gx;gx=nx;stir(gax*.9,0)});
+for(const ev of ['pointerup','pointercancel'])globe.addEventListener(ev,()=>{held=null});
+function stir(ax,ay){if(reduce)return;for(const p of [...P,...stars]){p.vx-=ax*(.6+Math.random()*.6);p.vy-=ay*(.6+Math.random()*.6)-(Math.random()-.5)*Math.abs(ax)*.6;p.vr+=(Math.random()-.5)*Math.abs(ax)*.05}energy=1;showDate=0;wake()}
+function shake(){if(reduce){$('hint').textContent='It settles at once when motion is reduced.';return}let k=0;const go=()=>{const s=Math.sin(k*1.6)*26;gax=s-gx;gx=s;stir(gax*1.2,(k%2?-1:1)*6);if(++k<9)setTimeout(go,70);else gx=0};go();navigator.vibrate?.([20,40,20,40,20])}
+$('shake').addEventListener('click',shake);
+// tilting a phone shakes it too, where the browser allows motion without asking
+addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(e.acceleration?.x||0,e.acceleration?.y||0);if(m>6)stir((e.acceleration.x||0)*1.2,(e.acceleration.y||0)*-.8)});
+let running=false;
+function wake(){if(!running){running=true;requestAnimationFrame(frame)}}
+function step(p,c,heavy){
+  p.vy+=heavy?.05:.025;p.vx*=.982;p.vy*=.982;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vr*=.98;
+  const dx=p.x-c,dy=p.y-c,d=Math.hypot(dx,dy),lim=R*.93;
+  if(d>lim){const nx=dx/d,ny=dy/d,dot=p.vx*nx+p.vy*ny;p.vx-=1.6*dot*nx;p.vy-=1.6*dot*ny;p.x=c+nx*lim;p.y=c+ny*lim}
+  const floor=c+R*(.62+.2*Math.cos(dx/R*1.6))*1; // the glitter comes to rest on the hill
+  if(p.y>floor){p.y=floor;p.vy*=-.2;p.vx*=.8}
+  return Math.abs(p.vx)+Math.abs(p.vy);
+}
+function frame(t){
+  const c=S/2;let e=0;
+  gvx*=.85;if(!held)gx*=.86;
+  for(const p of P)e+=step(p,c,p.k==='g');for(const s of stars)e+=step(s,c,true);
+  energy=e/(P.length+stars.length);
+  cx.clearRect(0,0,S,S);
+  cx.save();cx.translate(gx,0);
+  cx.drawImage(scene,0,0,S,S);
+  cx.save();cx.beginPath();cx.arc(c,c,R,0,7);cx.clip();
+  // the date shows through once the glitter has settled
+  if(energy<.08){showDate=Math.min(1,showDate+.02)}else showDate=Math.max(0,showDate-.08);
+  if(showDate>0){cx.globalAlpha=showDate;cx.fillStyle='#fff7e0';cx.font=`400 ${R*.2}px "Playfair Display",serif`;cx.textAlign='center';const d=window.AW_DATE||new Date('2027-09-18T12:00');cx.fillText(d.toLocaleDateString(undefined,{day:'numeric',month:'long'}),c,c-R*.38);cx.font=`italic 400 ${R*.11}px "Playfair Display",serif`;cx.fillText(String(d.getFullYear()),c,c-R*.2);cx.globalAlpha=1}
+  for(const p of P){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+    if(p.k==='g'){const gl=Math.abs(Math.cos(p.rot*2));cx.fillStyle=`rgb(${230+25*gl|0},${190+50*gl|0},${90+120*gl*gl|0})`;cx.fillRect(-p.s,-p.s*.5,p.s*2,p.s*Math.max(.25,gl))}
+    else{cx.fillStyle='#fff4f0';cx.beginPath();cx.ellipse(0,0,p.s,p.s*.6,0,0,7);cx.fill()}
+    cx.restore()}
+  for(const s of stars){const col=COLS[s.g.c]||'#fff';cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot);const g=cx.createRadialGradient(0,0,0,0,0,9);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,col+'00');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,9,0,7);cx.fill();
+    cx.fillStyle='#fff';cx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5,rr=k%2?2:5.5;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.fill();if(s.g.me){cx.strokeStyle='#fff';cx.lineWidth=1;cx.beginPath();cx.arc(0,0,11,0,7);cx.stroke()}cx.restore()}
+  cx.restore();
+  // the glass: a rim of light and a highlight across the curve
+  const hl=cx.createRadialGradient(c-R*.35,c-R*.45,R*.05,c-R*.2,c-R*.2,R*1.05);hl.addColorStop(0,'#ffffff55');hl.addColorStop(.25,'#ffffff12');hl.addColorStop(.7,'#ffffff00');hl.addColorStop(1,'#ffffff30');
+  cx.fillStyle=hl;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();cx.strokeStyle='#ffffff40';cx.lineWidth=2;cx.stroke();
+  cx.restore();
+  if(energy<.08&&!settledAt){settledAt=t;$('hint').textContent='There. Shake it again?'}else if(energy>.08)settledAt=0;
+  if(!document.hidden&&(energy>.02||held||Math.abs(gx)>.3||(showDate>0&&showDate<1)))requestAnimationFrame(frame);else running=false;
+}
+// touch a sparkle once it has settled: whose is it?
+let tT=0;
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*S-gx,y=(e.clientY-r.top)/r.height*S;let best=null,bd=22*22;
+  for(const s of stars){const d=(s.x-x)**2+(s.y-y)**2;if(d<bd){bd=d;best=s}}if(!best)return;
+  const tag=$('tag');tag.innerHTML=`<b>${esc(best.g.n)}</b>${best.g.me?'Your sparkle':'A sparkle in the globe'}`;tag.style.left=e.clientX+'px';tag.style.top=e.clientY+'px';tag.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tag.classList.remove('on'),2200)});
+
+// your sparkle
+const f=$('f');
+$('cols').innerHTML=Object.entries(COLS).map(([k,c],i)=>`<label class="sw"><input type="radio" name="c" value="${k}" ${i?'':'checked'} aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',c=f.c.value,btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,extra:{c}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const me={n,c,me:true};guests=guests.filter(g=>!g.me);guests.push(me);try{localStorage.setItem('globe-mine',JSON.stringify(me))}catch(err){}
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+  d.textContent=yes?`Your sparkle is in, ${n}. Shake the globe and watch for it.`:`Your sparkle is in anyway, ${n}. We'll think of you every time we shake it.`;
+  f.replaceWith(d);d.focus({preventScroll:true});
+  document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});
+  // it drops in from the top of the glass, and everything swirls a little
+  setTimeout(()=>{const s={g:me,x:S/2,y:S/2-R*.8,vx:(Math.random()-.5)*2,vy:2,rot:0,vr:.1};stars.push(s);stir(8,4);$('hint').textContent=`That gleam is yours, ${n}.`;navigator.vibrate?.(14)},reduce?0:900);
+});
+}
+</script>
+</body>
+</html>

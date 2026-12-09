@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Thousand Cranes</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype built on the legend of the thousand paper cranes: fold a thousand and a wish is granted. Strings of paper cranes hang across a washi-paper page and sway; every guest chooses a patterned paper, writes a wish for the couple, folds their own crane step by step, and it flies up to join the strings as the count rises towards a thousand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,500;1,300&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, hopeful, patient; a wish made with your hands.
+   IDEA: senbazuru, a thousand paper cranes for a wish: every guest folds one for the couple.
+   PICTURE: strings of folded cranes hanging across washi paper; a square of paper that folds into a crane.
+   COLOUR and TYPE: washi off-white, ink black, vermilion, indigo, a little gold; Spectral + Work Sans.
+   LAYOUT: the strings and the count as the first screen; the day; then the paper you fold. */
+:root{color-scheme:light;--washi:#f4efe6;--ink:#1d1b19;--soft:#5f5850;--ver:#d8432b;--ind:#2b3a67;--gold:#c9a04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip;
+  background:var(--washi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .36 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--ver);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the strings of cranes */
+.hero{position:relative;min-height:100svh;display:grid;align-content:end;padding:0 max(5vw,16px) clamp(28px,7vh,64px);overflow:hidden}
+.strings{position:absolute;inset:0 0 34% 0;pointer-events:none}
+.str{position:absolute;top:0;width:2px;transform-origin:50% 0;animation:sway var(--t,7s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.str::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#1d1b1933}
+.crane{position:absolute;left:calc(clamp(32px,3.6vw,48px) / -2);width:clamp(32px,3.6vw,48px);aspect-ratio:40/34;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.crane svg{display:block;width:100%;height:100%;overflow:visible}
+.crane.me svg{filter:drop-shadow(0 0 6px #d8432b88)}
+.crane.flap{animation:flap .5s ease-in-out 2}
+@keyframes flap{50%{scale:1 .7;rotate:-6deg}}
+@keyframes sway{from{rotate:calc(var(--a,2deg) * -1)}to{rotate:var(--a,2deg)}}
+.hero h1{font-size:clamp(46px,9vw,110px);position:relative}
+.hero h1 i{color:var(--ver);font-style:italic}
+.hero p{position:relative;margin:12px 0 0;max-width:46ch;color:var(--soft);font-size:clamp(16px,2vw,19px)}
+.count{position:relative;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:18px}
+.count b{font:300 clamp(40px,6vw,64px)/1 Spectral,serif;color:var(--ver)}
+.count span{color:var(--soft)}
+.meter{position:relative;height:3px;background:#1d1b1914;margin-top:10px;max-width:520px}
+.meter i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--ver);transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+.tag{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--washi);padding:8px 13px;border-radius:4px;font-size:14px;max-width:240px;translate:-50% calc(-100% - 8px);opacity:0;transition:opacity .2s}
+.tag.on{opacity:1}.tag b{display:block;font-weight:600}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(34px,5vw,52px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #1d1b191f}
+li time{font-family:Spectral,serif;font-size:24px;color:var(--ver);white-space:nowrap}
+li span{color:var(--soft)}
+/* folding your crane */
+.fold{background:#ece5d8}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,5vw,60px);align-items:center}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input,textarea{font:17px "Work Sans",sans-serif;color:var(--ink);background:#fffaf2;border:1px solid #1d1b192e;border-radius:6px;padding:12px 14px;min-height:46px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid #1d1b1940;border-radius:99px;cursor:pointer;background:#fffaf2}
+.chip input:checked+span{background:var(--ink);color:var(--washi);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--ver);outline-offset:3px}
+.papers{display:flex;gap:10px;flex-wrap:wrap}
+.papers label{position:relative;display:block}
+.papers input{position:absolute;opacity:0;inset:0;min-height:0}
+.papers span{display:block;width:48px;height:48px;border-radius:3px;background:var(--p);box-shadow:0 2px 4px #0002;cursor:pointer}
+.papers input:checked+span{box-shadow:0 0 0 3px #ece5d8,0 0 0 5px var(--ink)}
+.papers input:focus-visible+span{outline:2px solid var(--ver);outline-offset:6px}
+button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;padding:14px 26px;min-height:50px;background:var(--ver);color:#fff;cursor:pointer;justify-self:start}
+.sheet{display:grid;justify-items:center;gap:12px}
+.paper{width:min(64vw,250px);aspect-ratio:1;background:var(--p,#d8432b);transition:clip-path .9s cubic-bezier(.5,0,.2,1),transform .9s cubic-bezier(.5,0,.2,1);
+  clip-path:polygon(0% 0%,33% 0%,66% 0%,100% 0%,100% 50%,100% 100%,66% 100%,33% 100%,0% 100%,0% 50%)}
+.pw{filter:drop-shadow(0 10px 12px #0003)}
+.paper::after{content:"";display:block;width:100%;height:100%;background:linear-gradient(135deg,#0000 49.6%,#00000022 50%,#0000 50.4%),linear-gradient(45deg,#0000 49.6%,#ffffff40 50%,#0000 50.4%)}
+.sheet p{margin:0;color:var(--soft);font-size:14px;min-height:1.6em;text-align:center}
+.err{color:#a3161f;margin:0}
+.done{font-family:Spectral,serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two,.desk{grid-template-columns:minmax(0,1fr)}.sheet{order:-1}}
+@media(prefers-reduced-motion:reduce){.str,.crane.flap{animation:none}.paper,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<section class="hero" id="hero" aria-labelledby="t">
+  <div class="strings" id="strings"></div>
+  <div class="tag" id="tag" role="status"></div>
+  <h1 id="t">Ana <i>&amp;</i> Leo</h1>
+  <p>An old story says that whoever folds a thousand paper cranes is granted a wish. Ours is a long and happy life together. Saturday 18 September 2027, Sintra.</p>
+  <div class="count"><b id="cnt">0</b><span>of 1,000 cranes folded · <span id="togo"></span></span></div>
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Every crane will hang over the long table at dinner.</p><p>Garden-party dress; flat shoes for the lawn.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band fold" id="fold"><div class="wrap desk">
+  <div>
+    <h2>Fold yours</h2>
+    <p style="color:var(--soft);margin:-4px 0 22px">Choose a paper, write a wish for us inside, and fold. Your crane joins the strings, and the count gets a little closer to a thousand.</p>
+    <form id="f">
+      <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+      <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Yes, gladly</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+      <div class="lab" id="papL">Your paper<div class="papers" id="papers" role="radiogroup" aria-labelledby="papL"></div></div>
+      <label>A wish for us, folded inside (optional)<textarea name="m" rows="2" maxlength="140"></textarea></label>
+      <button class="go">Fold my crane</button>
+    </form>
+  </div>
+  <div class="sheet" aria-hidden="true"><div class="pw"><div class="paper" id="paper"></div></div><p id="step">A square of paper</p></div>
+</div></section>
+<p class="foot">Prototype · names, wishes, place and times are sample text · the count is a sample</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Tea and cake under the trees'],['19:30','Dinner beneath the cranes'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('togo').textContent=window.AW_TOGO?.()||'';
+// washi papers: plain colours and three traditional patterns
+const PAPERS={
+  vermilion:'#d8432b',indigo:'#2b3a67',gold:'linear-gradient(135deg,#e9c26a,#b8892e)',
+  waves:'radial-gradient(circle at 50% 100%,#0000 9px,#fff 9px 11px,#0000 11px 15px,#fff 15px 17px,#0000 17px) 0 0/24px 12px,#3a6ea5',
+  blossom:'radial-gradient(circle,#fff 2.4px,#0000 2.8px) 0 0/14px 14px,radial-gradient(circle,#ffd0dc 2px,#0000 2.4px) 7px 7px/14px 14px,#e8768f',
+  check:'conic-gradient(#1d1b19 25%,#e9dcc6 0 50%,#1d1b19 0 75%,#e9dcc6 0) 0 0/16px 16px'};
+const FILL={vermilion:'#d8432b',indigo:'#2b3a67',gold:'#d4a84a',waves:'#3a6ea5',blossom:'#e8768f',check:'#5a5148'};
+const crane=(c,id)=>`<svg viewBox="0 0 40 34" aria-hidden="true"><path d="M2 12 14 22 20 2 24 22 36 8 38 9 28 24 22 30 12 27 6 18Z" fill="${c}"/><path d="M20 2 22 26M14 22 22 26 28 24" fill="none" stroke="#0003" stroke-width=".7"/><path d="M20 2 24 22 36 8" fill="#fff" opacity=".18"/></svg>`;
+// the strings: sample cranes from family and friends, then the guests who reply (a live site shows its own)
+const FOLKS=['Marta','Kenji','Avó Rosa','Priya','Tom','Inês','Sam','Hannah','Omar','Clara','Rui','Lea','Noah','Teresa','Luca','Mia'];
+const WISHES={Marta:'Dance every Saturday.','Avó Rosa':'Patience, and good bread.',Kenji:'A thousand more trips.',Hannah:'Laugh at the same things forever.',Priya:'A house full of plants and friends.'};
+const kinds=Object.keys(FILL);
+let cranes=RSVP.live?[]:FOLKS.map((n,i)=>({n,p:kinds[i%kinds.length],w:WISHES[n]||''}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('cranes-mine'))}catch(e){}
+if(mine?.n)cranes.push({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{cranes=cranes.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,p:FILL[r.extra?.p]?r.extra.p:'vermilion',w:''})));hang()}).catch(()=>{});
+const BASE=384; // folded so far by the families (a sample count)
+let shown=0;
+function count(){const n=Math.min(1000,BASE+cranes.length),k=performance.now();const from=shown;shown=n;
+  const step=t=>{const a=reduce?1:Math.min(1,(t-k)/1400);$('cnt').textContent=Math.round(from+(n-from)*(1-(1-a)**3)).toLocaleString();if(a<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  $('meter').style.setProperty('--p',(n/10)+'%')}
+let fresh=null;
+function hang(){
+  const S=$('strings'),cols=Math.max(5,Math.min(11,Math.round(innerWidth/90)));let h='';
+  for(let c=0;c<cols;c++){
+    const list=cranes.filter((_,i)=>i%cols===c),len=list.length;
+    h+=`<div class="str" style="left:${(c+.5)/cols*100}%;height:${30+len*16}%;--t:${6+c%3}s;--d:-${c*.7}s;--a:${1.2+(c%4)*.5}deg">`+
+      list.map((cr,j)=>`<button class="crane${cr.me?' me':''}${cr===fresh?' flap':''}" style="top:${(j+.6)/(len+.4)*100}%;transform:translateY(-50%) scaleX(${(c+j)%2?1:-1})" data-i="${cranes.indexOf(cr)}" aria-label="Crane folded by ${esc(cr.n)}">${crane(FILL[cr.p]||'#d8432b')}</button>`).join('')+'</div>';
+  }
+  S.innerHTML=h;count();
+}
+hang();
+let rT=0;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(hang,200)});
+// touch a crane: it flutters, and says who folded it (and their wish)
+let tT=0;
+$('strings').addEventListener('click',e=>{const b=e.target.closest('.crane');if(!b)return;const cr=cranes[+b.dataset.i],r=b.getBoundingClientRect(),hr=$('hero').getBoundingClientRect(),tag=$('tag');
+  b.classList.remove('flap');void b.offsetWidth;b.classList.add('flap');
+  tag.innerHTML=`<b>Folded by ${esc(cr.n)}</b>${cr.w?'“'+esc(cr.w)+'”':'A wish, folded inside.'}`;tag.style.left=Math.min(Math.max(r.left-hr.left+r.width/2,130),hr.width-130)+'px';tag.style.top=(r.top-hr.top)+'px';
+  tag.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tag.classList.remove('on'),2600);navigator.vibrate?.(6)});
+
+// the paper you fold
+const f=$('f'),paper=$('paper');
+$('papers').innerHTML=Object.entries(PAPERS).map(([k,v],i)=>`<label><input type="radio" name="p" value="${k}" ${i?'':'checked'} aria-label="${k} paper"><span style="--p:${v}"></span></label>`).join('');
+const pick=()=>paper.style.setProperty('--p',PAPERS[f.p.value]);pick();f.addEventListener('change',e=>{if(e.target.name==='p')pick()});
+// the folds: every shape has ten corners, so each step morphs smoothly into the next
+const P=a=>`polygon(${a.map(([x,y])=>`${x}% ${y}%`).join(',')})`;
+const FOLDS=[
+  ['Fold it corner to corner',[[0,0],[33,0],[66,0],[100,0],[100,50],[100,100],[75,75],[50,50],[25,25],[10,10]]],
+  ['Into a small square',[[50,4],[72,26],[96,50],[72,72],[50,96],[50,96],[28,72],[4,50],[28,26],[50,4]]],
+  ['Narrow it into a kite',[[50,0],[60,38],[64,58],[56,80],[50,100],[50,100],[44,80],[36,58],[40,38],[50,0]]],
+  ['Pull out the neck and tail',[[6,26],[34,58],[48,40],[56,58],[88,14],[94,18],[70,62],[50,72],[30,64],[16,44]]],
+  ['Open the wings',[[4,28],[34,56],[50,4],[60,52],[86,16],[95,20],[70,62],[50,74],[30,64],[18,46]]]];
+async function foldIt(){for(const [t,s] of FOLDS){$('step').textContent=t;paper.style.clipPath=P(s);await new Promise(r=>setTimeout(r,reduce?0:1000))}$('step').textContent='A crane, with your wish inside'}
+
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',p=f.p.value,w=f.m.value.trim(),btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,note:w,extra:{p}})}
+  catch(err){const q=document.createElement('p');q.className='err';q.setAttribute('role','alert');q.textContent=err.message;f.append(q);btn.disabled=false;return}
+  paper.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});await new Promise(r=>setTimeout(r,reduce?0:500));
+  await foldIt();
+  // the crane lifts off the desk and flies up to the strings
+  if(!reduce)await paper.animate([{transform:'none',opacity:1},{transform:'translate(0,-80px) rotate(-12deg) scale(.6)',opacity:1,offset:.5},{transform:'translate(0,-240px) rotate(8deg) scale(.15)',opacity:0}],{duration:1300,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'}).finished;
+  const me={n,p,w,me:true};cranes=cranes.filter(c=>!c.me);cranes.push(me);fresh=me;try{localStorage.setItem('cranes-mine',JSON.stringify(me))}catch(err){}
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+  d.textContent=yes?`Your crane is on the strings, ${n}. ${(BASE+cranes.length).toLocaleString()} down, and one of them is yours.`:`Your crane is hanging with the others, ${n}, wish and all. We'll miss you.`;
+  f.replaceWith(d);d.focus({preventScroll:true});
+  $('hero').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(hang,reduce?0:700);
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Written in the Stars</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype set in the night sky: the couple's constellation draws itself as a heart, each of its stars a moment from their story; guests' named stars twinkle around it, each joined to the heart by a faint line. Replying names a star of your own: you choose its colour and touch the sky where it should shine, and it is joined to theirs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed and wondering, a star map in a quiet room.
+   IDEA: the couple's constellation is a heart; every guest who replies becomes a star in their sky.
+   PICTURE: a deep night sky drawn live: a field of twinkling stars, a heart drawn star to star in gold, named stars all around.
+   COLOUR and TYPE: midnight navy, starlight white, map gold; Cinzel for the star-map lettering + Nunito Sans.
+   LAYOUT: the sky is the first screen; the day; then the star you name. */
+:root{color-scheme:dark;--night:#0b1026;--ink:#eef1fb;--soft:#aab2cf;--gold:#e3c27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.04em}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sky{position:relative;height:100svh;min-height:580px;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 100%,#1c2550,var(--night) 60%,#05070f)}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.title{position:absolute;left:0;right:0;top:calc(7vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none}
+.title h1{font-size:clamp(30px,5.4vw,56px)}
+.title p{margin:8px auto 0;max-width:40ch;color:var(--soft)}
+.title .togo{display:block;color:var(--gold);font-family:Cinzel,serif;font-size:14px;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
+.hint{position:absolute;left:0;right:0;bottom:max(18px,3vh);margin:0;text-align:center;color:var(--soft);font-size:15px;padding:0 16px;pointer-events:none}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#0b1026ee;border:1px solid #e3c27a66;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:14px;width:max-content;max-width:min(250px,calc(100vw - 24px));translate:-50% calc(-100% - 14px);opacity:0;transition:opacity .25s}
+.tip.on{opacity:1}
+.tip b{display:block;font-family:Cinzel,serif;font-weight:600;color:var(--gold);letter-spacing:.06em}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(28px,4vw,42px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff1c}
+li time{font-family:Cinzel,serif;font-size:20px;color:var(--gold);white-space:nowrap}
+li span{color:var(--soft)}
+.add{background:#0f1533}
+.add .wrap{max-width:600px}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#ffffff0e;border:1px solid #ffffff2a;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid #ffffff3a;border-radius:99px;cursor:pointer}
+.chip input:checked+span{background:var(--ink);color:var(--night)}
+.chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.sw{position:relative}.sw input{position:absolute;opacity:0;inset:0;min-height:0}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff 12%,var(--c) 30%,#0000 70%);cursor:pointer;border:1px solid #ffffff22}
+.sw input:checked+span{box-shadow:0 0 0 3px var(--night),0 0 0 5px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--gold);outline-offset:6px}
+button.go{font:600 16px "Nunito Sans",sans-serif;border:0;border-radius:99px;padding:14px 26px;min-height:50px;background:var(--gold);color:#241a05;cursor:pointer;justify-self:start}
+.err{color:#ffb4a8;margin:0}
+.done{font-family:Cinzel,serif;font-size:clamp(20px,2.6vw,26px);line-height:1.35;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="sky" id="sky" aria-labelledby="t">
+  <canvas id="c" aria-label="A night sky. The couple's constellation is a heart; touch a star to read about it."></canvas>
+  <div class="title"><h1 id="t">Ana &amp; Leo</h1><p>It was always written in the stars. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
+  <div class="tip" id="tip" role="status"></div>
+  <p class="hint" id="hint" aria-live="polite">Touch a star in the heart: each one is a moment from our story.</p>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. The party moves outside after dark; look up.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap">
+  <h2>Name a star</h2>
+  <p style="color:var(--soft);margin:-4px 0 22px">Tell us you're coming and choose a colour; then touch the sky where your star should shine. It will be joined to ours.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Count me in</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <div class="lab" id="colL">Your star's light<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
+    <label>A wish to go with it (optional)<input name="m" maxlength="70"></label>
+    <button class="go">Name my star</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, wishes, place and times are sample text · the sky is drawn, not a real star chart</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('togo').textContent=window.AW_TOGO?.('nights to go')?.replace(' days ',' ')||'';
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['19:30','Dinner on the lawn'],['22:00','Dancing under the sky'],['00:30','Stargazing, for the romantics']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+const COLS={white:'#ffffff',gold:'#ffd98a',blue:'#9fc4ff',rose:'#ffb1c8',mint:'#a8f0d4'};
+// the heart: twelve stars round its outline, each a moment of the story (positions in heart units)
+const STORY=[['1996','Born the same week, 9,000 km apart'],['2015','A borrowed library book, and a note in the margin'],['2019','The wrong train to Sintra'],['2019','A six-kilometre walk back, talking all the way'],['2019','Dinner, at kilometre four'],['2020','One flat, two cities'],['2022','A very confused cat'],['2024','Our first proper holiday (it rained)'],['2026','A beach, and a ring that nearly went in the sea'],['2026','Yes'],['2027','The orchard, and all of you'],['Always','And everything after']];
+const HU=STORY.map((_,i)=>{const t=i/STORY.length*Math.PI*2;return[16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
+// guests' stars (a real site shows its own)
+const SAMPLE=[['Marta','rose','Dance every Saturday'],['Kenji','blue','A thousand more trips'],['Avó Rosa','gold','Patience, and good bread'],['Priya','mint',''],['Tom','white','Cake on every anniversary'],['Hannah','rose','Laugh at the same things'],['Sam','blue',''],['Inês','gold','Sunday mornings']];
+let s=17;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+let guests=RSVP.live?[]:SAMPLE.map(([n,c,w])=>({n,c,w,u:rnd(),v:rnd()}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('stars-mine'))}catch(e){}
+if(mine?.n)guests.push({...mine,me:true});
+if(RSVP.live)RSVP.list().then(rs=>{guests=guests.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'white',w:'',u:rnd(),v:rnd()})));wake()}).catch(()=>{});
+
+const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=0,HX=0,HY=0,t0=performance.now();
+function size(){const r=sky.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
+  HS=Math.min(W*(W<600?.56:.42),H*.34)/32;HX=W/2;HY=H*.55;
+  let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/2400)},()=>({x:r2()*W,y:r2()*H,r:r2()<.08?1.4:.4+r2()*.7,p:r2()*6,s:.5+r2()*1.5}));wake()}
+new ResizeObserver(size).observe(sky);
+const heartXY=i=>[HX+HU[i][0]*HS,HY+HU[i][1]*HS];
+// a guest's star: somewhere in the sky around the heart, kept out of the title and the heart itself
+const guestXY=g=>{if(g.x!=null)return[g.x*W,g.y*H];const a=g.u*Math.PI*2,rr=HS*19+g.v*Math.min(W,H)*.22;return[Math.min(W-20,Math.max(20,HX+Math.cos(a)*rr)),Math.min(H*.9,Math.max(H*.32,HY+Math.sin(a)*rr*.7))]};
+const nearestHeart=([x,y])=>{let b=0,bd=1e9;HU.forEach((_,i)=>{const [hx,hy]=heartXY(i),d=(hx-x)**2+(hy-y)**2;if(d<bd){bd=d;b=i}});return b};
+function star(x,y,r,col,a){const g=cx.createRadialGradient(x,y,0,x,y,r*5);g.addColorStop(0,col);g.addColorStop(.18,col+'cc');g.addColorStop(1,col+'00');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*5,0,7);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r*.9,0,7);cx.fill();cx.strokeStyle=col;cx.lineWidth=.6;cx.beginPath();cx.moveTo(x-r*4,y);cx.lineTo(x+r*4,y);cx.moveTo(x,y-r*4);cx.lineTo(x,y+r*4);cx.stroke();cx.globalAlpha=1}
+let running=false,fresh=null,freshAt=0;
+function wake(){if(!running&&W){running=true;requestAnimationFrame(frame)}}
+function frame(now){
+  const t=(now-t0)/1000,draw=reduce?1:Math.min(1,t/5); // the heart draws itself over five seconds
+  cx.clearRect(0,0,W,H);
+  for(const f of field){cx.globalAlpha=.35+.65*(reduce?.8:Math.abs(Math.sin(t*f.s+f.p)));cx.fillStyle='#fff';cx.fillRect(f.x,f.y,f.r,f.r)}cx.globalAlpha=1;
+  // guests joined to the heart by faint lines
+  for(const g of guests){const p=guestXY(g),h=heartXY(nearestHeart(p)),k=g===fresh?Math.min(1,(now-freshAt)/1400):1;
+    cx.strokeStyle=g.me?'#e3c27a99':'#aab2cf33';cx.lineWidth=g.me?1:.7;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(p[0]+(h[0]-p[0])*k,p[1]+(h[1]-p[1])*k);cx.stroke();cx.setLineDash([]);
+    star(p[0],p[1],g.me?2.2:1.5,COLS[g.c]||'#fff',.75+.25*Math.sin(t*2+g.u*9));
+    cx.fillStyle=g.me?'#e3c27a':'#aab2cfcc';cx.font=`${g.me?600:400} 12px "Nunito Sans",sans-serif`;cx.textAlign='center';cx.fillText(g.n,p[0],p[1]+18)}
+  // the heart, star to star in gold
+  const n=HU.length,seg=draw*n;cx.strokeStyle='#e3c27a';cx.lineWidth=1.2;cx.beginPath();
+  for(let i=0;i<=Math.floor(seg)&&i<=n;i++){const [x,y]=heartXY(i%n);i?cx.lineTo(x,y):cx.moveTo(x,y)}
+  if(seg<n){const i=Math.floor(seg),[x0,y0]=heartXY(i),[x1,y1]=heartXY((i+1)%n),f=seg-i;cx.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f)}
+  cx.stroke();
+  HU.forEach((_,i)=>{if(i<=seg){const [x,y]=heartXY(i);star(x,y,2,'#ffe7b0',.9+.1*Math.sin(t*3+i))}});
+  if(draw>=1){cx.fillStyle='#e3c27a';cx.font='600 12px Cinzel,serif';cx.textAlign='center';cx.fillText(`THE CONSTELLATION OF ${(window.COUPLE?.a||'Ana').toUpperCase()} & ${(window.COUPLE?.b||'Leo').toUpperCase()}`,HX,HY+HS*20)}
+  if(!document.hidden)requestAnimationFrame(frame);else running=false;
+}
+document.addEventListener('visibilitychange',wake);
+// touch a star: a moment of the story, or a guest and their wish
+let tipT=0;function tip(x,y,html){const t=$('tip');t.innerHTML=html;t.style.left=Math.min(Math.max(x,130),W-130)+'px';t.style.top=y+'px';t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),2800)}
+let placing=null;
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(placing){const me={...placing,x:x/W,y:y/H,me:true};guests=guests.filter(g=>!g.me);guests.push(me);fresh=me;freshAt=performance.now();
+    try{localStorage.setItem('stars-mine',JSON.stringify(me))}catch(err){}placing.done(me);placing=null;chime();navigator.vibrate?.([8,50,8]);return}
+  let best=null,bd=26*26;
+  HU.forEach((_,i)=>{const [hx,hy]=heartXY(i),d=(hx-x)**2+(hy-y)**2;if(d<bd){bd=d;best={k:'h',i,x:hx,y:hy}}});
+  for(const g of guests){const [gx,gy]=guestXY(g),d=(gx-x)**2+(gy-y)**2;if(d<bd){bd=d;best={k:'g',g,x:gx,y:gy}}}
+  if(!best)return;
+  if(best.k==='h')tip(best.x,best.y,`<b>${esc(STORY[best.i][0])}</b>${esc(STORY[best.i][1])}`);
+  else tip(best.x,best.y,`<b>${esc(best.g.n)}${best.g.me?' (you)':''}</b>${best.g.w?esc(best.g.w):'A star in their sky'}`);
+  chime(.5);
+});
+let ac=null;function chime(v=1){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[1318.5,1760,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.04*v,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+1.2);o.connect(g).connect(ac.destination);o.start(t+i*.07);o.stop(t+i*.07+1.3)})}catch(e){}}
+
+// naming your star
+const f=$('f');
+$('cols').innerHTML=Object.entries(COLS).map(([k,c],i)=>`<label class="sw"><input type="radio" name="c" value="${k}" ${i?'':'checked'} aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',c=f.c.value,w=f.m.value.trim(),btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,note:w,extra:{c}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;d.textContent=`Now touch the sky where your star should shine, ${n}.`;f.replaceWith(d);
+  sky.scrollIntoView({behavior:reduce?'auto':'smooth'});$('hint').textContent=`Touch the sky where your star should shine, ${n}.`;
+  placing={n,c,w,done:me=>{const msg=yes?`You're part of our sky now, ${n}.`:`Your star is in our sky anyway, ${n}. We'll look up and think of you.`;$('hint').textContent=msg;d.textContent=msg}};
+});
+}
+</script>
+</body>
+</html>

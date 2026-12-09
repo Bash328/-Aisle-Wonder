@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <!-- the walk and page type first; the eight faces only the work cards use load without holding up the first paint -->
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Instrument+Serif&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Serif+Display&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Serif+Display&family=Libre+Caslon+Display&family=Abril+Fatface&family=Chango&family=Italiana&family=Literata:opsz@7..72&family=Mrs+Saint+Delafield&family=Pinyon+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
   --wall:light-dark(#e9e9e6,#1f1f1d);--ink:light-dark(#1c1b19,#ecebe7);--soft:light-dark(#55534e,#b3b0a8);
@@ -70,12 +70,18 @@ nav ul a:hover{text-decoration:underline}
   position:relative;color:var(--rink);background:var(--plaster),radial-gradient(ellipse 120% 70% at 50% 0%,#ffffff14,#0000 60%),var(--rwall);overflow:hidden}
 .room::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(#111,#2a2a2a);box-shadow:0 3px 6px #0005}
 .room-in{max-width:1240px;margin:auto;padding:clamp(64px,8vw,110px) max(5vw,16px) 0}
+/* rooms out of sight are not drawn until you come near them: seventeen framed prints cost a phone nothing until then */
+.room{content-visibility:auto;contain-intrinsic-size:auto calc(600px + 800px * var(--rows,1))}   /* close to the real height, so nothing jumps as rooms come in (measured: about 800px a row of works) */
+@media(max-width:860px){.room{contain-intrinsic-size:auto calc(940px * var(--n,3) - 60px)}}   /* phones: about 940px a work */
 .room h3{font-size:clamp(40px,6.4vw,88px);letter-spacing:-.035em;line-height:.95;margin:0;opacity:.94}
 .room .rs{margin:12px 0 0;max-width:46ch;color:var(--rsoft);font-size:clamp(16px,1.5vw,19px)}
 .hangline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(110px,10vw,140px) clamp(40px,5vw,72px);padding:clamp(130px,12vw,170px) 0 clamp(64px,7vw,96px)}
 .work{position:relative;width:min(var(--w),100%);display:grid;gap:26px;justify-items:center}
+/* the lamp's light: a soft fan of warm light from the lamp down over the picture, drawn with gradients alone (a blur
+   filter and a clip used to be re-rasterised as the page scrolled, which made the first lit work shimmer on phones) */
 .work::before{content:"";position:absolute;z-index:2;left:50%;top:-18px;width:125%;height:calc(var(--w)*1.45);transform:translateX(-50%);pointer-events:none;
-  background:linear-gradient(var(--beam),#0000 88%);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:var(--blend,screen);opacity:0;transition:opacity .5s}
+  background:radial-gradient(30% 56% at 50% 0,var(--beam),#0000 100%),radial-gradient(47% 92% at 50% 0,color-mix(in srgb,var(--beam) 50%,#0000),#0000 100%);
+  mix-blend-mode:var(--blend,screen);opacity:0;transition:opacity 1.4s cubic-bezier(.25,.1,.25,1)}
 /* the picture light: a brass lamp on the wall just above each frame, gilt like the frames; tap it to switch it off and on */
 .fix{position:absolute;z-index:3;top:-60px;left:50%;width:min(50%,170px);height:46px;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fix::before{content:"";position:absolute;left:50%;top:2px;width:4px;height:32px;margin-left:-2px;border-radius:2px;background:linear-gradient(90deg,#6e4813,#f3d88e 50%,#6e4813)}
@@ -83,12 +89,13 @@ nav ul a:hover{text-decoration:underline}
 .fix i{position:absolute;inset:auto 0 0;height:16px;border-radius:50% 50% 5px 5px/90% 90% 5px 5px;background:linear-gradient(#fff2c4,#e4b95d 30%,#a8752a 72%,#6e4813);box-shadow:0 4px 6px #0007,inset 0 -2px 0 #4a2f0b}
 .fix i::after{content:"";position:absolute;left:8%;right:8%;bottom:-3px;height:4px;border-radius:0 0 50% 50%;background:#5b4a35;transition:background .3s,box-shadow .3s}
 .work.lit .fix i::after{background:#fff3c8;box-shadow:0 2px 10px 3px #ffd77acc}
-.work.lit::before{opacity:1;animation:aw-on 1s linear}
-@keyframes aw-on{0%{opacity:0}12%{opacity:.8}20%{opacity:.15}34%{opacity:.95}46%{opacity:.4}62%,100%{opacity:1}}
-.work.lit:hover::before,.work.lit:focus-within::before{filter:blur(10px) brightness(1.2)}
-.work.off::before{opacity:0;animation:none}
+.work.lit::before{opacity:1}   /* the lamp warms up: one smooth rise, no flicker */
+@media(hover:hover){.work.lit:hover::before,.work.lit:focus-within::before{filter:brightness(1.2)}}
+.work.off::before{opacity:0;transition-duration:.35s}
 .work.off .fix i::after{background:#5b4a35;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.work.lit::before{animation:none}}
+/* phones: plain transparency instead of blend modes, so scrolling past the lit works costs the phone nothing */
+@media(pointer:coarse){.work::before{mix-blend-mode:normal}.work.lit::before{opacity:var(--beamo,.5)}.work.off::before{opacity:0}}
+.frame{transform:translateZ(0)}   /* each framed work is its own layer: its shadow is drawn once, not again on every scroll */
 .frame{--fw:0px;position:relative;width:100%;border-style:solid;border-width:calc(var(--w)*var(--bt)) calc(var(--w)*var(--br)) calc(var(--w)*var(--bb)) calc(var(--w)*var(--bl));border-image:var(--fi) var(--sl) stretch;filter:drop-shadow(0 18px 14px #0000008c) drop-shadow(0 4px 4px #00000059)}
 .frame::after{content:"";position:absolute;inset:var(--fw);pointer-events:none;box-shadow:inset 0 0 0 1px #00000080,inset 4px 5px 9px #00000059}
 .frame::before{content:"";position:absolute;inset:var(--fw);z-index:2;pointer-events:none;background:linear-gradient(115deg,#fff0 34%,#ffffff26 44%,#fff0 54%,#fff0 70%,#ffffff12 76%,#fff0 82%)}
@@ -109,6 +116,7 @@ nav ul a:hover{text-decoration:underline}
 .bench{position:absolute;bottom:0;left:50%;height:74.5%;width:auto;transform:translateX(-48.2%)}   /* exactly where it stood in the photo: 105 of the floor's 141 px, a little right of centre */
 @media(max-width:600px){.hangline{gap:120px 0}.work{--w:300px}}
 @media(prefers-reduced-motion:reduce){.work::before{transition:none}}
+.foyer{--beamo:.42}
 
 /* how + prices */
 .band{padding-block:clamp(56px,8vw,110px);border-top:1px solid var(--line)}
@@ -149,19 +157,31 @@ form.of{display:grid;gap:18px}
 .done h3{font-size:24px;margin-bottom:6px}
 footer{border-top:1px solid var(--line);padding-block:28px 40px;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
 
-/* preview */
-dialog{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#000}
+/* preview: the design fills the whole screen; Back, the arrows and Order float over it as small glass pills, always there.
+   Scrolling down the design slims them to icons; scrolling up brings the words back */
+dialog{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#000;overflow:hidden}
 dialog::backdrop{background:#000}
-.bar{position:absolute;inset:0 0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;background:var(--red);color:var(--redink)}
-.bar .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center;font-size:15px}
-.bar .t span{font-weight:400;color:var(--redsoft)}
-.bar button{font:600 15px "Schibsted Grotesk",sans-serif;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--redink);border:1px solid #ffffff55;border-radius:4px;min-height:42px;min-width:42px;padding:0 12px;cursor:pointer;justify-content:center}
-.bar button.p{background:var(--redink);color:var(--red);border-color:var(--redink)}
+dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.bar{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar button{font:600 15px "Schibsted Grotesk",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:99px;border:1px solid #ffffff38;background:#1b1214b3;color:#fff7f4;-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 20px -6px #0007;cursor:pointer;transition:background .2s,padding .3s}
+.bar button.ic{padding:0}
+.bar button.p{background:var(--red);border-color:#ffffff40}
+@media(hover:hover){.bar button:hover{background:#2c1f22e6}.bar button.p:hover{background:#5e161c}}
+.bar button:focus-visible{outline:3px solid #fff7f4;outline-offset:2px}
 .bar .grp{display:flex;gap:6px}
-.bar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58px);border:0;background:#fff}
+.bar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .txt{white-space:nowrap}
+.bar.slim .txt{display:none}
+.bar.slim #vclose{padding:0}
+/* the work's name, said once as it opens, then out of the way */
+.vt{position:absolute;z-index:2;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:calc(100% - 28px);margin:0;padding:9px 16px;border-radius:99px;background:#1b1214cc;color:#fff7f4;font:700 14px/1.3 "Schibsted Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.vt span{font-weight:400;color:var(--redsoft)}
+.vt.on{opacity:1;transform:translate(-50%,0)}
+.vbox{position:absolute;inset:0;background:#000}
 @media(max-width:860px){.order,.price{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.bar .txt{display:none}.bar .t{text-align:left}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.bar .txt{display:none}.bar #vclose{padding:0}}
+@media(prefers-reduced-motion:reduce){.vt,.bar button{transition:none}}
 @media(prefers-reduced-motion:no-preference){.art .who{transition:opacity .25s}.updating .art .who{opacity:0}}
 
 /* the walk down the aisle (aisle.js): square-on to a 3D red wall at 3.4 screens, where the title wall lies over it, see-through;
@@ -201,13 +221,27 @@ dialog iframe{position:absolute;inset:58px 0 0;width:100%;height:calc(100% - 58p
 @media(hover:hover){#aisle .nav button:hover{background:#fbefe2;color:#2a1a22}}#aisle .nav button:focus-visible{outline-color:#fbefe2}
 #aisle .skip:hover{background:#fbefe2;color:#2a1a22}
 #aisle .skip:focus-visible{outline-color:#fbefe2}
+/* the way out to the collection, there the whole walk long */
+#aisle .exit{z-index:2;position:absolute;top:16px;left:max(5vw,16px);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;font:inherit;font-size:15px;font-weight:700;color:#fbefe2;background:#1b1214a6;border:1px solid #fbefe270;border-radius:99px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .3s,color .3s,border-color .3s}
+#aisle .exit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#aisle .exit .s{display:none}
+@media(max-width:420px){#aisle .exit .l{display:none}#aisle .exit .s{display:inline}}
+#aisle .exit.lit{border-color:#fbefe2b0}
+@media(hover:hover){#aisle .exit:hover{background:#fbefe2;color:#2a1a22}}
+#aisle .exit:focus-visible{outline-color:#fbefe2}
+#aisle .stage:not(.ready) .exit{visibility:hidden}
+#aisle .veil{z-index:3;position:absolute;inset:0;background:var(--wall);opacity:0;pointer-events:none;transition:opacity .3s ease-in}
+#aisle .leaving .veil{opacity:1}
 #aisle .hint{z-index:1;position:absolute;inset:auto 0 max(28px,5svh);inset:auto 0 calc(100lvh - 100svh + max(28px,5svh));margin:0;text-align:center;font:italic 400 clamp(22px,2.4vw,28px)/1.2 "Instrument Serif",serif;text-shadow:0 1px 3px #000c,0 2px 18px #000;pointer-events:none}
 #aisle .live{z-index:1;position:absolute;left:0;top:0;width:390px;height:488px;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .5s;background:#fff}
 #aisle .live.on{opacity:1}
 /* the frame already shows a snapshot of this site, so the live one simply takes over; dimmed to the snapshot's #e4e4e4 */
 #aisle .live{filter:brightness(.894);transition:opacity .25s}
 /* and hangs as a painting: canvas weave and aged edges beneath, the picture light and glass on top */
-#aisle .fx{z-index:1;position:absolute;left:0;top:0;width:390px;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .25s}
+#aisle .fx{z-index:1;position:absolute;left:0;top:0;width:390px;height:488px;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .25s}
+/* the preview keeps one fixed size and is only ever moved and scaled: resizing it made the design inside lay itself out
+   again on every frame (the Red Thread's threads shook) */
+#aisle .live{will-change:transform}
 #aisle .fx.on{opacity:1}
 #aisle .fx.canvas{mix-blend-mode:multiply;background:radial-gradient(ellipse 75% 70% at 50% 42%,#fff 50%,#e3d2b8 100%),repeating-linear-gradient(0deg,#fff 0 2px,#f0e9de 2px 3px),repeating-linear-gradient(90deg,#fff 0 2px,#f2ece2 2px 3px);background-blend-mode:multiply;box-shadow:inset 0 16px 18px -12px #2a160888,inset 10px 0 14px -10px #2a160866,inset -6px 0 10px -8px #2a160844}
 #aisle .fx.glass{mix-blend-mode:screen;background:radial-gradient(130% 60% at 50% -14%,#6b4a22 0,#3a26104d 45%,#0000 70%),linear-gradient(112deg,#0000 30%,#ffffff1c 37%,#0000 44%,#0000 72%,#ffffff10 77%,#0000 82%)}
@@ -236,10 +270,17 @@ try{if(!/[?&]walk/.test(location.search)&&(matchMedia('(prefers-reduced-motion: 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
-// when the walk will play, fetch its engine alongside aisle.js instead of after it (after the import map, which must come first)
-if(!document.documentElement.classList.contains('no-aisle'))for(const f of['build/three.module.min.js','examples/jsm/postprocessing/EffectComposer.js','examples/jsm/postprocessing/UnrealBloomPass.js','examples/jsm/renderers/CSS3DRenderer.js','examples/jsm/objects/Reflector.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:'https://cdn.jsdelivr.net/npm/three@0.170.0/'+f}));
+// when the walk will play: fetch its engine and the three pictures of its first view while the page is still being read,
+// then the walk itself. When it won't (seen already this visit), none of it is downloaded at all.
+if(!document.documentElement.classList.contains('no-aisle')){
+  const L=o=>document.head.append(Object.assign(document.createElement('link'),o));
+  // every module at once, not one after another as each is found; phones skip the glow pass (they never use it)
+  const glow=matchMedia('(max-width: 700px)').matches?[]:['postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/UnrealBloomPass','postprocessing/OutputPass','postprocessing/Pass','postprocessing/ShaderPass','postprocessing/MaskPass','shaders/CopyShader','shaders/LuminosityHighPassShader','shaders/OutputShader'];
+  for(const f of['build/three.module.min','examples/jsm/renderers/CSS3DRenderer','examples/jsm/objects/Reflector','examples/jsm/utils/BufferGeometryUtils',...glow.map(g=>'examples/jsm/'+g)])L({rel:'modulepreload',href:'https://cdn.jsdelivr.net/npm/three@0.170.0/'+f+'.js'});
+  for(const f of['entrance','canopy','bark'])L({rel:'preload',as:'image',href:'img/'+f+'.webp',fetchPriority:'high'});
+  L({rel:'modulepreload',href:'aisle.js'}); // started at the end of the page, once everything it hangs on the walls is there
+}
 </script>
-<script type="module" src="aisle.js" onerror="document.documentElement.classList.add('no-aisle')"></script>
 </head>
 <body>
 <section id="aisle" aria-label="Welcome">
@@ -266,7 +307,7 @@ if(!document.documentElement.classList.contains('no-aisle'))for(const f of['buil
       <p class="err" id="err" role="status"></p>
     </form>
   </div>
-  <div class="in"><div class="foot-line"><span><b>Ten works</b> on show</span><span>Signature <b>$299</b> · Bespoke from <b>$1,500</b></span></div></div>
+  <div class="in"><div class="foot-line"><span><b class="nwT">Ten</b><b> works</b> on show</span><span>Signature <b>$299</b> · Bespoke from <b>$1,500</b></span></div></div>
 </section>
 
 <section id="works">
@@ -289,7 +330,7 @@ if(!document.documentElement.classList.contains('no-aisle'))for(const f of['buil
 <section class="band in" id="prices">
   <h2>Price list</h2>
   <div class="prices">
-    <div class="price"><h3>Signature</h3><span class="amt">$299</span><ul><li>Any of the ten works, made with your names, date and story</li><li>Your schedule, venue and travel details</li><li>The design's own RSVP, with every reply sent to you</li></ul></div>
+    <div class="price"><h3>Signature</h3><span class="amt">$299</span><ul><li>Any of the <span class="nw">ten</span> works, made with your names, date and story</li><li>Your schedule, venue and travel details</li><li>The design's own RSVP, with every reply sent to you</li></ul></div>
     <div class="price"><h3>Bespoke</h3><span class="amt"><small>from</small> $1,500</span><ul><li>A new interactive world designed around your story</li><li>Everything in Signature</li><li>Quoted after a first conversation</li></ul></div>
   </div>
   <p class="note">Prices in US dollars.</p>
@@ -316,18 +357,19 @@ if(!document.documentElement.classList.contains('no-aisle'))for(const f of['buil
 
 <footer class="in"><span>Aisle &amp; Wonder</span><span>Prototype. Ana &amp; Leo are a fictional sample couple; the order form does not send anything yet.</span></footer>
 
-<dialog id="view" aria-labelledby="vt">
+<dialog id="view" aria-labelledby="vt"><div class="vbox">
+  <iframe id="frame" title="Design preview"></iframe>
   <div class="bar">
     <button id="vclose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="txt">Back to the works</span><span class="vh">Close preview</span></button>
-    <p class="t" id="vt"></p>
     <div class="grp">
-      <button id="vprev" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button id="vnext" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button id="vorder" class="p">Order<span class="txt">this design</span></button>
+      <button id="vprev" class="ic" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="vnext" class="ic" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="vfull" class="ic" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="vorder" class="p">Order<span class="txt">&nbsp;this design</span></button>
     </div>
   </div>
-  <iframe id="frame" title="Design preview"></iframe>
-</dialog>
+  <p class="vt" id="vt"></p>
+</div></dialog>
 
 <script src="art.js"></script>
 <script>
@@ -343,19 +385,34 @@ const W=[
  {f:'pop-up-book.html',t:'The Pop-up Book',m:'Your story stands up off the page; pull the tab to reply',p:'A cloth-bound pop-up book of how you met, page by page, ending in the orchard.',bg:'#124b4b',fg:'#fff4e6',font:'Chango',s:.72,r:'3/4'},
  {f:'lovers-deck.html',t:'The Lovers\' Deck',m:'A five-card tarot reading; The World holds the RSVP',p:'Guests shuffle and turn the cards. The Lovers tells your story, The Star gives the date.',bg:'#3a0f19',fg:'#f6ece4',font:'Italiana',r:'4/5'},
  {f:'wrong-train.html',t:'The Wrong Train',m:'A choose-your-own-adventure of how you met',p:'Guests play as either of you on the day you met, and every path ends at your wedding.',bg:'#5b1a24',fg:'#fff',font:'Literata',r:'1/1'},
- {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5'}
+ {f:'sparklers.html',t:'Sparklers',m:'Your names written in light; guests sign the sky',p:'A night sky where your names appear in sparkler light and every guest adds a signature.',bg:'#07080f',fg:'#fff',font:'Mrs Saint Delafield',r:'4/5'},
+ // works hung only in the collection (the 3D hall keeps the first ten)
+ {f:'envelope.html',t:'Sealed with Love',m:'A letter sealed in wax; guests seal their reply with their own initial',p:'Guests break your seal, the letter rises out and unfolds, and every reply comes back sealed, tied into a bundle.',bg:'#1d382f',fg:'#f7f1e6',font:'Pinyon Script',s:1.05,r:'4/5'},
+ {f:'love-locks.html',t:'Love Locks',m:'A railing of padlocks at dusk; guests clip one on and throw away the key',p:'Your lock hangs in the middle, engraved. Every guest engraves their own, clicks it shut beside yours, and throws the key in the river.',bg:'#211a2e',fg:'#f6efe6',font:'DM Serif Display',r:'4/5'},
+ {f:'music-box.html',t:'The Music Box',m:'A wind-up music box plays your waltz; every guest pins a note on its cylinder',p:'Guests wind the key and a tiny couple dances to your tune. Each reply adds a note, so by the day the tune has everyone in it.',bg:'#e2c1c2',fg:'#3a2326',font:'Italiana',r:'4/5'},
+ {f:'cranes.html',t:'A Thousand Cranes',m:'Strings of paper cranes; every guest folds one with a wish inside',p:'An old story says a thousand folded cranes grant a wish. Guests choose a paper, write a wish for you and fold a crane that joins the strings.',bg:'#efe8dc',fg:'#1d1b19',font:'Young Serif',s:.9,r:'4/5'},
+ {f:'glitter-globe.html',t:'The Glitter Globe',m:'A snow globe of your orchard; shake it and the glitter settles on your date',p:'Gold glitter and orange blossom swirl around a tiny house and the two of you. Every guest drops in a sparkle of their own.',bg:'#1b2440',fg:'#f6f1e7',font:'Abril Fatface',s:.85,r:'4/5'},
+ {f:'dandelion.html',t:'The Dandelion',m:'Make a wish and blow; every guest\'s wish drifts away on a seed',p:'Guests blow your dandelion clock clear to find the invitation, then leave a wish on a seed of their own and blow it away.',bg:'#b9c98e',fg:'#3b3226',font:'Italiana',r:'4/5'},
+ {f:'polaroids.html',t:'The Polaroid Wall',m:'An instant camera prints your story; guests shake their own photo and peg it up',p:'Every press of the shutter prints a moment from your story, developing as guests shake it. Each reply prints their own picture for the wall, with a note on the back.',bg:'#efe6d6',fg:'#22201c',font:'Abril Fatface',s:.85,r:'4/5'},
+ {f:'wedding-cake.html',t:'The Wedding Cake',m:'A three-tier cake: cut a slice for your story; guests add a sugar flower',p:'The topper couple steal a kiss, every layer of the slice is a chapter, and each guest puts a sugar flower exactly where they like.',bg:'#f1e6da',fg:'#3b2a2a',font:'DM Serif Display',r:'4/5'},
+ {f:'long-table.html',t:'The Long Table',m:'Your dinner from above; every reply sets a place with a name card and a toast',p:'One long table on the lawn under string lights. Guests choose their dinner, write a toast, and find their name card between two people they\'ll like.',bg:'#4b6438',fg:'#f7f3ea',font:'Italiana',r:'4/5'},
+ {f:'written-in-the-stars.html',t:'Written in the Stars',m:'Your constellation is a heart; every guest names a star in your sky',p:'Each star of the heart is a moment of your story. Guests name a star of their own and place it in your sky, joined to yours.',bg:'#0b1026',fg:'#eef1fb',font:'Italiana',r:'4/5'}
 ];
 W.forEach((w,i)=>w.art=window.awArt[i]);   // the paintings live in art.js
 window.awWorks=W; // the sunset walk puts these on easels
 // frame style and hanging width per work (index matches W)
-const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300]];
+const LOOK=[['black',340],['oak',310],['silver',300],['gold',290],['white',320],['white',290],['oak',300],['gold',280],['oak',320],['black',300],['gold',300],['black',300],['oak',300],['white',300],['silver',300],['white',300],['black',300],['silver',300],['oak',300],['gold',300]];
 // each work's frame, cut from a photograph: [file, width, height, opening left, top, right, bottom] in px; the 3D hall hangs the same ones
-const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730]];
+const FRAMES=[['f1',631,893,121,141,508,746],['f2',619,849,81,88,536,770],['f5',754,998,68,68,688,928],['f3',925,1448,143,254,763,1213],['f4',838,1114,62,60,770,1052],['f6',508,786,64,70,444,730],['f7',619,849,81,88,536,770],['f10',754,998,68,68,688,928],['f8',631,893,121,141,508,746],['f9',508,786,64,70,444,730],['f3',925,1448,143,254,763,1213],['f6',508,786,64,70,444,730],['f2',619,849,81,88,536,770],['f4',838,1114,62,60,770,1052],['f5',754,998,68,68,688,928],['f9',508,786,64,70,444,730],['f1',631,893,121,141,508,746],['f7',619,849,81,88,536,770],['f8',631,893,121,141,508,746],['f10',754,998,68,68,688,928]];
 window.awFrames=FRAMES;
 const ROOMS=[
- {id:'met',t:'How we met',s:'Stories that wander before they find each other.',works:[8,5,6],wall:'#c3cdc0',ink:'#1b231e',soft:'#3d4a41',beam:'#ffc95af2',blend:'soft-light',skirt:'#a9b4a6'},
- {id:'dark',t:'After dark',s:'Flames, cards and sparks: works that glow when the lights go down.',works:[3,7,9],wall:'#1e2b2a',ink:'#eef3f1',soft:'#b9c6c2',beam:'#ffc65a80',blend:'screen',skirt:'#151f1e'},
- {id:'play',t:'Come and play',s:'Spin it, plant it, stir it. Your guests will want to touch everything.',works:[2,1,4],wall:'#35546b',ink:'#f2f6f9',soft:'#cfdbe4',beam:'#ffcf6e8c',blend:'screen',skirt:'#28414f'}
+ // new in the studio, and only in the collection (the hall keeps its ten)
+ {id:'new',t:'Keepsakes',s:'New in the studio: a letter in wax, a music box, a globe to shake. Things your guests will want to hold.',works:[10,12,14],wall:'#e6d5cc',ink:'#2a1d1a',soft:'#5e4a44',beam:'#ffc96ef0',blend:'soft-light',beamo:.4,skirt:'#cdb7ae'},
+ {id:'party',t:'At the party',s:'Also new: an instant camera, a cake to cut, and a seat at the long table. The bits everyone remembers.',works:[16,17,18],wall:'#f2dcd2',ink:'#3b2a2a',soft:'#6b5652',beam:'#ffcf7ae8',blend:'soft-light',beamo:.4,skirt:'#d9bfb3'},
+ {id:'wish',t:'Wishes and promises',s:'Also new: a lock on a bridge, a crane on a string, a seed on the breeze, a star in the sky. Every guest leaves a promise.',works:[11,13,15,19],wall:'#d9dfe6',ink:'#1d2430',soft:'#4a5566',beam:'#ffd27ae0',blend:'soft-light',beamo:.38,skirt:'#bcc5cf'},
+ {id:'met',t:'How we met',s:'Stories that wander before they find each other.',works:[8,5,6],wall:'#c3cdc0',ink:'#1b231e',soft:'#3d4a41',beam:'#ffc95af2',blend:'soft-light',beamo:.38,skirt:'#a9b4a6'},
+ {id:'dark',t:'After dark',s:'Flames, cards and sparks: works that glow when the lights go down.',works:[3,7,9],wall:'#1e2b2a',ink:'#eef3f1',soft:'#b9c6c2',beam:'#ffc65a80',blend:'screen',beamo:.8,skirt:'#151f1e'},
+ {id:'play',t:'Come and play',s:'Spin it, plant it, stir it. Your guests will want to touch everything.',works:[2,1,4],wall:'#35546b',ink:'#f2f6f9',soft:'#cfdbe4',beam:'#ffcf6e8c',blend:'screen',beamo:.65,skirt:'#28414f'}
 ];
 // each picture light comes on as its work scrolls into view; a tap on the lamp switches it off and on
 const io=matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)?null:new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lit');io.unobserve(e.target)}}),{threshold:.35});
@@ -366,18 +423,24 @@ try{Object.assign(C,JSON.parse(localStorage.getItem('aw-couple')||'{}'))}catch(e
 const nameA=()=>C.a||'Ana',nameB=()=>C.b||'Leo';
 const fmtDate=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
 const whenTxt=()=>C.d?fmtDate(C.d):(C.a||C.b?'Date to come':'18 September 2027 · sample');
+// the counts in the copy follow the works actually hung
+const NUM=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'][n]||String(n),CAP=t=>t[0].toUpperCase()+t.slice(1);
+function counts(){
+  document.querySelectorAll('.nw').forEach(e=>e.textContent=NUM(W.length));document.querySelectorAll('.nwT').forEach(e=>e.textContent=CAP(NUM(W.length)));
+  const hs=$('hangS');hs.textContent=hs.textContent.replace(/^A centrepiece and \w+ rooms, \w+ works in all\./,`A centrepiece and ${NUM(ROOMS.length)} rooms, ${NUM(W.length)} works in all.`);
+}
 function render(){
   const work=i=>{const w=W[i],[,wd]=LOOK[i],[fi,fw,fh,l,t,r,b]=FRAMES[i];return`<article class="work" style="--w:${wd}px"><button type="button" class="fix" aria-pressed="true" aria-label="Picture light over ${w.t}"><i></i></button><div class="frame" style="--fi:url(img/${fi}.webp);--sl:${t} ${fw-r} ${fh-b} ${l};--bt:${t/fw};--br:${(fw-r)/fw};--bb:${(fh-b)/fw};--bl:${l/fw};--ma:${r-l}/${b-t}"><div class="mat"><div class="art" style="--bg:${w.bg};--fg:${w.fg};--f:'${w.font}';--r:${w.r};--s:${w.s||1}">${w.art}<div><span class="who">${esc(nameA())} &amp; ${esc(nameB())}</span><span class="when">${esc(whenTxt())}</span></div></div></div></div>
     <div class="label"><h4>${w.t}</h4><p class="med">${w.m}</p><p>${w.p}</p><button class="step" data-i="${i}" aria-label="Step inside ${w.t}">Step inside</button></div></article>`};
-  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><img class="bench" src="img/bench.webp" width="392" height="105" alt="" loading="lazy"></div></section>`).join('');
+  $('list').innerHTML=ROOMS.map(r=>`<section class="room" style="--n:${r.works.length};--rows:${Math.ceil(r.works.length/3)};--rwall:${r.wall};--rink:${r.ink};--rsoft:${r.soft};--beam:${r.beam};--blend:${r.blend};--beamo:${r.beamo};--skirt:${r.skirt}" aria-labelledby="room-${r.id}"><div class="room-in"><h3 id="room-${r.id}">${r.t}</h3><p class="rs">${r.s}</p><div class="hangline">${r.works.map(work).join('')}</div></div><div class="floor"><img class="bench" src="img/bench.webp" width="392" height="105" alt="" loading="lazy"></div></section>`).join('');
   $('feature').innerHTML=work(0);
   document.querySelectorAll('.work').forEach(w=>io?io.observe(w):w.classList.add('lit'));
   const own=C.a||C.b;
-  $('hangT').textContent=own?`${nameA()} & ${nameB()}: ten weddings, all of them yours.`:'Ten weddings, one of them yours.';
+  $('hangT').textContent=own?`${nameA()} & ${nameB()}: ${NUM(W.length)} weddings, all of them yours.`:`${CAP(NUM(W.length))} weddings, one of them yours.`;
   $('design').innerHTML=W.map((w,i)=>`<option value="${i}">${w.t}</option>`).join('')+'<option value="bespoke">Something bespoke</option>';
   $('oa').value=C.a;$('ob').value=C.b;$('od').value=C.d;
 }
-$('a').value=C.a;$('b').value=C.b;$('d').value=C.d;render();
+$('a').value=C.a;$('b').value=C.b;$('d').value=C.d;render();counts();
 
 const save=()=>{try{localStorage.setItem('aw-couple',JSON.stringify(C))}catch(e){}dispatchEvent(new Event('aw-couple'))}; // aisle.js re-titles the preview on the wall
 $('who').addEventListener('submit',e=>{
@@ -391,25 +454,61 @@ $('who').addEventListener('submit',e=>{
 $('look').addEventListener('click',()=>{C={a:'',b:'',d:''};$('a').value=$('b').value=$('d').value='';save();render();(document.getElementById('walls')||$('works')).scrollIntoView({behavior:'smooth'})});
 
 // preview
-const dlg=$('view'),fr=$('frame');let cur=0,opener=null;
+const dlg=$('view'),box=dlg.querySelector('.vbox'),bar=dlg.querySelector('.bar'),vt=$('vt');let fr=$('frame'),cur=0,opener=null,after=null,vtT=0;
+// each design opens in a fresh frame. Pointing one frame at design after design gave the browser a history entry for
+// each, so the phone's back button reloaded old designs out of sight (slow, and it seemed to freeze) instead of closing
+function frame(src){
+  const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen';
+  if(src){f.addEventListener('load',()=>fitted(f));f.src=src} // a new frame's first page replaces its blank one: no history entry
+  fr.replaceWith(f);fr=f;return f;
+}
+// inside the design: its own buttons near the top move down below ours (--aw-top), and scrolling down slims our pills
+function fitted(f){
+  try{
+    const w=f.contentWindow,de=f.contentDocument.documentElement;de.style.setProperty('--aw-top',bar.offsetHeight+'px');
+    let y0=0;w.addEventListener('scroll',()=>{const y=w.scrollY;if(Math.abs(y-y0)<24&&y>8)return;bar.classList.toggle('slim',y>y0&&y>80);y0=y},{passive:true});
+  }catch(e){}
+}
 function show(i){
   cur=(i+W.length)%W.length;const w=W[cur];
   const h=new URLSearchParams();if(C.a)h.set('a',C.a);if(C.b)h.set('b',C.b);if(C.d)h.set('d',C.d);
-  fr.src=`designs/${w.f}${h.toString()?'#'+h:''}`;fr.title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
-  $('vt').innerHTML=`${esc(w.t)} <span>· for ${esc(nameA())} &amp; ${esc(nameB())} · ${cur+1} of ${W.length}</span>`;
+  frame(`designs/${w.f}${h.toString()?'#'+h:''}`).title=`${w.t}, previewed for ${nameA()} and ${nameB()}`;
+  bar.classList.remove('slim');
+  vt.innerHTML=`${esc(w.t)} <span>· for ${esc(nameA())} &amp; ${esc(nameB())} · ${cur+1} of ${W.length}</span>`;
+  vt.classList.add('on');clearTimeout(vtT);vtT=setTimeout(()=>vt.classList.remove('on'),2800);
 }
 // while a design is open the page behind it stays put (iOS ignores overflow:hidden, so pin the body), and you come back to the same spot
 let lockY=0;const bs=document.body.style;
 const lock=()=>{lockY=scrollY;Object.assign(bs,{position:'fixed',top:-lockY+'px',left:'0',right:'0'})};
 const unlock=()=>{if(bs.position!=='fixed')return;bs.position=bs.top=bs.left=bs.right='';scrollTo({top:lockY,behavior:'instant'})};
-const open=i=>{show(i);lock();dlg.showModal();$('vclose').focus()};
+// the phone's own back button closes the design, as the on-page Back does: opening adds one history entry, closing takes it away
+if(history.state?.awView)history.replaceState(null,''); // a reload while a design was open
+const open=i=>{show(i);if(!history.state?.awView)history.pushState({awView:1},'');lock();dlg.showModal();$('vclose').focus();dispatchEvent(new Event('aw-view'))}; // the entry first, so going back restores this very spot
+const shut=()=>{if(history.state?.awView)history.back();else if(dlg.open)dlg.close()}; // back fires popstate, which closes
+addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;opener=b;open(+b.dataset.i)});
 window.awShow=i=>{opener=document.activeElement;open(i)}; // the 3D hall's "Step inside"
-$('vclose').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('close',()=>{fr.src='about:blank';unlock();opener?.focus({preventScroll:true})});
+$('vclose').addEventListener('click',shut);
+dlg.addEventListener('cancel',e=>{e.preventDefault();if(!fsEl())shut()}); // Esc: leaves full screen first, then closes
+dlg.addEventListener('close',()=>{
+  frame('');if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});
+  if(history.state?.awView)history.back(); // closed some other way: take our entry back off
+  unlock();const f=after;after=null;if(f)f();else opener?.focus({preventScroll:true});
+  dispatchEvent(new Event('aw-view'));
+});
 $('vprev').addEventListener('click',()=>show(cur-1));$('vnext').addEventListener('click',()=>show(cur+1));
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
-$('vorder').addEventListener('click',()=>{const i=cur;opener=null;dlg.close();unlock();$('design').value=String(i);$('order').scrollIntoView();$('oe').focus()});
+$('vorder').addEventListener('click',()=>{const i=cur;opener=null;after=()=>{$('design').value=String(i);$('order').scrollIntoView();$('oe').focus({preventScroll:true})};shut()});
+// true full screen where the browser allows it (Android, desktop, iPad): the browser's own bars go too. iPhones keep the pills over a full-size page
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOn=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+if(fsOn){
+  const b=$('vfull');b.hidden=false;
+  b.addEventListener('click',()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(box.requestFullscreen||box.webkitRequestFullscreen).call(box)?.catch?.(()=>{})});   // the box inside the dialog: a modal dialog itself may not go full screen
+  const sync=()=>{const on=!!fsEl();b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Leave full screen':'Full screen');
+    b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
+  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
+}
 
 // order (prototype: nothing is sent)
 const today=new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
@@ -429,5 +528,6 @@ $('of').addEventListener('submit',e=>{
 });
 }
 </script>
+<script>if(!document.documentElement.classList.contains('no-aisle'))document.body.append(Object.assign(document.createElement('script'),{type:'module',src:'aisle.js',onerror:()=>document.documentElement.classList.add('no-aisle')}))</script>
 </body>
 </html>

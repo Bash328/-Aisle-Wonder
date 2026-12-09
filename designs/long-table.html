@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Table</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype that shows the wedding dinner from above: one long table on the lawn under string lights, linen and olive branches, candles and lemons, a place card at every setting. Touch a place card to read that guest's toast, touch a glass to clink it, or raise a glass and every glass clinks down the table. Replying sets your own place: your name card, the dish you chose on your plate, your toast, and who you are sitting between.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Karla:wght@400;500;600&family=Italianno&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, convivial, a long dinner that runs late.
+   IDEA: the wedding dinner, seen from above: every reply sets a place at the long table.
+   PICTURE: one long linen table on the lawn under string lights: plates, glasses, candles, lemons, olive branches, place cards.
+   COLOUR and TYPE: lawn green, linen white, terracotta and lemon, candlelight; Lora + Karla, Italianno for the place cards.
+   LAYOUT: the table runs down the page; the day after it; then the place you set for yourself. */
+:root{color-scheme:light;--lawn:#5f7d4a;--linen:#f7f3ea;--ink:#2d2a24;--soft:#5e584d;--terra:#c8673f;--lemon:#f4d35e;--olive:#6f7d4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip;background:var(--linen)}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+.card-font{font-family:Italianno,cursive}
+.top{padding:calc(28px + var(--aw-top,0px)) max(5vw,16px) 10px;text-align:center}
+.top h1{font-size:clamp(38px,7vw,74px)}
+.top h1 i{color:var(--terra)}
+.top p{margin:8px auto 0;max-width:46ch;color:var(--soft)}
+.top .togo{display:block;color:var(--terra);font-family:Lora,serif;font-style:italic;margin-top:4px}
+/* the lawn, the lights, the table */
+.lawn{position:relative;padding:40px 0 60px;background:radial-gradient(ellipse 70% 50% at 50% 30%,#7d9b62,var(--lawn) 70%,#4b6438)}
+.lights{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lights i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe7a8;box-shadow:0 0 12px 4px #ffd36e66;animation:tw 3s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{50%{opacity:.55}}
+.table{position:relative;width:min(560px,90vw);margin:auto;background:var(--linen);border-radius:14px;padding:26px 12px;box-shadow:0 30px 50px -20px #0007,inset 0 0 0 1px #e7dfcf;
+  background-image:repeating-linear-gradient(90deg,#0000 0 6px,#00000005 6px 7px)}
+.table::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:26%;translate:-50% 0;background:repeating-linear-gradient(#e9dcc3 0 2px,#efe5d2 2px 6px);border-radius:4px;opacity:.85}
+.head{position:relative;display:grid;justify-items:center;gap:4px;margin-bottom:18px}
+.head .card{min-width:150px}
+.seats{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:30%;row-gap:22px}
+.place{position:relative;display:grid;justify-items:center;gap:6px}
+.plate{position:relative;width:min(92px,20vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 52%,#f1ece3 53%,#fff 62%,#e8e1d4 100%);box-shadow:0 3px 6px #0002}
+.plate svg{position:absolute;inset:22%;width:56%;height:56%}
+.glass{position:absolute;top:-6px;width:24px;height:24px;border:0;padding:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 40% 35%,#fffffff2,#d9e7ee 45%,#b9ccd6);box-shadow:0 2px 4px #0003}
+.place.L .glass{right:-8px}.place.R .glass{left:-8px}
+.glass.clink{animation:clink .5s}
+@keyframes clink{30%{scale:1.25;box-shadow:0 0 0 6px #ffe7a866}}
+.card{border:0;padding:4px 10px 2px;min-height:34px;background:#fffdf8;box-shadow:0 2px 4px #0002;font:400 clamp(22px,5vw,28px)/1 Italianno,cursive;color:var(--ink);cursor:pointer;rotate:var(--r);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.card.empty{color:#9a9183;font-size:clamp(18px,4vw,22px)}
+.card.me{box-shadow:0 0 0 2px var(--terra),0 2px 4px #0002}
+.card.write{animation:write 1.4s steps(18) both}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.mid{position:absolute;left:50%;translate:-50% -50%;pointer-events:none}
+.candle{width:12px;height:30px;border-radius:3px;background:linear-gradient(90deg,#efe7d8,#fffdf8,#e8dfcf)}
+.candle::before{content:"";position:absolute;left:50%;top:-14px;width:9px;height:15px;translate:-50% 0;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff,#ffd36e 45%,#ff9b3d 80%);box-shadow:0 0 16px 6px #ffcf6e55;animation:fl 1.4s ease-in-out infinite alternate}
+@keyframes fl{to{scale:.9 1.1;rotate:3deg}}
+.lemon{width:22px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,var(--lemon) 50%,#d9b42e)}
+.olive{width:56px;height:16px}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--linen);padding:9px 14px;border-radius:10px;font-size:15px;width:max-content;max-width:min(260px,calc(100vw - 24px));translate:-50% calc(-100% - 12px);opacity:0;transition:opacity .2s}
+.tip.on{opacity:1}.tip b{display:block}
+.ctl{display:flex;justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+button.go,.ctl button{font:600 16px Karla,sans-serif;border-radius:99px;padding:13px 24px;min-height:48px;cursor:pointer;border:2px solid var(--linen);background:var(--linen);color:var(--ink)}
+.status{text-align:center;color:#f7f3ea;margin:12px 0 0;min-height:1.6em;font-style:italic;font-family:Lora,serif}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #2d2a241f}
+li time{font-family:Lora,serif;font-size:22px;color:var(--terra);white-space:nowrap}
+li span{color:var(--soft)}
+.add{background:#ece6d8}
+.add .wrap{max-width:620px}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input{font:17px Karla,sans-serif;color:var(--ink);background:#fffdf8;border:1.5px solid #2d2a2433;border-radius:12px;padding:12px 14px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;border:1.5px solid #2d2a2433;border-radius:99px;cursor:pointer;background:#fffdf8}
+.chip span svg{width:22px;height:22px}
+.chip input:checked+span{background:var(--ink);color:var(--linen);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--terra);outline-offset:3px}
+button.go{background:var(--terra);border-color:var(--terra);color:#fff;justify-self:start}
+.err{color:#a3161f;margin:0}
+.done{font-family:Lora,serif;font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.seats{column-gap:18%}}
+@media(prefers-reduced-motion:reduce){.lights i,.candle::before,.glass.clink,.card.write{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ana <i>&amp;</i> Leo</h1>
+  <p>would love you at their table. Saturday 18 September 2027, on the lawn of The Orchard House, Sintra.<span class="togo" id="togo"></span></p>
+</header>
+<section class="lawn" aria-label="The long table">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="table" id="table">
+    <div class="head"><div class="place"><div class="plate" aria-hidden="true"></div><button class="card" type="button" id="headCard" style="--r:0deg">Ana &amp; Leo</button></div></div>
+    <div class="seats" id="seats"></div>
+  </div>
+  <div class="ctl"><button type="button" id="raise">Raise a glass</button></div>
+  <p class="status" id="status" aria-live="polite">Touch a place card to read that guest's toast.</p>
+</section>
+<div class="tip" id="tip" role="status"></div>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. Dinner is one long table on the lawn, family style; bring a cardigan for later.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap">
+  <h2>Set your place</h2>
+  <p style="color:var(--soft);margin:-4px 0 22px">Tell us you're coming and what you'd like to eat. We'll write your place card and keep a seat for you between two people you'll like.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>Save my seat</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <div class="lab" id="dishL">Your dinner<div class="row" id="dishes" role="radiogroup" aria-labelledby="dishL"></div></div>
+    <label>A toast to us (optional)<input name="m" maxlength="90" placeholder="To wrong trains and right people"></label>
+    <button class="go">Set my place</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, toasts, menu, place and times are sample text · your place stays in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=window.COUPLE||{a:'Ana',b:'Leo'};$('headCard').textContent=`${C.a} & ${C.b}`;
+$('togo').textContent=window.AW_TOGO?.('until dinner')||'';
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Drinks under the trees'],['19:30','Dinner at the long table'],['22:00','Dancing, then more dancing']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('lights').innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${4+i*3.7}%;top:${8+Math.sin(i*.8)*4+(i%2)*3}px;--d:-${(i*.37)%3}s"></i>`).join('')+Array.from({length:26},(_,i)=>`<i style="left:${4+i*3.7}%;bottom:${12+Math.cos(i*.8)*4}px;--d:-${(i*.53)%3}s"></i>`).join('');
+// the menu, each with a little drawing for the plate
+const DISH={fish:['Sea bass','<svg viewBox="0 0 40 40"><path d="M6 20c6-8 18-10 26 0-8 10-20 8-26 0zM32 20l6-6v12z" fill="#c9d6dd" stroke="#8aa0ab"/><circle cx="12" cy="18" r="1.4" fill="#2d2a24"/><path d="M10 26h20" stroke="#6f7d4a" stroke-width="2" stroke-linecap="round"/></svg>'],
+  lamb:['Lamb with rosemary','<svg viewBox="0 0 40 40"><path d="M10 24c0-8 8-12 14-10s8 8 4 12-18 6-18-2z" fill="#b5634a"/><path d="M26 14l8-6" stroke="#efe7d8" stroke-width="3" stroke-linecap="round"/><path d="M8 30q6-4 10 0t10 0" stroke="#6f7d4a" stroke-width="1.6" fill="none"/></svg>'],
+  risotto:['Wild mushroom risotto','<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="12" fill="#efe0b8"/><circle cx="15" cy="18" r="3" fill="#8a6a48"/><circle cx="24" cy="24" r="2.6" fill="#8a6a48"/><circle cx="23" cy="15" r="2" fill="#8a6a48"/><path d="M12 26l2-2M26 18l2-2" stroke="#6f7d4a" stroke-width="1.6"/></svg>']};
+// the guests already seated (a real site shows its own), and empty seats waiting
+const SAMPLE=[['Marta','fish','To the first dance, which is mine.'],['Kenji','lamb','To a thousand more trips.'],['Avó Rosa','risotto','I knew it the first day. To you both.'],['Priya','fish','To houses full of friends.'],['Tom','lamb','To cake. And love. Mostly cake.'],['Hannah','risotto','To laughing at the same things forever.'],['Sam','fish',''],['Inês','risotto','To wrong trains and right people.']];
+let seats=RSVP.live?[]:SAMPLE.map(([n,d,t])=>({n,d,t}));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('table-mine'))}catch(e){}
+if(RSVP.live)RSVP.list().then(rs=>{seats=seats.concat(rs.filter(r=>r.id!==RSVP.mine()?.id&&r.attending).map(r=>({n:r.name,d:DISH[r.extra?.d]?r.extra.d:'fish',t:''})));draw()}).catch(()=>{});
+const MY=3; // your seat: the fourth place, between two guests
+let fresh=false;
+function draw(){
+  const list=[...seats];if(mine?.n)list.splice(MY,0,{...mine,me:true});
+  while(list.length<12)list.push(null);
+  $('seats').innerHTML=list.map((g,i)=>{const side=i%2?'R':'L';
+    return`<div class="place ${side}"><div class="plate" aria-hidden="true">${g?DISH[g.d]?.[1]||'':''}</div><button type="button" class="glass" data-i="${i}" aria-label="Clink this glass"></button><button type="button" class="card${g?'':' empty'}${g?.me?' me':''}${g?.me&&fresh?' write':''}" data-i="${i}" style="--r:${((i*37)%7-3)*.8}deg">${g?esc(g.n):'Your seat?'}</button></div>`}).join('');
+  // the centre of the table: candles, lemons and olive branches down the runner
+  const rows=Math.ceil(list.length/2);let mid='';for(let r=0;r<rows;r++){const y=((r+.5)/rows*100).toFixed(1);mid+=r%2?`<div class="mid lemon" style="top:${y}%;margin-left:-14px"></div><div class="mid lemon" style="top:calc(${y}% + 8px);margin-left:12px"></div>`:`<div class="mid candle" style="top:${y}%"></div><svg class="mid olive" style="top:calc(${y}% + 26px)" viewBox="0 0 56 16" aria-hidden="true"><path d="M2 8h52" stroke="#6f7d4a" stroke-width="1.2"/>${[8,18,28,38,48].map((x,k)=>`<ellipse cx="${x}" cy="${k%2?4:12}" rx="5" ry="2" fill="#8a9a5e" transform="rotate(${k%2?-20:20} ${x} ${k%2?4:12})"/>`).join('')}</svg>`}
+  $('seats').insertAdjacentHTML('beforeend',mid);
+  window.__list=list;fresh=false;
+}
+draw();
+// sounds made on the spot: the ring of a glass
+let ac=null;const ring=(f=1760,v=.07)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;for(const [m,g0] of [[1,v],[2.32,v*.4],[4.1,v*.2]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.25)}}catch(e){}};
+let tipT=0;const tip=(el,html)=>{const r=el.getBoundingClientRect(),t=$('tip');t.innerHTML=html;t.style.left=Math.min(Math.max(r.left+r.width/2,136),innerWidth-136)+'px';t.style.top=r.top+'px';t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),2800)};
+$('table').addEventListener('click',e=>{
+  const g=e.target.closest('.glass'),c=e.target.closest('.card');
+  if(g){g.classList.remove('clink');void g.offsetWidth;g.classList.add('clink');ring(1600+Math.random()*500);navigator.vibrate?.(6);return}
+  if(!c)return;
+  if(c.id==='headCard'){tip(c,`<b>${esc(C.a)} &amp; ${esc(C.b)}</b>To everyone at this table: thank you for being in our story.`);return}
+  const x=window.__list[+c.dataset.i];
+  if(!x){tip(c,'<b>Your seat?</b>Set your place below and it\'s yours.');return}
+  const nb=[window.__list[+c.dataset.i-2],window.__list[+c.dataset.i+2]].filter(Boolean).map(y=>y.n);
+  tip(c,`<b>${esc(x.n)}${x.me?' (you)':''}</b>${x.t?'“'+esc(x.t)+'”':'Just here for the company.'}<br><small>${DISH[x.d]?.[0]||''}${nb.length?' · next to '+nb.map(esc).join(' and '):''}</small>`);
+});
+// raise a glass: every glass rings, one after another down the table
+$('raise').addEventListener('click',()=>{const gs=[...document.querySelectorAll('.glass')];gs.forEach((g,i)=>setTimeout(()=>{g.classList.remove('clink');void g.offsetWidth;g.classList.add('clink');if(i%2===0)ring(1500+i*40,.05)},reduce?0:i*110));
+  $('status').textContent=`To ${C.a} and ${C.b}!`;navigator.vibrate?.([8,60,8,60,8])});
+
+// setting your own place
+const f=$('f');
+$('dishes').innerHTML=Object.entries(DISH).map(([k,[name,svg]],i)=>`<label class="chip"><input type="radio" name="d" value="${k}" ${i?'':'checked'}><span>${svg}${name}</span></label>`).join('');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',d=f.d.value,t=f.m.value.trim(),btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,note:t,extra:{d}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  const dd=document.createElement('p');dd.className='done';dd.setAttribute('role','status');dd.tabIndex=-1;
+  if(yes){mine={n,d,t};try{localStorage.setItem('table-mine',JSON.stringify(mine))}catch(err){}fresh=true;draw();
+    const nb=[window.__list[MY-2],window.__list[MY+2]].filter(Boolean).map(y=>y.n);
+    dd.textContent=`Your place is set, ${n}: ${DISH[d][0].toLowerCase()}, ${nb.length?'between '+nb.join(' and '):'right by us'}.`;
+    document.querySelector('.lawn').scrollIntoView({behavior:reduce?'auto':'smooth'});
+    setTimeout(()=>{const c=document.querySelector('.card.me');if(c)tip(c,`<b>${esc(n)} (you)</b>${t?'“'+esc(t)+'”':'Welcome to the table.'}`);ring(1760,.06)},reduce?0:1500);
+  }else dd.textContent=`We'll miss you at the table, ${n}. We'll raise a glass to you.`;
+  f.replaceWith(dd);dd.focus({preventScroll:true});
+});
+}
+</script>
+</body>
+</html>

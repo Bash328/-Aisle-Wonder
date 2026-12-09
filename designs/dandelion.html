@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dandelion</title>
+<script src="personalize.js"></script>
+<script src="rsvp.js"></script>
+<meta name="claude:search" content="A wedding website prototype built around a dandelion clock at golden hour: guests swipe across it to blow, and the seeds drift away on the breeze, some carrying the wishes other guests left. Blowing it clear reveals the invitation; every guest adds a seed with their own wish for the couple and blows it away. The clock grows back for the next wish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: light, airy, whimsical; a late-summer meadow, and a wish.
+   IDEA: make a wish and blow: the couple's dandelion clock, and every guest's wish rides away on a seed.
+   PICTURE: a big dandelion clock over a golden meadow; seeds that really drift on the breeze.
+   COLOUR and TYPE: golden-hour cream and peach, soft meadow green, white fluff; Marcellus + Nunito.
+   LAYOUT: the dandelion is the first screen, the invitation behind it; the day; then the wish you add. */
+:root{color-scheme:light;--ink:#3b3226;--soft:#6e6352;--gold:#c9913a;--leaf:#6f8f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:#fbf1df}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#fff6e6 0%,#fde3bf 45%,#f6c99a 62%,#b9c98e 62.2%,#8fae6c 80%,#6f8f4e 100%)}
+.meadow canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.inv{position:absolute;left:0;right:0;top:calc(10vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s}
+.inv.on{opacity:1;transform:none}
+.inv h1{font-size:clamp(42px,8vw,92px)}
+.inv p{margin:10px auto 0;max-width:36ch;color:var(--soft);font-size:clamp(16px,2vw,20px)}
+.inv .togo{display:block;color:var(--gold);font-family:Marcellus,serif;margin-top:4px}
+.first{position:absolute;left:0;right:0;top:calc(12vh + var(--aw-top,0px));text-align:center;font:clamp(28px,5vw,48px) Marcellus,serif;color:var(--ink);pointer-events:none;transition:opacity 1s;padding:0 16px}
+.first small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:8px}
+.first.off{opacity:0}
+.ctl{position:absolute;left:0;right:0;bottom:max(18px,3vh);display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px}
+button{font:600 16px Nunito,sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:#fff6e6}
+button.ghost{background:#fff6e6cc;color:var(--ink)}
+.wish{position:absolute;z-index:3;pointer-events:none;background:#fffaf0e6;color:var(--ink);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap;translate:-50% -130%;transition:opacity .6s;box-shadow:0 4px 14px -6px #0004}
+.wish b{font-weight:600}
+.band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
+.wrap{max-width:980px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+.band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
+.two p{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #3b32261f}
+li time{font-family:Marcellus,serif;font-size:24px;color:var(--gold);white-space:nowrap}
+li span{color:var(--soft)}
+.add{background:#f6ead3}
+.add .wrap{max-width:600px}
+form{display:grid;gap:16px}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input,textarea{font:17px Nunito,sans-serif;color:var(--ink);background:#fffaf0;border:1px solid #3b322633;border-radius:12px;padding:12px 14px;min-height:46px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0}
+.chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1px solid #3b322640;border-radius:99px;cursor:pointer;background:#fffaf0}
+.chip input:checked+span{background:var(--ink);color:#fff6e6;border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.err{color:#a3161f;margin:0}
+.done{font-family:Marcellus,serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.inv,.first{transition:none}}
+</style>
+</head>
+<body>
+<section class="meadow" id="meadow" aria-labelledby="t">
+  <div class="inv" id="inv"><h1 id="t">Ana &amp; Leo</h1><p>are getting married, and they made a wish. Saturday 18 September 2027, in an orchard in Sintra.<span class="togo" id="togo"></span></p></div>
+  <p class="first" id="first" aria-hidden="true">Make a wish, and blow.<small>Swipe across the dandelion</small></p>
+  <canvas id="c" aria-label="A dandelion clock; swipe across it to blow the seeds away"></canvas>
+  <div class="ctl"><button id="blow" type="button">Blow</button><button id="again" type="button" class="ghost" hidden>Grow another</button></div>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. The lawn runs down to a meadow; there will be blankets, and lemonade.</p></div>
+  <ol id="sched"></ol>
+</div></section>
+
+<section class="band add" id="add"><div class="wrap">
+  <h2>Add your wish</h2>
+  <p style="color:var(--soft);margin:-4px 0 22px">Tell us you're coming, and leave a wish for us. It becomes a seed on the dandelion, and you get to blow it away.</p>
+  <form id="f">
+    <label>Your name<input name="n" required maxlength="40" autocomplete="name"></label>
+    <div class="lab">Coming?<div class="row"><label class="chip"><input type="radio" name="a" value="y" checked><span>With bells on</span></label><label class="chip"><input type="radio" name="a" value="n"><span>Sadly not</span></label></div></div>
+    <label>Your wish for us<textarea name="m" rows="2" maxlength="80" placeholder="Long Sunday breakfasts"></textarea></label>
+    <button>Make it a seed</button>
+  </form>
+</div></section>
+<p class="foot">Prototype · names, wishes, place and times are sample text · your wish stays in this browser only</p>
+<script>
+{
+const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('sched').innerHTML=[['16:00','Ceremony in the orchard'],['17:30','Lemonade in the meadow'],['19:30','Dinner on the lawn'],['22:00','Dancing until late']].map(([t,s])=>`<li><time>${t}</time><span>${s}</span></li>`).join('');
+$('togo').textContent=window.AW_TOGO?.()||'';
+const cv=$('c'),cx=cv.getContext('2d'),meadow=$('meadow');let W=0,H=0,D=1,CXc=0,CYc=0,RAD=0;
+// one seed, drawn once to a small canvas and reused: a slender stalk and its feathery parachute
+let sprite=null;
+function makeSprite(){const s=document.createElement('canvas'),L=Math.round(RAD*1.05);s.width=Math.round(L*.9*D);s.height=Math.round(L*D);const g=s.getContext('2d');g.scale(D,D);
+  const w=L*.9,top=L*.36,cxs=w/2;g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';
+  g.lineWidth=.9;g.beginPath();g.moveTo(cxs,L);g.lineTo(cxs,top);g.stroke(); // the stalk
+  g.fillStyle='#8a7a5a';g.beginPath();g.ellipse(cxs,L-2,1.6,4,0,0,7);g.fill(); // the seed itself
+  for(let k=0;k<26;k++){const a=-Math.PI/2+(k/25-.5)*2.5,len=w*.46,ex=cxs+Math.cos(a)*len,ey=top+Math.sin(a)*len*.9;
+    g.strokeStyle=`rgba(255,255,255,${.55+Math.random()*.4})`;g.lineWidth=.6;g.beginPath();g.moveTo(cxs,top);g.quadraticCurveTo(cxs+Math.cos(a)*len*.5,top+Math.sin(a)*len*.3,ex,ey);g.stroke();
+    for(let j=0;j<3;j++){const t=.55+j*.16;g.beginPath();g.moveTo(cxs+(ex-cxs)*t,top+(ey-top)*t);g.lineTo(cxs+(ex-cxs)*t+Math.cos(a+.5)*4,top+(ey-top)*t+Math.sin(a+.5)*4);g.stroke()}}
+  sprite=s;}
+// the clock: seeds pointing every way from the head; some carry a wish
+const WISHES=[['Marta','Dance every Saturday'],['Avó Rosa','Patience, and good bread'],['Kenji','A thousand more trips'],['Hannah','Laugh at the same things'],['Priya','A house full of plants'],['Tom','Cake on every anniversary']];
+let mine=null;try{mine=JSON.parse(localStorage.getItem('dandelion-mine'))}catch(e){}
+let seeds=[],flying=[],growK=1,blown=false,emptySince=0,pending=null;
+function grow(){seeds=[];const N=W<600?110:150;for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,depth=Math.random();seeds.push({a,depth,len:.55+.45*Math.sqrt(1-depth*depth*.8),wob:Math.random()*6})}
+  const pool=RSVP.live?[]:WISHES.slice();if(mine?.w)pool.push([mine.n,mine.w]);pool.forEach((w,i)=>{const s=seeds[(i*29+7)%seeds.length];s.wish=w});growK=0}
+function size(){const r=meadow.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
+  RAD=Math.min(W*.3,H*.21,210);CXc=W/2;CYc=H*.58;makeSprite();if(!seeds.length)grow();wake()}
+new ResizeObserver(size).observe(meadow);
+const seedTip=s=>{const r=RAD*s.len;return[CXc+Math.cos(s.a)*r,CYc+Math.sin(s.a)*r*.92]};
+// blowing: a swipe across the head sends the seeds it passes in the swipe's direction; the button is a breeze from the left
+function release(s,vx,vy){const [x,y]=seedTip(s);seeds.splice(seeds.indexOf(s),1);
+  flying.push({x,y,vx:vx+(Math.random()-.5)*.6,vy:vy-.4-Math.random()*.6,rot:s.a+Math.PI/2,vr:(Math.random()-.5)*.02,ph:Math.random()*6,wish:s.wish,me:s.me,t0:performance.now(),a:1})}
+function blowFrom(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,sp=Math.min(6,len/10);
+  for(const s of [...seeds]){const [x,y]=seedTip(s),t=Math.max(0,Math.min(1,((x-x0)*ux+(y-y0)*uy)/len)),px=x0+ux*t*len,py=y0+uy*t*len;if(Math.hypot(x-px,y-py)<70)release(s,ux*sp*(.6+Math.random()*.6),uy*sp*.5)}
+  firstBlow();}
+function gust(){for(const s of [...seeds])if(Math.random()<.75)release(s,2+Math.random()*3,-.6-Math.random()*.8);firstBlow();navigator.vibrate?.(30)}
+function firstBlow(){if(blown)return;blown=true;$('first').classList.add('off');setTimeout(()=>$('inv').classList.add('on'),reduce?0:700);wake()}
+let last=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();last=[e.clientX-r.left,e.clientY-r.top,e.timeStamp]});
+cv.addEventListener('pointermove',e=>{if(!last&&e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top,e.timeStamp];
+  if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])>8){blowFrom(last[0],last[1],p[0],p[1]);last=p}else if(!last)last=p});
+for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,()=>{last=null});
+// touch a seed in the air: whose wish is it?
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=40*40;for(const f of flying){if(!f.wish)continue;const d=(f.x-x)**2+(f.y-y)**2;if(d<bd){bd=d;best=f}}if(best){best.t0=performance.now();best.label=null}});
+$('blow').addEventListener('click',gust);
+$('again').addEventListener('click',()=>{grow();$('again').hidden=true;wake()});
+// labels for the wishes in flight
+const labels=new Map();
+function label(f){let el=labels.get(f);if(!el){el=document.createElement('div');el.className='wish';el.setAttribute('role','status');el.innerHTML=`<b></b> `;el.firstChild.textContent=f.wish[0]+':';el.append(f.wish[1]);meadow.append(el);labels.set(f,el)}
+  const age=(performance.now()-f.t0)/1000;el.style.left=f.x+'px';el.style.top=f.y+'px';el.style.opacity=age<4?1:0;if(age>5){el.remove();labels.delete(f)}}
+let running=false;
+function wake(){if(!running&&W){running=true;requestAnimationFrame(frame)}}
+function frame(t){
+  cx.clearRect(0,0,W,H);
+  growK=Math.min(1,growK+(reduce?1:.012));
+  // the stem and the head
+  cx.strokeStyle='#7d9a58';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(CXc-14,(CYc+H)/2,CXc,CYc+6);cx.stroke();
+  const sw=reduce?0:Math.sin(t/1600)*.03;
+  for(const s of [...seeds].sort((a,b)=>b.depth-a.depth)){const a=s.a+sw*Math.sin(s.wob),r=RAD*s.len*growK,x=CXc+Math.cos(a)*r,y=CYc+Math.sin(a)*r*.92;
+    cx.save();cx.globalAlpha=(.45+.55*(1-s.depth))*growK;cx.translate(x,y);cx.rotate(a+Math.PI/2);const sc=RAD*s.len*growK/sprite.height*D;cx.scale(sc,sc);cx.drawImage(sprite,-sprite.width/D/2*1,-0,sprite.width/D,sprite.height/D);cx.restore();
+    if(s.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(x,y,5+Math.sin(t/200)*1.5,0,7);cx.fill()}}
+  cx.fillStyle='#9c8a62';cx.beginPath();cx.arc(CXc,CYc,RAD*.07,0,7);cx.fill();
+  // seeds on the breeze: they rise, drift and turn
+  for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.vx+=.012+Math.sin(t/900+f.ph)*.02;f.vy+=-.004+Math.cos(t/700+f.ph)*.01;f.vx*=.992;f.vy*=.992;f.x+=f.vx;f.y+=f.vy;f.rot+=f.vr+Math.sin(t/500+f.ph)*.004;
+    if(f.x>W+80||f.y<-120||f.x<-120){flying.splice(i,1);const el=labels.get(f);el?.remove();labels.delete(f);continue}
+    cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);const sc=RAD*.5/sprite.height*D;cx.scale(sc,sc);cx.drawImage(sprite,-sprite.width/D/2,-sprite.height/D*.4,sprite.width/D,sprite.height/D);cx.restore();
+    if(f.me){cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(f.x,f.y,4,0,7);cx.fill()}
+    if(f.wish)label(f)}
+  // an empty stem grows another clock
+  if(blown&&seeds.length<8&&!flying.length){if(!emptySince)emptySince=t;else if(t-emptySince>1800&&$('again').hidden)$('again').hidden=false}else emptySince=0;
+  if(!document.hidden&&(flying.length||growK<1||!reduce))requestAnimationFrame(frame);else running=false;
+}
+document.addEventListener('visibilitychange',wake);
+// your wish: a new seed on the clock, glowing; then you blow it away
+const f=$('f');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const n=f.n.value.trim(),yes=f.a.value==='y',w=f.m.value.trim()||'Every happiness',btn=f.querySelector('button');if(!n){f.n.focus();return}
+  btn.disabled=true;f.querySelector('.err')?.remove();
+  try{await RSVP.send({name:n,attending:yes,note:w,extra:{w}})}
+  catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);btn.disabled=false;return}
+  mine={n,w};try{localStorage.setItem('dandelion-mine',JSON.stringify(mine))}catch(err){}
+  if(seeds.length<20){grow();$('again').hidden=true}
+  const s=seeds[Math.floor(seeds.length/3)];s.wish=[n,w];s.me=true;
+  const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
+  d.textContent=yes?`Your wish is on the dandelion, ${n}: the glowing one. Go and blow it away.`:`Your wish is on the dandelion anyway, ${n}. Blow it our way.`;
+  f.replaceWith(d);d.focus({preventScroll:true});
+  meadow.scrollIntoView({behavior:reduce?'auto':'smooth'});wake();
+});
+}
+</script>
+</body>
+</html>

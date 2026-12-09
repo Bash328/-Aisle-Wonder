@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(ellipse at 50% 40%,#1a6262,var(--table) 70%);color:#f4fbfa;font:17px/1.55 Nunito,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 h1,h2{font-family:Chango,sans-serif;font-weight:400;margin:0;line-height:1.05;overflow-wrap:anywhere}
-header{text-align:center;padding:clamp(20px,3vw,36px) 16px 0}
+header{text-align:center;padding:calc(clamp(20px,3vw,36px) + var(--aw-top,0px)) 16px 0}
 header h1{font-size:clamp(30px,5vw,54px)}
 header p{margin:6px 0 0;color:#bfe3df}
 .stage{perspective:1700px;padding:clamp(10px,3vw,30px) 2vw 0;display:grid;place-items:center;overflow-x:clip}
@@ -105,11 +105,25 @@ body.full{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 body.full.single .book{--pw:min(94vw,(100svh - 230px)/1.2)}
 .full .under{margin-top:8px;min-height:3.2em}
 .full .ctl{padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
-@media(prefers-reduced-motion:reduce){.pop,.book,body.single .book,.page.R::after{transition:none}}
+/* a touch on a cut-paper piece: it springs on its hinge */
+@keyframes wob{0%,100%{transform:rotateX(-78deg)}25%{transform:rotateX(-56deg)}55%{transform:rotateX(-88deg)}80%{transform:rotateX(-74deg)}}
+.up .pop.wob{animation:wob .7s cubic-bezier(.3,.6,.4,1)}
+.pop{cursor:pointer}
+/* the note from the margin: a folded slip that opens */
+.slip{position:absolute;right:9%;bottom:7%;width:46%;min-height:20%;padding:6px 8px;border:0;border-radius:2px;background:#fffbe6;color:#5a4a2a;box-shadow:0 2px 6px #0003;font:italic 600 clamp(9px,1.3vw,13px)/1.3 Nunito,sans-serif;text-align:left;transform:translateZ(1px) rotate(-4deg) scaleY(.32);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1);cursor:pointer;z-index:2}
+.slip::before{content:"A note in the margin · tap";display:block;font-style:normal;font-weight:800;color:#c4441f;font-size:.9em}
+.slip span{display:block;opacity:0;transition:opacity .4s .2s}
+.slip.open{transform:translateZ(1px) rotate(-4deg)}.slip.open::before{content:"In the margin"}.slip.open span{opacity:1}
+body.single .slip{font-size:3vw}
+/* the ribbon that keeps your place */
+.ribbon{position:absolute;top:-4%;left:calc(50% + var(--pw)*.72);width:5%;height:38%;background:linear-gradient(90deg,#9c1f2b,#d3313f 50%,#9c1f2b);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);transform:translateZ(3px);pointer-events:none;opacity:0;transition:opacity .6s}
+.book.kept .ribbon{opacity:1}
+#resume[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.pop,.book,body.single .book,.page.R::after,.slip{transition:none}.up .pop.wob{animation:none}}
 </style>
 </head>
 <body>
-<header><h1>Ana &amp; Leo</h1><p>A very short book about a very long story · 18 September 2027</p></header>
+<header><h1>Ana &amp; Leo</h1><p>A very short book about a very long story · 18 September 2027 · <span id="togo"></span></p></header>
 <div class="tools"><button class="ghost ic" id="snd" aria-pressed="true">♪ Page sound</button><span id="pg">Cover</span><button class="ghost ic" id="fs" aria-pressed="false">⛶ Full screen</button></div>
 <div class="stage">
   <button class="ghost side p" id="sp" aria-label="Previous page" disabled>‹</button>
@@ -118,11 +132,12 @@ body.full.single .book{--pw:min(94vw,(100svh - 230px)/1.2)}
     <div class="page L" id="L"></div>
     <div class="page R" id="R"></div>
     <div class="leaf" id="leaf" hidden inert><div class="fa"></div><div class="fa fb"></div></div>
+    <div class="ribbon" aria-hidden="true"></div>
     <div class="cover" id="cover"><div class="fa"><div><h2>Ana &amp; Leo</h2><p>A pop-up book · Open me</p></div></div><div class="fa fb"></div></div>
   </div>
 </div>
 <div class="under" aria-live="polite"><p id="cap">Every wedding has a story. Ours has cardboard.</p></div>
-<div class="ctl"><button class="ghost" id="prev" disabled>Previous page</button><button id="next">Open the book</button></div>
+<div class="ctl"><button class="ghost" id="prev" disabled>Previous page</button><button id="next">Open the book</button><button class="ghost" id="resume" hidden></button></div>
 <p class="foot">Prototype · names, story, place and times are sample text · drag a page by its corner, tap it, or use the arrow keys</p>
 <script>
 {
@@ -137,7 +152,7 @@ const SP=[
    flat:`<svg class="flat" style="left:10%;top:18%;width:80%;height:30%" viewBox="0 0 100 40"><path d="M10 35 Q50 -10 90 35" fill="none" stroke="#7cc6fe" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`,
    pops:[[4,70,42,34,sky(house(5,14,30,'#ffd6a5')+house(22,12,40,'#fdffb6')+house(36,14,26,'#ffadad')+house(52,12,34,'#caffbf')+house(66,14,28,'#ffd6a5')+house(82,14,36,'#fdffb6'))],
          [54,70,42,34,sky(`<rect x="10" y="30" width="80" height="30" fill="#5c7a99"/><rect x="47" y="0" width="6" height="40" fill="#3d5a80"/><circle cx="50" cy="16" r="5" fill="#3d5a80"/><rect x="20" y="22" width="10" height="38" fill="#7895b2"/><rect x="70" y="18" width="12" height="42" fill="#7895b2"/>`)]]},
-  {y:'2015',t:'The borrowed book',c:'A library copy of the same novel, returned by one and borrowed by the other the next morning. There was a note in the margin.',
+  {y:'2015',t:'The borrowed book',slip:'Chapter nine is the best one. Don\'t skip it. (Whoever reads this next: I hope you love it too.)',c:'A library copy of the same novel, returned by one and borrowed by the other the next morning. There was a note in the margin.',
    pops:[[10,55,80,44,sky(`<rect x="0" y="0" width="100" height="60" fill="#8d5a3b"/>${[0,1,2].map(r=>Array.from({length:14},(_,i)=>`<rect x="${4+i*6.8}" y="${4+r*19}" width="5" height="${15-(i*7%4)}" fill="${['#ff6b6b','#ffc145','#7cc6fe','#3fa34d','#fff'][i%5]}"/>`).join('')).join('')}`)],
          [28,90,44,26,sky(`<path d="M2 50 L50 58 L98 50 L98 10 L50 18 L2 10Z" fill="#fff" stroke="#ccc"/><path d="M50 18V58" stroke="#ccc"/><path d="M70 14 V40 L74 35 L78 40 V13" fill="#ff6b6b"/><path d="M15 22h28M15 28h24M57 25h28M57 31h22" stroke="#999"/>`)]]},
   {y:'2019',t:'The wrong train',c:'Two strangers, one missed stop near Sintra and a long walk back, talking the whole way.',
@@ -159,7 +174,7 @@ const SP=[
 let i=-1,busy=false;
 const book=$('book'),leaf=$('leaf'),cover=$('cover');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const left=s=>`<div class="Lc"><div class="yr">${esc(s.y)}</div><h2>${esc(s.t)}</h2>${s.note?`<p class="nt">${esc(s.note)}</p>`:''}${s.sched?'<ol>'+s.sched.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')+'</ol>':''}${s.map?`<a class="nt" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.map)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`:''}</div>`;
+const left=s=>`<div class="Lc"><div class="yr">${esc(s.y)}</div><h2>${esc(s.t)}</h2>${s.note?`<p class="nt">${esc(s.note)}</p>`:''}${s.sched?'<ol>'+s.sched.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')+'</ol>':''}${s.map?`<a class="nt" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.map)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`:''}</div>${s.slip?`<button type="button" class="slip" aria-expanded="false"><span>${esc(s.slip)}</span></button>`:''}`; // the slip lies just above the paper (like the tab), so a touch reaches it
 // live=false draws a still copy for a page in motion: no ids, and a paper stand-in for the map so it loads once
 const right=(s,live)=>{
   const h=(s.flat||'')+(s.map?(live?`<iframe class="map" title="Map of ${esc(s.map)}" src="https://www.google.com/maps?q=${encodeURIComponent(s.map)}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`:'<div class="map ph"></div>'):'')+
@@ -205,6 +220,11 @@ async function yes(name,coming){
   const h=document.createElement('div');h.className='Lc';h.innerHTML=`<div class="yr"></div><h2></h2>`;
   h.querySelector('.yr').textContent=coming?'Yes!':'Next time';h.querySelector('h2').textContent=coming?`See you in the orchard, ${name}.`:`We'll miss you, ${name}.`;
   h.tabIndex=-1;f.replaceWith(h);h.focus({preventScroll:true});$('next').disabled=true;$('cap').textContent=coming?'You\'re in the story now.':'Thank you for letting us know.';
+  // a paper heart stands up off the page with your name on it
+  const nm=esc(name.length>16?name.slice(0,15)+'…':name),pop=document.createElement('div');pop.className='pop';pop.style.cssText='left:25%;top:3%;width:50%;height:44%';h.style.cssText='align-content:end;padding-bottom:11%';
+  pop.innerHTML=`<svg viewBox="0 0 100 92"><path d="M50 88 C20 66 2 48 2 28 A22 22 0 0 1 50 16 A22 22 0 0 1 98 28 C98 48 80 66 50 88Z" fill="${coming?'#ff6b6b':'#7cc6fe'}"/><path d="M50 80 C24 61 9 46 9 29 A16 16 0 0 1 50 22" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 3"/><text x="50" y="48" text-anchor="middle" font-family="Chango,sans-serif" font-size="${Math.max(7,15-nm.length*.45)}" fill="#fff">${nm}</text><text x="50" y="62" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7" fill="#fff">${coming?'is in the story':'in our hearts'}</text></svg>`;
+  $('R').append(pop);rise();pop.animate?.([{scale:.6},{scale:1.08},{scale:1}],{duration:reduce?0:900,easing:'cubic-bezier(.3,1.5,.5,1)'});
+  try{localStorage.setItem('pb:page','0')}catch(e){}
 }
 
 // a soft paper swish: a short burst of filtered noise, made on the spot (no sound file)
@@ -239,7 +259,7 @@ function prep(dir){ // lay out the pages under and on the moving leaf; returns t
   return{el:leaf,dir,n,a:dir>0?0:180,z:0};
 }
 function land(m,ok){
-  if(ok){i=m.n;if(m.el===cover){book.classList.remove('closed');cover.hidden=true}}
+  if(ok){i=m.n;if(m.el===cover){book.classList.remove('closed');cover.hidden=true}try{localStorage.setItem('pb:page',String(i))}catch(e){}book.classList.add('kept');$('resume').hidden=true}
   leaf.hidden=true;
   if(i>=0){render(i);rise()}
   busy=false;
@@ -269,8 +289,8 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='A
 book.addEventListener('pointerdown',e=>{
   if(busy||e.button>0||e.target.closest('input,button,a,label,form,iframe'))return;
   const r=book.getBoundingClientRect(),mid=r.left+r.width/2,dir=single?null:e.clientX>mid?1:-1; // one page: the swipe's way decides
-  if(dir&&((i===-1&&dir<0)||i+dir>=SP.length||i+dir<0))return;
-  g={x0:e.clientX,y0:e.clientY,dir,mid,pw:r.width/2,gy:(e.clientY-r.top)/r.height,m:null,lx:e.clientX,lt:e.timeStamp,v:0,id:e.pointerId};
+  if(dir&&((i===-1&&dir<0)||i+dir>=SP.length||i+dir<0)&&!e.target.closest('.page.R.up .pop'))return;
+  g={x0:e.clientX,y0:e.clientY,dir,mid,pw:r.width/2,gy:(e.clientY-r.top)/r.height,m:null,lx:e.clientX,lt:e.timeStamp,v:0,id:e.pointerId,pop:e.target.closest('.page.R.up .pop')};
 });
 book.addEventListener('pointermove',e=>{
   if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
@@ -290,12 +310,23 @@ book.addEventListener('pointermove',e=>{
   const dt=e.timeStamp-g.lt;if(dt>0){g.v=(e.clientX-g.lx)/dt;g.lx=e.clientX;g.lt=e.timeStamp}
 });
 const up=(e,cancel)=>{
-  if(!g||e.pointerId!==g.id)return;const {m,dir,v}=g;g=null;
-  if(!m){if(!cancel)turn(dir||(e.clientX>innerWidth/2?1:-1));return} // a tap
+  if(!g||e.pointerId!==g.id)return;const g0=g,{m,dir,v}=g;g=null;
+  if(!m){if(cancel)return;if(g0.pop){wobble(g0.pop);return}turn(dir||(e.clientX>innerWidth/2?1:-1));return} // a tap (on a paper piece: it springs)
   const done=dir>0?m.a/180:1-m.a/180,flick=v*-dir>.35;
   finish(m,!cancel&&(done>.5||(flick&&done>.05)));
 };
 book.addEventListener('pointerup',e=>up(e,false));book.addEventListener('pointercancel',e=>up(e,true));}
+
+// a paper piece springs on its hinge, with a little paper pop
+function wobble(el){el.classList.remove('wob');void el.offsetWidth;el.classList.add('wob');tick();navigator.vibrate?.(6)}
+function tick(){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}catch{}}
+// the margin note opens and folds again
+document.addEventListener('click',e=>{const sl=e.target.closest('.slip');if(!sl)return;const o=sl.classList.toggle('open');sl.setAttribute('aria-expanded',o);if(o)tick()});
+// we kept your place: a ribbon, and a way straight back to it
+{let k=0;try{k=+localStorage.getItem('pb:page')||0}catch(e){}
+ if(k>0&&k<SP.length){const r=$('resume');r.hidden=false;r.textContent=`Back to page ${single?k*2+1:k+1}`;book.classList.add('kept');$('cap').textContent='We kept your place. Open the book, or go straight back to it.';
+  r.addEventListener('click',()=>{if(busy)return;i=k;book.classList.remove('closed');cover.hidden=true;if(single)setSide('L');render(i);rise();swish();r.hidden=true})}}
+$('togo').textContent=window.AW_TOGO?.()||'';
 }
 </script>
 </body>
