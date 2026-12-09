@@ -35,14 +35,11 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 @keyframes shimmer{to{background-position:260px 0}}
 .river svg{position:absolute;inset:0;width:100%;height:100%}
 .lamp{position:absolute;left:6%;bottom:30%;width:clamp(44px,7vw,80px);z-index:1}
-.lamp svg{display:block;width:100%;height:auto;position:relative}
-.lamp::before{content:"";position:absolute;left:50%;top:6%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
+.lamp img{display:block;width:100%;height:auto;position:relative}  /* a photographed iron lamp post */
+.lamp::before{content:"";position:absolute;left:50%;top:9%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
 @keyframes hum{50%{opacity:.8}}
-/* the railing: two iron bars and the posts between them; locks hang from both bars */
-.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3}
-.rail .bar{position:absolute;left:-2%;right:-2%;height:12px;border-radius:6px;background:linear-gradient(#3a3542,#141218 60%,#000);box-shadow:0 6px 10px #0006}
-.rail .b1{top:14%}.rail .b2{top:58%}
-.rail .posts{position:absolute;left:0;right:0;top:14%;bottom:0;background:repeating-linear-gradient(90deg,#0000 0 calc(8.33% - 8px),#1a1720 calc(8.33% - 8px) 8.33%)}
+.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 8px 10px #0007)}
+/* the railing is a photographed cast-iron section, repeated post to post: locks hang on its top rail (16%) and are clipped on the balusters (50%) */
 .lock{position:absolute;width:clamp(40px,6vw,62px);aspect-ratio:40/58;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 8%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);-webkit-tap-highlight-color:transparent;z-index:1}
 .lock{container-type:inline-size}
 .lock .ini,.lock .wds{position:absolute;left:8%;right:8%;text-align:center;pointer-events:none;mix-blend-mode:multiply;line-height:1;white-space:nowrap;overflow:hidden}
@@ -113,8 +110,8 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
     <path d="M0 200V150Q200 120 380 146T760 136T1200 148V200Z" fill="#2c2140"/>
   </svg>
   <div class="river" aria-hidden="true"><svg id="water"></svg></div>
-  <div class="lamp" aria-hidden="true"><svg viewBox="0 0 40 220"><rect x="18" y="40" width="4" height="180" fill="#0d0b11"/><path d="M8 40h24l-4-26H12z" fill="#0d0b11"/><rect x="12" y="18" width="16" height="20" fill="#ffcf8a"/><path d="M14 10h12l4 6H10z" fill="#0d0b11"/></svg></div>
-  <div class="rail" id="rail"><div class="posts"></div><div class="bar b1"></div><div class="bar b2"></div><div id="locks"></div></div>
+  <div class="lamp" aria-hidden="true"><img src="locks/lamp.webp" width="120" height="714" alt=""></div>
+  <div class="rail" id="rail"><div id="locks"></div></div>
   <div class="tag" id="tag" role="status"></div>
   <p class="hint">Touch a lock to see whose it is</p>
 </section>
@@ -170,9 +167,9 @@ if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.m
 const SLOTS=[];for(const bar of [0,1])for(let k=0;k<12;k++){const x=3+k*7.7+(bar?3.6:0);if(!bar&&x>39&&x<58)continue;SLOTS.push([bar,x])}
 let fresh=null;
 function draw(){
-  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:calc(14% + 4px);--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock"><img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span></button>`;
-  locks.slice(-SLOTS.length).forEach((l,i)=>{const [bar,x]=SLOTS[(i*7)%SLOTS.length];
-    h+=`<button class="lock${l===fresh?' new':''}" data-k="${i}" style="left:${x}%;top:calc(${bar?58:14}% + 4px);--tilt:${((i*37)%11-5)}deg;--d:-${(i*0.7)%4}s" aria-label="Lock from ${esc(l.n)}">${lockSVG(l.c,initials(l.n),l.w)}</button>`});
+  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:16%;--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock"><img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span></button>`;
+  locks.slice(-SLOTS.length).forEach((l,i)=>{const [bar,x]=SLOTS[(i*5)%SLOTS.length]; // 5 shares no factor with the 21 slots, so every slot is reached
+    h+=`<button class="lock${l===fresh?' new':''}" data-k="${i}" style="left:${x}%;top:${bar?50:16}%;--tilt:${((i*37)%11-5)}deg;--d:-${(i*0.7)%4}s" aria-label="Lock from ${esc(l.n)}">${lockSVG(l.c,initials(l.n),l.w)}</button>`});
   L.innerHTML=h;
 }
 draw();
