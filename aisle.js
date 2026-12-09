@@ -435,9 +435,9 @@ async function start(done) {
   }
 
   // the page's own form hangs on the red wall, drawn in perspective but still a real form
-  const title = document.querySelector('.wall-red .title'), home = title.parentNode, after = title.nextSibling;
+  const title = document.querySelector('.wall-red .title'), home = title.parentNode, after = title.nextSibling, look = title.querySelector('#look');
   const wallForm = document.createElement('div'); wallForm.className = 'onwall'; wallForm.innerHTML = '<p class="wordmark"><span>Aisle <i>&amp;</i></span> <span>Wonder</span></p>'; wallForm.append(title);
-  restore = () => home.insertBefore(title, after);
+  restore = () => { if (look) look.hidden = false; home.insertBefore(title, after) };
   const css = new CSS3DRenderer(); css.domElement.className = 'css3d'; stage.append(css.domElement);
   const CS = new T.Scene(), panel = new CSS3DObject(wallForm); CS.add(panel);
   wallForm.style.opacity = 0;   // until the walk places the camera, it would be seen from behind: mirrored and upside down
@@ -819,6 +819,7 @@ async function start(done) {
       placeLive();
 
       nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
+      const back = s > (FORM + LAST) / 2; if (look && look.hidden !== back) look.hidden = back;   // on the red wall after the gallery, "Just look around" would only lead back to its start
       hint.style.opacity = 1 - ss(.08, .3, s);
       more.style.opacity = ss(LAST - .3, LAST - .05, s);
       skip.style.opacity = 1 - ss(3.2, 3.9, s);
