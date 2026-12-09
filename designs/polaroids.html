@@ -6,16 +6,16 @@
 <title>The Polaroid Wall</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design built around an instant camera: press the shutter and a photo slides out dark, then develops as you shake it into a little drawn scene from the couple's story. Guests' instant photos hang pegged on a string across the wall; touch one to flip it and read the note on the back. Replying prints your own photo with a scene and a caption in marker, which you shake to develop and peg on the wall.">
+<meta name="claude:search" content="A wedding website design built around an instant camera: press the shutter and a photo slides out dark, then develops as you shake it into a little drawn scene from the couple's story. Guests' instant photos hang from wooden pegs on strings of lights across a photographed plaster wall; touch one to flip it and read the note on the back. Replying prints your own photo with a scene and a caption in marker, which you shake to develop and peg on the wall.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: candid, playful, nostalgic; the photos everyone keeps from a wedding.
    IDEA: an instant camera: every press prints a moment from the couple's story; every reply prints the guest's own, pegged on the wall.
-   PICTURE: a mint retro camera, photos that develop from dark as you shake them, a string of pegged photos across a warm wall.
+   PICTURE: a mint retro camera, photos that develop from dark as you shake them; a photographed warm plaster wall with strings of lights, real bulbs and wooden pegs holding the photos.
    COLOUR and TYPE: warm cream wall, mint and coral camera, photo-white borders, marker black; Bricolage Grotesque + Caveat.
    LAYOUT: the camera is the first screen; the wall of photos; the day; then your own photo. */
-:root{color-scheme:light;--wall:#f6efe3;--ink:#22201c;--soft:#6a6257;--mint:#9fd8c6;--coral:#ff7b5c;--string:#a9824f}
+:root{color-scheme:light;--wall:#f6efe3;--ink:#22201c;--soft:#6a6257;--mint:#9fd8c6;--coral:#ff7b5c;--string:#6e4b33}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip;background:var(--wall)}
 h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
@@ -43,14 +43,19 @@ h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing
 @keyframes slide{from{transform:translateY(-70%) scaleY(.2);opacity:.4}}
 .hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
 /* the wall: rows of string, photos pegged on */
-.wallsec{padding:clamp(40px,7vw,90px) max(4vw,12px) 30px}
+.wallsec{padding:clamp(40px,7vw,90px) max(4vw,12px) 50px;background:#b3a087 url(polaroids/plaster.webp) 50% 35%/cover}  /* the plaster wall from the photo */
 .wallsec h2{font-size:clamp(34px,5vw,54px);text-align:center}
-.wallsec>p{text-align:center;color:var(--soft);margin:8px auto 24px;max-width:46ch}
-.wall{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:252px;justify-items:center;
-  background:repeating-linear-gradient(#0000 0 18px,var(--string) 18px 20px,#0000 20px 252px)}
-.peg{position:relative;width:150px;margin-top:10px;perspective:900px;rotate:var(--r);transform-origin:50% 0;animation:swing 6s ease-in-out infinite alternate;animation-delay:var(--d)}
+.wallsec>p{text-align:center;color:#3b342c;margin:8px auto 24px;max-width:46ch}
+.wall{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));grid-auto-rows:252px;justify-items:center;
+  background:repeating-linear-gradient(#0000 0 18px,var(--string) 18px 20px,#0000 20px 22px,#2a1a0e1f 22px 25px,#0000 25px 252px)}
+/* between photos a bulb from the photo hangs on the string, its glow on the wall; the photos hang in front */
+.cell{position:relative;width:100%;display:grid;justify-items:center}
+.bulb{position:absolute;right:0;top:17px;width:30px;height:41px;translate:50% 0;pointer-events:none}
+.bulb::before{content:"";position:absolute;left:50%;top:62%;width:130px;height:130px;translate:-50% -50%;background:radial-gradient(closest-side,#ffd68a8c,#ffc8661f 60%,#ffc86600)}
+.bulb::after{content:"";position:absolute;inset:0;background:url(polaroids/bulb.webp) 0 0/100% 100%}
+.peg{position:relative;z-index:1;width:150px;margin-top:10px;perspective:900px;rotate:var(--r);transform-origin:50% 0;animation:swing 6s ease-in-out infinite alternate;animation-delay:var(--d)}
 @keyframes swing{to{rotate:calc(var(--r) * -1)}}
-.peg::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:30px;translate:-50% 0;border-radius:3px;background:linear-gradient(90deg,#c9a36c,#e6c89a 50%,#b88f55);box-shadow:0 2px 3px #0003;z-index:3}
+.peg::before{content:"";position:absolute;left:50%;top:-17px;width:15px;height:46px;translate:-50% 0;background:url(polaroids/peg.webp) 0 0/100% 100%;filter:drop-shadow(0 2px 2px #0004);z-index:3}  /* a wooden peg from the photo */
 .peg button{all:unset;display:block;width:100%;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
 .peg button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 .peg.flip button{transform:rotateY(180deg)}
@@ -65,7 +70,6 @@ h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
 .band h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:14px}
 .two p{color:var(--soft);margin:0 0 12px}
-.snap{display:block;width:min(100%,220px);height:auto;margin-top:22px;border:8px solid #fffdf8;border-bottom-width:30px;rotate:-2deg;box-shadow:0 18px 30px -16px #22201c80}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #22201c1f}
 li time{font:700 26px Caveat,cursive;color:var(--coral);white-space:nowrap}
@@ -122,7 +126,7 @@ button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:
 </section>
 
 <section class="band"><div class="wrap two">
-  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. There will be a real instant camera on every table: fill the album.</p><img class="snap" src="polaroids/wall.webp" width="440" height="782" alt="" loading="lazy"></div>
+  <div><h2>The day</h2><p>The Orchard House, Rua das Laranjeiras, Sintra. There will be a real instant camera on every table: fill the album.</p></div>
   <ol id="sched"></ol>
 </div></section>
 
@@ -196,7 +200,7 @@ let mine=null;try{mine=JSON.parse(localStorage.getItem('pol-mine'))}catch(e){}
 if(mine?.n)pics.unshift({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{pics=pics.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,sc:SC[r.extra?.sc]?r.extra.sc:'wave',cap:String(r.extra?.cap||'').slice(0,22),m:''})));pin()}).catch(()=>{});
 let fresh=null;
-function pin(){$('wall').innerHTML=pics.map((p,i)=>`<div class="peg${p===fresh?' new':''}" style="--r:${((i*37)%9-4)*.8}deg;--d:-${(i*1.3)%6}s"><button type="button" aria-label="Photo from ${esc(p.n)}. Turn it over."><div class="pol">${inner(p.sc,p.cap||p.n)}</div><div class="back">${p.m?esc(p.m):'With love'}<small>from ${esc(p.n)}${p.me?' (that\'s you)':''}</small></div></button></div>`).join('')}
+function pin(){$('wall').innerHTML=pics.map((p,i)=>`<div class="cell"><div class="peg${p===fresh?' new':''}" style="--r:${((i*37)%9-4)*.8}deg;--d:-${(i*1.3)%6}s"><button type="button" aria-label="Photo from ${esc(p.n)}. Turn it over."><div class="pol">${inner(p.sc,p.cap||p.n)}</div><div class="back">${p.m?esc(p.m):'With love'}<small>from ${esc(p.n)}${p.me?' (that\'s you)':''}</small></div></button></div><i class="bulb"></i></div>`).join('')}
 pin();
 $('wall').addEventListener('click',e=>{const b=e.target.closest('.peg button');if(!b)return;const pg=b.parentElement;pg.classList.toggle('flip');b.setAttribute('aria-label',pg.classList.contains('flip')?'The back of the photo. Turn it back.':'A photo. Turn it over.')});
 
