@@ -24,7 +24,7 @@ body{margin:0;position:relative;overflow-wrap:anywhere;background:var(--bg);colo
    It is a screen and a half tall, moved to where the reader is on each frame, and clipped to the page so it never lengthens it */
 .cvw{position:absolute;inset:0;overflow:hidden;z-index:0}
 canvas{position:absolute;top:0;left:0;width:100%;touch-action:pan-y;will-change:transform}
-main{position:relative;z-index:1;pointer-events:none}
+main{position:relative;z-index:1;pointer-events:none;transform:translateZ(0)} /* its own layer, so iOS Safari keeps the cards above the moving thread canvas */
 main a,main button,main input,main textarea,main label,main fieldset{pointer-events:auto}
 h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .hero{min-height:100svh;display:grid;grid-template-rows:auto auto auto 1fr;padding:calc(clamp(20px,4vw,56px) + var(--aw-top,0px)) max(5vw,16px) clamp(20px,4vw,56px)}
