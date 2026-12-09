@@ -60,13 +60,14 @@ header p{margin:6px 0 0;color:#bfe3df}
 .map{position:absolute;left:7%;top:7%;width:86%;height:86%;border:0;border-radius:4px;box-shadow:0 0 0 4px #fff,0 3px 10px #0003;background:#dfe9d6}
 .map.ph{background:linear-gradient(28deg,#dfe9d6 46%,#fff 46% 49%,#dfe9d6 49%),linear-gradient(-60deg,#0000 60%,#fff 60% 62%,#0000 62%),#dfe9d6}
 .pol{height:100%;background:#fff;padding:7% 7% 0;box-shadow:0 2px 8px #0003;transform:rotate(var(--r));display:flex;flex-direction:column}
-.pop .pol svg{flex:1;height:auto;min-height:0;filter:none;overflow:hidden}
+.pop>img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 -2px 0 #0000001a)}
+.pop .pol img{flex:1;min-height:0;width:100%;object-fit:cover;pointer-events:none}
 .pol span{font:800 clamp(8px,1.2vw,13px)/1.2 Nunito,sans-serif;color:var(--ink);text-align:center;padding:6% 0}
 .side{position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;padding:0;font-size:26px;display:none}
 .tools{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
 .tools #pg{font-weight:800;color:#bfe3df;min-width:5.5em;text-align:center}
 button.ic{padding:8px 16px;font-size:14px;min-height:44px}
-.cover .fa{background:var(--linen),var(--cloth);display:grid;place-items:center;text-align:center;padding:10%;color:#fff4e6;box-shadow:inset 14px 0 0 -8px #00000038,inset 0 0 0 10px #ffffff0c,inset 0 0 22px #0003}
+.cover .fa{background:url(popup/cover.webp) 50%/100% 100%,var(--cloth);display:grid;place-items:center;text-align:center;padding:10%;color:#fff4e6;box-shadow:inset 14px 0 0 -8px #00000038,inset 0 0 0 10px #ffffff0c,inset 0 0 22px #0003}
 .cover .fa h2,.cover .fa p{text-shadow:0 1px 0 #ffffff33,0 -1px 0 #0000004d}
 .cover .fa h2{font-size:clamp(22px,4.4vw,46px)}
 .cover .fa p{margin:8px 0 0;font-weight:800;font-size:clamp(12px,1.6vw,16px)}
@@ -116,7 +117,7 @@ body.full.single .book{--pw:min(94vw,(100svh - 230px)/1.2)}
 .slip.open{transform:translateZ(1px) rotate(-4deg)}.slip.open::before{content:"In the margin"}.slip.open span{opacity:1}
 body.single .slip{font-size:3vw}
 /* the ribbon that keeps your place */
-.ribbon{position:absolute;top:-4%;left:calc(50% + var(--pw)*.72);width:5%;height:38%;background:linear-gradient(90deg,#9c1f2b,#d3313f 50%,#9c1f2b);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);transform:translateZ(3px);pointer-events:none;opacity:0;transition:opacity .6s}
+.ribbon{position:absolute;top:-4%;left:calc(50% + var(--pw)*.72);width:5%;height:38%;background:url(popup/ribbon.webp) 50% 0/100% 100%;filter:drop-shadow(1px 2px 2px #0005);transform:translateZ(3px);pointer-events:none;opacity:0;transition:opacity .6s}
 .book.kept .ribbon{opacity:1}
 #resume[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.pop,.book,body.single .book,.page.R::after,.slip{transition:none}.up .pop.wob{animation:none}}
@@ -144,29 +145,26 @@ body.single .slip{font-size:3vw}
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // cut-paper pieces: [left%, bottom-anchor top%, width%, height%, svg]
 const sky=c=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none">${c}</svg>`;
-const house=(x,w,h,c)=>`<rect x="${x}" y="${60-h}" width="${w}" height="${h}" fill="${c}"/><polygon points="${x-1},${60-h} ${x+w/2},${60-h-w*.6} ${x+w+1},${60-h}" fill="#c8553d"/>`;
-const tree=(x,s)=>`<rect x="${x-1.5}" y="${60-s*1.2}" width="3" height="${s*1.2}" fill="#7a4b2a"/><circle cx="${x}" cy="${60-s*1.6}" r="${s*.8}" fill="#3fa34d"/><circle cx="${x-s*.3}" cy="${60-s*1.8}" r="2" fill="#ff9f1c"/><circle cx="${x+s*.35}" cy="${60-s*1.4}" r="2" fill="#ff9f1c"/>`;
-const pol=(r,cap,art)=>`<div class="pol" style="--r:${r}deg"><svg viewBox="0 0 40 30" preserveAspectRatio="xMidYMid slice">${art}</svg><span>${cap}</span></div>`;
+const ph=n=>`<img src="popup/${n}.webp" alt="" draggable="false">`; // the cut-paper pieces are photographs
+const pol=(r,cap,sc)=>`<div class="pol" style="--r:${r}deg"><img src="polaroids/${sc}.webp" alt="" draggable="false"><span>${cap}</span></div>`;
 const SP=[
   {y:'1996',t:'Two cities',c:'Born the same week, 9,000 km apart: one in Porto, one in Toronto. Neither had a clue.',
    flat:`<svg class="flat" style="left:10%;top:18%;width:80%;height:30%" viewBox="0 0 100 40"><path d="M10 35 Q50 -10 90 35" fill="none" stroke="#7cc6fe" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`,
-   pops:[[4,70,42,34,sky(house(5,14,30,'#ffd6a5')+house(22,12,40,'#fdffb6')+house(36,14,26,'#ffadad')+house(52,12,34,'#caffbf')+house(66,14,28,'#ffd6a5')+house(82,14,36,'#fdffb6'))],
-         [54,70,42,34,sky(`<rect x="10" y="30" width="80" height="30" fill="#5c7a99"/><rect x="47" y="0" width="6" height="40" fill="#3d5a80"/><circle cx="50" cy="16" r="5" fill="#3d5a80"/><rect x="20" y="22" width="10" height="38" fill="#7895b2"/><rect x="70" y="18" width="12" height="42" fill="#7895b2"/>`)]]},
+   pops:[[0,70,56,16,ph('houses')],[57,70,41,23,ph('skyline')]]},
   {y:'2015',t:'The borrowed book',slip:'Chapter nine is the best one. Don\'t skip it. (Whoever reads this next: I hope you love it too.)',c:'A library copy of the same novel, returned by one and borrowed by the other the next morning. There was a note in the margin.',
-   pops:[[10,55,80,44,sky(`<rect x="0" y="0" width="100" height="60" fill="#8d5a3b"/>${[0,1,2].map(r=>Array.from({length:14},(_,i)=>`<rect x="${4+i*6.8}" y="${4+r*19}" width="5" height="${15-(i*7%4)}" fill="${['#ff6b6b','#ffc145','#7cc6fe','#3fa34d','#fff'][i%5]}"/>`).join('')).join('')}`)],
-         [28,90,44,26,sky(`<path d="M2 50 L50 58 L98 50 L98 10 L50 18 L2 10Z" fill="#fff" stroke="#ccc"/><path d="M50 18V58" stroke="#ccc"/><path d="M70 14 V40 L74 35 L78 40 V13" fill="#ff6b6b"/><path d="M15 22h28M15 28h24M57 25h28M57 31h22" stroke="#999"/>`)]]},
+   pops:[[6,62,30,35,ph('shelf')],
+         [28,90,44,25,ph('book')]]},
   {y:'2019',t:'The wrong train',c:'Two strangers, one missed stop near Sintra and a long walk back, talking the whole way.',
-   pops:[[0,52,100,40,sky(`<path d="M0 60 Q20 10 45 35 T100 25 V60Z" fill="#3fa34d"/><path d="M0 60 Q30 30 60 45 T100 40 V60Z" fill="#2d7a3a"/><circle cx="80" cy="12" r="7" fill="#ffc145"/>`)],
-         [8,88,84,28,sky(`<rect x="0" y="20" width="62" height="32" rx="6" fill="#ffc145"/><rect x="64" y="20" width="34" height="32" rx="6" fill="#ffc145"/>${[6,20,34,48,70,84].map(x=>`<rect x="${x}" y="27" width="9" height="10" rx="2" fill="#7cc6fe"/>`).join('')}<rect x="0" y="42" width="98" height="4" fill="#e4572e"/><circle cx="12" cy="55" r="5" fill="#333"/><circle cx="50" cy="55" r="5" fill="#333"/><circle cx="76" cy="55" r="5" fill="#333"/>`)]]},
+   pops:[[6,84,88,46,ph('hills')]]},
   {y:'2026',t:'The question',c:'On the beach where we missed our stop, seven years later. The ring nearly went in the sea.',
-   pops:[[0,50,100,34,sky(`<rect width="100" height="60" fill="#7cc6fe"/><circle cx="50" cy="40" r="16" fill="#ffc145"/><path d="M0 44 Q12 36 25 44 T50 44 T75 44 T100 44 V60H0Z" fill="#1f7fc4"/>`)],
-         [30,90,40,34,sky(`<rect x="15" y="30" width="70" height="30" rx="4" fill="#e4572e"/><path d="M15 30 Q50 0 85 30Z" fill="#c4441f"/><circle cx="50" cy="26" r="10" fill="none" stroke="#ffc145" stroke-width="4"/><polygon points="50,10 45,16 55,16" fill="#dff6ff"/>`)]]},
+   pops:[[54,70,34,24,ph('heart')],
+         [29,92,42,43,ph('couple')]]},
   {y:'Snaps',t:'A few favourite pictures',note:'Sample snapshots: your own photos stand up on this page.',c:'Three pictures we keep on the fridge: the train, the walk back, and the beach.',
-   pops:[[5,90,28,40,pol(-5,'The wrong train',`<rect width="40" height="30" fill="#ffe8a3"/><rect x="4" y="12" width="32" height="12" rx="3" fill="#ffc145"/>${[8,16,24].map(x=>`<rect x="${x}" y="15" width="5" height="5" rx="1" fill="#7cc6fe"/>`).join('')}<rect y="25" width="40" height="5" fill="#8d5a3b"/>`)],
-         [37,84,28,40,pol(3,'The long walk',`<rect width="40" height="30" fill="#bfe6ff"/><path d="M0 30 Q12 12 24 22 T40 16 V30Z" fill="#3fa34d"/><circle cx="31" cy="7" r="4" fill="#ffc145"/><path d="M16 30 Q20 22 26 20" stroke="#fff" stroke-width="2" fill="none"/>`)],
-         [68,90,28,40,pol(-2,'Yes!',`<rect width="40" height="30" fill="#7cc6fe"/><circle cx="20" cy="20" r="8" fill="#ffc145"/><path d="M0 22 Q10 18 20 22 T40 22 V30H0Z" fill="#1f7fc4"/><path d="M20 8 l-3 -3 a2 2 0 0 1 3 -2 a2 2 0 0 1 3 2Z" fill="#ff6b6b"/>`)]]},
+   pops:[[5,90,28,40,pol(-5,'The wrong train','station')],
+         [37,84,28,40,pol(3,'The long walk','walk')],
+         [68,90,28,40,pol(-2,'Yes!','beach')]]},
   {y:'18·09·27',t:'The Orchard House, Sintra',sched:[['16:00','Ceremony under the trees'],['17:30','Drinks and garden games'],['19:30','Dinner on the lawn'],['22:00','Dancing']],c:'Saturday 18 September 2027. Rua das Laranjeiras, Sintra. Garden-party dress, flat shoes for the lawn.',
-   pops:[[0,55,100,40,sky([8,24,40,60,76,92].map((x,i)=>tree(x,8+i%2*2)).join(''))],
+   pops:[[2,58,47,29,ph('trees')],[51,58,47,29,ph('trees')],
          [25,88,50,40,sky(`<path d="M10 60 V25 Q50 -10 90 25 V60" fill="none" stroke="#fff" stroke-width="7"/><path d="M10 60 V25 Q50 -10 90 25 V60" fill="none" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="2 5"/>${[18,30,50,70,82].map((x,i)=>`<circle cx="${x}" cy="${[20,10,5,10,20][i]}" r="4" fill="${['#ffadad','#fdffb6','#fff','#fdffb6','#ffadad'][i]}"/>`).join('')}`)]]},
   {y:'Map',t:'Finding the orchard',note:'Rua das Laranjeiras, Sintra, Portugal',map:'Sintra, Portugal',c:'Forty minutes by train from Lisbon Rossio, then a ten-minute walk up the hill. Parking at the gate.',pops:[]},
   {y:'Fin.',t:'Will you be in the next chapter?',c:'Pull the tab to say yes. If you can\'t come, use the button underneath, and we\'ll write you in anyway.',rsvp:true,pops:[]}
@@ -222,7 +220,7 @@ async function yes(name,coming){
   h.tabIndex=-1;f.replaceWith(h);h.focus({preventScroll:true});$('next').disabled=true;$('cap').textContent=coming?'You\'re in the story now.':'Thank you for letting us know.';
   // a paper heart stands up off the page with your name on it
   const nm=esc(name.length>16?name.slice(0,15)+'…':name),pop=document.createElement('div');pop.className='pop';pop.style.cssText='left:25%;top:3%;width:50%;height:44%';h.style.cssText='align-content:end;padding-bottom:11%';
-  pop.innerHTML=`<svg viewBox="0 0 100 92"><path d="M50 88 C20 66 2 48 2 28 A22 22 0 0 1 50 16 A22 22 0 0 1 98 28 C98 48 80 66 50 88Z" fill="${coming?'#ff6b6b':'#7cc6fe'}"/><path d="M50 80 C24 61 9 46 9 29 A16 16 0 0 1 50 22" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 3"/><text x="50" y="48" text-anchor="middle" font-family="Chango,sans-serif" font-size="${Math.max(7,15-nm.length*.45)}" fill="#fff">${nm}</text><text x="50" y="62" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7" fill="#fff">${coming?'is in the story':'in our hearts'}</text></svg>`;
+  pop.innerHTML=`<svg viewBox="0 0 100 92"><image href="popup/heart.webp" width="100" height="92" preserveAspectRatio="none"${coming?'':' style="filter:hue-rotate(195deg) saturate(.8) brightness(1.15)"'}/><text x="50" y="48" text-anchor="middle" font-family="Chango,sans-serif" font-size="${Math.max(7,15-nm.length*.45)}" fill="#fff">${nm}</text><text x="50" y="62" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7" fill="#fff">${coming?'is in the story':'in our hearts'}</text></svg>`;
   $('R').append(pop);rise();pop.animate?.([{scale:.6},{scale:1.08},{scale:1}],{duration:reduce?0:900,easing:'cubic-bezier(.3,1.5,.5,1)'});
   try{localStorage.setItem('pb:page','0')}catch(e){}
 }
