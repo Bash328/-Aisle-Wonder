@@ -62,7 +62,7 @@ h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 input.written{color:var(--red);font:italic 22px "Instrument Serif",Georgia,serif;animation:write .7s linear both}
 @keyframes write{from{clip-path:inset(0 100% 0 0)}}
 @media(prefers-reduced-motion:reduce){input.written{animation:none}}
-#knot{width:100%;height:clamp(280px,calc(56vw + 90px),370px)} /* the heart, and room below its point for a guest's name tag */
+#knot{width:100%;height:clamp(316px,calc(56vw + 126px),406px)} /* the heart, and room below its point for a guest's name tag */
 .end{min-height:100svh;display:grid;place-items:center;padding:30vh max(5vw,16px) 12vh;text-align:center}
 .date{font-family:"Instrument Serif",serif;font-size:clamp(44px,8vw,96px);line-height:1;margin:0}
 .place{color:var(--soft);margin:10px 0 6px}
@@ -257,6 +257,8 @@ addEventListener('pointerdown',e=>{
   }
 },{passive:true});
 
+// the name tags are a photographed kraft tag; the thread ties through its hole (12% down, at the middle)
+const TAG=Object.assign(new Image(),{src:'thread/tag.webp'}),tagOk=()=>TAG.complete&&TAG.naturalWidth>0;
 // a guest who says yes gets their own thread, tied in at the heart's point with a little name tag (kept in this browser)
 let guest=null;try{guest=JSON.parse(localStorage.getItem('thread-mine'))}catch(e){}
 if(guest&&!guest.name)guest=null;if(guest)guest.t0=-1e9;
@@ -332,7 +334,7 @@ function draw(time){
     const L=shown(),y0=heart(1,1)[1]+4-scrollY;cx.save();cx.lineWidth=1;cx.shadowBlur=0;cx.strokeStyle=col;
     for(let n=0;n<L.length;n++){const [ex,ey]=tagEnd(n,L.length,time);
       cx.globalAlpha=.55;cx.beginPath();cx.moveTo(W/2,y0);cx.quadraticCurveTo((W/2+ex)/2,Math.max(y0,ey)+12,ex,ey);cx.stroke();
-      cx.globalAlpha=1;cx.fillStyle=paper;cx.beginPath();cx.rect(ex-4,ey,8,11);cx.fill();cx.stroke()}
+      cx.globalAlpha=1;if(tagOk())cx.drawImage(TAG,ex-5,ey-2,10,17);else{cx.fillStyle=paper;cx.beginPath();cx.rect(ex-4,ey,8,11);cx.fill();cx.stroke()}}
     if(label&&time-label.t0<2600){
       const [ex,ey]=tagEnd(label.n,L.length,time);cx.font='italic 18px "Instrument Serif",Georgia,serif';
       const tw=cx.measureText(label.name).width+16,lx=Math.max(tw/2+4,Math.min(W-tw/2-4,ex));
@@ -357,8 +359,10 @@ function draw(time){
       cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,26);cx.stroke();
       cx.font='italic 22px "Instrument Serif",Georgia,serif';const tw=cx.measureText(guest.name).width+26;
       cx.globalAlpha=1;cx.fillStyle=paper;cx.strokeStyle=col;cx.lineWidth=1;
-      cx.beginPath();cx.roundRect?cx.roundRect(-tw/2,26,tw,34,4):cx.rect(-tw/2,26,tw,34);cx.fill();cx.stroke();
-      cx.fillStyle=col;cx.textAlign='center';cx.fillText(guest.name,0,50);
+      if(tagOk()){const w=54,h=w*426/250;cx.drawImage(TAG,-w*.48,26-h*.12,w,h); // your name written down the length of the tag
+        cx.translate(0,26+h*.44);cx.rotate(Math.PI/2);const k=Math.min(1,h*.64/(tw-26));cx.scale(k,k);cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(guest.name,0,1)}
+      else{cx.beginPath();cx.roundRect?cx.roundRect(-tw/2,26,tw,34,4):cx.rect(-tw/2,26,tw,34);cx.fill();cx.stroke();
+        cx.fillStyle=col;cx.textAlign='center';cx.fillText(guest.name,0,50)}
     }
     cx.restore();
   }
