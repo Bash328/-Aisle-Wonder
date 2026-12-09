@@ -38,19 +38,25 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .lamp img{display:block;width:100%;height:auto;position:relative}  /* a photographed iron lamp post */
 .lamp::before{content:"";position:absolute;left:50%;top:9%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
 @keyframes hum{50%{opacity:.8}}
-.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 8px 10px #0007)}
-/* the railing is a photographed cast-iron section, repeated post to post: locks hang on its top rail (16%) and are clipped on the balusters (50%) */
-.lock{position:absolute;width:clamp(40px,6vw,62px);aspect-ratio:40/58;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 8%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);-webkit-tap-highlight-color:transparent;z-index:1}
+.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 8px 10px #0007);
+  --lw:calc(max(100svh,600px)*.092);--bw:calc(max(100svh,600px)*.13)}
+/* the railing is a photographed cast-iron section, repeated post to post. A lock is drawn twice: its shackle behind the iron
+   (#shk, under a second copy of the railing, .front) and its body in front (#locks), so the rail passes through the shackle.
+   They hang on the top rail and clip round the balusters; --b: where the body starts, down the lock's picture */
+#shk,#locks{position:absolute;inset:0}#shk{z-index:1}.rail .front{position:absolute;inset:0;z-index:2;background:inherit;pointer-events:none}#locks{z-index:3}
+.lk{position:absolute;width:var(--lw);aspect-ratio:290/428;transform-origin:50% 10%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);--b:40%}
+.lk.big{width:var(--bw);aspect-ratio:302/416}
+.shk img{display:block;width:100%;height:100%;clip-path:inset(0 0 calc(97% - var(--b)) 0)}
+.rail .lock img{clip-path:inset(var(--b) 0 0 0)}
+.lock{border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lock{container-type:inline-size}
 .lock .ini,.lock .wds{position:absolute;left:8%;right:8%;text-align:center;pointer-events:none;mix-blend-mode:multiply;line-height:1;white-space:nowrap;overflow:hidden}
-.lock .ini{top:63%;font:600 24cqw Fraunces,serif}.lock .wds{top:84%;font:600 9cqw Figtree,sans-serif}
-.lock :is(img[src*=black],img[src*=blue])~span{mix-blend-mode:normal;opacity:.8} /* a light engraving on the dark enamels */
-.lock.big{width:clamp(70px,10vw,104px);aspect-ratio:299/368;z-index:2}
-.lock img{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 5px #0008)}  /* the couple's own: a real antique brass lock */
-.lock .eng{position:absolute;left:0;right:0;top:47%;text-align:center;font:600 clamp(9px,1.3vw,13px) Fraunces,serif;color:#4a3714;opacity:.8;mix-blend-mode:multiply;pointer-events:none}
+.lock .ini{top:57%;left:18%;right:18%;font:600 19cqw Fraunces,serif;color:#3b2a10}.lock .wds{top:77%;font:600 9cqw Figtree,sans-serif;mix-blend-mode:normal;opacity:.85}  /* initials on the brass plate, a word or two on the enamel */
+.lock img{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 3px #0009)}  /* the couple's own: a real antique brass lock */
+.lock .eng{position:absolute;left:0;right:0;top:56%;text-align:center;font:600 clamp(9px,1.3vw,13px) Fraunces,serif;color:#4a3714;opacity:.8;mix-blend-mode:multiply;pointer-events:none}
 .snap{display:block;width:min(100%,250px);height:auto;margin-top:22px;border:8px solid #f4efe6;border-bottom-width:30px;rotate:-3deg;box-shadow:0 18px 30px -16px #000c}
-.lock.swing{animation:swing 1.4s cubic-bezier(.3,.7,.3,1)}
-.lock.new{animation:clip 1s cubic-bezier(.3,1.4,.5,1),sway 4s 1s ease-in-out infinite}
+.lk.swing{animation:swing 1.4s cubic-bezier(.3,.7,.3,1)}
+.lk.new{animation:clip 1s cubic-bezier(.3,1.4,.5,1),sway 4s 1s ease-in-out infinite}
 @keyframes sway{50%{rotate:calc(var(--tilt,0deg) + 2.5deg)}}
 @keyframes swing{15%{rotate:-22deg}40%{rotate:16deg}65%{rotate:-8deg}85%{rotate:3deg}}
 @keyframes clip{from{translate:0 -60px;scale:1.3;opacity:0}60%{translate:0 6px;opacity:1}}
@@ -60,7 +66,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:14px;color:#e8dcef;z-index:4;text-shadow:0 1px 6px #000}
 /* the key you throw, and where it lands */
 .key{position:absolute;z-index:7;width:clamp(56px,9vw,80px);cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px #0009)}
-.key svg{display:block;width:100%;height:auto}
+.key img{display:block;width:100%;height:auto;pointer-events:none}
 .ripple circle{fill:none;stroke:#ffe1b8;stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
 
 /* the day */
@@ -90,13 +96,13 @@ input{font:17px Figtree,sans-serif;color:var(--ink);background:#ffffff0d;border:
 .chip input:focus-visible+span{outline:2px solid var(--warm);outline-offset:3px}
 button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:14px 26px;min-height:50px;background:var(--brass);color:#2a1d05;cursor:pointer;justify-self:start}
 .preview{display:grid;justify-items:center;gap:10px}
-.preview .lock{position:relative;width:min(46vw,190px);animation:none;cursor:default}
+.preview .lock{position:relative;width:min(46vw,190px);aspect-ratio:290/428;animation:none;cursor:default}
 .preview p{margin:0;color:var(--soft);font-size:14px}
 .err{color:#ffb4a8;margin:0}
 .done{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two,.maker{grid-template-columns:minmax(0,1fr)}.preview{order:-1}.lamp{display:none}}
-@media(prefers-reduced-motion:reduce){.lock,.lock.new,.lock.swing,.river::before,.lamp::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.lk,.lk.new,.lk.swing,.river::before,.lamp::before{animation:none}}
 </style>
 </head>
 <body>
@@ -111,7 +117,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
   </svg>
   <div class="river" aria-hidden="true"><svg id="water"></svg></div>
   <div class="lamp" aria-hidden="true"><img src="locks/lamp.webp" width="120" height="714" alt=""></div>
-  <div class="rail" id="rail"><div id="locks"></div></div>
+  <div class="rail" id="rail"><div id="shk" aria-hidden="true"></div><div class="front" aria-hidden="true"></div><div id="locks"></div></div>
   <div class="tag" id="tag" role="status"></div>
   <p class="hint">Touch a lock to see whose it is</p>
 </section>
@@ -148,12 +154,12 @@ $('togo').textContent=window.AW_TOGO?.()||'';
  h.children[0].innerHTML=Array.from({length:40},()=>`<circle cx="${r()*1200}" cy="${r()*60}" r="${.6+r()*1.1}" opacity="${.3+r()*.6}"/>`).join('');
  h.children[3].innerHTML=Array.from({length:26},()=>`<rect x="${560+r()*200}" y="${48+r()*40}" width="3" height="4"/>`).join('')+Array.from({length:30},()=>`<rect x="${r()*1200}" y="${118+r()*30}" width="2.5" height="3" opacity=".8"/>`).join('')}
 
-// the guests' locks: photographed enamel padlocks (locks/<colour>.webp); [swatch colour, engraving ink]
-const COLS={red:['#c8202c','#000a'],blue:['#1f47a8','#fffa'],teal:['#3aa9ab','#000a'],gold:['#f0c419','#000a'],green:['#27933f','#000a'],pink:['#ef93ae','#000a'],black:['#1a1a1a','#fffc']};
-const pick=c=>COLS[c]?c:({coral:'red',lilac:'pink'}[c]||'red'); // colours offered before the photographs
+// the guests' locks: photographed enamel padlocks with a brass plate (locks/<colour>.webp); [swatch colour, ink for the words on the enamel]
+const COLS={red:['#c62828','#fffc'],pink:['#f07c78','#3b2a10'],yellow:['#f1d36b','#3b2a10'],green:['#7fd3ae','#3b2a10'],teal:['#157a7a','#fffc'],blue:['#5b8fd6','#1d2a45'],lavender:['#c3a8dc','#3b2a10'],black:['#1a1a1a','#fffc'],gold:['#c9a34e','#3b2a10']};
+const pick=c=>COLS[c]?c:({coral:'pink',lilac:'lavender'}[c]||'red'); // colours offered before
 // a padlock and its engraving: initials on the body, and a word or two beneath
 function lockSVG(c,top,bottom){c=pick(c);
-  return`<img src="locks/${c}.webp" alt="" draggable="false"><span class="ini" style="color:${COLS[c][1]}">${esc(top)}</span>${bottom?`<span class="wds" style="color:${COLS[c][1]}">${esc(bottom)}</span>`:''}`;
+  return`<img src="locks/${c}.webp" alt="" draggable="false"><span class="ini">${esc(top)}</span>${bottom?`<span class="wds" style="color:${COLS[c][1]}">${esc(bottom)}</span>`:''}`;
 }
 const C=window.COUPLE||{a:'Ana',b:'Leo'};
 const dd=(window.AW_DATE||new Date('2027-09-18T12:00'));const ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${dd.getFullYear()}`;
@@ -162,21 +168,34 @@ const SAMPLE=[['Marta','red','Saving you the first dance!'],['Kenji','blue','Fly
 let locks=RSVP.live?[]:SAMPLE.map(([n,c,m])=>({n,c,m,w:''}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('locks-mine'))}catch(e){}
 if(mine?.n&&!locks.some(l=>l.me))locks.push({...mine,me:true});
-if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'red',w:String(r.extra?.w||'').slice(0,12),m:''})));draw()}).catch(()=>{});
-// slots along both bars, kept clear of the couple's lock in the middle of the top bar
-const SLOTS=[];for(const bar of [0,1])for(let k=0;k<12;k++){const x=3+k*7.7+(bar?3.6:0);if(!bar&&x>39&&x<58)continue;SLOTS.push([bar,x])}
-let fresh=null;
+if(RSVP.live)RSVP.list().then(rs=>{locks=locks.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:pick(r.extra?.c),w:String(r.extra?.w||'').slice(0,12),m:''})));draw()}).catch(()=>{});
+// where locks hang, worked out from the railing as it repeats across the screen: on the top rail between the balusters, and
+// clipped round the balusters themselves (BAL: their places across one post-to-post section). The middle of the top rail is the couple's
+const TW=1201/676,BAL=[.0587,.206,.353,.5,.647,.794,.941];
+let fresh=null,shown=[];
+function slots(){
+  const r=$('rail'),W=r.clientWidth,H=r.clientHeight,tw=H*TW,x0=(W-tw)/2,top=[],bal=[];
+  for(let n=Math.floor(-x0/tw)-1;n*tw+x0<W;n++)BAL.forEach((f,j)=>{const x=x0+(n+f)*tw,m=x+tw*.0735;
+    if(x>H*.12&&x<W-H*.12)bal.push(x);if(j<6&&m>H*.12&&m<W-H*.12&&Math.abs(m-W/2)>H*.3)top.push(m)});
+  return[top,bal]}
 function draw(){
-  const L=$('locks');let h=`<button class="lock big" style="left:calc(49% - clamp(35px,5vw,52px));top:16%;--tilt:-2deg" data-k="-1" aria-label="${esc(C.a)} and ${esc(C.b)}'s lock"><img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span></button>`;
-  locks.slice(-SLOTS.length).forEach((l,i)=>{const [bar,x]=SLOTS[(i*5)%SLOTS.length]; // 5 shares no factor with the 21 slots, so every slot is reached
-    h+=`<button class="lock${l===fresh?' new':''}" data-k="${i}" style="left:${x}%;top:${bar?50:16}%;--tilt:${((i*37)%11-5)}deg;--d:-${(i*0.7)%4}s" aria-label="Lock from ${esc(l.n)}">${lockSVG(l.c,initials(l.n),l.w)}</button>`});
-  L.innerHTML=h;
+  const [top,bal]=slots(),lock=(k,cls,x,y,tilt,d,inner)=>[`<span class="lk shk${cls}" data-k="${k}" style="left:calc(${x}px - var(--${cls?'bw':'lw'})/2);top:${y}%;--tilt:${tilt}deg;--d:${d}s">${inner.match(/<img[^>]*>/)[0]}</span>`,
+    `<button class="lk lock${cls}" data-k="${k}" style="left:calc(${x}px - var(--${cls?'bw':'lw'})/2);top:${y}%;--tilt:${tilt}deg;--d:${d}s"`];
+  const ours=`<img src="locks/ours.webp" alt=""><span class="eng">${esc(`${initials(C.a)[0]}♥${initials(C.b)[0]}`)}</span>`,[s0,b0]=lock(-1,' big',$('rail').clientWidth/2,14.4,-1,0,ours);
+  let sh=s0,h=`${b0} aria-label="${esc(C.a)} and ${esc(C.b)}'s lock">${ours}</button>`;
+  shown=locks.slice(-(top.length+bal.length));
+  const nb=Math.min(bal.length,shown.length>>1),nt=shown.length-nb,S=[...Array.from({length:nt},(_,j)=>[0,top[Math.floor((j+.5)*top.length/nt)]]),...Array.from({length:nb},(_,j)=>[1,bal[Math.floor((j+.5)*bal.length/nb)]])];  // half on the top rail, half on the balusters, each spread evenly
+  S.sort((a,b)=>a[1]-b[1]);
+  shown.forEach((l,i)=>{const [bar,x]=S[i],inner=lockSVG(l.c,initials(l.n),l.w),[a,b]=lock(i,l===fresh?' new':'',x,bar?44:15,((i*37)%7-3),-(i*0.7)%4,inner); // left to right, oldest first
+    sh+=a;h+=`${b} aria-label="Lock from ${esc(l.n)}">${inner}</button>`});
+  $('shk').innerHTML=sh;$('locks').innerHTML=h;fresh=null;
 }
-draw();
+draw();new ResizeObserver(()=>draw()).observe($('rail'));
 // touch a lock: it swings, and says whose it is
 let tagT=0;
-$('locks').addEventListener('click',e=>{const b=e.target.closest('.lock');if(!b)return;b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing');setTimeout(()=>b.classList.remove('swing'),1400);
-  const k=+b.dataset.k,l=k<0?null:locks.slice(-SLOTS.length)[k],r=b.getBoundingClientRect(),br=$('bridge').getBoundingClientRect(),tag=$('tag');
+$('locks').addEventListener('click',e=>{const b=e.target.closest('.lock');if(!b)return;
+  for(const x of [b,$('shk').querySelector(`[data-k="${b.dataset.k}"]`)]){x.classList.remove('swing');void x.offsetWidth;x.classList.add('swing');setTimeout(()=>x.classList.remove('swing'),1400)}
+  const k=+b.dataset.k,l=k<0?null:shown[k],r=b.getBoundingClientRect(),br=$('bridge').getBoundingClientRect(),tag=$('tag');
   tag.innerHTML=k<0?`<b>${esc(C.a)} &amp; ${esc(C.b)}</b>The first lock on the railing. ${ds}`:`<b>${esc(l.n)}</b>${l.w?'“'+esc(l.w)+'” ':''}${l.m?esc(l.m):''}`;
   tag.style.left=Math.min(Math.max(r.left-br.left+r.width/2,120),br.width-120)+'px';tag.style.top=(r.top-br.top)+'px';tag.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('on'),2600);
   clink(k<0?520:700+Math.random()*300);navigator.vibrate?.(6)});
@@ -208,7 +227,7 @@ f.addEventListener('submit',async e=>{
 // the key: drag it and let go towards the river, or just tap it, and it arcs into the water
 function giveKey(n,yes){
   const br=$('bridge'),k=document.createElement('div');k.className='key';k.setAttribute('role','button');k.tabIndex=0;k.setAttribute('aria-label','Throw the key into the river');
-  k.innerHTML='<svg viewBox="0 0 80 30" aria-hidden="true"><defs><linearGradient id="kb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#9c7420"/></linearGradient></defs><circle cx="14" cy="15" r="11" fill="none" stroke="url(#kb)" stroke-width="5"/><path d="M14 9a6 6 0 0 1 0 12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/><rect x="24" y="12" width="50" height="6" rx="2" fill="url(#kb)"/><path d="M60 18h5v8h-5zM69 18h5v6h-5z" fill="url(#kb)"/></svg>';
+  k.innerHTML='<img src="locks/key.webp" alt="" draggable="false">';
   const bw=br.clientWidth,bh=br.clientHeight;k.style.left=(bw/2-30)+'px';k.style.top=(bh*.36)+'px';br.append(k);
   const hint=br.querySelector('.hint');hint.textContent='Throw the key in the river: flick it, or just tap it';
   k.animate([{transform:'translateY(-30px) rotate(-30deg)',opacity:0},{transform:'none',opacity:1}],{duration:reduce?0:600,easing:'cubic-bezier(.3,1.4,.5,1)'});
