@@ -40,10 +40,19 @@ button:disabled{opacity:.4;cursor:default}
 .slot{aspect-ratio:2/3;border:1px dashed #d4ad4f55;border-radius:10px;position:relative}
 .slot>button{all:unset;position:absolute;inset:0;cursor:pointer;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.3,.5,1);border-radius:10px}
 .slot>button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.slot.deal>button{animation:deal .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:var(--d)}
-@keyframes deal{from{transform:translateY(-160px) rotate(-12deg) scale(.7);opacity:0}}
-.slot.open>button{transform:rotateY(180deg)}
-.c,.face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden}
+.slot>button{touch-action:pan-y}  /* a sideways swipe turns the card */
+.deck{cursor:grab;touch-action:pan-y;border-radius:10px}.deck .c{border-radius:8px}
+.deck:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+/* bits of magic that fly off a card as it turns */
+.pt{position:fixed;z-index:20;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px}.pt svg{width:100%;height:100%;display:block}
+.pt.ring{border:2px solid var(--gold);border-radius:50%;box-shadow:0 0 18px #d4ad4f99}
+/* a wild card, dealt for luck once the reading is done */
+.luck{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:#1a0509d9;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.luck[hidden]{display:none}
+.luck .wild{width:min(56vw,230px);aspect-ratio:2/3;margin-bottom:14px;background:var(--face) center/100% 100%,var(--card);border-radius:12px;box-shadow:0 24px 50px -14px #000,0 0 0 2px var(--gold);animation:lay .9s cubic-bezier(.3,1.2,.5,1)}
+.luck .wild svg{width:100%;height:100%;display:block}
+.luck .k{color:var(--gold);font-size:14px;font-weight:500;margin:0}.luck h2{font-size:clamp(30px,5vw,44px)}.luck p{color:var(--soft);max-width:30ch;margin:0 0 12px}
+.c,.face{position:absolute;inset:0;border-radius:10px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
 .back{background:var(--back) center/100% 100%,#4d1222}  /* printed card stock: the back, the face, and VI */
 .face img,.big img{display:block;width:100%;height:100%;object-fit:cover}
 .back svg,.face svg{width:100%;height:100%;display:block}
@@ -69,7 +78,7 @@ input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1p
 @keyframes lay{from{transform:perspective(800px) rotateY(-100deg) translateY(-30px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.reading .big{animation:none}}
 /* a turned card tilts towards your finger, and its gold foil catches the light */
-.slot.open>button{transform:rotateY(calc(180deg + var(--ty,0deg))) rotateX(var(--tx,0deg))}
+.slot.open>button{transform:rotateY(calc(180deg * var(--dir,1) + var(--ty,0deg))) rotateX(var(--tx,0deg))}
 .slot.tilt>button{transition:transform .12s ease-out}
 .face::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,#0000 35%,#fff3c866 47%,#ffe39a33 52%,#0000 64%) var(--sx,130%) 0/260% 100% no-repeat;mix-blend-mode:screen;transition:background-position .4s}
 .spread.all .face{animation:shine 1.6s ease-in-out both;animation-delay:var(--d2)}
@@ -79,20 +88,21 @@ input{font:16px Jost,sans-serif;background:#ffffff10;color:var(--text);border:1p
 /* the sixth card, dealt to the guest who accepts */
 .guest{display:block;width:min(52vw,210px);aspect-ratio:2/3;margin:22px auto 6px;background:var(--face) center/100% 100%,var(--card);border-radius:12px;box-shadow:0 18px 40px -14px #000c,0 0 0 2px var(--gold);animation:lay 1s cubic-bezier(.3,1.2,.5,1)}
 .guest svg{width:100%;height:100%;display:block}
-@media(prefers-reduced-motion:reduce){.slot>button,.deck .c{transition:none}.slot.deal>button,.spread.all .face,.guest{animation:none}}
+@media(prefers-reduced-motion:reduce){.slot>button,.deck .c{transition:none}.spread.all .face,.guest,.luck .wild{animation:none}}
 </style>
 </head>
 <body>
 <header><h1>The Lovers' Deck</h1><p>Ana &amp; Leo are getting married. Shuffle, draw five cards, and turn them over to read your future. (It involves cake.)</p></header>
 <div class="table">
   <div class="deckrow">
-    <div class="deck" id="deck" aria-hidden="true"></div>
+    <div class="deck" id="deck" role="button" tabindex="0" aria-label="The deck: tap to deal a card, swipe it to shuffle"></div>
     <div class="btns"><button class="ghost" id="shuf">Shuffle</button><button id="draw">Draw five cards</button></div>
     <div class="decks" id="decks" role="group" aria-label="Deck"></div>
   </div>
   <div class="spread" id="spread"></div>
-  <section class="reading" id="reading" aria-live="polite"><p class="k">Your reading</p><h2>The cards are waiting.</h2><p>Shuffle if you like, then draw. Turn each card over in any order. The fifth card is your outcome.</p></section>
+  <section class="reading" id="reading" aria-live="polite"><p class="k">Your reading</p><h2>The cards are waiting.</h2><p>Tap the deck to deal a card, or draw all five. Swipe the deck to shuffle it. The fifth card is your outcome.</p></section>
 </div>
+<div class="luck" id="luck" role="dialog" aria-modal="true" aria-labelledby="wh" hidden><div class="wild" id="wc" aria-hidden="true"></div><p class="k">A wild card, for luck</p><h2 id="wh"></h2><p id="wp"></p><button class="ghost" id="wb">Back to the table</button></div>
 <p class="foot">No actual fortunes were told<span class="aw-sample"> · sample wedding: names, story, place and times are examples</span></p>
 <script>
 {
@@ -129,31 +139,86 @@ let ac=null;const snap=(n=1,gap=.035)=>{try{ac=ac||new(window.AudioContext||wind
   for(let i=0;i<n;i++){const b=ac.createBuffer(1,ac.sampleRate*.04|0,ac.sampleRate),x=b.getChannelData(0);for(let k=0;k<x.length;k++)x[k]=(Math.random()*2-1)*(1-k/x.length)**3;
     const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=1800;g.gain.value=.25;s.connect(f).connect(g).connect(ac.destination);s.start(t0+i*gap)}}catch(e){}};
 // tilt the turned card under the pointer
-$('spread').addEventListener('pointermove',e=>{const sl=e.target.closest('.slot.open');if(!sl||reduce||e.pointerType!=='mouse')return;const r=sl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+$('spread').addEventListener('pointermove',e=>{const sl=e.target.closest('.slot.open');if(!sl||reduce)return;const r=sl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
   sl.classList.add('tilt');sl.style.setProperty('--ty',(-x*18).toFixed(1)+'deg');sl.style.setProperty('--tx',(y*14).toFixed(1)+'deg');sl.querySelector('.face').style.setProperty('--sx',(130-(x+.5)*160)+'%')});
 $('spread').addEventListener('pointerout',e=>{const sl=e.target.closest('.slot.open');if(!sl||sl.contains(e.relatedTarget))return;sl.classList.remove('tilt');sl.style.removeProperty('--ty');sl.style.removeProperty('--tx');sl.querySelector('.face').style.removeProperty('--sx')});
 // the guest's own card: XXII, with their name where the card's name goes
 const guestCard=n=>frame('XXII',n.toUpperCase().slice(0,16),`<g fill="none" stroke="${K}" stroke-width=".9"><path d="M34 60h32l-4 22a12 12 0 0 1-24 0z"/><path d="M50 94v14M40 110h20"/><g stroke="${G}">${star(30,46,4,4)}${star(70,44,5,4)}${star(50,36,3,4)}</g></g><path d="M50 74c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="${R}"/>`);
 $('shuf').addEventListener('click',()=>{
   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  snap(8,.03);if(reduce)return;[...$('deck').children].forEach((c,i)=>{c.style.transform=`translate(${(i%2?1:-1)*(30+i*6)}px,${-i*2}px) rotate(${(i%2?1:-1)*8}deg)`;setTimeout(()=>c.style.transform=`translate(${i*1.5}px,${-i*1.5}px)`,350)});
+  snap(8,.03);if(!dealt())hand=[...order,'world'];if(reduce)return;[...$('deck').children].forEach((c,i)=>{c.style.transform=`translate(${(i%2?1:-1)*(30+i*6)}px,${-i*2}px) rotate(${(i%2?1:-1)*8}deg)`;setTimeout(()=>c.style.transform=`translate(${i*1.5}px,${-i*1.5}px)`,350)});
 });
-$('draw').addEventListener('click',()=>{
-  opened.clear();$('spread').classList.remove('all');snap(5,.09);
-  const hand=[...order,'world'];
-  $('spread').innerHTML=hand.map((k,i)=>`<div class="slot deal" style="--d:${i*.12}s"><button data-k="${k}" aria-label="Card ${i+1}, ${CARDS[k].pos}, face down. Turn it over."><div class="c back">${back}</div><div class="face">${face(CARDS[k])}</div></button><span class="pos">${CARDS[k].pos}</span></div>`).join('');
-  $('draw').textContent='Draw again';
-  read(null);
-});
-$('spread').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const slot=b.parentElement,k=b.dataset.k;
-  if(!slot.classList.contains('open'))snap(1);
+// dealing: five empty places on the velvet; each card flies there from the deck, and the deck grows thinner
+let hand=[...order,'world'];const sp=$('spread'),dk=$('deck'),dealt=()=>sp.querySelectorAll('.slot>button').length;
+function newHand(){opened.clear();sp.classList.remove('all');hand=[...order,'world'];sp.innerHTML='<div class="slot"></div>'.repeat(5);$('draw').textContent='Draw five cards';deckLeft(6)}
+function deckLeft(n){[...dk.children].forEach((c,i)=>c.style.visibility=i<Math.max(1,n)?'':'hidden')}
+function deal(n){if(dealt()>=5){newHand();read(null)}const from=dk.getBoundingClientRect();n=Math.min(n,5-dealt());
+  for(let j=0;j<n;j++){const i=dealt(),k=hand[i],sl=sp.children[i];
+    sl.innerHTML=`<button data-k="${k}" aria-label="Card ${i+1}, ${CARDS[k].pos}, face down. Turn it over."><div class="c back">${back}</div><div class="face">${face(CARDS[k])}</div></button><span class="pos">${CARDS[k].pos}</span>`;
+    if(!reduce){const to=sl.getBoundingClientRect();sl.firstChild.animate([{transform:`translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) rotate(-10deg) scale(${from.width/to.width})`},{transform:'none'}],{duration:560,delay:j*120,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})}}
+  if(n)snap(n,.12);deckLeft(6-dealt());if(dealt()===5)$('draw').textContent='Draw again'}
+$('draw').addEventListener('click',()=>{deal(5);if(!opened.size)read(null)});
+// the deck in the hand: tap to deal one; swipe it sideways and the top card slides off as it shuffles; when the reading is done it gives a wild card
+let dd=null,swiped=0;
+dk.addEventListener('pointerdown',e=>{dd={x:e.clientX,y:e.clientY,top:[...dk.children].filter(c=>c.style.visibility!=='hidden').pop()};dd.t0=dd.top.style.transform;dk.setPointerCapture(e.pointerId)});
+dk.addEventListener('pointermove',e=>{if(!dd||reduce)return;const dx=e.clientX-dd.x;dd.top.style.transition='none';dd.top.style.transform=`translate(${dx*.7}px,${-7}px) rotate(${dx/12}deg)`});
+dk.addEventListener('pointerup',e=>{if(!dd)return;const dx=e.clientX-dd.x,dy=e.clientY-dd.y,t=dd.top;t.style.transition='';t.style.transform=dd.t0;dd=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){$('shuf').click();swiped=performance.now()}else if(Math.hypot(dx,dy)>=12)swiped=performance.now()});
+// the tap itself is the click, so the wild card it opens is not closed again by the same tap
+dk.addEventListener('click',()=>{if(performance.now()-swiped>350)deckTap()});
+dk.addEventListener('pointercancel',()=>{if(dd){dd.top.style.transition='';dd.top.style.transform=dd.t0;dd=null}});
+dk.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();deckTap()}});
+function deckTap(){if(dealt()<5){deal(1);if(dealt()===1)read(null);return}
+  if(opened.size===5)return wild();
+  const b=sp.querySelector('.slot:not(.open)>button');b?.animate([{transform:'none'},{transform:'translateY(-14px) rotate(-3deg)'},{transform:'none'},{transform:'translateY(-6px) rotate(2deg)'},{transform:'none'}],{duration:600})}
+// turning: tap a card, or swipe across it and it turns under your finger
+let tg=null,dragEnd=0;
+sp.addEventListener('pointerdown',e=>{const b=e.target.closest('.slot:not(.open)>button');if(b)tg={b,x:e.clientX,y:e.clientY,a:0,on:false}});
+sp.addEventListener('pointermove',e=>{if(!tg)return;const dx=e.clientX-tg.x;
+  if(!tg.on){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-tg.y)>Math.abs(dx)){tg=null;return}tg.on=true;tg.b.setPointerCapture(e.pointerId);tg.b.style.transition='none'}
+  tg.a=Math.max(-175,Math.min(175,dx/tg.b.offsetWidth*160));tg.b.style.transform=`rotateY(${tg.a}deg)`});
+for(const ev of ['pointerup','pointercancel'])sp.addEventListener(ev,()=>{if(!tg)return;const{b,a,on}=tg;tg=null;if(!on)return;dragEnd=performance.now();
+  b.parentElement.style.setProperty('--dir',a<0?-1:1);b.style.transform=`rotateY(${a}deg)`;b.offsetWidth;b.style.transition='';
+  if(Math.abs(a)>55)turn(b);b.style.transform=''});
+sp.addEventListener('click',e=>{const b=e.target.closest('.slot>button');if(!b||performance.now()-dragEnd<350)return;turn(b)});
+function turn(b){const slot=b.parentElement,k=b.dataset.k;
+  if(!slot.classList.contains('open')){snap(1);setTimeout(()=>chime(NOTES[k]||[784]),280);  // on a phone the card is laid down large below, so the magic comes off that one once it lands
+    setTimeout(()=>{const big=$('reading').querySelector('.big');magic(big?.offsetWidth?big:slot,k)},innerWidth<=560?800:280)}
   slot.classList.add('open');b.setAttribute('aria-label',`${CARDS[k].name}, ${CARDS[k].pos}`);opened.add(k);read(k);
-  if(opened.size===5){const sp=$('spread');[...sp.querySelectorAll('.face')].forEach((f,i)=>f.style.setProperty('--d2',(.9+i*.18)+'s'));sp.classList.add('all')}
-});
+  if(opened.size===5&&!sp.classList.contains('all')){[...sp.querySelectorAll('.face')].forEach((f,i)=>f.style.setProperty('--d2',(.9+i*.18)+'s'));sp.classList.add('all');
+    if(!reduce)[...sp.children].forEach((s,i)=>s.animate([{transform:'none'},{transform:'translateY(-16px)'},{transform:'none'}],{duration:500,delay:1000+i*110,easing:'ease-out'}))}}
+// each card shows itself in its own way, with its own little chime: hearts rise off the Lovers, the Star twinkles, the Wheel turns, the Sun bursts, the World rings out
+const PT={heart:'<svg viewBox="0 0 20 18"><path d="M10 17 2 9a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" fill="#d23a55"/></svg>',star:'<svg viewBox="0 0 20 20"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#f0cd6a"/></svg>',dot:'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#f0cd6a"/></svg>'};
+const chime=fs=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),at=t+i*.09;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.07,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+1.2);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+1.3)})}catch(e){}};
+const NOTES={lovers:[659,784,988],star:[1319,1568,2093],wheel:[523,659,784,1047],sun:[784,988,1175,1568],world:[523,659,784,1047,1319]};
+function magic(slot,k){if(reduce)return;const r=slot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,W=r.width,rnd=(a,b)=>a+Math.random()*(b-a);
+  const p=(kind,frames,o)=>{const e=document.createElement('span');e.className='pt'+(kind==='ring'?' ring':'');if(kind!=='ring')e.innerHTML=PT[kind];e.style.left=cx+'px';e.style.top=cy+'px';
+    if(o.size)Object.assign(e.style,{width:o.size+'px',height:o.size+'px',margin:`${-o.size/2}px 0 0 ${-o.size/2}px`});document.body.append(e);e.animate(frames,{duration:o.d,delay:o.delay||0,easing:o.e||'ease-out',fill:'both'}).onfinish=()=>e.remove()};
+  if(k==='lovers')for(let i=0;i<10;i++){const x=rnd(-W*.4,W*.4),s=rnd(12,22);p('heart',[{transform:`translate(${x}px,${r.height*.2}px) scale(.3)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(${x+rnd(-30,30)}px,${-rnd(110,220)}px) scale(1) rotate(${rnd(-25,25)}deg)`,opacity:0}],{d:rnd(1400,2200),delay:i*70,size:s})}
+  if(k==='star')for(let i=0;i<14;i++){const a=rnd(0,6.28),d=rnd(W*.5,W*1.2);p('star',[{transform:'scale(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1) rotate(90deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.1}px,${Math.sin(a)*d*1.1}px) scale(0) rotate(180deg)`,opacity:0}],{d:rnd(900,1500),delay:rnd(0,250),size:rnd(10,20)})}
+  if(k==='wheel'){slot.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1300,easing:'cubic-bezier(.3,0,.2,1)'});for(let i=0;i<12;i++){const a=i/12*6.28;p('dot',[{transform:`translate(${Math.cos(a)*W*.4}px,${Math.sin(a)*W*.4}px) scale(.5)`,opacity:1},{transform:`translate(${Math.cos(a+1.2)*W*1.1}px,${Math.sin(a+1.2)*W*1.1}px) scale(1)`,opacity:0}],{d:1100,delay:200,size:8})}}
+  if(k==='sun')for(let i=0;i<22;i++){const a=rnd(0,6.28),d=rnd(W*.6,W*1.4);p(i%3?'dot':'star',[{transform:'scale(.2)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-30}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+90}px) scale(.8) rotate(200deg)`,opacity:0}],{d:rnd(1300,1900),e:'cubic-bezier(.2,.7,.4,1)',size:i%3?rnd(5,9):rnd(12,18)})}
+  if(k==='world'){for(let i=0;i<3;i++)p('ring',[{transform:'scale(.2)',opacity:1},{transform:'scale(3)',opacity:0}],{d:1400,delay:i*260,size:r.height*.7});
+    for(let i=0;i<10;i++){const a=i/10*6.28;p('heart',[{transform:'scale(.2)',opacity:0},{opacity:1,offset:.2},{transform:`translate(${Math.cos(a)*W*1.1}px,${Math.sin(a)*W*1.1}px) scale(1)`,opacity:0}],{d:1500,delay:300,size:14})}}}
+// the wild cards: not in any real deck, and every one of them true
+const WILD=[['THE DANCE FLOOR','You will attempt a move you have not tried since school. It will go better than you fear.',`<g fill="none" stroke="${K}" stroke-width=".9"><path d="M42 98V54l26-7v45"/><ellipse cx="36" cy="98" rx="7" ry="5"/><ellipse cx="62" cy="92" rx="7" ry="5"/></g><g fill="none" stroke="${G}">${star(26,50,4,4)}${star(78,62,4,4)}</g>`],
+  ['THE CAKE','A second slice. Nobody is counting, least of all the cards.',`<g fill="none" stroke="${K}" stroke-width=".9"><rect x="28" y="84" width="44" height="18" rx="2"/><rect x="35" y="68" width="30" height="16" rx="2"/><rect x="42" y="56" width="16" height="12" rx="2"/><path d="M50 56v-8" stroke="${G}"/></g><circle cx="50" cy="45" r="2.6" fill="${R}"/>`],
+  ['THE TOAST','A speech will run long. You will laugh anyway, and maybe cry a little.',`<g fill="none" stroke="${K}" stroke-width=".9"><path d="M34 58h32l-4 22a12 12 0 0 1-24 0z"/><path d="M50 92v14M40 108h20"/><g stroke="${G}">${star(30,44,4,4)}${star(70,42,5,4)}</g></g>`],
+  ['THE BOUQUET','Stand near the front. Or don\'t. Even the cards won\'t get involved.',`<g fill="none" stroke="${K}" stroke-width=".9"><circle cx="41" cy="58" r="9"/><circle cx="59" cy="58" r="9"/><circle cx="50" cy="46" r="9"/><path d="M43 67l7 36 7-36"/></g><path d="M44 82h12" stroke="${G}"/><circle cx="50" cy="46" r="2.6" fill="${R}"/>`],
+  ['THE PHOTOGRAPH','The best photo of you this year: mid-laugh, eyes closed, perfect.',`<g fill="none" stroke="${K}" stroke-width=".9"><rect x="26" y="56" width="48" height="34" rx="4"/><circle cx="50" cy="73" r="10"/><path d="M38 56l4-7h16l4 7"/></g><circle cx="50" cy="73" r="4" fill="none" stroke="${G}"/><circle cx="67" cy="62" r="1.8" fill="${R}"/>`],
+  ['THE AFTER-PARTY','The cards cannot see past midnight. Perhaps that is for the best.',`<g fill="none" stroke="${K}" stroke-width=".9"><path d="M62 46a26 26 0 1 0 0 52a20 20 0 1 1 0-52z"/></g><g fill="none" stroke="${G}">${star(70,60,4,4)}${star(30,44,3,4)}${star(76,90,3,4)}</g>`],
+  ['THE STRANGER','Someone will ask how you know the couple. Say "fate".',`<g fill="none" stroke="${K}" stroke-width=".9"><circle cx="38" cy="58" r="7"/><path d="M26 98v-14a12 12 0 0 1 24 0v14"/><circle cx="62" cy="58" r="7"/><path d="M50 98v-14a12 12 0 0 1 24 0v14"/></g><path d="M50 44c-3-4-9-1-6 3l6 6 6-6c3-4-3-7-6-3z" fill="${R}"/>`],
+  ['THE BARE FEET','By eleven you will be barefoot on the lawn, and happier for it.',`<g fill="none" stroke="${K}" stroke-width=".9"><path d="M38 100c-8 0-10-14-8-26s6-20 10-18 4 14 4 24-1 20-6 20zM64 100c8 0 10-14 8-26s-6-20-10-18-4 14-4 24 1 20 6 20z"/></g><g fill="none" stroke="${G}">${rays(50,44,4,9,8)}</g>`]];
+let wl=[];
+function wild(){if(!wl.length)wl=[...WILD.keys()].sort(()=>Math.random()-.5);const i=wl.pop(),[n,t,a]=WILD[i],L=$('luck');
+  $('wc').innerHTML=frame(['XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX'][i],n,a);$('wh').textContent=n.toLowerCase().replace(/(^|[ -])(\w)/g,(m,s,c)=>s+c.toUpperCase());$('wp').textContent=t;
+  L.hidden=false;$('wc').style.animation='none';$('wc').offsetWidth;$('wc').style.animation='';snap(1);chime([784,1047,1319]);$('wb').focus()}
+const unluck=()=>{$('luck').hidden=true;dk.focus({preventScroll:true})};
+$('wb').addEventListener('click',unluck);$('luck').addEventListener('click',e=>{if(e.target.id==='luck')unluck()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('luck').hidden)unluck()});
+newHand();
 function read(k){
-  const r=$('reading');
-  if(!k){r.innerHTML='<p class="k">Your reading</p><h2>Turn the cards over.</h2><p>Any order you like. Save the outcome for last, if you can bear it.</p>';return}
+  const r=$('reading');if(k&&opened.size===5)setTimeout(()=>r.insertAdjacentHTML('beforeend','<p class="also">The deck has one more for you. Tap it.</p>'),0);
+  if(!k){r.innerHTML=dealt()===5?'<p class="k">Your reading</p><h2>Turn the cards over.</h2><p>Tap one, or swipe across it. Any order you like. Save the outcome for last, if you can bear it.</p>':'<p class="k">Your reading</p><h2>The cards are waiting.</h2><p>Tap the deck to deal a card, or draw all five. Swipe the deck to shuffle it. The fifth card is your outcome.</p>';return}
   const c=CARDS[k];
   r.innerHTML=`<div class="big" aria-hidden="true">${face(c)}</div><p class="k">${c.k}</p><h2>${c.h}</h2>`+(c.body==='rsvp'?`<p>${opened.size<5?'You peeked at the outcome first. Bold. ':''}The only thing left is for you to make it true.</p><form id="f"><label>Your name<input name="n" required maxlength="40" autocomplete="name"></label><div class="btns"><button name="a" value="y">Fate accepted</button><button name="a" value="n" class="ghost">Fate declined, sadly</button></div></form>`:c.body+(ALSO[k]?`<p class="also">Also in your cards: ${pick(ALSO[k])}</p>`:'')+(k==='star'&&window.AW_TOGO?`<p class="togo">${AW_TOGO('from today')}</p>`:''));
   const f=$('f');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const yes=e.submitter?.value!=='n',n=f.n.value.trim();
