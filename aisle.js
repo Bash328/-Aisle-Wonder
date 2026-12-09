@@ -515,6 +515,9 @@ async function start(done) {
   };
   // crossing the hall (the fifth work to the sixth) has the longest stretch: a half turn wants room, so it never feels hurried
   const SIGN = 1.8, FORM = 4.2, LAST = 16.4, END = LAST + .05;   // no dead stretch after the last stop: the walk scrolls away at once, like a page
+  // the garden up to the sign takes CUT screens less scroll than the walk itself counts (it starts nearer the doors, so the
+  // pace through the trees stays the same); past the sign, scroll and walk move one for one. toS: scroll to walk, toP: back
+  const CUT = .6, G = SIGN - .05, toS = p => p < G - CUT ? p * G / (G - CUT) : p + CUT, toP = s => s < G ? s * (G - CUT) / G : s - CUT;
   const stops = [0, SIGN, FORM, ...STOPS.map((st, i) => st.s = i < 5 ? 5.4 + i : 6.2 + i), LAST].map((s, i) => {
     const el = document.createElement('div'); el.className = 'stop'; if (i === 3) el.id = 'walls'; sec.append(el); return { s, el };
   });
@@ -530,8 +533,8 @@ async function start(done) {
       size = w + 'x' + H; R.setSize(w, H, false); comp?.setSize(w, H); css.setSize(w, H); redraw = true;
     }
     cam.aspect = w / H; cam.fov = w / H < .8 ? 72 : 55; cam.updateProjectionMatrix();
-    sec.style.height = (END + 1) * U + 'px';
-    for (const st of stops) st.el.style.top = st.s * U + 'px';
+    sec.style.height = (toP(END) + 1) * U + 'px';
+    for (const st of stops) st.el.style.top = toP(st.s) * U + 'px';
     const t = Math.tan(cam.fov * Math.PI / 360);
     // the form view: walk right up to the red wall and face it square, so the wall fills the screen and reads as a page
     const hv = Math.max(3.3, Math.min(3.7, 5.95 / cam.aspect)), d = hv / t, Zf = RZ + d;
@@ -544,7 +547,7 @@ async function start(done) {
     const at = st => [st.side * xw, yW, st.z, st.side > 0 ? -Math.PI / 2 : -3 * Math.PI / 2, yW, 1];
     const form = (yaw) => [0, RH / 2, Zf, yaw, RH / 2, d];
     K = [
-      [0, 0, 1.62, 16.5, 0, 1.9, 8, 0],
+      [0, 0, 1.62, 13, 0, 1.9, 8, 0],
       [1.3, 0, 1.62, 6.9, 0, 1.9, 8, 0],
       [SIGN - .05, 0, 1.62, 5.4, 0, 2.75, 8, 3],       // under the sign, the doors still shut
       [SIGN + .05, 0, 1.62, 5.4, 0, 2.75, 8, 0],
@@ -596,14 +599,14 @@ async function start(done) {
   let from = null, target = null, idleT, touching = false, leaving = false;   // leaving: on the way out to the collection, nothing pulls the page back
   const REST = () => [FORM, ...STOPS.map(st => st.s), LAST];
   const away = () => document.querySelector('dialog[open]');   // a design is open over the gallery: leave everything as it is
-  const sNow = () => (scrollY - sec.offsetTop) / U;
+  const sNow = () => toS((scrollY - sec.offsetTop) / U);
   const settle = () => {
     if (away() || touching || frozen || target != null || leaving) return;
     const s = sNow(), R = REST();
     if (s < FORM - .02 || s > LAST + .02) { from = null; return }
     let to = R.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
     if (from != null && Math.abs(s - from) > .08) to = (s > from ? R.find(r => r >= s - .001) : R.findLast(r => r <= s + .001)) ?? to;   // keep going the way you swiped
-    if (Math.abs(to - s) * U < 2) { from = to; return }
+    if (Math.abs(toP(to) - toP(s)) * U < 2) { from = to; return }
     glide(to);
   };
   // our own glide, frame by frame, paced by how much the view changes (see measure): it sets off gently, moves evenly and
@@ -616,7 +619,7 @@ async function start(done) {
     const step = now => {
       if (target !== to) return;
       const k = Math.min(1, (now - t0) / dur), e = (1 - Math.cos(Math.PI * k)) / 2;
-      scrollTo(0, sec.offsetTop + (k < 1 ? sAt(v0 + (v1 - v0) * e) : to) * U);
+      scrollTo(0, sec.offsetTop + toP(k < 1 ? sAt(v0 + (v1 - v0) * e) : to) * U);
       if (k < 1) requestAnimationFrame(step); else { from = to; target = null }
     };
     requestAnimationFrame(step);
@@ -686,12 +689,12 @@ async function start(done) {
 
   skip.addEventListener('click', () => {
     // skip to the end of the walk: the red wall with the names form, and the whole collection one scroll below
-    const y = sec.offsetTop + LAST * U;
-    done(); target = null; scrollTo(0, y); curS = LAST * U; nudge = 0; from = LAST;
+    const y = sec.offsetTop + toP(LAST) * U;
+    done(); target = null; scrollTo(0, y); curS = toP(LAST) * U; nudge = 0; from = LAST;
     panel.visible = true; wallForm.style.display = ''; wallForm.style.opacity = 1;
     // iOS scrolls to a field as it focuses it: wait until the wall is drawn there, and put the page back if anything moved it
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = LAST * U }
+      if (Math.abs(scrollY - y) > 2) { scrollTo(0, y); curS = toP(LAST) * U }
       title.querySelector('#a').focus({ preventScroll: true });
     }));
   });
@@ -753,7 +756,7 @@ async function start(done) {
     if (frozen && !wallForm.contains(document.activeElement)) frozen = false;
     if (!frozen) curS += (raw - curS) * k;
     px += (pxT - px) * k;
-    let s = curS / U;
+    let s = toS(curS / U);
     if (s >= nudge) nudge = 0; else s = nudge;
     if (s >= FORM - .1) done();
 
