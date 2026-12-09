@@ -6,14 +6,14 @@
 <title>Sealed with Love</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design shaped like a real letter: an ivory deckle-edged envelope with a gilded flap on a green leather desk, sealed with oxblood wax and the couple's initials, lined in green and gold ferns. Guests press and hold the seal to break it; the flap opens, a pressed flower slips out, and the letter rises and unfolds with the story, the day and the place. The reply card is sealed with the guest's own initial in a wax colour they choose, then joins a bundle of replies.">
+<meta name="claude:search" content="A wedding website design shaped like a real letter: a dusty-blue envelope on a green leather desk, tied with baby's breath under an ivory wax seal (or, the couple's choice, an ivory deckle-edged envelope with a gilded flap and a green-and-gold fern lining, sealed with oxblood wax and their initials). Guests press and hold the seal to break it; the flap opens, a pressed flower slips out, and the letter rises and unfolds with the story, the day and the place. The reply card is sealed with the guest's own initial in a wax colour they choose, then joins a bundle of replies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, unhurried, a letter you keep in a drawer.
    IDEA: the invitation arrives as a real letter, sealed with wax; each guest seals their reply with their own initial.
    PICTURE: the envelope itself on a writing desk: a photographed wax seal to break, a flap that opens, a letter that rises and unfolds.
-   COLOUR and TYPE: deep green leather desk, an ivory deckle-edged envelope with a gilded flap, a green-and-gold fern lining and oxblood wax, cream laid paper, navy ink; Cormorant Garamond + Pinyon Script.
+   COLOUR and TYPE: deep green leather desk, a dusty-blue envelope with ivory wax and baby's breath (or the couple's choice of an ivory deckle-edged one with a fern lining and oxblood wax), cream laid paper, navy ink; Cormorant Garamond + Pinyon Script.
    LAYOUT: the sealed envelope is the first screen; then the letter, the reply card, and the bundle of replies. */
 :root{color-scheme:light;--desk:#1f3a33;--deep:#142722;--paper:#f7f1e6;--paper2:#efe6d6;--ink:#22304a;--soft:#5d5a57;--wax:#8e1f2c;--gold:#c8a35a}
 *{box-sizing:border-box;min-width:0}
@@ -37,25 +37,26 @@ h1,h2{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 @media(max-width:700px){.props .p1{top:-34px}.props .p2{bottom:-30px}.props .p3{left:4%;bottom:12%}.props .p4{right:6%;top:auto;bottom:22%}}
 .from{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.1;color:#f3e6cc}
 .from small{display:block;font:italic 400 18px "Cormorant Garamond",serif;color:#cfdcd4;margin-bottom:4px}
-.env{position:relative;width:min(600px,90vw);aspect-ratio:464/335;perspective:1400px;margin-top:clamp(40px,12vh,120px)}
+.env{--ar:627/364;--fh:61.9%;--sx:49.3%;--sy:61%;--sw:23%;--body:url(envelope/blue-body.webp);--pocket:url(envelope/blue-pocket.webp);--cover:url(envelope/blue-cover.webp);--flap:url(envelope/blue-flap.webp);--flapin:url(envelope/blue-flapin.webp);
+  position:relative;width:min(600px,90vw);aspect-ratio:var(--ar);perspective:1400px;margin-top:clamp(40px,12vh,120px)}
 .env>*{position:absolute}
-.body{inset:0;background:url(envelope/ivory-body.webp) 0 0/100% 100%;filter:drop-shadow(0 24px 20px #000a)}
+.body{inset:0;background:var(--body) 0 0/100% 100%;filter:drop-shadow(0 24px 20px #000a)}
 .sheet{left:5%;right:5%;top:5%;height:90%;z-index:1;border-radius:2px;background:#fffdf8;box-shadow:0 1px 3px #0003;padding:6% 7%;text-align:left;color:var(--ink);overflow:hidden;transition:transform 1.2s cubic-bezier(.3,.7,.2,1)}
 .sheet .script{font-size:clamp(24px,5vw,34px)}
 .sheet p{margin:6px 0 0;font-size:clamp(13px,2.6vw,17px);color:var(--soft)}
 .open .sheet{transform:translateY(-64%);transition-delay:.55s}
 /* the envelope is photographed: one that opens (pocket, flap and its lined inside), and over it the closed photo,
    which fades the moment the seal breaks */
-.pocket{inset:0;z-index:2;pointer-events:none;background:url(envelope/ivory-pocket.webp) 0 0/100% 100%}
-.cover{inset:0;z-index:3;pointer-events:none;background:url(envelope/ivory-cover.webp) 0 0/100% 100%;transition:opacity .35s}
+.pocket{inset:0;z-index:2;pointer-events:none;background:var(--pocket) 0 0/100% 100%}
+.cover{inset:0;z-index:3;pointer-events:none;background:var(--cover) 0 0/100% 100%;transition:opacity .35s}
 .open .cover{opacity:0}
-.flap{left:0;right:0;top:0;height:76.1%;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
-.flap i{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:url(envelope/ivory-flap.webp) 0 0/100% 100%}
-.flap .in{transform:rotateX(180deg);background-image:url(envelope/ivory-flapin.webp)}
+.flap{left:0;right:0;top:0;height:var(--fh);z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
+.flap i{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--flap) 0 0/100% 100%}
+.flap .in{transform:rotateX(180deg);background-image:var(--flapin)}
 .open .flap{transform:rotateX(178deg)}
 .flat .flap{z-index:0}
 /* the wax seal: hold it to break it */
-.seal{left:48.9%;top:71%;width:22%;aspect-ratio:1;z-index:4;translate:-50% -50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.seal{left:var(--sx);top:var(--sy);width:var(--sw);aspect-ratio:1;z-index:4;translate:-50% -50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .seal svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0006)}
 .seal .h1{clip-path:polygon(0 0,54% 0,46% 38%,56% 62%,48% 100%,0 100%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
 .seal .h2{clip-path:polygon(54% 0,100% 0,100% 100%,48% 100%,56% 62%,46% 38%);transition:transform .9s cubic-bezier(.3,.1,.6,1),opacity .9s}
@@ -223,9 +224,20 @@ let ac=null;const sfx=(kind)=>{try{ac=ac||new(window.AudioContext||window.webkit
   for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**(kind==='crack'?2:5);
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=kind==='thud'?'lowpass':'bandpass';f.frequency.value=kind==='thud'?380:2200;g.gain.value=kind==='thud'?.9:.45;s.connect(f).connect(g).connect(ac.destination);s.start(t)}catch(e){}};
 
-// the couple's seal on the envelope, in two halves so it can break
+$('seal').innerHTML='<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
+// the envelope, the couple's choice: [name, width/height, flap height, seal x, seal y, seal width], its photographed parts in
+// envelope/<id>-body, -pocket, -cover (the closed photo), -flap and -flapin. Its seal, in two halves so it can break: the blue
+// one's own ivory wax pressed with baby's breath, the ivory one's oxblood wax with the couple's initials
 const mono=`${ini(C.a)}&${ini(C.b)}`;
-$('seal').innerHTML=wax('oxblood',mono).replace('<svg ','<svg class="h1" ')+wax('oxblood',mono).replace('<svg ','<svg class="h2" ')+'<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
+const ENVELOPES={blue:["Dusty blue with baby's breath",'627/364','61.9%','49.3%','61%','23%'],ivory:['Ivory with a fern lining','464/335','76.1%','48.9%','71%','22%']};
+function envelope(k){
+  if(!ENVELOPES[k])k='blue';const[,ar,fh,sx,sy,sw]=ENVELOPES[k],e=$('env').style,s=$('seal');
+  for(const[v,x]of[['--ar',ar],['--fh',fh],['--sx',sx],['--sy',sy],['--sw',sw]])e.setProperty(v,x);
+  for(const p of['body','pocket','cover','flap','flapin'])e.setProperty('--'+p,`url(envelope/${k}-${p}.webp)`);
+  const half=c=>k==='blue'?`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><image href="envelope/blue-seal.webp" width="100" height="100"/></svg>`:wax('oxblood',mono).replace('<svg ',`<svg class="${c}" `);
+  s.querySelectorAll('.h1,.h2').forEach(x=>x.remove());s.insertAdjacentHTML('afterbegin',half('h1')+half('h2'))}
+window.AW_CHOICES?.([{id:'envelope',t:'The envelope',el:'#env',o:Object.entries(ENVELOPES).map(([k,[n]])=>[k,n,`envelope/${k}-cover.webp`]),set:envelope}]);
+if(!window.AW_CHOICES)envelope('blue');
 
 // hold the seal to break it (a quick tap only wiggles it); Enter or Space opens at once
 const seal=$('seal'),ring=seal.querySelector('.ring circle'),env=$('env');let holdT=0,holdStart=0,raf=0,opened=false;
