@@ -226,10 +226,10 @@ function player(id){
   $('led').style.display=p.led?'':'none';armA=REST;if(playing&&cur>=0){const [r0,r1]=radii()[cur];armT=armFor((r0+r1)/2)}else armT=REST;
   for(const b of $('players').children)b.setAttribute('aria-pressed',b.dataset.p===(PLAYERS[id]?id:'walnut'));wake()}
 $('players').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="pl" data-p="${k}" aria-pressed="false" aria-label="${p.n}" title="${p.n}"><img src="vinyl/${p.deck}.webp" alt="" loading="lazy"></button>`).join('');
-// the couple's player (picked in Make it yours, and written into their own site) is where every guest starts; on a couple's
-// site a guest can still swap, kept in their own browser; in a preview a swap is the couple's pick
+// the couple's player (picked in Make it yours, and written into their own site) is where every guest starts. The swatches
+// only change the view: on a couple's site a guest's swap is kept in their own browser; in a preview it is never an order choice
 const ownSite=!!document.querySelector('script[src*="personalize.js"][data-date]');
-$('players').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;const k=b.dataset.p;player(k);window.AW_PICK?.('player',k);if(ownSite)try{localStorage.setItem('lp-player',k)}catch(err){}});
+$('players').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;const k=b.dataset.p;player(k);if(ownSite)try{localStorage.setItem('lp-player',k)}catch(err){}});
 window.AW_CHOICES?.([{id:'player',t:'The record player',el:'.tt',o:Object.entries(PLAYERS).map(([k,p])=>[k,p.n,`vinyl/${p.deck}.webp`]),set:player}]);
 {let k=null;if(ownSite)try{k=localStorage.getItem('lp-player')}catch(e){}if(k||!window.AW_CHOICES)player(k)}
 $('togo').textContent=window.AW_TOGO?.('until release day')||'';

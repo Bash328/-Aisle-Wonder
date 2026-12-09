@@ -172,10 +172,10 @@ function deck(k){if(!DECKS[k])k='oxblood';const[,ini,iy]=DECKS[k],r=document.doc
   r.setProperty('--back',`url(tarot/back${f}.webp)`);r.setProperty('--face',`url(tarot/face${f}.webp)`);r.setProperty('--ini',ini);r.setProperty('--iy',iy+'px');
   for(const b of $('decks').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
 $('decks').innerHTML=Object.entries(DECKS).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="false" aria-label="${n} deck" title="${n}" style="background-image:url(tarot/back${k==='oxblood'?'':'-'+k}.webp)"></button>`).join('');
-// the couple's deck (picked in Make it yours, and written into their own site) is where every guest starts; on a couple's
-// site a guest can still swap, kept in their own browser; in a preview a swap is the couple's pick
+// the couple's deck (picked in Make it yours, and written into their own site) is where every guest starts. The swatches
+// only change the view: on a couple's site a guest's swap is kept in their own browser; in a preview it is never an order choice
 const ownSite=!!document.querySelector('script[src*="personalize.js"][data-date]');
-$('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;deck(k);window.AW_PICK?.('deck',k);if(ownSite)try{localStorage.setItem('tarot-deck',k)}catch(err){}});
+$('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;deck(k);if(ownSite)try{localStorage.setItem('tarot-deck',k)}catch(err){}});
 window.AW_CHOICES?.([{id:'deck',t:'The tarot deck',el:'#deck',o:Object.entries(DECKS).map(([k,[n]])=>[k,n,`tarot/back${k==='oxblood'?'':'-'+k}.webp`]),set:deck}]);
 {let k=null;if(ownSite)try{k=localStorage.getItem('tarot-deck')}catch(e){}if(k||!window.AW_CHOICES)deck(k)}
 }
