@@ -56,13 +56,13 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 .chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid #6b3a3e55;border-radius:99px;cursor:pointer;background:#fff}
 .chip input:checked+span{background:var(--deep);color:#fff4f1;border-color:var(--deep)}
 .chip input:focus-visible+span{outline:2px solid var(--deep);outline-offset:3px}
-/* the glockenspiel you choose your note on */
-.bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;padding:6px 0 2px}
-.bars label{position:relative;display:block}
+/* the glockenspiel you choose your note on: a photograph, each of its bars a note */
+.bars{position:relative;width:min(100%,460px);aspect-ratio:560/399;margin:6px auto 0;background:url(boxes/glockenspiel.webp) 0 0/100% 100%}
+.bars label{position:absolute;display:block}
 .bars input{position:absolute;opacity:0;inset:0;min-height:0}
-.bars span{display:grid;place-items:end center;width:44px;height:var(--h);padding-bottom:6px;border-radius:6px;background:linear-gradient(90deg,#b4893b,#f0d38a 45%,#b4893b);box-shadow:0 3px 0 #7a5a24;font:600 13px "Nunito Sans",sans-serif;color:#4a3410;cursor:pointer;transition:translate .1s}
-.bars input:checked+span{box-shadow:0 0 0 3px #f7ecea,0 0 0 5px var(--deep),0 3px 0 #7a5a24}
-.bars input:focus-visible+span{outline:2px solid var(--deep);outline-offset:6px}
+.bars span{display:grid;place-items:end center;width:100%;height:100%;padding-bottom:4%;border-radius:4px;font:700 13px "Nunito Sans",sans-serif;color:#fff;text-shadow:0 1px 2px #0009;cursor:pointer;transition:translate .1s,box-shadow .2s}
+.bars input:checked+span{box-shadow:0 0 0 3px #f7ecea,0 0 0 5px var(--deep)}
+.bars input:focus-visible+span{outline:2px solid var(--deep);outline-offset:5px}
 .bars span:active{translate:0 2px}
 .err{color:#a3161f;margin:0}
 .done{font-family:"Gilda Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0;text-align:center}
@@ -126,7 +126,7 @@ const midi=m=>440*2**((m-69)/12);
 // the waltz: 16 bars of 3/4, one note per beat (0 = hold), with a soft bass on each bar's first beat
 const TUNE=[67,72,76, 74,72,71, 72,76,79, 81,0,0, 79,77,76, 74,76,77, 76,74,72, 74,0,0, 67,72,76, 74,72,71, 69,72,77, 76,0,0, 74,76,77, 76,74,71, 72,0,0, 0,0,0];
 const BASS=[48,43,48,41, 48,43,48,43, 48,43,41,48, 43,43,48,0];
-const NOTE_NAMES={72:'C',74:'D',76:'E',79:'G',81:'A'};
+const NOTE_NAMES={69:'A',71:'B',72:'C',74:'D',76:'E',77:'F',79:'G',81:'high A'};
 // guests' notes: played one by one at the end of each round, after the waltz
 const SAMPLE=[['Marta',76],['Kenji',79],['Avó Rosa',72],['Priya',81],['Tom',74],['Hannah',79],['Sam',76]];
 let guests=RSVP.live?[]:SAMPLE.map(([n,m])=>({n,m}));
@@ -201,8 +201,11 @@ $('wind').addEventListener('click',()=>{audio();turn()});
 $('hush').addEventListener('click',()=>{energy=0;stop();show();$('hint').textContent='Hushed.'});
 
 // your note: the glockenspiel, then pinned onto the cylinder
-const NOTES=[72,74,76,79,81];
-$('bars').innerHTML=NOTES.map((m,i)=>`<label><input type="radio" name="m" value="${m}" ${i===2?'checked':''} aria-label="Note ${NOTE_NAMES[m]}"><span style="--h:${86-i*9}px">${NOTE_NAMES[m]}</span></label>`).join('');
+const NOTES=[69,71,72,74,76,77,79,81];
+// each bar in glockenspiel.webp (measured on the 186x261 photo before it was turned on its side): top and bottom of the bar, and where it starts
+const BARS=[[212,234,7],[187,208,11],[161,180,15],[136,153,17],[106,128,20],[80,100,23],[52,74,25],[26,46,28]];
+$('bars').innerHTML=NOTES.map((m,i)=>{const [y0,y1,x0]=BARS[i],p=v=>(v*100).toFixed(2)+'%';
+  return`<label style="left:${p((261-y1)/261)};width:${p((y1-y0)/261)};top:${p(x0/186)};height:${p((135-2*x0)/186)}"><input type="radio" name="m" value="${m}" ${m===76?'checked':''} aria-label="Note ${NOTE_NAMES[m]}"><span>${NOTE_NAMES[m].replace('high ','')}</span></label>`}).join('');
 $('bars').addEventListener('change',e=>{if(e.target.name==='m'&&audio())ping(midi(+e.target.value),ac.currentTime+.01,.2)});
 $('bars').addEventListener('click',e=>{if(e.target.matches('span')&&audio())ping(midi(+e.target.previousElementSibling.value),ac.currentTime+.01,.2)});
 const f=$('f');
