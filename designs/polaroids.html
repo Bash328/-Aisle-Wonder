@@ -112,7 +112,28 @@ button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:
 .done{font:700 clamp(26px,3.4vw,34px)/1.2 Caveat,cursive;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two,.studio{grid-template-columns:minmax(0,1fr)}.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.slide,.peg,.peg.new{animation:none}.peg button{transition:none}}
+/* gifts: one more polaroid, still developing; once it clears it is the orchard table of presents, and the couple's note and links appear */
+.gifts{background:var(--wall)}
+.gifts[hidden]{display:none}
+.gifts .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.gph{position:relative;width:min(270px,64vw);margin:12px auto 0;rotate:-3deg}
+.gph::before{content:"";position:absolute;left:50%;top:-22px;width:16px;height:48px;translate:-50% 0;background:url(polaroids/peg.webp) 0 0/100% 100%;filter:drop-shadow(0 2px 2px #0004);z-index:3}
+.gph .pol{cursor:grab}.gph .pol:active{cursor:grabbing}
+.gifts h2{font-size:clamp(32px,4.6vw,48px);margin-bottom:10px}
+.gwait{color:var(--soft);margin:0}
+.gifts.open .gwait{display:none}
+#glist{display:none}
+.gifts.open #glist{display:block;animation:gin .9s ease-out both}
+@keyframes gin{from{opacity:0;translate:0 8px}}
+#glist .gnote{color:var(--soft);margin:0 0 12px}
+#glist ul{list-style:none;margin:0;padding:0}
+#glist li{display:block;padding:0;border-top:1.5px dashed #22201c33}
+#glist li:last-child{border-bottom:1.5px dashed #22201c33}
+#glist a{display:block;padding:8px 2px;min-height:44px;font:700 27px/1.2 Caveat,cursive;color:var(--ink);text-decoration:none}
+#glist a::after{content:" →";color:var(--coral)}
+#glist a:hover{color:var(--coral)}
+@media(max-width:760px){.gifts .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.gifts.open #glist{animation:none}.slide,.peg,.peg.new{animation:none}.peg button{transition:none}}
 </style>
 </head>
 <body>
@@ -156,6 +177,10 @@ button.go{font:700 16px "Bricolage Grotesque",sans-serif;border:0;border-radius:
   </div>
   <div class="proof" aria-hidden="true"><div id="proof"></div><p id="proofHint">Your picture, before it's printed</p></div>
 </div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
+  <div class="gph" id="gph"></div>
+  <div><h2 id="gh">One more picture</h2><p class="gwait" id="gwait">This one's still developing. Shake it to hurry it along: drag it about.</p><div id="glist" role="region" aria-live="polite" aria-label="Gifts"></div></div>
+</div></section>
 <p class="foot">No camera is used: the pictures are sample photos<span class="aw-sample"> · sample wedding: names, notes, place and times are examples</span></p>
 <script>
 {
@@ -191,7 +216,7 @@ function develop(el,onDone){
     if(dev<1)requestAnimationFrame(tick);else if(!done){done=true;el.style.transform='';onDone?.()}};
   requestAnimationFrame(tick);
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:e.clientX};el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;dev=Math.min(1,dev+Math.abs(e.clientX-drag.px)*.0016);drag.px=e.clientX;
+  el.addEventListener('pointermove',e=>{if(!drag||done)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;dev=Math.min(1,dev+Math.abs(e.clientX-drag.px)*.0016);drag.px=e.clientX;
     el.style.transform=`translate(${dx*.6}px,${dy*.3}px) rotate(${dx*.06}deg)`});
   for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,()=>{drag=null});
 }
@@ -237,6 +262,14 @@ f.addEventListener('submit',async e=>{
       d.textContent=yes?`You're on the wall, ${n}. First one, top left.`:`You're on the wall anyway, ${n}. We'll miss you.`;f.replaceWith(d)},reduce?0:900);
   });
 });
+// gifts (personalize.js): only on a site with a registry. A last polaroid develops as you look at it (shake it to hurry it):
+// the orchard table, piled with presents; then the couple's note and links appear beside it
+const gs=$('gifts'),gl=$('glist');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;gl.inert=true;
+  $('gph').innerHTML=`<div class="pol" style="--dev:0" role="img" aria-label="A photo, still developing"><div class="pic"><img src="polaroids/gifts.webp" width="1024" height="1024" alt="" draggable="false" loading="lazy"></div><div class="cap">A little something</div></div>`;
+  const gp=$('gph').firstElementChild;
+  new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();
+    develop(gp,()=>{gp.setAttribute('aria-label','A photo: the orchard table, piled with presents');gs.classList.add('open');gl.inert=false})},{threshold:.6}).observe(gp)}
 }
 </script>
 </body>
