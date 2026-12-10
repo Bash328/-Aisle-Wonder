@@ -161,8 +161,9 @@ function drawGrooves(){
   for(const [,r] of radii().slice(0,-1))s+=`<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".6" stroke-width="1.3"/><circle cx="${CX}" cy="${CY}" r="${r+.8}" stroke="#fff" stroke-opacity=".12" stroke-width=".4"/>`;
   $('grooves').innerHTML=s;
 }
-// angle the arm must point so its tip lands on radius r
-function armFor(r){let best=REST,bd=1e9;for(let a=REST;a<Math.PI*1.1;a+=.002){const x=PIV[0]+L*Math.cos(a),y=PIV[1]+L*Math.sin(a),d=Math.abs(Math.hypot(x-CX,y-CY)-r);if(d<bd){bd=d;best=a}}return best}
+// angle the arm must point so its tip lands on radius r: the first crossing swinging in from rest (its arc crosses each groove
+// again past the spindle, where no needle goes)
+function armFor(r){let best=REST,bd=1e9;for(let a=REST;a<Math.PI*1.1;a+=.002){const d=Math.hypot(PIV[0]+L*Math.cos(a)-CX,PIV[1]+L*Math.sin(a)-CY);if(d<=r)return a;if(d<bd){bd=d;best=a}}return best}
 function renderList(){
   const S=SIDES[side];$('sideT').textContent=S.t;$('sideN').textContent=S.tracks.length+' tracks';
   $('tracks').innerHTML=S.tracks.map(([t,d,k,,by],i)=>`<li${by&&by===fresh?' class="new"':''}><button data-i="${i}" aria-current="${i===cur}"><b>${side}${i+1}</b><span>${esc(t)}${by?`<span class="req">requested by ${esc(by)}</span>`:''}</span><time>${d}</time></button></li>`).join('');fresh='';
@@ -186,12 +187,19 @@ function notes(){
       if(song){const p=document.createElement('p');p.textContent=`"${song}" is on Side B now, just before the bonus track.`;h.after(p)}});return}
   n.innerHTML=`<p class="k">${side}${cur+1} · ${k}</p><h3></h3><p></p>`;n.querySelector('h3').textContent=t;n.querySelector('p:last-child').textContent=p;
 }
-function pick(i){cur=i;const [a,b]=radii()[i];armT=armFor((a+b)/2+ (a-b)*.3);playing=true;sync();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0]);if(sound)spotify(true)}
-function sync(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');if(!playing)armT=REST;crackle()}
+// with a playlist, the record follows Spotify: the arm swings over the track and waits (cue), and the needle drops and the
+// record spins only once the song is really playing; then the needle travels through the groove with the song
+let cue=false,pos=0,dur=0,posAt=0,spotOn=false,lastSong=null;
+const prog=()=>dur?Math.min(1,(pos+(spotOn?performance.now()-posAt:0))/dur):.35;
+function aim(){if(cur<0||!playing&&!cue){armT=REST;return}const [a,b]=radii()[cur];armT=armFor(a-(a-b)*(.1+.8*(playing?prog():0)))}
+function start(){if(PL){setSound(true);playing=spotOn;cue=!spotOn;spotify(true)}else playing=true;aim();sync()}
+function pick(i){cur=i;start();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
+function sync(){$('play').textContent=playing||cue?'Pause':'Play';$('play').setAttribute('aria-pressed',playing||cue);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');aim();crackle();wake()}
+function stop(){playing=cue=false;sync();if(sound)spotify(false)}
 $('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
-$('play').addEventListener('click',()=>{if(!playing&&cur<0)return pick(0);playing=!playing;if(playing&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync();if(sound)spotify(playing)});
+$('play').addEventListener('click',()=>{if(playing||cue)return stop();cur<0?pick(0):start()});
 $('flip').addEventListener('click',()=>{
-  const g=$('rec');playing=false;cur=-1;sync();if(sound)spotify(false);
+  const g=$('rec');cur=-1;stop();
   const swap=()=>{side=side==='A'?'B':'A';drawGrooves();renderList();notes()};
   if(reduce)return swap();
   g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{swap();g.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'})};
@@ -217,20 +225,25 @@ function crackle(){
 }
 function tone(notes){if(!sound||PL||!audio())return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)})}
 let lastScr=0;function scratch(v){if(!sound||!audio()||v<2||performance.now()-lastScr<60)return;lastScr=performance.now();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(120+v*25,t);o.frequency.exponentialRampToValueAtTime(60,t+.08);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
-$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);crackle();if(sound)tone([392,494,587]);
-  if(PL){if(sound&&!playing){cur<0?pick(0):($('play').click())}else spotify(sound&&playing)}});
+function setSound(v){if(sound===v)return;sound=v;$('snd').textContent=v?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',v);crackle()}
+$('snd').addEventListener('click',()=>{setSound(!sound);if(sound)tone([392,494,587]);
+  if(PL){if(sound&&!playing)cur<0?pick(0):start();else if(!sound)stop()}});
 // the couple's playlist plays through Spotify's own player, loaded only once the guest turns the sound on; the record and the player
 // keep in step both ways: play or pause either one and the other follows
 let spot=null,spotWant=false,spotStarted=false;
-function spotify(go){if(!PL)return;spotWant=go;
+function spotify(go){if(!PL)return;if(go!==undefined)spotWant=go;
   if(!spot){spot='loading';$('spot').hidden=false;
     window.onSpotifyIframeApiReady=api=>api.createController($('spotEl'),{uri:'spotify:playlist:'+PL,width:'100%',height:152},c=>{spot=c;
       c.addListener('ready',()=>{if(spotWant){c.play();spotStarted=true}});
-      c.addListener('playback_update',e=>{const d=e.data;if(d.isBuffering)return;const on=!d.isPaused;if(on)spotStarted=true;if(on===playing)return;
-        if(on&&cur<0){cur=0;const [a,b]=radii()[0];armT=armFor((a+b)/2+(a-b)*.3);renderList();notes()}
-        playing=on;if(on&&cur>=0){const [a,b]=radii()[cur];armT=armFor((a+b)/2)}sync()})});
+      c.addListener('playback_update',e=>{const d=e.data;pos=d.position;dur=d.duration;posAt=performance.now();if(d.isBuffering)return;
+        const on=spotOn=!d.isPaused,song=d.playingURI||d.duration;if(on)spotStarted=true;
+        // the playlist moved on to its next song: the needle moves on to the next track (never onto the reply, and never off a reply being written)
+        if(on&&lastSong&&song!==lastSong&&cur>=0&&cur+1<SIDES[side].tracks.length&&SIDES[side].tracks[cur+1][3]!=='rsvp'&&SIDES[side].tracks[cur][3]!=='rsvp'){cur++;renderList();notes()}
+        lastSong=song;if(cue?!on:on===playing)return; // while cued, a paused report is only Spotify still loading
+        if(on&&cur<0){cur=0;renderList();notes()}
+        playing=on;cue=false;sync()})});
     const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;document.head.append(s);return}
-  if(spot==='loading')return;if(go){spotStarted?spot.resume():spot.play();spotStarted=true}else spot.pause()}
+  if(spot==='loading'||go===undefined)return;if(go){spotStarted?spot.resume():spot.play();spotStarted=true}else spot.pause()}
 
 const rec=$('rec'),arm=$('arm'),tt=document.querySelector('.tt');let running=false,lastNote=0;
 function loop(t){
@@ -238,22 +251,25 @@ function loop(t){
   if(!drag)vel+=(target-vel)*.04;
   if(!drag)ang+=vel;
   rec.style.transform=`rotate(${ang%360}deg)`;
+  if(playing&&PL)aim();
   armA+=(armT-armA)*(reduce?1:.06);
   arm.setAttribute('transform',`rotate(${(armA-REST)*180/Math.PI} ${PIV[0]} ${PIV[1]})`);
   if(playing&&!reduce&&t-lastNote>650&&!document.hidden){lastNote=t;const n=document.createElement('span');n.className='fxn';n.textContent=['♪','♫','♩','♬'][Math.random()*4|0];
     n.style.left=(42+Math.random()*30)+'%';n.style.top=(25+Math.random()*30)+'%';n.style.setProperty('--dx',(Math.random()*60-30)+'px');tt.append(n);setTimeout(()=>n.remove(),2500)}
   // rest once the record has stopped and the arm is home
-  if(playing||drag||Math.abs(vel)>.01||Math.abs(armT-armA)>.0005)requestAnimationFrame(loop);else running=false;
+  if(playing||cue||drag||Math.abs(vel)>.01||Math.abs(armT-armA)>.0005)requestAnimationFrame(loop);else running=false;
 }
 function wake(){if(!running){running=true;requestAnimationFrame(loop)}}
-for(const id of['play','flip','tracks'])$(id).addEventListener('click',wake);rec.addEventListener('pointerdown',wake);
+for(const id of['play','flip','tracks'])$(id).addEventListener('click',wake);
+// Spotify's player is fetched as soon as a guest reaches for the record or the tracklist, so a tap plays at once
+for(const el of[$('tracks'),$('play'),$('snd'),svg])for(const ev of['pointerover','focusin','touchstart'])el.addEventListener(ev,()=>spotify(),{once:true,passive:true});rec.addEventListener('pointerdown',wake);
 {let m=null;try{m=JSON.parse(localStorage.getItem('lp-mine'))}catch(e){}if(m?.n)feature(m.n,m.song,false)} // you're still on the record when you come back
 // swapping the record player: the record keeps spinning, the new arm comes in where the old one was
 function player(id){
   const p=PLAYERS[id]||PLAYERS.walnut,set=(el,v)=>['x','y','width','height'].forEach((k,i)=>el.setAttribute(k,v[i]));
   VB=p.vb;PIV=p.piv;L=p.l;REST=p.rest;svg.setAttribute('viewBox',VB.join(' '));
   const d=$('deckImg');d.setAttribute('href',`vinyl/${p.deck}.webp`);set(d,VB);const a=arm.querySelector('image');a.setAttribute('href',`vinyl/${p.armf}.webp`);set(a,p.arm);
-  $('led').style.display=p.led?'':'none';armA=REST;if(playing&&cur>=0){const [r0,r1]=radii()[cur];armT=armFor((r0+r1)/2)}else armT=REST;
+  $('led').style.display=p.led?'':'none';armA=REST;aim();
   for(const b of $('players').children)b.setAttribute('aria-pressed',b.dataset.p===(PLAYERS[id]?id:'walnut'));wake()}
 $('players').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="pl" data-p="${k}" aria-pressed="false" aria-label="${p.n}" title="${p.n}"><img src="vinyl/${p.deck}.webp" alt="" loading="lazy"></button>`).join('');
 // the couple's player (picked in Make it yours, and written into their own site) is where every guest starts. The swatches
