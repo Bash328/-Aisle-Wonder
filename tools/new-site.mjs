@@ -3,7 +3,7 @@
 //   node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["<choices>"]
 //   e.g. node tools/new-site.mjs garden-of-yes maya-and-sam "Maya" "Sam" 2027-06-12
 //        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans, song=44AyOl4qVkzS48vBsbNXaC"   (song: their track's id; without it the box plays its waltz)
-//        node tools/new-site.mjs side-a-side-b maya-and-sam "Maya" "Sam" 2027-06-12 "spotify=37i9dQZF1DX3Z99viCDp7Q"   (their playlist's id, from its share link)
+//        node tools/new-site.mjs side-a-side-b maya-and-sam "Maya" "Sam" 2027-06-12 "spotify=37i9dQZF1DX3Z99viCDp7Q"   (their playlist's id, from its share link; its first songs name the record's tracks, read once as the site is made)
 //        node tools/new-site.mjs flip-book maya-and-sam "Maya" "Sam" 2027-06-12 "film=<their YouTube video id>"   (their film, on the welcome page)
 // The choices are the ones an order lists ("Choices: ..."), made in the storefront's Make it yours.
 // Then rewrite the sample story, schedule and venue it lists, push, and send the couple their two links.
@@ -51,6 +51,17 @@ page = page
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace('</body>', '<p style="margin:0;padding:0 16px 24px;text-align:center;font-size:12px;opacity:.75"><a href="../privacy.html" style="color:inherit">Privacy</a></p>\n</body>');
 if (!page.includes(`data-site="${slug}"`) || !page.includes('data-date=')) stop(`designs/${design}.html no longer has the usual script tags; nothing was made.`);
+
+// the record's tracks are named after the playlist's songs, in its order: read from Spotify's public player page (a browser may not)
+const sp = design === 'side-a-side-b' && /(?:^|,)\s*spotify=([A-Za-z0-9]+)/.exec(picks)?.[1];
+if (sp) try {
+  const h = await (await fetch(`https://open.spotify.com/embed/playlist/${sp}`, { headers: { 'user-agent': 'Mozilla/5.0' } })).text();
+  const list = JSON.parse(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(h)[1]).props.pageProps.state.data.entity.trackList;
+  const len = ms => `${Math.floor(ms / 60000)}:${z(Math.floor(ms / 1000) % 60)}`;
+  const songs = JSON.stringify({ [sp]: list.slice(0, 12).map(s => [s.title, s.subtitle, len(s.duration), s.uri.split(':').pop()]) }).replace(/</g, '\\u003c');
+  page = page.replace('<script src="../designs/personalize.js"', `<script>window.AW_SONGS=${songs}</script>\n<script src="../designs/personalize.js"`);
+  console.log(`The record's tracks are named after the playlist's first songs: ${list.slice(0, 4).map(s => s.title).join(', ')}...`);
+} catch (e) { console.warn(`Could not read the songs of playlist ${sp} (${e.message}); the record shows the story's track names instead.`); }
 
 const key = randomBytes(24).toString('base64url'); // the couple's key to their guest list
 try {
