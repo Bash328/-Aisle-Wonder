@@ -851,8 +851,12 @@ async function start(done) {
 
   // compile every shader before the first frame (in parallel where the browser can): otherwise the hall's materials
   // compile the moment the doors open, and the walk stalls right there. Frames still waiting for their picture count too.
+  // With the glow pass the scene is drawn into its buffer, not the screen, and three.js builds different shaders for that:
+  // compiled for the screen, every one was built again, one after another, in the first frame
   { const hid = []; S.traverse(m => { if (m.isMesh && !m.visible) { hid.push(m); m.visible = true } });
+    R.setRenderTarget(comp ? comp.readBuffer : null);
     try { await (R.compileAsync ? R.compileAsync(S, cam) : R.compile(S, cam)) } catch (e) {}
+    R.setRenderTarget(null);
     for (const m of hid) m.visible = !(m.material.map && !m.material.map.image) }
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake() }).observe(sec);
