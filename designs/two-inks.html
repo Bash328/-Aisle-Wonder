@@ -76,6 +76,26 @@ button.no{background:transparent;color:var(--ink)}
 .foot{position:relative;z-index:1;text-align:center;font-size:13px;padding:0 16px 32px}
 .foot span{display:inline-block;max-width:34em;background:var(--water);padding:8px 16px;border-radius:18px;line-height:1.45} /* one box, so a second line on a phone never covers the first */
 @media(max-width:600px){.sec,.sec.r{justify-content:center;padding-block:16vh}}
+/* gifts: the last ink bottle, labelled for gifts; tipped, it pours gold into the water and the couple's note and links appear */
+.gifts[hidden]{display:none}
+.gbt{display:block;margin:4px 0 16px;padding:0;border:0;background:none;cursor:pointer;position:relative;width:clamp(96px,14vw,124px);transform-origin:8% 96%;transition:transform .7s cubic-bezier(.5,0,.3,1.3)}
+.gbt img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px #15131a2e)}
+.gbt span{position:absolute;left:6%;width:52%;top:55%;height:28%;display:grid;place-items:center;text-align:center;font:400 clamp(13px,1.9vw,16px)/1 "Libre Caslon Display",serif;color:#3a2a14;rotate:-3deg;pointer-events:none}
+.gbt:hover{transform:rotate(-6deg)}
+.gifts.open .gbt{transform:rotate(-62deg) translate(-6%,4%);cursor:default}
+.gifts.open .gbt.tr{transform-origin:92% 96%;transform:rotate(62deg) translate(6%,4%)}  /* no water to its left (a phone): it tips the other way */
+.gifts .ghint{margin:0;color:var(--soft)}
+.gifts.open .ghint{display:none}
+#glist{display:none}
+.gifts.open #glist{display:block;animation:gin .9s .6s both}
+@keyframes gin{from{opacity:0;translate:0 10px}}
+#glist .gnote{margin:0 0 10px}
+#glist ul{list-style:none;margin:0;padding:0}
+#glist li{display:block;padding:0;border-top:1px solid #d6d0c6}
+#glist a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px;font:400 23px/1.2 "Libre Caslon Display",serif;color:var(--ink);text-decoration:none}
+#glist a::after{content:"→";color:#b8892a}
+#glist a:hover{color:#b8892a}
+@media(prefers-reduced-motion:reduce){.gbt{transition:none}.gifts.open #glist{animation:none}}
 .dl{position:fixed;left:0;top:0;z-index:5;pointer-events:none;background:var(--ink);color:var(--water);font:600 14px Manrope,sans-serif;padding:8px 14px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s}
 .dl.on{opacity:1}
 </style>
@@ -106,6 +126,13 @@ button.no{background:transparent;color:var(--ink)}
       <div class="lab">Your colour<div class="sw" id="sw"></div></div>
       <div class="row"><button name="a" value="y">Count me in</button><button name="a" value="n" class="no">Can't come</button></div>
     </form>
+  </div></section>
+  <section class="sec r gifts" id="gifts" hidden><div class="panel">
+    <h2>One more colour</h2>
+    <p>There's one bottle left on the table, and it's labelled for gifts.</p>
+    <button type="button" class="gbt" id="gbt" aria-controls="glist" aria-label="The last ink bottle, labelled for gifts: tip it into the water"><img src="inks/bottle.webp" width="163" height="249" alt=""><span>for gifts</span></button>
+    <p class="ghint">Tip it into the water.</p>
+    <div id="glist" inert></div>
   </div></section>
 </main>
 <p class="foot aw-sample"><span>Sample wedding · names, story, place and times are examples</span></p>
@@ -290,6 +317,14 @@ $('f').addEventListener('submit',async e=>{
   }else p.textContent=`We'll miss you, ${name}. Thank you for letting us know.`;
   p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true}); // the button that had focus is gone
 });
+// gifts (personalize.js): only on a site with a registry. Tip the last bottle: gold ink drops into the water beside it (touch it later:
+// it is the couple's colour), and their note and links appear
+{const gs=$('gifts'),gl=$('glist');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;const C=window.COUPLE||{a:'Ana',b:'Leo'};
+  $('gbt').addEventListener('click',()=>{if(gs.classList.contains('open'))return;const r=$('gbt').getBoundingClientRect(),right=r.left<200;$('gbt').classList.toggle('tr',right);gs.classList.add('open');gl.inert=false;
+    setTimeout(()=>{const x=right?Math.min(innerWidth-30,r.right+70):r.left-60,y=r.top+r.height*.45;
+      window.__addDrop?.('#d4a017',`${C.a} & ${C.b}`,(x-innerWidth/2)/innerHeight,(innerHeight/2-y)/innerHeight);navigator.vibrate?.(14)},reduce?0:600);
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1500)})}}
 }
 </script>
 </body>
