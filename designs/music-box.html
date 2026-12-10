@@ -78,8 +78,8 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 .chip span{display:inline-block;padding:10px 18px;min-height:44px;border:1.5px solid #6b3a3e55;border-radius:99px;cursor:pointer;background:#fff}
 .chip input:checked+span{background:var(--deep);color:#fff4f1;border-color:var(--deep)}
 .chip input:focus-visible+span{outline:2px solid var(--deep);outline-offset:3px}
-/* the glockenspiel you choose your note on: a photograph, each of its bars a note */
-.bars{position:relative;width:min(100%,460px);aspect-ratio:560/399;margin:6px auto 0;background:url(boxes/glockenspiel.webp) 0 0/100% 100%}
+/* the glockenspiel you choose your note on: a photograph of brass bars on walnut, each bar a note */
+.bars{position:relative;width:min(100%,460px);aspect-ratio:870/510;margin:6px auto 0;background:url(boxes/glockenspiel.webp) 0 0/100% 100%}
 .bars label{position:absolute;display:block}
 .bars input{position:absolute;opacity:0;inset:0;min-height:0}
 .bars span{display:grid;place-items:end center;width:100%;height:100%;padding-bottom:4%;border-radius:4px;font:700 13px "Nunito Sans",sans-serif;color:#fff;text-shadow:0 1px 2px #0009;cursor:pointer;transition:translate .1s,box-shadow .2s}
@@ -262,10 +262,10 @@ $('hush').addEventListener('click',()=>{energy=0;stop();show();$('hint').textCon
 
 // your note: the glockenspiel, then pinned onto the cylinder
 const NOTES=[69,71,72,74,76,77,79,81];
-// each bar in glockenspiel.webp (measured on the 186x261 photo before it was turned on its side): top and bottom of the bar, and where it starts
-const BARS=[[212,234,7],[187,208,11],[161,180,15],[136,153,17],[106,128,20],[80,100,23],[52,74,25],[26,46,28]];
-$('bars').innerHTML=NOTES.map((m,i)=>{const [y0,y1,x0]=BARS[i],p=v=>(v*100).toFixed(2)+'%';
-  return`<label style="left:${p((261-y1)/261)};width:${p((y1-y0)/261)};top:${p(x0/186)};height:${p((135-2*x0)/186)}"><input type="radio" name="m" value="${m}" ${m===76?'checked':''} aria-label="Note ${NOTE_NAMES[m]}"><span>${NOTE_NAMES[m].replace('high ','')}</span></label>`}).join('');
+// each bar in glockenspiel.webp, measured on it at half size (435x255): left and right edge, top and bottom
+const BARS=[[45,77,17,234],[89,121,24,226],[133,165,30,220],[177,209,35,214],[220,253,40,208],[264,296,45,204],[308,340,50,198],[352,384,55,193]];
+$('bars').innerHTML=NOTES.map((m,i)=>{const [x0,x1,y0,y1]=BARS[i],p=v=>(v*100).toFixed(2)+'%';
+  return`<label style="left:${p(x0/435)};width:${p((x1-x0)/435)};top:${p(y0/255)};height:${p((y1-y0)/255)}"><input type="radio" name="m" value="${m}" ${m===76?'checked':''} aria-label="Note ${NOTE_NAMES[m]}"><span>${NOTE_NAMES[m].replace('high ','')}</span></label>`}).join('');
 $('bars').addEventListener('change',e=>{if(e.target.name==='m'&&audio())ping(midi(+e.target.value),ac.currentTime+.01,.2)});
 $('bars').addEventListener('click',e=>{if(e.target.matches('span')&&audio())ping(midi(+e.target.previousElementSibling.value),ac.currentTime+.01,.2)});
 const f=$('f');
