@@ -117,7 +117,41 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 .ticket .hole{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--page);box-shadow:inset 0 2px 3px #0004;animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(0)}}
 .togo{font:500 14px "Work Sans",sans-serif;color:var(--yel)}
-@media(prefers-reduced-motion:reduce){.layer{animation:none}button{transition:none}#fog{transition:none}.ticket .hole{animation:none}}
+/* gifts: our suitcase on the luggage rack, a tag on its handle; tap it and the train jolts, the tag drops and opens into its label */
+.gifts{margin-top:34px;text-align:center;color:#f4dfe2}
+.gifts[hidden]{display:none}
+.gifts .gk{font:600 12px "Work Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--yel);margin:0}
+.gifts h2{font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:6px 0 4px;color:#fff;font-weight:600}
+.gifts .sub{margin:0 auto 18px;max-width:34ch;font-size:16px}
+.gw{max-width:440px;margin:auto;container-type:inline-size}
+.case{display:block;position:relative;width:76%;margin:0 auto -3cqw;padding:0;background:none;border-radius:8px;z-index:1}
+.case:hover{transform:none}.case img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 8px #0007)}
+.gtag{position:absolute;left:58%;top:62%;transform-origin:50% 0;width:15cqw;padding:5cqw 0 1.6cqw;background:#e9d9b0;color:var(--car);font:600 3.4cqw "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-radius:2px 2px 4px 4px;
+  clip-path:polygon(25% 0,75% 0,100% 18%,100% 100%,0 100%,0 18%);box-shadow:inset 0 -2px 0 #0002;animation:swing 3.4s ease-in-out infinite}
+.gtag::before{content:"";position:absolute;left:50%;top:1.6cqw;width:2cqw;height:2cqw;margin-left:-1cqw;border-radius:50%;background:#3f1018;box-shadow:0 0 0 .6cqw #c9a227}
+@keyframes swing{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.rail{height:16cqw;margin:0 3cqw;border-radius:3px;background:linear-gradient(#f1d37a,#b8892a 45%,#7a5a14) top/100% 2.6cqw no-repeat,linear-gradient(#f1d37a,#b8892a 45%,#7a5a14) bottom/100% 2cqw no-repeat,
+  repeating-linear-gradient(45deg,#0000 0 9px,#e8d6a066 9px 10.5px),repeating-linear-gradient(-45deg,#0000 0 9px,#e8d6a066 9px 10.5px)}  /* brass tubes, the net between them */
+.gifts.open .case{animation:jolt .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jolt{20%{transform:translate(-3%,-4%) rotate(-2deg)}45%{transform:translate(2%,0) rotate(1deg)}}
+.gifts.open .gtag{animation:drop .6s .25s ease-in forwards}
+@keyframes drop{to{translate:0 60cqw;rotate:24deg;opacity:0}}
+.glabel{position:relative;margin:22px auto 0;max-width:400px;background:#efe2bd;color:var(--ink);border-radius:6px 6px 14px 14px;padding:34px 22px 18px;text-align:left;box-shadow:0 18px 30px -18px #000c;
+  clip-path:polygon(14% 0,86% 0,100% 9%,100% 100%,0 100%,0 9%);opacity:0;transform:translateY(-30px) scale(.4) rotate(-6deg);transition:opacity .5s .7s,transform .8s .7s cubic-bezier(.2,1.3,.4,1)}
+.glabel::before{content:"";position:absolute;left:50%;top:12px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--car);box-shadow:0 0 0 4px #c9a227}
+.gifts:not(.open) .glabel{display:none}
+.gifts.open .glabel{opacity:1;transform:none}
+.glabel .gl{font:600 11px "Work Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--car);text-align:center;margin:0 0 4px}
+.glabel .gto{font:600 22px Literata,serif;text-align:center;margin:0 0 10px;padding-bottom:10px;border-bottom:1.5px dashed #b9a571}
+#glist .gnote{margin:0 0 6px;font-size:16px;color:var(--soft)}
+#glist ul{list-style:none;margin:0;padding:0}
+#glist li{display:block;padding:0;border:0;border-bottom:1px solid #d8c89c}
+#glist li:last-child{border:0}
+#glist a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 2px;font:600 17px "Work Sans",sans-serif;color:var(--ink);text-decoration:none}
+#glist a::after{content:"→";color:var(--car)}
+#glist a:hover{color:var(--car)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.gtag,.gifts.open .case{animation:none}.gifts.open .gtag{animation:none;opacity:0}.glabel{transition:none}.layer{animation:none}button{transition:none}#fog{transition:none}.ticket .hole{animation:none}}
 </style>
 </head>
 <body>
@@ -141,6 +175,16 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
     <div class="ch" id="ch"></div>
     <div class="trail" id="trail"></div>
   </div>
+  <section class="gifts" id="gifts" aria-labelledby="gh" hidden>
+    <p class="gk">On the luggage rack</p>
+    <h2 id="gh">Something for the journey?</h2>
+    <p class="sub">There's a tag on our suitcase.</p>
+    <div class="gw">
+      <button class="case" id="gcase" type="button" aria-expanded="false" aria-controls="glabel"><img src="train/suitcase.webp" width="324" height="183" alt=""><span class="gtag" aria-hidden="true">Gifts</span><span class="vh">Read the tag on our suitcase</span></button>
+      <div class="rail" aria-hidden="true"></div>
+      <div class="glabel" id="glabel"><p class="gl">Luggage label · Lisboa → Sintra</p><p class="gto" id="gto"></p><div id="glist" inert></div></div>
+    </div>
+  </section>
 </div>
 <p class="foot aw-sample">Sample wedding · names, story, place and times are examples</p>
 <script>
@@ -219,6 +263,7 @@ function go(id){
 function end(){
   $('win').classList.remove('stopped');$('win').classList.add('orchard');
   ended=true;ticket(T);$('stub').classList.add('big');
+  if(hasG)$('gifts').hidden=false;
   $('loc').textContent='Saturday 18 September 2027';
   const route=trail.filter(t=>STOP[t]).map(t=>`<li>${STOP[t]}</li>`).join('');
   type($('txt'),`<h1>And now it's your turn to get on the train.</h1>${route?`<ol class="route" aria-label="Your route">${route}</ol>Every path ends here. `:''}We're getting married at The Orchard House, Rua das Laranjeiras, Sintra. The right station this time, we promise.<ol><li><b>15:15</b><span>Shuttle from Sintra station</span></li><li><b>16:00</b><span>Ceremony in the orchard</span></li><li><b>19:30</b><span>Dinner on the lawn</span></li><li><b>22:00</b><span>Dancing until the last train</span></li></ol>`);
@@ -240,6 +285,13 @@ $('ch').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');
 $('skip').addEventListener('click',e=>{e.preventDefault();trail=['skip'];end();$('trail').textContent='You skipped the story. It\'s still there if you reload.'});
 go('start');
 $('togo').textContent=window.AW_TOGO?.('until departure')||'';
+// gifts (personalize.js): only on a site with a registry, and only once the story reaches the wedding. Tap the suitcase: the train jolts, its tag drops and opens into the label
+const gs=$('gifts'),gl=$('glist'),hasG=!!window.AW_GIFTS?.(gl);
+if(hasG){const C=window.COUPLE||{a:'Ana',b:'Leo'};$('gto').textContent=`To ${C.a} & ${C.b}`;
+  $('gcase').addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;$('gcase').setAttribute('aria-expanded','true');navigator.vibrate?.(15);
+    try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+.25);
+      g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)}catch(err){}  // the thump of the case on the rack
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1400)})}
 }
 </script>
 </body>
