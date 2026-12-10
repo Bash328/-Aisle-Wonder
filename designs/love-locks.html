@@ -32,6 +32,7 @@
    LAYOUT: the bridge is the first screen; the day below; then the lock you add, and the key you throw. */
 :root{color-scheme:dark;--iron:#141218;--ink:#f6efe6;--soft:#c9bfd4;--brass:#d8b25a;--dusk:#2b2346;--warm:#ffcf8a}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;background:#16131f;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--warm);outline-offset:3px}
@@ -120,7 +121,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .gifts[hidden]{display:none}
 .gifts .sub{margin:-4px auto 26px;max-width:40ch;color:var(--soft)}
 .lb{position:relative;width:min(440px,100%);margin:auto;container-type:inline-size}
-.stage{position:relative;height:72cqw}
+.stage{position:relative;height:72cqw;perspective:60cqw;perspective-origin:62% 57%}  /* seen from in front, so the key turns in depth */
 .chest{position:absolute;left:15cqw;top:0;width:70cqw;height:auto}
 .chest img{display:block;width:100%;height:auto}
 .cshadow{position:absolute;left:12cqw;right:12cqw;top:47cqw;height:9cqw;border-radius:50%;background:radial-gradient(#000b,#0000 70%)}
@@ -131,15 +132,16 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .gkey::after{content:"";position:absolute;inset:-12px}
 .gkey.drag{transition:none;cursor:grabbing}
 .ghint{margin:6px 0 0;color:var(--warm);font-family:Fraunces,serif;font-style:italic}
-.gifts.open .gkey{transform:none;translate:0 0;cursor:default;animation:turn .35s .8s ease-in-out forwards}
-@keyframes turn{to{scale:1 .25}}
-.gifts.open .chest{animation:jolt .5s 1.15s}
+.gifts.open .gkey{transform:none;translate:0 0;cursor:default;animation:turn .8s .75s ease-in-out forwards}
+/* it slides in, its blade vanishing into the keyhole, then turns a quarter about its shaft, darkening as it turns from the light */
+@keyframes turn{35%{translate:-3.5cqw 0;clip-path:inset(0 0 0 18%);rotate:x 0deg;filter:none}85%{rotate:x 80deg;filter:brightness(.6)}to{translate:-3.5cqw 0;clip-path:inset(0 0 0 18%);rotate:x 64deg;filter:brightness(.78)}}
+.gifts.open .chest{animation:jolt .5s 1.5s}
 @keyframes jolt{20%{translate:0 -1.2cqw}45%{translate:0 .4cqw}70%{translate:0 -.3cqw}}
-.gifts.open .glow{opacity:1;transition:opacity 1s 1.15s}
+.gifts.open .glow{opacity:1;transition:opacity 1s 1.5s}
 .gifts.open .ghint{opacity:0;transition:opacity .3s}
 .gcard{position:relative;z-index:2;margin:-24cqw auto 0;max-width:440px;padding:24px clamp(18px,5vw,30px) 18px;text-align:center;background:linear-gradient(170deg,#f8f1e3,#ecdfc6);color:#241c2e;border-radius:4px;box-shadow:0 0 0 1px #d8b25a99 inset,0 0 0 5px #f8f1e3 inset,0 0 0 6px #d8b25a66 inset,0 26px 44px -20px #000;
   transform:translateY(-14cqw) scale(.2);opacity:0;visibility:hidden}
-.gifts.open .gcard{transform:none;opacity:1;visibility:visible;transition:transform 1.2s cubic-bezier(.3,0,.2,1) 1.4s,opacity .4s 1.4s,visibility 0s 1.4s}
+.gifts.open .gcard{transform:none;opacity:1;visibility:visible;transition:transform 1.2s cubic-bezier(.3,0,.2,1) 1.75s,opacity .4s 1.75s,visibility 0s 1.75s}
 .gcard .gnote{margin:0 0 12px;font:italic 19px/1.45 Fraunces,Georgia,serif;color:#4a3f58}
 .glinks{list-style:none;margin:0;padding:0}
 .glinks li{display:block;padding:0;border:0;border-top:1px solid #d8b25a66}
@@ -302,8 +304,8 @@ function ripple(x,y){
 const gs=$('gifts'),gl=$('glist'),gk=$('gkey');
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;gl.inert=true;
   const open=()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gk.disabled=true;gl.inert=false;
-    setTimeout(()=>{clink(620);setTimeout(()=>clink(930),140);navigator.vibrate?.([10,60,10])},reduce?0:1150);
-    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:2600)};
+    setTimeout(()=>{clink(620);setTimeout(()=>clink(930),140);navigator.vibrate?.([10,60,10])},reduce?0:1500);  // as the turn ends
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:2950)};
   let gd=null;
   gk.addEventListener('pointerdown',e=>{if(gk.disabled)return;gd={x:e.clientX,y:e.clientY,m:0};gk.setPointerCapture(e.pointerId);gk.classList.add('drag')});
   gk.addEventListener('pointermove',e=>{if(!gd)return;const dx=e.clientX-gd.x,dy=e.clientY-gd.y;gd.m=Math.max(gd.m,Math.hypot(dx,dy));gk.style.translate=`${dx}px ${dy}px`});
