@@ -101,6 +101,31 @@ input{font:17px Mulish,sans-serif;color:var(--ink);background:#ffffff10;border:1
 .err{color:#ffb4a8;margin:0}
 .done{font-family:"Playfair Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+/* gifts: the globe's walnut base has a little drawer; pulled, it slides out over its velvet and a card lifts out of it */
+.gifts[hidden]{display:none}
+.gw{max-width:600px;text-align:center}
+.gw .lede{color:var(--soft);margin:-4px 0 18px}
+.dr{width:min(86vw,420px);margin:auto;container-type:inline-size}
+.dbase{position:relative;z-index:2;aspect-ratio:858/426;overflow:hidden}   /* the foot of the globe's own photo: its base and brass plate */
+.dbase img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.pull{all:unset;display:block;position:relative;width:58cqw;height:18.4cqw;margin:-3.5cqw auto 0;overflow:hidden;cursor:pointer;transition:height 1s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
+.pull img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.pull:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.gifts.open .pull{height:43.8cqw;cursor:default}
+.dhint{margin:10px 0 0;color:var(--soft);font-size:15px;transition:opacity .4s}
+.gifts.open .dhint{opacity:0}
+.gcard{position:relative;margin:-6px auto 0;max-width:440px;padding:26px clamp(18px,5vw,30px);background:linear-gradient(170deg,#fbf6ea,#efe5cf);color:#1b2440;border-radius:6px;box-shadow:0 22px 40px -22px #000,0 0 0 1px #e8c46a80 inset;
+  opacity:0;visibility:hidden;transform:translateY(calc(-31cqw - 28px)) scale(.25);transform-origin:50% 0;transition:none}
+.gifts.open .gcard{opacity:1;visibility:visible;transform:none;transition:transform 1.3s cubic-bezier(.35,0,.25,1) .8s,opacity .4s .8s,visibility 0s .8s}
+.gcard .gnote{margin:0 0 10px;font:italic 19px/1.45 "Playfair Display",Georgia,serif;color:#3a4566}
+.glinks{list-style:none;margin:0;padding:0;display:grid;gap:2px;justify-items:center}
+.glinks li{display:block;padding:0;border:0}
+.glinks a{display:inline-block;padding:7px 2px;font:600 17px Mulish,sans-serif;color:#1b2440;text-decoration:none;border-bottom:2px solid var(--gold)}
+.glinks a:hover{color:#8a6414}
+.gsp{position:absolute;left:50%;top:0;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px #ffe7a8;opacity:0;pointer-events:none}
+.gifts.open .gsp{animation:gsp 1.4s ease-out .5s}
+@keyframes gsp{15%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.pull,.gcard,.gifts.open .gcard{transition:none}.gifts.open .gsp{animation:none}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -132,6 +157,16 @@ input{font:17px Mulish,sans-serif;color:var(--ink);background:#ffffff10;border:1
     <div class="lab" id="colL">Your sparkle<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
     <button>Drop it in</button>
   </form>
+</div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap gw">
+  <h2 id="gh">In the drawer</h2>
+  <p class="lede">There's a little drawer in the globe's base. Pull it open.</p>
+  <div class="dr" id="dr">
+    <div class="dbase" aria-hidden="true"><img src="globe/globe.webp" width="858" height="1184" alt=""></div>
+    <button class="pull" id="pull" type="button" aria-expanded="false" aria-controls="glist" aria-label="Pull the drawer open"><img src="boxes/drawer.webp" alt="" width="281" height="212"></button>
+    <p class="dhint" aria-hidden="true">Pull the brass knob</p>
+    <div class="gcard" id="glist"></div>
+  </div>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, place and times are examples · your sparkle stays in this browser</p>
 <script>
@@ -234,6 +269,12 @@ globe.addEventListener('click',e=>{if(th)return;const r=cv.getBoundingClientRect
   for(const s of stars){const d=(s.x-x)**2+(s.y-y)**2;if(d<bd){bd=d;best=s}}if(!best)return;
   const tag=$('tag');tag.innerHTML=`<b>${esc(best.g.n)}</b>${best.g.me?'Your sparkle':'A sparkle in the globe'}`;tag.style.left=e.clientX+'px';tag.style.top=e.clientY+'px';tag.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tag.classList.remove('on'),2200)});
 
+// gifts (personalize.js): pull the drawer in the globe's base; a card with the couple's note and links lifts out of its velvet, in a little puff of glitter
+{const g=$('gifts'),gl=$('glist'),pull=$('pull');
+if(window.AW_GIFTS?.(gl)){g.hidden=false;gl.inert=true;
+  gl.insertAdjacentHTML('afterbegin',Array.from({length:12},(_,i)=>{const a=i/12*6.28;return`<i class="gsp" aria-hidden="true" style="--x:${(Math.cos(a)*90).toFixed(0)}px;--y:${(Math.sin(a)*60-40).toFixed(0)}px;animation-delay:${(.5+i%3*.06).toFixed(2)}s"></i>`}).join(''));
+  pull.addEventListener('click',()=>{if(g.classList.contains('open'))return;g.classList.add('open');pull.setAttribute('aria-expanded','true');gl.inert=false;navigator.vibrate?.(12);
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:2200)})}}
 // your sparkle
 const f=$('f');
 $('cols').innerHTML=Object.entries(COLS).map(([k,c],i)=>`<label class="sw"><input type="radio" name="c" value="${k}" ${i?'':'checked'} aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
