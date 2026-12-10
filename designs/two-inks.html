@@ -236,6 +236,8 @@ const mouse={x:0,y:0,down:false,on:false};
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(!mouse.on){mouse.on=true;mouse.x=e.clientX;mouse.y=e.clientY}stir(mouse,e.clientX,e.clientY,mouse.down?.28:.05)},{passive:true});
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')mouse.down=true},{passive:true});
 addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mouse.down=false});
+// clicking quickly into the water must not select the words lying over it (a drag still selects text, and the form is untouched)
+addEventListener('mousedown',e=>{if(e.detail>1&&!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()});
 // a finger stirs even while it scrolls the page: the browser stops pointer events once a scroll starts, touch events keep coming
 const tp=new Map();
 addEventListener('touchstart',e=>{for(const t of e.changedTouches)tp.set(t.identifier,{x:t.clientX,y:t.clientY})},{passive:true});
