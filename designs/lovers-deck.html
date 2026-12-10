@@ -24,6 +24,7 @@
    LAYOUT: title, deck with shuffle and draw, the five-card row, the reading panel beneath. */
 :root{color-scheme:dark;--back:url(tarot/back.webp);--face:url(tarot/face.webp);--ini:#f6f2ea;--iy:0px;--velvet:#3a0f19;--deep:#270810;--card:#f6f2ea;--ink:#1c1416;--gold:#d4ad4f;--text:#f6ece4;--soft:#d9bfc3}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;background:radial-gradient(ellipse at 50% 30%,#55182a,var(--velvet) 55%,var(--deep));color:var(--text);font:17px/1.6 Jost,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 h1,h2{font-family:Italiana,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
 header{text-align:center;padding:calc(clamp(24px,4vw,48px) + var(--aw-top,0px)) 16px 8px}

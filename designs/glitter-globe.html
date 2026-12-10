@@ -39,6 +39,7 @@
    LAYOUT: the globe is the first screen; the day; then the sparkle you drop in. */
 :root{color-scheme:dark;--room:#1b2440;--deep:#10162a;--ink:#f6f1e7;--soft:#c3c8d8;--gold:#e8c46a;--wood:#5a3624}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Mulish,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 50% 30%,#2c3a63,var(--room) 55%,var(--deep))}
 h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}

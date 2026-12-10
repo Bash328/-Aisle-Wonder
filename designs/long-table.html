@@ -47,6 +47,7 @@
    LAYOUT: the table runs down the page; the day after it; then the place you set for yourself. */
 :root{color-scheme:light;--lawn:#273d13;--linen:#f7f3ea;--ink:#2d2a24;--soft:#5e584d;--terra:#c8673f}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip;background:var(--linen)}
 h1,h2{font-family:Lora,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--terra);outline-offset:3px}

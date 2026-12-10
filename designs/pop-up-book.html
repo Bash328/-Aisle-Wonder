@@ -38,6 +38,7 @@
   --pR:var(--grain),linear-gradient(90deg,#b8b2a3,#d3cec1 3%,#ece9df 12%,var(--paper) 24%,var(--paper) 95%,#efede5);
   --linen:var(--grain),repeating-linear-gradient(0deg,#0000 0 2px,#ffffff12 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#00000012 2px 3px)}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;background:radial-gradient(ellipse at 50% 40%,#1a6262,var(--table) 70%);color:#f4fbfa;font:17px/1.55 Nunito,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 h1,h2{font-family:Chango,sans-serif;font-weight:400;margin:0;line-height:1.05;overflow-wrap:anywhere}
 header{text-align:center;padding:calc(clamp(20px,3vw,36px) + var(--aw-top,0px)) 16px 0}

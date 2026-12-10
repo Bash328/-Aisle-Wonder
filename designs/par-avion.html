@@ -27,6 +27,7 @@
    LAYOUT: postmarked title in the sky, a postcard with the details, the letter to fold and throw. */
 :root{color-scheme:light;--sky:#bfe0ff;--paper:#fffdf8;--ink:#14213d;--soft:#41506e;--red:#cc2936;--blue:#1d3fa3}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;background:linear-gradient(var(--sky),#e6f2ff 120vh,var(--sky));color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:10px;z-index:4;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 24px,var(--blue) 24px 38px,var(--paper) 38px 48px)}
 body::before{top:0}body::after{bottom:0}

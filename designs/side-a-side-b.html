@@ -30,6 +30,7 @@
    LAYOUT: album title, turntable left with tracklist and liner notes right; stacks on phones. */
 :root{color-scheme:light;--bg:#ff6a3d;--ink:#1a0f0b;--paper:#fff4ec;--pink:#f9b8c6;--soft:#5a2a1a}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
 header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:calc(clamp(20px,3vw,40px) + var(--aw-top,0px)) max(5vw,16px) 0}

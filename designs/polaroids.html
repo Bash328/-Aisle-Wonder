@@ -31,6 +31,7 @@
    LAYOUT: the camera is the first screen; the wall of photos; the day; then your own photo. */
 :root{color-scheme:light;--wall:#f6efe3;--ink:#22201c;--soft:#6a6257;--mint:#9fd8c6;--coral:#ff7b5c;--string:#6e4b33}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip;background:var(--wall)}
 h1,h2{font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
 :focus-visible{outline:2px solid var(--coral);outline-offset:3px}

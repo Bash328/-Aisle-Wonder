@@ -40,6 +40,7 @@
    LAYOUT: the sealed envelope is the first screen; then the letter, the reply card, and the bundle of replies. */
 :root{color-scheme:light;--desk:#1f3a33;--deep:#142722;--paper:#f7f1e6;--paper2:#efe6d6;--ink:#22304a;--soft:#5d5a57;--wax:#8e1f2c;--gold:#c8a35a}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:19px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip;
   background:radial-gradient(ellipse 90% 60% at 50% 30%,#2a4d44,var(--desk) 60%,var(--deep)) fixed,var(--desk)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

@@ -23,6 +23,7 @@
    LAYOUT: garden as the first screen, then a planting bench (form + live preview), then the day. */
 :root{color-scheme:dark;--bg:#1d3326;--deep:#132219;--ink:#f6f1e7;--soft:#b9c7b8;--acc:#ff7a59;--line:#335240}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}

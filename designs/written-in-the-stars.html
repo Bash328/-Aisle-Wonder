@@ -31,6 +31,7 @@
    LAYOUT: the sky is the first screen; the day; then the star you name. */
 :root{color-scheme:dark;--night:#0b1026;--ink:#eef1fb;--soft:#aab2cf;--gold:#e3c27a}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
 h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.04em}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}

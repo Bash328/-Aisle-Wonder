@@ -29,6 +29,7 @@
 :root{color-scheme:light;--paper:#fdfcf8;--ink:#103229;--text:#2b302d;--soft:#5d6560;--bar:#f3f2ee}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds: without it an iPhone lets the page slide sideways */
 body{margin:0;font:16px/1.5 "Albert Sans",system-ui,sans-serif;color:var(--text);background:#2c3a33;display:flex;flex-direction:column;overflow:hidden}
 /* the orchard, out of focus, behind the book */
 body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orchard.webp) 50% 50%/cover;filter:blur(28px) brightness(.62) saturate(.9);z-index:-1}
