@@ -126,7 +126,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .chest img{display:block;width:100%;height:auto}
 .cshadow{position:absolute;left:12cqw;right:12cqw;top:47cqw;height:9cqw;border-radius:50%;background:radial-gradient(#000b,#0000 70%)}
 .glow{position:absolute;left:-10cqw;right:-10cqw;top:-14cqw;height:80cqw;background:radial-gradient(ellipse 46% 42% at 50% 40%,#ffcf8ad0,#ffcf8a40 55%,#ffcf8a00 78%);opacity:0;pointer-events:none}  /* light from inside, behind the box */
-.gkey{position:absolute;left:60cqw;top:36.7cqw;width:22cqw;border:0;padding:0;background:none;cursor:grab;touch-action:none;transform-origin:4% 38%;
+.gkey{position:absolute;left:60cqw;top:36.4cqw;width:22cqw;border:0;padding:0;background:none;cursor:grab;touch-action:none;transform-origin:4% 50%;  /* its shaft runs through the middle, its blade ends 23% along */
   transform:translate(4cqw,22cqw) rotate(-14deg) scale(1.15);transition:transform .7s cubic-bezier(.4,0,.2,1),translate .7s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}
 .gkey img{display:block;width:100%;height:auto;pointer-events:none}
 .gkey::after{content:"";position:absolute;inset:-12px}
@@ -134,7 +134,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .ghint{margin:6px 0 0;color:var(--warm);font-family:Fraunces,serif;font-style:italic}
 .gifts.open .gkey{transform:none;translate:0 0;cursor:default;animation:turn .8s .75s ease-in-out forwards}
 /* it slides in, its blade vanishing into the keyhole, then turns a quarter about its shaft, darkening as it turns from the light */
-@keyframes turn{35%{translate:-3.5cqw 0;clip-path:inset(0 0 0 18%);rotate:x 0deg;filter:none}85%{rotate:x 80deg;filter:brightness(.6)}to{translate:-3.5cqw 0;clip-path:inset(0 0 0 18%);rotate:x 64deg;filter:brightness(.78)}}
+@keyframes turn{35%{translate:-5.7cqw 0;clip-path:inset(0 0 0 26%);rotate:x 0deg;filter:none}85%{rotate:x 80deg;filter:brightness(.6)}to{translate:-5.7cqw 0;clip-path:inset(0 0 0 26%);rotate:x 64deg;filter:brightness(.78)}}
 .gifts.open .chest{animation:jolt .5s 1.5s}
 @keyframes jolt{20%{translate:0 -1.2cqw}45%{translate:0 .4cqw}70%{translate:0 -.3cqw}}
 .gifts.open .glow{opacity:1;transition:opacity 1s 1.5s}
@@ -190,7 +190,7 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
       <div class="glow"></div>
       <div class="cshadow"></div>
       <div class="chest"><img src="locks/box.webp" width="277" height="212" alt="An old iron-bound chest with brass corners, shut with a brass padlock"></div>
-      <button class="gkey" type="button" id="gkey" aria-label="Turn the key in the lockbox" aria-controls="glist"><img src="locks/key.webp" width="268" height="138" alt="" draggable="false"></button>
+      <button class="gkey" type="button" id="gkey" aria-label="Turn the key in the lockbox" aria-controls="glist"><img src="locks/key.webp" width="363" height="148" alt="" draggable="false"></button>
     </div>
     <p class="ghint" id="ghint">Put the key in the lock, or just tap it</p>
     <div class="gcard" id="glist"></div>
@@ -310,7 +310,7 @@ if(window.AW_GIFTS?.(gl)){gs.hidden=false;gl.inert=true;
   gk.addEventListener('pointerdown',e=>{if(gk.disabled)return;gd={x:e.clientX,y:e.clientY,m:0};gk.setPointerCapture(e.pointerId);gk.classList.add('drag')});
   gk.addEventListener('pointermove',e=>{if(!gd)return;const dx=e.clientX-gd.x,dy=e.clientY-gd.y;gd.m=Math.max(gd.m,Math.hypot(dx,dy));gk.style.translate=`${dx}px ${dy}px`});
   const up=e=>{if(!gd)return;const m=gd.m,r=gk.getBoundingClientRect(),c=$('gifts').querySelector('.chest').getBoundingClientRect(),
-      tip=[r.left+r.width*.12,r.top+r.height*.5],hole=[c.left+c.width*.657,c.top+c.height*.764];gd=null;gk.classList.remove('drag');
+      tip=[r.left+r.width*.02,r.top+r.height*.5],hole=[c.left+c.width*.657,c.top+c.height*.764];gd=null;gk.classList.remove('drag');
     if(e.type==='pointerup'&&(m<8||Math.hypot(tip[0]-hole[0],tip[1]-hole[1])<c.width*.22))open();gk.style.translate=''};
   gk.addEventListener('pointerup',up);gk.addEventListener('pointercancel',up);
   gk.addEventListener('click',e=>{if(e.detail===0)open()})}  // the keyboard: Enter or Space
