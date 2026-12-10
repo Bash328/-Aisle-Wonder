@@ -406,7 +406,9 @@ function stitch(time){
 let energy=1,running=false,lastSY=-1;
 function loop(t){
   if(grab)stretch(grab.x); // held: the stretch stays where the finger is
-  for(const k of K){if(k.go&&k.l<1)loosen(k,k.from+(1-k.from)*Math.min(1,(t-k.go)/900));else if(k.l<1&&!k.go&&k.y-scrollY<H*.6)untie(k)} // scrolled past: it unties itself
+  // a knot in view waits 3 s for the guest to pull it loose themselves; left alone, or scrolled on past, it unties itself
+  for(const k of K){if(k.go&&k.l<1)loosen(k,k.from+(1-k.from)*Math.min(1,(t-k.go)/900));
+    else if(k.l<1&&!k.go&&drag?.k!==k){const y=k.y-scrollY;if(y<H*.75)k.seen??=t;else k.seen=null;if(y<H*.25||k.seen!=null&&t-k.seen>3000)untie(k)}}
   energy=step(A)+step(B);
   draw(t);
   const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2800||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
