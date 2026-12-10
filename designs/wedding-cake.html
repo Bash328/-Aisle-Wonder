@@ -99,7 +99,27 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
 /* wide screens: words on the left, the cake standing tall on the right */
 @media(min-width:900px){.hero{grid-template-columns:minmax(0,500px) auto;grid-template-rows:1fr repeat(5,auto) 1fr;grid-template-areas:". s" "h s" "u s" "g s" "n s" "c s" ". s";justify-content:center;justify-items:start;column-gap:clamp(32px,6vw,96px);text-align:left}
   .hero h1{grid-area:h}.hero .sub{grid-area:u}.hero .togo{grid-area:g}.hero .hint{grid-area:n}.hero .ctl{grid-area:c;justify-content:flex-start}.stage{grid-area:s;height:min(86svh,1000px);margin:0}}
-@media(prefers-reduced-motion:reduce){.layers li{transition:none}}
+/* gifts (only on a site with a registry): the box every wedding cake comes with, for later; pull its ribbon and a card comes up out of it */
+.gifts .wrap2{max-width:620px;text-align:center}
+.gifts .gsub{color:var(--soft);margin:-4px auto 22px;max-width:34em}
+.gstack{display:grid;justify-items:center}
+.gcard{display:none;position:relative;z-index:0;width:min(440px,100%);margin-bottom:-22px;text-align:left;background:#fffaf3;border-radius:16px;padding:22px 24px 30px;box-shadow:0 18px 30px -18px #5a3d2266}
+.gifts.open .gcard{display:block;transform-origin:50% 100%;animation:grise 1s .3s cubic-bezier(.2,.7,.3,1) both}
+@keyframes grise{from{transform:translateY(75%) scale(.5);opacity:0}35%{opacity:1}}
+.gbox{position:relative;z-index:1;display:block;padding:0;border:0;background:none;cursor:pointer;width:clamp(170px,42vw,230px);transition:transform .3s;-webkit-tap-highlight-color:transparent}
+.gbox img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px #5a3d2238)}
+.gbox:hover{transform:rotate(-2deg)}
+.gbox:focus-visible{outline:2px solid var(--rasp);outline-offset:6px;border-radius:14px}
+.gifts.open .gbox{cursor:default;animation:ghop .45s ease-out}
+@keyframes ghop{40%{transform:translateY(-12px) rotate(2deg)}}
+.ghint{margin:12px 0 0;color:var(--soft);font-size:14px}.gifts.open .ghint{visibility:hidden}
+.gcard .gnote{margin:0 0 8px;color:var(--soft)}
+.gcard ul{list-style:none;margin:0;padding:0}
+.gcard li{border-top:1px solid #3b2a2a1f}
+.gcard a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px;font:400 20px/1.25 "Yeseva One",serif;color:var(--ink);text-decoration:none}
+.gcard a::after{content:"→";color:var(--rasp)}
+.gcard a:hover{color:var(--rasp)}
+@media(prefers-reduced-motion:reduce){.layers li{transition:none}.gifts.open .gcard,.gifts.open .gbox{animation:none}}
 </style>
 </head>
 <body>
@@ -167,6 +187,13 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
     <div class="lab" id="colL">Your sugar flower<div class="row" id="cols" role="radiogroup" aria-labelledby="colL"></div></div>
     <button>Put it on the cake</button>
   </form>
+</div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap2">
+  <h2 id="gh">A box for later</h2>
+  <p class="gsub">Every wedding cake comes with a box to take home. This one has something else in it.</p>
+  <div class="gstack"><div class="gcard" id="glist" inert></div>
+    <button type="button" class="gbox" id="gbox" aria-controls="glist" aria-expanded="false" aria-label="The cake box: pull its ribbon to open it"><img src="cake/box.webp" width="267" height="239" alt=""></button></div>
+  <p class="ghint">Pull the ribbon.</p>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, story, place and times are examples · your flower stays in this browser</p>
 <script>
@@ -315,6 +342,12 @@ f.addEventListener('submit',async e=>{
   document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});$('hint').textContent=`Touch the cake where your flower should go, ${n}.`;
   placing={n,c,done:()=>{d.textContent=yes?`Perfect, ${n}. Your flower's on the cake, and a slice is saved for you.`:`Your flower's on the cake anyway, ${n}. We'll eat a slice for you.`;$('hint').textContent=`There it is, ${n}.`}};
 });
+// gifts (personalize.js): only on a site with a registry. The cake's box for later: pull the ribbon, it hops open, and a card comes up out of it
+// with the couple's note and their gift links
+{const gs=$('gifts'),gl=$('glist'),bx=$('gbox');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;
+  bx.addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;bx.setAttribute('aria-expanded','true');
+    tone(784,.3,.05);setTimeout(()=>tone(1175,.4,.04),160);navigator.vibrate?.(10);setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1300)})}}
 }
 </script>
 <script>
