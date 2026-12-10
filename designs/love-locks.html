@@ -114,8 +114,41 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
 .err{color:#ffb4a8;margin:0}
 .done{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+/* the lockbox: an old iron chest, and the one key the couple kept back. Box and key are real photos; the key is placed by the
+   padlock's keyhole (65.7%, 76.4% of the box) and rests on the ground until it is turned */
+.gifts{text-align:center;background:radial-gradient(ellipse 60% 55% at 50% 42%,#2b2346,#16131f 75%)}
+.gifts[hidden]{display:none}
+.gifts .sub{margin:-4px auto 26px;max-width:40ch;color:var(--soft)}
+.lb{position:relative;width:min(440px,100%);margin:auto;container-type:inline-size}
+.stage{position:relative;height:72cqw}
+.chest{position:absolute;left:15cqw;top:0;width:70cqw;height:auto}
+.chest img{display:block;width:100%;height:auto}
+.cshadow{position:absolute;left:12cqw;right:12cqw;top:47cqw;height:9cqw;border-radius:50%;background:radial-gradient(#000b,#0000 70%)}
+.glow{position:absolute;left:-10cqw;right:-10cqw;top:-14cqw;height:80cqw;background:radial-gradient(ellipse 46% 42% at 50% 40%,#ffcf8ad0,#ffcf8a40 55%,#ffcf8a00 78%);opacity:0;pointer-events:none}  /* light from inside, behind the box */
+.gkey{position:absolute;left:60cqw;top:36.7cqw;width:22cqw;border:0;padding:0;background:none;cursor:grab;touch-action:none;transform-origin:4% 38%;
+  transform:translate(4cqw,22cqw) rotate(-14deg) scale(1.15);transition:transform .7s cubic-bezier(.4,0,.2,1),translate .7s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}
+.gkey img{display:block;width:100%;height:auto;pointer-events:none}
+.gkey::after{content:"";position:absolute;inset:-12px}
+.gkey.drag{transition:none;cursor:grabbing}
+.ghint{margin:6px 0 0;color:var(--warm);font-family:Fraunces,serif;font-style:italic}
+.gifts.open .gkey{transform:none;translate:0 0;cursor:default;animation:turn .35s .8s ease-in-out forwards}
+@keyframes turn{to{scale:1 .25}}
+.gifts.open .chest{animation:jolt .5s 1.15s}
+@keyframes jolt{20%{translate:0 -1.2cqw}45%{translate:0 .4cqw}70%{translate:0 -.3cqw}}
+.gifts.open .glow{opacity:1;transition:opacity 1s 1.15s}
+.gifts.open .ghint{opacity:0;transition:opacity .3s}
+.gcard{position:relative;z-index:2;margin:-24cqw auto 0;max-width:440px;padding:24px clamp(18px,5vw,30px) 18px;text-align:center;background:linear-gradient(170deg,#f8f1e3,#ecdfc6);color:#241c2e;border-radius:4px;box-shadow:0 0 0 1px #d8b25a99 inset,0 0 0 5px #f8f1e3 inset,0 0 0 6px #d8b25a66 inset,0 26px 44px -20px #000;
+  transform:translateY(-14cqw) scale(.2);opacity:0;visibility:hidden}
+.gifts.open .gcard{transform:none;opacity:1;visibility:visible;transition:transform 1.2s cubic-bezier(.3,0,.2,1) 1.4s,opacity .4s 1.4s,visibility 0s 1.4s}
+.gcard .gnote{margin:0 0 12px;font:italic 19px/1.45 Fraunces,Georgia,serif;color:#4a3f58}
+.glinks{list-style:none;margin:0;padding:0}
+.glinks li{display:block;padding:0;border:0;border-top:1px solid #d8b25a66}
+.glinks a{display:block;padding:11px 4px;min-height:44px;font:600 17px Figtree,sans-serif;color:#6b4b12;text-decoration:none}
+.glinks a::after{content:"→";margin-left:.5em;color:#b08a3a}
+.glinks a:hover{color:#241c2e}
+.gcard :focus-visible{outline-color:#6b4b12}
 @media(max-width:760px){.two,.maker{grid-template-columns:minmax(0,1fr)}.preview{order:-1}.lamp{display:none}}
-@media(prefers-reduced-motion:reduce){.lk,.lk.new,.lk.swing,.lamp::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.lk,.lk.new,.lk.swing,.lamp::before,.gifts.open .chest{animation:none}.gkey,.gifts.open .glow,.gifts.open .gcard{transition:none}.gifts.open .gkey{animation-duration:0s;animation-delay:0s}}
 </style>
 </head>
 <body>
@@ -146,6 +179,20 @@ button.go{font:600 16px Figtree,sans-serif;border:0;border-radius:99px;padding:1
     </form>
   </div>
   <div class="preview" aria-hidden="true"><div class="lock" id="pv"></div><p>Your lock, engraved</p></div>
+</div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
+  <h2 id="gh">The lockbox</h2>
+  <p class="sub">We threw away every key but one. It opens this.</p>
+  <div class="lb">
+    <div class="stage">
+      <div class="glow"></div>
+      <div class="cshadow"></div>
+      <div class="chest"><img src="locks/box.webp" width="277" height="212" alt="An old iron-bound chest with brass corners, shut with a brass padlock"></div>
+      <button class="gkey" type="button" id="gkey" aria-label="Turn the key in the lockbox" aria-controls="glist"><img src="locks/key.webp" width="268" height="138" alt="" draggable="false"></button>
+    </div>
+    <p class="ghint" id="ghint">Put the key in the lock, or just tap it</p>
+    <div class="gcard" id="glist"></div>
+  </div>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, place and times are examples · your lock stays in this browser</p>
 <script>
@@ -251,6 +298,20 @@ function ripple(x,y){
     c.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(36,10)',opacity:0}],{duration:reduce?0:1800,delay:i*280,easing:'ease-out',fill:'forwards'})}
   w.append(g);setTimeout(()=>g.remove(),2800);
 }
+// the lockbox: only on a site with a registry. Tap the key, or drag it to the padlock: it goes in, turns, and the box gives up its card
+const gs=$('gifts'),gl=$('glist'),gk=$('gkey');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;gl.inert=true;
+  const open=()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gk.disabled=true;gl.inert=false;
+    setTimeout(()=>{clink(620);setTimeout(()=>clink(930),140);navigator.vibrate?.([10,60,10])},reduce?0:1150);
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:2600)};
+  let gd=null;
+  gk.addEventListener('pointerdown',e=>{if(gk.disabled)return;gd={x:e.clientX,y:e.clientY,m:0};gk.setPointerCapture(e.pointerId);gk.classList.add('drag')});
+  gk.addEventListener('pointermove',e=>{if(!gd)return;const dx=e.clientX-gd.x,dy=e.clientY-gd.y;gd.m=Math.max(gd.m,Math.hypot(dx,dy));gk.style.translate=`${dx}px ${dy}px`});
+  const up=e=>{if(!gd)return;const m=gd.m,r=gk.getBoundingClientRect(),c=$('gifts').querySelector('.chest').getBoundingClientRect(),
+      tip=[r.left+r.width*.12,r.top+r.height*.5],hole=[c.left+c.width*.657,c.top+c.height*.764];gd=null;gk.classList.remove('drag');
+    if(e.type==='pointerup'&&(m<8||Math.hypot(tip[0]-hole[0],tip[1]-hole[1])<c.width*.22))open();gk.style.translate=''};
+  gk.addEventListener('pointerup',up);gk.addEventListener('pointercancel',up);
+  gk.addEventListener('click',e=>{if(e.detail===0)open()})}  // the keyboard: Enter or Space
 }
 </script>
 </body>
