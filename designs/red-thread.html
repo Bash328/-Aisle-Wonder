@@ -99,33 +99,34 @@ button{font:500 16px Karla,sans-serif;letter-spacing:.04em;background:var(--red)
 .done{font-family:"Instrument Serif",serif;font-size:26px;text-align:center;margin:0}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:24px}
 /* the thread's box is drawn in px units (280 x 176, the box's width and the thread's drop): a non-scaling stroke would measure its dash in screen px
-   gifts: a white box, its string painted out of the photo (thread/box-bare.webp). Tied, a red thread draws down to it and
-   the bow spreads out from the knot (thread/box.webp, its knot at 49.4% 26.5%); then the couple's note and links */
+   gifts: a white box (thread/gift-1.webp). Tied, a red thread draws down to its knot (50% 28%) and the box goes through
+   three photos of the same box being tied: string and knot, one loop, the bow (gift-2 to 4); then the couple's note and links */
 .gifts{padding:8vh max(5vw,16px) 16vh;display:grid;justify-items:center;text-align:center}
 .gifts[hidden]{display:none}
 .gifts h2{margin:0 0 6px;font-size:clamp(34px,6vw,52px);line-height:1.02}
 .gifts .sub{margin:0;color:var(--soft);max-width:42ch}
 .gifts .gk{margin:0 0 10px}
-.gb{position:relative;width:min(280px,70vw);aspect-ratio:253/226;margin:110px 0 18px}
+.gb{position:relative;width:min(300px,74vw);aspect-ratio:330/299;margin:110px 0 18px}
 .gb img{position:absolute;inset:0;width:100%;height:100%}
-.gb .tied{clip-path:circle(0% at 49.4% 26.5%)}
-.gthr{position:absolute;z-index:1;left:0;top:-110px;width:100%;height:calc(110px + 26.5%);overflow:visible;pointer-events:none}
+.gb .st{opacity:0}
+.gthr{position:absolute;z-index:1;left:0;top:-110px;width:100%;height:calc(110px + 28%);overflow:visible;pointer-events:none}
 .gthr path{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-dasharray:210;stroke-dashoffset:210}  /* the path is 208 long */
 .gifts.open .gthr path{stroke-dashoffset:0;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
-.gifts.open .gb .tied{clip-path:circle(140% at 49.4% 26.5%);transition:clip-path 1.3s cubic-bezier(.5,0,.3,1) .95s}
+.gifts.open .gb .st{animation:stage .7s .95s both}.gifts.open .gb .s3{animation-delay:1.35s}.gifts.open .gb .s4{opacity:1;animation:fin .3s 1.75s backwards}
+@keyframes stage{0%{opacity:0}43%,95%{opacity:1}to{opacity:0}}@keyframes fin{from{opacity:0}}  /* each stage fades in, then goes once the next covers it, so its loose ends don't stay */
 .gifts.open .gb{animation:tug .6s 1s}
 @keyframes tug{30%{scale:1.04 .96}60%{scale:.98 1.02}}
 .gifts.open #gtie{display:none}
 .gifts #gtie{padding:14px 26px}
 #glist{display:none;width:min(460px,100%);margin-top:8px;background:var(--card);box-shadow:0 1px 0 var(--line),0 30px 50px -34px #5a3a3a99;padding:26px clamp(20px,6vw,34px) 18px}
-.gifts.open #glist{display:block;animation:gin .9s 1.9s both}
+.gifts.open #glist{display:block;animation:gin .9s 2.1s both}
 @keyframes gin{from{opacity:0;translate:0 12px}}
 #glist .gnote{margin:0 0 10px;font:italic 21px/1.35 "Instrument Serif",Georgia,serif;color:var(--ink)}
 #glist ul{list-style:none;margin:0;padding:0}
 #glist li{border-top:1px dashed color-mix(in srgb,var(--red) 45%,transparent)}
 #glist a{display:block;padding:9px 0;min-height:44px;font:24px/1.2 "Instrument Serif",Georgia,serif;color:var(--red);text-decoration:none}
 #glist a:hover{text-decoration:underline;text-underline-offset:4px}
-@media(prefers-reduced-motion:reduce){.gifts.open .gthr path,.gifts.open .gb .tied{transition:none}.gifts.open .gb,.gifts.open #glist{animation:none}}
+@media(prefers-reduced-motion:reduce){.gifts.open .gthr path,.gifts.open .gb .st{animation:none}.gifts.open .gb,.gifts.open #glist{animation:none}}
 @media(max-width:600px){.ch,.ch:nth-child(even){justify-content:center;padding-block:14vh}.legend{margin-top:32px}}
 </style>
 </head>
@@ -166,7 +167,7 @@ button{font:500 16px Karla,sans-serif;letter-spacing:.04em;background:var(--red)
     <h2 id="gh">Tied with the same thread</h2>
     <p class="sub">If you'd like to bring us something, tie the bow.</p>
     <div class="gb"><svg class="gthr" viewBox="0 0 280 176" preserveAspectRatio="none" aria-hidden="true"><path d="M140 0C179 32 95 67 146 102S132 151 138 176"/></svg>
-      <img src="thread/box-bare.webp" width="253" height="226" alt=""><img class="tied" src="thread/box.webp" width="253" height="226" alt="A white gift box tied with red thread"></div>
+      <img src="thread/gift-1.webp" width="330" height="299" alt=""><img class="st" src="thread/gift-2.webp" width="330" height="299" alt=""><img class="st s3" src="thread/gift-3.webp" width="330" height="299" alt=""><img class="st s4" src="thread/gift-4.webp" width="330" height="299" alt="A white gift box tied with red thread"></div>
     <button type="button" id="gtie" aria-controls="glist">Tie the bow</button>
     <div id="glist" inert></div>
   </section>
@@ -489,7 +490,7 @@ f.addEventListener('submit',async e=>{
 {const gs=document.getElementById('gifts'),gl=document.getElementById('glist');
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;
   document.getElementById('gtie').addEventListener('click',()=>{gs.classList.add('open');gl.inert=false;
-    setTimeout(()=>{note(2,7,.8);setTimeout(()=>note(4,7,.6),160);navigator.vibrate?.(10)},reduce?0:1000);
+    setTimeout(()=>{note(2,7,.8);setTimeout(()=>note(4,7,.6),reduce?0:400);setTimeout(()=>note(6,7,.5),reduce?0:800);navigator.vibrate?.(10)},reduce?0:1000);  // a pluck as each stage of the bow appears
     setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:2600)})}}
 }
 </script>
