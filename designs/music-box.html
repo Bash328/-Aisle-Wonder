@@ -43,9 +43,10 @@ h1,h2{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.08
 .box svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
 /* the key: a flat brass bow on a shaft out of the box's side, turning on the shaft in 3D, so it shows its face, its edge, its back.
    Each picture is drawn twice for the two faces, with two darker copies between them for the metal's edge */
-.key{position:absolute;left:87.2%;top:84.6%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none;filter:drop-shadow(2px 4px 3px #3a232673)}
+.key{position:absolute;left:86.4%;top:84.6%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none;filter:drop-shadow(2px 4px 3px #3a232673)}
 .key:active{cursor:grabbing}.key:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:8px}
-.key .shaft{position:absolute;left:0;top:50%;width:13%;height:6%;translate:0 -50%;border-radius:0 3px 3px 0;background:linear-gradient(#f3dc9a,#a9823c 55%,#6d5124)}
+.key .shaft{position:absolute;left:0;top:50%;width:56%;height:7%;translate:0 -50%;border-radius:0 2px 2px 0;background:linear-gradient(#d8c088,#9c7a3e 40%,#5e4822 78%,#3e2f15)}  /* the winding rod, from the box into the key's middle, so the key is held even edge-on */
+.key::after{content:'';position:absolute;left:-2.5%;top:50%;width:7%;height:22%;translate:0 -50%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#dcc48c,#94733a 55%,#4f3c1c);box-shadow:1px 1px 2px #3a232680}  /* the brass collar where it goes into the box */
 .key .bow{position:absolute;left:13%;top:0;width:100%;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
 .key .bow img{position:absolute;left:-50%;top:-42%;width:100%;height:100%;transform-origin:50% 92%;pointer-events:none}
 .key .bow img:nth-child(1){transform:rotate(90deg) translateZ(1.6px)}.key .bow img:nth-child(4){transform:rotate(90deg) translateZ(-1.6px)}
