@@ -513,7 +513,7 @@ const vpick=$('vpick'),picks=$('picks'),chosen=(f=fr)=>{try{return f.contentWind
 let outgoing=null;
 const drawn=f=>{try{return f.contentWindow.performance.getEntriesByType('paint').length>0}catch(e){return false}};
 function frame(src){
-  const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen';pickShut();vpick.hidden=true;
+  const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen; microphone; autoplay; encrypted-media';pickShut();vpick.hidden=true;
   if(src){f.addEventListener('load',()=>{fitted(f);vpick.hidden=!chosen(f);warm(cur)});f.src=src} // a new frame's first page replaces its blank one: no history entry
   outgoing?.remove();outgoing=null;
   if(src&&fr.getAttribute('src')){const old=fr;old.id='';old.inert=true;outgoing=old;old.before(f);

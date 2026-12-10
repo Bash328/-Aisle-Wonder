@@ -156,15 +156,17 @@ let mic=null;if(navigator.mediaDevices?.getUserMedia)$('mic').hidden=false;
 function breath(k){const n=Math.min(seeds.length,Math.ceil(k*5));for(let i=0;i<n;i++){const s=seeds[Math.random()*seeds.length|0];release(s,1.5+k*3+Math.random()*2,-.8-Math.random()*1.2-k)}if(n)firstBlow()}
 function stopMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null;$('mic').setAttribute('aria-pressed','false');$('mic').textContent='Blow for real'}
 $('mic').addEventListener('click',async()=>{if(mic){stopMic();return}
+  const a=new(window.AudioContext||window.webkitAudioContext)();a.resume?.();   // made during the tap: a phone keeps one made after the permission prompt silent
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const a=new(window.AudioContext||window.webkitAudioContext)(),an=a.createAnalyser();an.fftSize=512;a.createMediaStreamSource(st).connect(an);
+    a.resume?.();const an=a.createAnalyser();an.fftSize=512;a.createMediaStreamSource(st).connect(an);
     mic={st,ac:a,an,buf:new Uint8Array(an.frequencyBinCount),quiet:performance.now()};$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Stop listening';
     $('first').querySelector('small')?.replaceChildren('Blow at your screen. Your breath is only heard here, never recorded or sent.');
     const listen=()=>{if(!mic)return;mic.an.getByteFrequencyData(mic.buf);let lo=0;for(let i=1;i<14;i++)lo+=mic.buf[i];lo/=13;   // under about 1.2 kHz, where breath on a microphone is loudest
       if(lo>150){breath((lo-150)/60);mic.quiet=performance.now();wake()}
       if(performance.now()-mic.quiet>30000||document.hidden){stopMic();return}   // stop listening once it has been quiet a while
       requestAnimationFrame(listen)};listen()}
-  catch(err){$('mic').hidden=true;$('first').querySelector('small')?.replaceChildren('No microphone here: swipe across the dandelion instead.')}});
+  catch(err){a.close();const no=err?.name==='NotAllowedError';$('mic').hidden=!no;   // a microphone turned off once can be turned back on: keep the button
+    $('first').querySelector('small')?.replaceChildren(no?'The microphone is off for this page: allow it from the address bar, or swipe across the dandelion.':'No microphone here: swipe across the dandelion instead.')}});
 $('again').addEventListener('click',()=>{grow();$('again').hidden=true;wake()});
 // labels for the wishes in flight
 const labels=new Map();
