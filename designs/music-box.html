@@ -42,15 +42,17 @@ h1,h2{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.08
 .box{width:min(520px,94vw,49svh);position:relative;margin-top:6px}
 .box svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
 /* the key: a flat brass bow on a shaft out of the box's side, turning on the shaft in 3D, so it shows its face, its edge, its back.
-   Each picture is drawn twice for the two faces, with two darker copies between them for the metal's edge */
-.key{position:absolute;left:86.4%;top:84.6%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none;filter:drop-shadow(2px 4px 3px #3a232673)}
+   Each picture is drawn for the two faces, with five darker copies between them for the metal's edge */
+.key{position:absolute;left:86.4%;top:84.6%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none}
+/* the key's shadow on the table below it, under its bow: a thin line while the bow stands upright, its whole width as it lies flat (--ks) */
+.key .ksh{position:absolute;left:24%;top:110%;width:62%;height:calc(5% + 18% * var(--ks,0));translate:0 -50%;border-radius:50%;background:radial-gradient(closest-side,#3a2326,#3a232600);opacity:calc(.28 + .2 * var(--ks,0));filter:blur(2px);pointer-events:none}
 .key:active{cursor:grabbing}.key:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:8px}
 .key .shaft{position:absolute;left:0;top:50%;width:56%;height:7%;translate:0 -50%;border-radius:0 2px 2px 0;background:linear-gradient(#d8c088,#9c7a3e 40%,#5e4822 78%,#3e2f15)}  /* the winding rod, from the box into the key's middle, so the key is held even edge-on */
 .key::after{content:'';position:absolute;left:-2.5%;top:50%;width:7%;height:22%;translate:0 -50%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#dcc48c,#94733a 55%,#4f3c1c);box-shadow:1px 1px 2px #3a232680}  /* the brass collar where it goes into the box */
 .key .bow{position:absolute;left:13%;top:0;width:100%;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
 .key .bow img{position:absolute;left:-50%;top:-42%;width:100%;height:100%;transform-origin:50% 92%;pointer-events:none}
-.key .bow img:nth-child(1){transform:rotate(90deg) translateZ(1.6px)}.key .bow img:nth-child(4){transform:rotate(90deg) translateZ(-1.6px)}
-.key .bow img:nth-child(2){transform:rotate(90deg) translateZ(.5px);filter:brightness(.45)}.key .bow img:nth-child(3){transform:rotate(90deg) translateZ(-.5px);filter:brightness(.45)}
+.key .bow img{transform:rotate(90deg) translateZ(var(--z));filter:brightness(.45)}   /* seven layers 3.2px deep: edge-on they read as solid metal, not a dashed line */
+.key .bow img:first-child{filter:brightness(var(--lf,1))}.key .bow img:last-child{filter:brightness(var(--lb,1))}
 .ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 button{font:600 16px "Nunito Sans",sans-serif;border-radius:99px;padding:12px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--deep);background:var(--deep);color:#fff4f1}
 button.ghost{background:transparent;color:var(--deep)}
@@ -121,8 +123,8 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
       <g id="comb"></g>
       <g id="dancers" filter="url(#sh)"><g id="spin" transform="translate(512 604) scale(.43)"><g id="pair"><image id="cpl" href="couples/waltz.webp" x="-180" y="-416" width="360" height="420"/><g id="turn"></g></g></g></g>
     </svg>
-    <div class="key" id="key" role="button" tabindex="0" aria-label="The key. Drag it down to wind the music box, or press Enter"><i class="shaft"></i><div class="bow" id="wings">
-      <img id="keyimg" src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""><img src="keys/wings.webp" alt=""></div></div>
+    <div class="key" id="key" role="button" tabindex="0" aria-label="The key. Drag it down to wind the music box, or press Enter"><i class="ksh"></i><i class="shaft"></i><div class="bow" id="wings">
+      <img id="keyimg" src="keys/wings.webp" alt="" style="--z:1.6px"><img src="keys/wings.webp" alt="" style="--z:1.07px"><img src="keys/wings.webp" alt="" style="--z:.53px"><img src="keys/wings.webp" alt="" style="--z:0px"><img src="keys/wings.webp" alt="" style="--z:-.53px"><img src="keys/wings.webp" alt="" style="--z:-1.07px"><img src="keys/wings.webp" alt="" style="--z:-1.6px"></div></div>
   </div>
   <div class="spring" id="spring" aria-hidden="true"><i></i></div>
   <p class="hint" id="hint" aria-live="polite">Drag the brass key down to wind it, or tap Wind it.</p>
@@ -235,20 +237,39 @@ function turnTo(a,c){
   if(!turns){$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);return}
   $('pair').removeAttribute('transform');fade($('turn'),a);fade($('mirT'),a+Math.PI)}   // the mirror sees the far side
 function fade(box,a){
-  const d=((a*180/Math.PI)%360+360)%360,N=turns.length,i=turns.findLastIndex(t=>t<=d),j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360,u=Math.min(1,Math.max(0,((d-turns[i])/span-.3)/.4)),t=u*u*(3-2*u);
-  // each angle holds, and the change comes quickly mid-way; the later picture fades in over the earlier, so nothing is see-through
-  [...box.children].forEach((im,n)=>im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0))}
+  const d=((a*180/Math.PI)%360+360)%360,N=turns.length,i=turns.findLastIndex(t=>t<=d),j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360;
+  // each picture dissolves into the next across most of the gap between them (about 50 degrees, or the whole of a narrow gap), so the
+  // turn never stops and jumps; the later picture fades in over the earlier, so nothing is see-through, and both drift a little the
+  // way the figure turns
+  const wf=Math.min(.85,50/span),u=Math.min(1,Math.max(0,((d-turns[i])/span-(1-wf)/2)/wf)),t=u*u*(3-2*u),D=9;
+  [...box.children].forEach((im,n)=>{const out=n===i,inn=n===j;
+    im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0);
+    im.setAttribute('transform',out?`translate(${(-D*t).toFixed(2)} 0)`:inn?`translate(${(D*(1-t)).toFixed(2)} 0)`:'')})}
 couple('waltz');
-// the cylinder turns, the key unwinds, the dancers spin while the music plays
-let raf=0;function anim(){cancelAnimationFrame(raf);const step=()=>{
-  const playing=!!timer;if(!reduce&&playing){spinA+=.025+.03*energy;angle-=.6*energy}
-  const c=Math.cos(spinA);turnTo(spinA,c);
+// the cylinder turns, the key unwinds, the dancers turn while the music plays: slowly and steadily, as a music box figure does (one turn
+// in about seven seconds fully wound, slower as the spring runs down), easing up to speed and down again. When the music stops they
+// come to rest on the nearest photographed angle, never caught half-way between two pictures
+let raf=0,spinV=0,lastT=0;
+const rest=()=>{const d=spinA*180/Math.PI,R=turns?turns:[0,180],k=Math.floor(d/360)*360;let best=d,bd=1e9;
+  for(const o of[-360,0,360])for(const r of R){const v=k+o+r;if(v>=d-1e-6&&v-d<bd){bd=v-d;best=v}}return best*Math.PI/180}; // the next one ahead: it never turns back
+function anim(){cancelAnimationFrame(raf);lastT=0;const step=t=>{
+  const dt=lastT?Math.min(.05,(t-lastT)/1000):1/60;lastT=t;
+  const playing=!!timer,want=reduce?0:playing?(.5+.5*Math.min(1,energy*1.5))*Math.PI*2/7:.3; // stopped, it coasts gently to its rest
+  spinV+=(want-spinV)*Math.min(1,dt*1.8);
+  let still=false;
+  if(playing)spinA+=spinV*dt;
+  else{const r=rest(),gap=r-spinA;if(gap>.002&&!reduce)spinA+=Math.min(gap,Math.min(spinV,Math.max(.06,gap*1.6))*dt);else{spinA=r;spinV=0;still=true}}
+  if(playing&&!reduce)angle-=36*energy*dt;
+  turnTo(spinA,Math.cos(spinA));
   keyAt();
   const N=seq().length,target=beat-3;bf+=((((target-bf)%N)+N*1.5)%N-N/2)*.18;roll();
-  if(playing||Math.abs(c)<.999)raf=requestAnimationFrame(step)};step()}
+  if(!still||playing)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 
 // winding by hand: drag the key down, turning it on its shaft; each half turn is a quarter of the spring
-function keyAt(){$('wings').style.transform=`rotateX(${(-angle).toFixed(1)}deg)`}
+function keyAt(){const w=$('wings'),r=-angle*Math.PI/180;w.style.transform=`rotateX(${(-angle).toFixed(1)}deg)`;
+  // the room's light is above and in front: a face is brightest tipped up towards it, dim turned away
+  const lit=x=>(.6+.5*Math.max(0,Math.cos(x-.5))).toFixed(3);w.style.setProperty('--lf',lit(r));w.style.setProperty('--lb',lit(r+Math.PI));
+  $('key').style.setProperty('--ks',Math.abs(Math.sin(r)).toFixed(3))}
 {const key=$('key');let a0=null,acc=0;
  const ang=e=>e.clientY/(key.offsetHeight*.25);   // the finger's travel, as the bow's turn in radians
  key.addEventListener('pointerdown',e=>{a0=ang(e);acc=0;key.setPointerCapture(e.pointerId);audio()});
