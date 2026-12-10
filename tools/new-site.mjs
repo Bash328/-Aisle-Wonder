@@ -2,7 +2,7 @@
 // switches on real replies and registers the site with the reply server (Cloudflare D1, via wrangler).
 //   node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["<choices>"]
 //   e.g. node tools/new-site.mjs garden-of-yes maya-and-sam "Maya" "Sam" 2027-06-12
-//        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans"
+//        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans, song=44AyOl4qVkzS48vBsbNXaC"   (song: their track's id; without it the box plays its waltz)
 //        node tools/new-site.mjs side-a-side-b maya-and-sam "Maya" "Sam" 2027-06-12 "spotify=37i9dQZF1DX3Z99viCDp7Q"   (their playlist's id, from its share link)
 //        node tools/new-site.mjs flip-book maya-and-sam "Maya" "Sam" 2027-06-12 "film=<their YouTube video id>"   (their film, on the welcome page)
 // The choices are the ones an order lists ("Choices: ..."), made in the storefront's Make it yours.

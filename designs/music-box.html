@@ -56,6 +56,8 @@ button.ghost{background:transparent;color:var(--deep)}
 .spring{width:min(280px,70vw);height:8px;border-radius:4px;background:#0000001a;overflow:hidden}
 .spring i{display:block;height:100%;width:calc(var(--e,0)*100%);background:linear-gradient(90deg,var(--brass),#f0d38a);border-radius:4px;transition:width .3s}
 .hint{margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+/* the couple's song, in Spotify's own player, once the box is first wound */
+.spot{width:min(420px,92vw)}.spot[hidden]{display:none}.spot iframe{display:block;border:0;border-radius:12px}.spot small{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
 .band{padding:clamp(48px,8vw,100px) max(5vw,16px)}
 .wrap{max-width:980px;margin:auto}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
@@ -123,7 +125,8 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
   </div>
   <div class="spring" id="spring" aria-hidden="true"><i></i></div>
   <p class="hint" id="hint" aria-live="polite">Drag the brass key down to wind it, or tap Wind it.</p>
-  <div class="ctl"><button id="wind" type="button">Wind it</button><button id="hush" class="ghost" type="button">Hush</button></div>
+  <div class="ctl"><button id="wind" type="button">Wind it</button><button id="hush" class="ghost" type="button">Hush</button><button id="which" class="ghost" type="button" hidden></button></div>
+  <div class="spot" id="spot" hidden><div id="spotEl"></div><small>Their song, playing through Spotify. If nothing starts, press play on it.</small></div>
 </section>
 
 <section class="band"><div class="wrap two">
@@ -182,15 +185,32 @@ function ping(f,t,v=.16,len=1.8){const o=ac.createOscillator(),o2=ac.createOscil
 let energy=0,beat=0,nextT=0,timer=0,angle=0,spinA=0,lastBeatAt=0;
 const show=()=>$('spring').style.setProperty('--e',energy.toFixed(3));
 function wind(turns){energy=Math.min(1,energy+turns*.25);show();if(!timer)start();$('hint').textContent=energy>=1?'Fully wound.':'Winding…'}
-function start(){if(!audio()||energy<=0)return;nextT=ac.currentTime+.08;timer=setInterval(schedule,25);anim()}
-function stop(){clearInterval(timer);timer=0}
+function start(){if(!audio()||energy<=0)return;nextT=ac.currentTime+.08;timer=setInterval(schedule,25);anim();if(useSong)spotify(true)}
+function stop(){clearInterval(timer);timer=0;spotify(false)}
+// the couple's song (personalize.js) plays through Spotify's own player while the spring is wound, and starts again if it ends
+// before the spring does; without one, or once a guest pins their note, the comb plays the waltz
+const SONG=window.AW_SONG;let useSong=!!SONG,spot=null,spotWant=false,spotStarted=false,spotEnd=false;
+function spotify(go){if(!SONG)return;if(go!==undefined)spotWant=go;
+  if(!spot){spot='loading';$('spot').hidden=false;
+    window.onSpotifyIframeApiReady=api=>api.createController($('spotEl'),{uri:'spotify:track:'+SONG,width:'100%',height:80},c=>{spot=c;
+      c.addListener('ready',()=>{if(spotWant){c.play();spotStarted=true}});
+      c.addListener('playback_update',e=>{const d=e.data,end=d.duration>0&&d.position>=d.duration-400; // (a preview's end never reports a pause)
+        if(end&&!spotEnd&&spotWant)c.play();spotEnd=end})});
+    const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;document.head.append(s);return}
+  if(spot==='loading'||go===undefined)return;
+  if(!go)return spot.pause();if(!spotStarted){spot.play();spotStarted=true}else if(spotEnd)spot.play();else spot.resume()}
+function which(){$('which').hidden=!SONG;$('which').textContent=useSong?'Play their waltz':'Play their song'}
+$('which').addEventListener('click',()=>{if(timer&&useSong)spotify(false);useSong=!useSong;which();if(timer&&useSong)spotify(true)});
+which();
+if(SONG)$('t').nextElementSibling.textContent='chose the song for their first dance. Wind the key to hear it.';
+for(const el of[$('key'),$('wind')])for(const ev of['pointerover','focusin','touchstart'])el.addEventListener(ev,()=>spotify(),{once:true,passive:true});
 function schedule(){
   if(energy<=0){stop();if(energy<=0){$('hint').textContent='The spring has run down. Wind it again?';energy=0;show()}return}
   while(nextT<ac.currentTime+.12){
     const s=seq(),i=beat%s.length,m=s[i],dur=.34/(.42+.58*Math.min(1,energy*1.4)); // slower as the spring runs down
-    if(m){const g=i>=TUNE.length?guests.slice(-8)[i-TUNE.length]:null;ping(midi(m),nextT,g?.me?.2:.15);flash(i,m,nextT,g)}
-    if(i<TUNE.length&&i%3===0&&BASS[i/3])ping(midi(BASS[i/3]),nextT,.07,2.4);
-    nextT+=dur;beat++;energy=Math.max(0,energy-.0042);
+    if(m){const g=i>=TUNE.length?guests.slice(-8)[i-TUNE.length]:null;if(!useSong)ping(midi(m),nextT,g?.me?.2:.15);flash(i,m,nextT,g)}
+    if(!useSong&&i<TUNE.length&&i%3===0&&BASS[i/3])ping(midi(BASS[i/3]),nextT,.07,2.4);
+    nextT+=dur;beat++;energy=Math.max(0,energy-(useSong?.0021:.0042)); // a song runs longer than the waltz: the spring lasts about one
   }
   show();
 }
@@ -202,7 +222,7 @@ function flash(i,m,t,g){const ms=Math.max(0,(t-ac.currentTime)*1000);setTimeout(
   if(pin){pin.setAttribute('r',4.6);setTimeout(()=>pin.setAttribute('r',g?3.4:2),220)}
   lastBeatAt=performance.now();
   if(g){$('hint').textContent=g.me?`That one is you, ${g.n}.`:`${g.n}'s note`;if(g.me&&!said.has(i)){said.add(i);navigator.vibrate?.(12)}}
-  else if(i===0)$('hint').textContent='Playing their waltz…';
+  else if(i===0)$('hint').textContent=useSong?'Playing their song…':'Playing their waltz…';
 },ms)}
 // the dancers: a couple photographed all the way round turns through its angles, each fading into the next (TURNS: the angle of
 // each picture, couples/<name>-<n>.webp, standing on its own base over the box's stage); the others still turn as one picture
@@ -259,7 +279,7 @@ f.addEventListener('submit',async e=>{
   const d=document.createElement('p');d.className='done';d.setAttribute('role','status');d.tabIndex=-1;
   d.textContent=yes?`Your ${NOTE_NAMES[m]} is pinned on, ${n}. Wind the box and listen to the end: that's you.`:`We'll miss you, ${n}. We'll hum your note on the day.`;
   f.replaceWith(d);d.focus({preventScroll:true});
-  if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, so you hear your note
+  if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});if(useSong){if(timer)spotify(false);useSong=false;which()}setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, on the comb, so you hear your note
 });
 }
 </script>

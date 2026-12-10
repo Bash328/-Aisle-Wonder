@@ -22,7 +22,10 @@
     // the couple's playlist, for a design that plays music: a preview's #sp=<playlist link or id>, a couple's own site's data-picks
     // "spotify=<id>", else (in a preview only) the sample's, Spotify's own Wedding Songs
     { const id = s => (String(s || '').match(/(?:playlist[/:])?([A-Za-z0-9]{22})(?![A-Za-z0-9])/) || [])[1] || null;
-      window.AW_SPOTIFY = id(p.get('sp')) || (real ? id(baked.spotify) : '37i9dQZF1DX3Z99viCDp7Q'); }
+      window.AW_SPOTIFY = id(p.get('sp')) || (real ? id(baked.spotify) : '37i9dQZF1DX3Z99viCDp7Q');
+      // and their song, for a design that plays one (the music box, when wound): #song=<track link or id>, data-picks "song=<id>",
+      // else (in a preview only) the sample's, Can't Help Falling in Love
+      window.AW_SONG = id(p.get('song')) || (real ? id(baked.song) : '44AyOl4qVkzS48vBsbNXaC'); }
     // the couple's film, for a design that shows one (the flip book's welcome page): a preview's #yt=<YouTube link or id>, a couple's
     // own site's data-picks "film=<id>"; none in the sample
     { const yt = s => (String(s || '').match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/) || [])[1] || null;
