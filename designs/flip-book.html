@@ -48,6 +48,9 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 .arr.p{left:max(4px,calc(50% - var(--bw)/2 - 60px))}.arr.n{right:max(4px,calc(50% - var(--bw)/2 - 60px))}
 .arr[hidden]{display:none}
 .foot{margin:0;text-align:center;font-size:13px;color:#e8ece9;padding:6px 12px calc(8px + env(safe-area-inset-bottom));text-shadow:0 1px 2px #0008}
+/* full screen is for the book: no room kept for a viewer's buttons that aren't there (--aw-top), a slimmer bar, no hint line */
+:root:fullscreen{--aw-top:0px!important}:root:fullscreen .bar{padding:6px 10px}:root:fullscreen .foot{display:none}
+:root:-webkit-full-screen{--aw-top:0px!important}:root:-webkit-full-screen .bar{padding:6px 10px}:root:-webkit-full-screen .foot{display:none}
 
 /* a page: everything on it is measured in its own width (cqw) and height (cqh), so it scales as one */
 .pg{position:absolute;top:0;left:0;width:var(--w);height:var(--h);background:var(--paper);container-type:size;overflow:hidden;visibility:hidden;transform-origin:0 0;
@@ -454,10 +457,14 @@ const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');setT
 $('share').onclick=async()=>{const url=location.href.split('#')[0];
   if(navigator.share)try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{toast(url)}};
-// full screen: the whole screen where the browser allows it (not on iPhone)
-$('fs').hidden=!document.fullscreenEnabled;
-$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
-addEventListener('fullscreenchange',()=>$('fs').setAttribute('aria-pressed',!!document.fullscreenElement));
+// full screen: the whole screen where the browser allows it (iPad's Safari only by its older webkit names; never on iPhone).
+// Once in, the button shows the way out
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,de=document.documentElement;
+$('fs').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+$('fs').onclick=()=>fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{}):(de.requestFullscreen||de.webkitRequestFullscreen).call(de)?.catch?.(()=>{});
+const fsShow=()=>{const on=!!fsOn();$('fs').setAttribute('aria-pressed',on);$('fs').setAttribute('aria-label',on?'Leave full screen':'Full screen');
+  $('fs').querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')};
+addEventListener('fullscreenchange',fsShow);addEventListener('webkitfullscreenchange',fsShow);
 
 // the reply
 $('f').addEventListener('submit',async e=>{
