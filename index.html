@@ -508,10 +508,18 @@ const dlg=$('view'),box=dlg.querySelector('.vbox'),bar=dlg.querySelector('.bar')
 const vpick=$('vpick'),picks=$('picks'),chosen=(f=fr)=>{try{return f.contentWindow.AW_CHOSEN}catch(e){}},pickShut=()=>{picks.hidden=true;vpick.setAttribute('aria-expanded','false')};
 // each design opens in a fresh frame. Pointing one frame at design after design gave the browser a history entry for
 // each, so the phone's back button reloaded old designs out of sight (slow, and it seemed to freeze) instead of closing
+// From design to design, the one on screen stays (still, untouchable) until the next has drawn under it, so the arrows never
+// show a blank white frame (its pictures are mostly in the cache by then: see warm); at most 1.5 s, so a slow one can't hold it up
+let outgoing=null;
+const drawn=f=>{try{return f.contentWindow.performance.getEntriesByType('paint').length>0}catch(e){return false}};
 function frame(src){
   const f=document.createElement('iframe');f.id='frame';f.allow='fullscreen';pickShut();vpick.hidden=true;
-  if(src){f.addEventListener('load',()=>{fitted(f);vpick.hidden=!chosen(f)});f.src=src} // a new frame's first page replaces its blank one: no history entry
-  fr.replaceWith(f);fr=f;return f;
+  if(src){f.addEventListener('load',()=>{fitted(f);vpick.hidden=!chosen(f);warm(cur)});f.src=src} // a new frame's first page replaces its blank one: no history entry
+  outgoing?.remove();outgoing=null;
+  if(src&&fr.getAttribute('src')){const old=fr;old.id='';old.inert=true;outgoing=old;old.before(f);
+    const t0=performance.now(),swap=()=>{if(outgoing!==old)return;if(drawn(f)||performance.now()-t0>1500){old.remove();outgoing=null}else requestAnimationFrame(swap)};requestAnimationFrame(swap)}
+  else fr.replaceWith(f);
+  fr=f;return f;
 }
 // inside the design: its own buttons near the top move down below ours (--aw-top), and scrolling down slims our pills
 const tintCss=document.head.appendChild(document.createElement('style')),themeMeta=document.querySelector('meta[name=theme-color]'),theme0=themeMeta.content;
@@ -527,6 +535,21 @@ function fitted(f){
     tint();
     let y0=0;w.addEventListener('scroll',()=>{const y=w.scrollY;if(Math.abs(y-y0)<24&&y>8)return;bar.classList.toggle('slim',y>y0&&y>80);y0=y;tint()},{passive:true});
   }catch(e){}
+}
+// once a design has loaded, the pictures and scripts of the ones either side of it are fetched into the cache, so the arrows
+// open them with their pictures already there. (Not the page itself: a frame never takes its page from what the page around
+// it fetched. Not fonts: each design lists every alphabet, and the browser fetches only the ones it shows.)
+const warmed=new Set();
+function warm(i){
+  if(navigator.connection?.saveData)return;
+  for(const d of[1,-1]){const f=W[(i+d+W.length)%W.length].f;if(warmed.has(f))continue;warmed.add(f);
+    const base=new URL('designs/'+f,location.href);
+    fetch(base).then(r=>r.text()).then(t=>{const seen=new Set();
+      for(const m of t.matchAll(/(?:src|href)="([^"#]+)"|url\(([^)'"]+)\)|["'`]([\w\/.-]+\.(?:webp|png|jpe?g|svg|js|css))["'`]/g)){
+        const u=new URL(m[1]||m[2]||m[3],base);
+        if(u.origin!==location.origin||seen.has(u.href)||/\.(html|woff2)$|\$/.test(u.pathname))continue;
+        seen.add(u.href);fetch(u,{priority:'low'}).catch(()=>{})}
+    }).catch(()=>warmed.delete(f))}
 }
 function show(i){
   cur=(i+W.length)%W.length;const w=W[cur];if(history.state?.awView)history.replaceState({...history.state,i:cur},''); // a reload comes back to this design
