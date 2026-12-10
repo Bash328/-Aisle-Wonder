@@ -120,13 +120,13 @@ h1,h2{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 .letter{z-index:1}
 .tuck{position:relative;max-width:420px;margin:0 auto;height:92px;transition:height 1s cubic-bezier(.3,.7,.2,1)}
 .tuck[hidden]{display:none}
-.gcard{position:absolute;left:0;right:0;bottom:0;padding:30px clamp(20px,5vw,30px) 0;background:#fffdf8;border-radius:2px;box-shadow:0 20px 34px -22px #000d,0 1px 3px #0003;rotate:1.6deg;color:var(--ink);text-align:center}
-.gcard .gnote{margin:0 0 10px;color:var(--soft);font-style:italic;font-size:18px}
+.gcard{position:absolute;left:0;right:0;bottom:0;padding:30px clamp(20px,5vw,30px) 0;background:linear-gradient(170deg,#f6dcd4,#ecc7bd);border-radius:2px;box-shadow:0 20px 34px -22px #000d,0 1px 3px #0003;rotate:1.6deg;color:var(--ink);text-align:center}
+.gcard .gnote{margin:0 0 10px;color:#5a4646;font-style:italic;font-size:18px}
 .glinks{list-style:none;margin:0;padding:0;display:grid;gap:2px;justify-items:center}
 .glinks li{display:block;padding:0;border:0}
 .glinks a{display:inline-block;padding:7px 2px;font:600 21px "Cormorant Garamond",serif;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--wax)}
-.tug{display:block;width:100%;margin-top:14px;border:0;border-top:1px solid #22304a1f;background:none;cursor:pointer;padding:12px 0 16px;color:var(--ink);font:400 30px/1.1 "Pinyon Script",cursive;-webkit-tap-highlight-color:transparent}
-.tug small{display:block;margin-top:2px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
+.tug{display:block;width:100%;margin-top:14px;border:0;border-top:1px solid #8e1f2c33;background:none;cursor:pointer;padding:12px 0 16px;color:var(--ink);font:400 30px/1.1 "Pinyon Script",cursive;-webkit-tap-highlight-color:transparent}
+.tug small{display:block;margin-top:2px;font:600 italic 16px "Cormorant Garamond",serif;color:var(--wax)}
 .tuck.out .tug small{visibility:hidden}
 .tuck.done{height:auto!important}.tuck.done .gcard{position:relative}   /* out: it takes its own room, whatever the screen does next */
 @media(prefers-reduced-motion:reduce){.tuck{transition:none}}
@@ -216,7 +216,7 @@ button.go:hover{background:#731824}
       <p class="ps">P.S. There is a reply card tucked into the back of the envelope. Seal it with your initial, and it will come straight to us.</p>
     </article>
     <div class="tuck" id="tuck" hidden><div class="gcard"><div id="glist"></div>
-      <button type="button" class="tug" id="tug" aria-controls="glist" aria-expanded="false">With love, if you wish<small>Pull it out</small></button></div></div>
+      <button type="button" class="tug" id="tug" aria-controls="glist" aria-expanded="false">With love, if you wish<small>Tap to pull out</small></button></div></div>
   </section>
 
   <section class="reply" id="reply" hidden>
