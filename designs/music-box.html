@@ -207,6 +207,8 @@ $('which').addEventListener('click',()=>{if(timer&&useSong)spotify(false);useSon
 which();
 if(SONG)$('t').nextElementSibling.textContent='chose the song for their first dance. Wind the key to hear it.';
 for(const el of[$('key'),$('wind')])for(const ev of['pointerover','focusin','touchstart'])el.addEventListener(ev,()=>spotify(),{once:true,passive:true});
+// the player is made ready once the page has loaded, so the first turn of the key starts the song at once (made at the turn, it took 3-4 s)
+if(SONG)addEventListener('load',()=>setTimeout(()=>spotify(),300),{once:true});
 function schedule(){
   if(energy<=0){stop();if(energy<=0){$('hint').textContent='The spring has run down. Wind it again?';energy=0;show()}return}
   while(nextT<ac.currentTime+.12){
@@ -235,13 +237,16 @@ function couple(v){turns=TURNS[v]||null;$('cpl').setAttribute('href',`couples/${
   $('mirU').setAttribute('display',turns?'none':'inline');turnTo(spinA,Math.cos(spinA))}
 function turnTo(a,c){
   if(!turns){$('pair').setAttribute('transform',`scale(${Math.abs(c)<.08?.08*Math.sign(c||1):c.toFixed(3)} 1)`);return}
-  $('pair').removeAttribute('transform');fade($('turn'),a);fade($('mirT'),a+Math.PI)}   // the mirror sees the far side
+  $('pair').removeAttribute('transform');const w=warp(a);fade($('turn'),w);fade($('mirT'),w+Math.PI)}   // the mirror sees the far side
+// every picture gets the same share of the turn however wide the gap to the next, so the couple pass quicker through a wide gap
+// instead of standing still in it (a = time around the turn, returned = the photographed angle shown)
+function warp(a){const N=turns.length,p=(((a/(2*Math.PI))%1)+1)%1*N,i=Math.floor(p)%N,j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360;
+  return (turns[i]+(p-i)*span)*Math.PI/180}
 function fade(box,a){
   const d=((a*180/Math.PI)%360+360)%360,N=turns.length,i=turns.findLastIndex(t=>t<=d),j=(i+1)%N,span=((turns[j]-turns[i])+360)%360||360;
-  // each picture dissolves into the next across most of the gap between them (about 50 degrees, or the whole of a narrow gap), so the
-  // turn never stops and jumps; the later picture fades in over the earlier, so nothing is see-through, and both drift a little the
-  // way the figure turns
-  const wf=Math.min(.85,50/span),u=Math.min(1,Math.max(0,((d-turns[i])/span-(1-wf)/2)/wf)),t=u*u*(3-2*u),D=9;
+  // each picture dissolves into the next across most of the gap between them, so the turn never stops and jumps; the later picture
+  // fades in over the earlier, so nothing is see-through, and both drift a little the way the figure turns
+  const wf=.85,u=Math.min(1,Math.max(0,((d-turns[i])/span-(1-wf)/2)/wf)),t=u*u*(3-2*u),D=9;
   [...box.children].forEach((im,n)=>{const out=n===i,inn=n===j;
     im.setAttribute('opacity',n===Math.min(i,j)?1:n===Math.max(i,j)?(j>i?t:1-t).toFixed(3):0);
     im.setAttribute('transform',out?`translate(${(-D*t).toFixed(2)} 0)`:inn?`translate(${(D*(1-t)).toFixed(2)} 0)`:'')})}
@@ -250,7 +255,7 @@ couple('waltz');
 // in about seven seconds fully wound, slower as the spring runs down), easing up to speed and down again. When the music stops they
 // come to rest on the nearest photographed angle, never caught half-way between two pictures
 let raf=0,spinV=0,lastT=0;
-const rest=()=>{const d=spinA*180/Math.PI,R=turns?turns:[0,180],k=Math.floor(d/360)*360;let best=d,bd=1e9;
+const rest=()=>{const d=spinA*180/Math.PI,R=turns?turns.map((_,n)=>n*360/turns.length):[0,180],k=Math.floor(d/360)*360;let best=d,bd=1e9;
   for(const o of[-360,0,360])for(const r of R){const v=k+o+r;if(v>=d-1e-6&&v-d<bd){bd=v-d;best=v}}return best*Math.PI/180}; // the next one ahead: it never turns back
 function anim(){cancelAnimationFrame(raf);lastT=0;const step=t=>{
   const dt=lastT?Math.min(.05,(t-lastT)/1000):1/60;lastT=t;
