@@ -63,7 +63,7 @@ h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .card h2{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 10px;text-wrap:balance}
 .card p{margin:0;color:var(--soft)}
 /* at each chapter the threads arrive tangled with the card tucked faintly beneath; pulled loose (or tapped, or scrolled past) it slides out */
-.ch .card{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}  /* its own layer, and no blur: a blurred card repainted on every frame made the scroll stutter at each knot */
+.ch .card{transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}  /* its own layer, and no blur: a blurred card repainted on every frame made the scroll stutter at each knot */
 .ch.tied .card{opacity:.1;transform:translateY(22px) scale(.94)}
 .guests{color:var(--soft);font-size:14px;margin:0 0 6px;min-height:1.6em}
 /* on sending, the name is rewritten in red thread-script, left to right, before the thread takes it */
@@ -222,7 +222,8 @@ function pluck(x,y){
 // press on the thread itself and you hold it: pull it far across the page and let go, and it twangs back
 let drag=null,grab=null;
 function loosen(k,v){const was=k.l;k.l=Math.min(1,v);const st=Math.floor(k.l*4);if(st>Math.floor(was*4))note(4-st,5,.7);
-  if(k.l>=1&&was<1){k.el.classList.remove('tied');const c=Math.round((k.y-startY)/STEP);for(const arr of [A,B])for(let i=c-12;i<=c+12;i+=3)if(arr[i])arr[i].v+=(Math.random()-.5)*8}
+  if(k.l>=.5&&was<.5)k.el.classList.remove('tied'); // the card comes forward halfway through, not after
+  if(k.l>=1&&was<1){const c=Math.round((k.y-startY)/STEP);for(const arr of [A,B])for(let i=c-12;i<=c+12;i+=3)if(arr[i])arr[i].v+=(Math.random()-.5)*8}
   wake()}
 const untie=k=>{if(k.l<1&&!k.go){k.go=performance.now();k.from=k.l;wake()}};
 function stretch(x){
@@ -405,7 +406,7 @@ function stitch(time){
 let energy=1,running=false,lastSY=-1;
 function loop(t){
   if(grab)stretch(grab.x); // held: the stretch stays where the finger is
-  for(const k of K){if(k.go&&k.l<1)loosen(k,k.from+(1-k.from)*Math.min(1,(t-k.go)/1700));else if(k.l<1&&!k.go&&k.y-scrollY<H*.3)untie(k)} // scrolled past: it unties itself
+  for(const k of K){if(k.go&&k.l<1)loosen(k,k.from+(1-k.from)*Math.min(1,(t-k.go)/900));else if(k.l<1&&!k.go&&k.y-scrollY<H*.6)untie(k)} // scrolled past: it unties itself
   energy=step(A)+step(B);
   draw(t);
   const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2800||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
