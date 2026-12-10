@@ -110,6 +110,25 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 .done{font-family:Spectral,serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two,.desk{grid-template-columns:minmax(0,1fr)}.sheet{order:-1}}
+/* gifts: a gold crane on a string with a kraft gift tag tied under it; tap the tag and it swings round to the couple's note and links */
+.gifts{text-align:center;padding-top:clamp(36px,6vw,72px)}
+.gstring{position:relative;display:grid;justify-items:center;width:min(66vw,260px);margin:0 auto;padding-top:56px;transform-origin:50% 0;animation:sway 6s ease-in-out infinite alternate;--a:1.6deg}
+.gstring::before{content:"";position:absolute;top:0;left:50%;width:1px;height:70px;background:#1d1b1955}
+.gcrane{position:relative;z-index:1;width:110px;height:auto;margin-bottom:-26px;filter:drop-shadow(0 6px 5px #1d1b1930)}
+.gcrane.flap{animation:flap .5s ease-in-out 2}
+.gtag{width:100%;aspect-ratio:250/426;perspective:1200px}
+.gflip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,1.25,.5,1)}
+.gifts.open .gflip{transform:rotateY(180deg)}
+.gface{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:url(thread/tag.webp) 0 0/100% 100%;display:grid;align-content:center;justify-items:center;gap:8px;padding:34% 11% 9%;color:var(--ink)}
+button.gface{border:0;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.gface .gfor{font:italic 300 clamp(26px,7vw,32px)/1.1 Spectral,serif}
+.gface small{font-size:14px;color:#1d1b19aa}
+.gface.back{transform:rotateY(180deg);padding-top:30%}
+.back .gnote{margin:0 0 6px;font-size:14px;line-height:1.5}
+.glinks{list-style:none;margin:0;padding:0;display:grid;gap:2px;justify-items:center}
+.glinks li{display:block;padding:0;border:0}
+.glinks a{display:inline-block;padding:7px 2px;font:italic 400 20px/1.2 Spectral,serif;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--ver)}
+@media(prefers-reduced-motion:reduce){.gstring,.gcrane.flap{animation:none}.gflip{transition:none}}
 @media(prefers-reduced-motion:reduce){.str,.crane.flap{animation:none}.paper,.meter i{transition:none}}
 </style>
 </head>
@@ -144,6 +163,15 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
   </div>
   <div class="sheet" aria-hidden="true"><div class="pw"><div class="paper" id="paper"></div></div><p id="step">A square of paper</p></div>
 </div></section>
+<section class="band gifts" id="gifts" hidden aria-labelledby="gt">
+  <h2 id="gt" class="vh">Gifts</h2>
+  <div class="gstring"><img class="gcrane" id="gcrane" src="cranes/c-gold.webp" width="150" height="131" alt="">
+    <div class="gtag"><div class="gflip">
+      <button type="button" class="gface" id="gfront" aria-controls="gback" aria-expanded="false"><span class="gfor">For Ana &amp; Leo</span><small>Turn it over</small></button>
+      <div class="gface back" id="gback"></div>
+    </div></div>
+  </div>
+</section>
 <p class="foot aw-sample">Sample wedding · names, wishes, place, times and the count are examples</p>
 <script>
 {
@@ -242,6 +270,13 @@ f.addEventListener('submit',async e=>{
   f.replaceWith(d);d.focus({preventScroll:true});
   $('hero').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(hang,reduce?0:700);
 });
+
+// gifts (personalize.js): the tag swings round to the couple's note and links; a tap on its back (not a link) turns it back
+if(window.AW_GIFTS?.($('gback'))){const g=$('gifts'),front=$('gfront'),back=$('gback');g.hidden=false;back.inert=true;
+  const turn=open=>{g.classList.toggle('open',open);front.setAttribute('aria-expanded',open);front.inert=open;back.inert=!open;
+    if(open){const c=$('gcrane');c.classList.remove('flap');void c.offsetWidth;c.classList.add('flap');navigator.vibrate?.(8);setTimeout(()=>back.querySelector('a')?.focus({preventScroll:true}),reduce?0:600)}else front.focus({preventScroll:true})};
+  front.addEventListener('click',()=>turn(true));
+  back.addEventListener('click',e=>{if(!e.target.closest('a'))turn(false)});}
 }
 </script>
 </body>
