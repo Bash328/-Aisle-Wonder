@@ -107,8 +107,30 @@ button.go{background:var(--terra);border-color:var(--terra);color:#fff;justify-s
 .err{color:#a3161f;margin:0}
 .done{font-family:Lora,serif;font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
+/* the gift table: a little round table on the lawn with the presents on it, and a place card to read */
+.gifts{color:var(--linen);text-align:center;background:url(table/grass.webp) 0 0/300px auto,radial-gradient(ellipse 70% 60% at 50% 45%,#2c4416,var(--lawn) 70%,#1d300e);background-blend-mode:soft-light,normal}
+.gifts[hidden]{display:none}
+.gifts .sub{margin:0 auto 22px;max-width:40ch;color:#efe9dccc;font-family:Lora,serif;font-style:italic}
+.gw{position:relative;width:min(480px,100%);margin:auto;container-type:inline-size}
+.gt{position:relative;width:72cqw;margin:auto}
+.gt img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 20px #0008)}
+.gtag{position:absolute;left:23%;top:74%;translate:-50% -50%;rotate:-9deg;border:0;padding:6px 14px 3px;min-height:44px;background:#fffdf8;box-shadow:0 3px 6px #0004;font:400 32px/1 Italianno,cursive;color:var(--ink);cursor:pointer;transition:opacity .35s,scale .35s}
+.gtag small{display:block;font:italic 12px/1.2 Lora,serif;color:var(--terra)}
+.gtag:hover{scale:1.06}
+.gifts.open .gtag{opacity:0;scale:.6;pointer-events:none}
+.gcard{position:relative;z-index:1;margin:-12cqw auto 0;max-width:440px;padding:22px clamp(18px,5vw,30px) 18px;background:#fffdf8;color:var(--ink);box-shadow:0 22px 40px -18px #000a,0 2px 5px #0003;transform-origin:50% 0;transform:translate(-19cqw,-11cqw) rotate(-9deg) scale(.15);opacity:0;visibility:hidden}
+.gifts.open .gcard{transform:none;opacity:1;visibility:visible;transition:transform 1.1s cubic-bezier(.3,0,.2,1),opacity .3s,visibility 0s}
+.gcard h3{margin:0;font:400 46px/1 Italianno,cursive;color:var(--terra)}
+.gcard .gnote{margin:6px 0 10px;font:italic 18px/1.45 Lora,Georgia,serif;color:var(--soft)}
+.glinks{list-style:none;margin:0;padding:0}
+.glinks li{display:block;padding:0;border:0;border-top:1px dashed #2d2a2433}
+.glinks a{display:block;padding:8px 4px 4px;min-height:44px;font:400 32px/1.1 Italianno,cursive;color:var(--ink);text-decoration:none}
+.glinks a::after{content:"→";margin-left:.45em;font:16px Karla,sans-serif;color:var(--terra)}
+.glinks a:hover{color:var(--terra)}
+.gifts.open .glinks a{animation:write 1.2s steps(16) both}
+.gifts.open .glinks li:nth-child(1) a{animation-delay:1s}.gifts.open .glinks li:nth-child(2) a{animation-delay:1.5s}.gifts.open .glinks li:nth-child(3) a{animation-delay:2s}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.lights i,.glass.clink,.card.write{animation:none}}
+@media(prefers-reduced-motion:reduce){.lights i,.glass.clink,.card.write,.gifts.open .glinks a{animation:none}.gifts.open .gcard,.gtag{transition:none}}
 </style>
 </head>
 <body>
@@ -143,6 +165,14 @@ button.go{background:var(--terra);border-color:var(--terra);color:#fff;justify-s
     <label>A toast to us (optional)<input name="m" maxlength="90" placeholder="To wrong trains and right people"></label>
     <button class="go">Set my place</button>
   </form>
+</div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
+  <h2 id="gh">The gift table</h2>
+  <p class="sub">There's a little table out on the lawn, with a card on it for you.</p>
+  <div class="gw">
+    <div class="gt"><img src="table/gifts.webp" width="290" height="288" alt="A small round wooden table with three ivory presents tied in ribbon and a sprig of eucalyptus"><button class="gtag" type="button" id="gtag" aria-expanded="false" aria-controls="glist">Gifts<small>read me</small></button></div>
+    <div class="gcard" id="glist"></div>
+  </div>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, toasts, menu, place and times are examples · your place stays in this browser</p>
 <script>
@@ -214,6 +244,11 @@ f.addEventListener('submit',async e=>{
   }else dd.textContent=`We'll miss you at the table, ${n}. We'll raise a glass to you.`;
   f.replaceWith(dd);dd.focus({preventScroll:true});
 });
+// the gift table: only on a site with a registry; the card on the table opens into the couple's note and their links
+const gs=$('gifts'),gl=$('glist');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;gl.inert=true;gl.insertAdjacentHTML('afterbegin','<h3>With love</h3>');
+  $('gtag').addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;$('gtag').setAttribute('aria-expanded','true');ring(1760,.04);
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1300)})}
 }
 </script>
 </body>
