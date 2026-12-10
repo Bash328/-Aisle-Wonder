@@ -78,6 +78,16 @@ input,textarea{font:16px Archivo,sans-serif;border:2px solid var(--ink);border-r
 .togo{display:block;font-weight:700}
 ol li.new button{animation:in .6s ease}
 ol .req{font-size:12px;opacity:.75;display:block;font-weight:400}
+/* the hidden track: after the silence at the end of Side B, the couple's thank-you notes and gifts (only on a site with a registry) */
+ol li.hid{margin-top:18px;border-top:2px dashed #e7bfae;padding-top:6px}
+ol li.hid button{opacity:.6;font-style:italic}
+ol li.hid button:hover,ol li.hid button[aria-current=true]{opacity:1}
+.notes .gnote{margin:0 0 6px}
+.notes .glinks{list-style:none;padding:0;margin:8px 0 0}
+.notes .glinks a{display:flex;justify-content:space-between;gap:10px;padding:12px;min-height:44px;border-top:1px solid #f1d6c8;border-radius:8px;color:var(--ink);font-weight:700;text-decoration:none}
+.notes .glinks a::after{content:"↗"}
+.notes .glinks a:hover{background:#ffe5d6}
+.notes .glinks a:focus-visible{outline:3px solid var(--bg)}
 @media(prefers-reduced-motion:reduce){.notes.fade{animation:none}.fxn{display:none}}
 </style>
 </head>
@@ -157,6 +167,7 @@ const PL=window.AW_SPOTIFY;   // the couple's playlist (personalize.js)
 // the liner notes. [title, artist, length, Spotify track id]: a real site's are written in by tools/new-site.mjs, these are the sample's
 const SONGS={...window.AW_SONGS,'37i9dQZF1DX3Z99viCDp7Q':[["Ordinary","Alex Warren","3:06","6qqrTXSdwiJaq8SO0X2lSe"],["BIRDS OF A FEATHER","Billie Eilish","3:30","6dOtVTDdiauQNBQEDOtlAB"],["Yellow","Coldplay","4:26","3AJwUDP919kvQ9QcozQPxg"],["Sure Thing","Miguel","3:15","0JXXNGljqupsJaZsgSbMZV"],["Let’s Get Married","Miley Cyrus","3:36","3Ln4JSpTO4Zc7oRinGsp4k"],["Perfect","Ed Sheeran","4:23","0tgVpDi06FyKpA1z0VMD4v"],["Kiss Me","Sixpence None The Richer","3:28","754kgU5rWscRTfvlsuEwFp"],["Without You","Kodaline","3:57","1EHIhtFlI9cFgAcKuuMGXu"]]}[PL]||null;
 if(SONGS){let n=0;for(const s of'AB')for(const r of SIDES[s].tracks)if(r[3]!=='rsvp'&&SONGS[n])r[5]=SONGS[n++]}
+let hidOn=false;const hasG=!!window.AW_GIFTS?.(document.createElement('div'));   // a registry to show, as the hidden track
 let side='A',cur=-1,playing=false,ang=0,vel=0,armA=REST,armT=REST,drag=null,ac=null,noise=null,sound=false;
 // by hand: the needle being carried (armDrag), the record held still (held), where a dropped needle asked to play from (seekTo: 0–1 of the song)
 let armDrag=null,held=false,seekTo=null,seekAt=0,seekTries=0,hand=.35;
@@ -173,9 +184,10 @@ function armFor(r){let best=REST,bd=1e9;for(let a=REST;a<Math.PI*1.1;a+=.002){co
 function renderList(){
   const S=SIDES[side];$('sideT').textContent=S.t;$('sideN').textContent=S.tracks.length+' tracks';
   $('tracks').innerHTML=S.tracks.map(([t,d,k,,by,s],i)=>`<li${by&&by===fresh?' class="new"':''}><button data-i="${i}" aria-current="${i===cur}"><b>${side}${i+1}</b><span>${esc(s?s[0]:t)}${s?`<span class="req">${esc(s[1])}</span>`:by?`<span class="req">requested by ${esc(by)}</span>`:''}</span><time>${s?s[2]:d}</time></button></li>`).join('');fresh='';
+  if(side==='B'&&hasG)$('tracks').insertAdjacentHTML('beforeend',`<li class="hid"><button data-h="1" aria-current="${hidOn}"><b>B·</b><span>Hidden track<span class="req">after the silence</span></span><time>0:00</time></button></li>`);
   $('flip').textContent='Flip to Side '+(side==='A'?'B':'A');$('lbl').textContent='SIDE '+side;
 }
-function notes(){
+function notes(){hidOn=false;
   const n=$('notes');n.classList.remove('fade');void n.offsetWidth;n.classList.add('fade');
   if(cur<0){n.innerHTML=`<p class="k">Liner notes</p><h3>Drop the needle.</h3><p>Pick a track, or press play and let it run. Side B has a bonus track, and it needs your answer.</p>`;return}
   const [t,d,k,p,,s]=SIDES[side].tracks[cur];
@@ -204,7 +216,11 @@ function start(){if(PL){setSound(true);if(SONGS&&uri()!==loaded)spotOn=false;pla
 function pick(i){cur=i;start();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
 function sync(){$('play').textContent=playing||cue?'Pause':'Play';$('play').setAttribute('aria-pressed',playing||cue);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');aim();crackle();wake()}
 function stop(){playing=cue=false;sync();if(sound)spotify(false)}
-$('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+$('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h)return hidden();hidOn=false;pick(+b.dataset.i)});
+// the hidden track: the liner notes turn into the couple's thank-you notes, their note and gift links (personalize.js)
+function hidden(){const n=$('notes');n.classList.remove('fade');void n.offsetWidth;n.classList.add('fade');
+  n.innerHTML='<p class="k">Side B · hidden track</p><h3>Thank-you notes</h3><div id="glist"></div>';AW_GIFTS(n.querySelector('#glist'));
+  hidOn=true;renderList();tone([392,494,587,784])}
 $('play').addEventListener('click',()=>{if(playing||cue)return stop();cur<0?pick(0):start()});
 function flip(then){   // then: what plays once it's over (the record turning itself at the end of Side A), else it stops
   const g=$('rec');cur=-1;if(!then)stop();
