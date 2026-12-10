@@ -86,31 +86,34 @@ button.no{background:transparent;color:var(--ink)}
 /* gifts: the last ink bottle, labelled for gifts; its cork pops, it tips, three gold drops fall from its mouth into the water and bloom,
    and then the couple's note and links appear */
 .gifts[hidden]{display:none}
-.gbt{display:block;margin:clamp(40px,7vw,50px) 0 16px;padding:0;border:0;background:none;cursor:pointer;position:relative;width:clamp(110px,16vw,140px);transform-origin:5% 96%;transition:transform .7s cubic-bezier(.5,0,.3,1.3)}
-.gbt img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px #15131a2e)}
-.gbt span{position:absolute;left:3.9%;width:41.7%;top:47%;height:32.6%;display:grid;place-items:center;text-align:center;font:400 clamp(13px,1.9vw,16px)/1 "Libre Caslon Display",serif;color:#3a2a14;pointer-events:none}   /* on the blank label */
-.gbt:hover{transform:rotate(-6deg)}
-.gifts.open .gbt{transform:rotate(-100deg) translate(-6%,4%);cursor:default;transition-delay:.3s}   /* past level, so its mouth points down */
+.gbt{display:block;margin:clamp(40px,7vw,50px) 0 16px;padding:0;border:0;background:none;cursor:pointer;position:relative;width:clamp(110px,16vw,140px);filter:drop-shadow(0 10px 10px #15131a2e)}   /* the shadow stays on the table, below the bottle, however it tips */
+.gb{display:block;position:relative;transform-origin:78% 96%;transition:transform .7s cubic-bezier(.5,0,.3,1.3)}
+.gbt img{display:block;width:100%;height:auto}
+.gbt .lb{position:absolute;left:3.9%;width:41.7%;top:47%;height:32.6%;display:grid;place-items:center;text-align:center;font:400 clamp(13px,1.9vw,16px)/1 "Libre Caslon Display",serif;color:#3a2a14;pointer-events:none}   /* on the blank label */
+.gbt:hover .gb{transform:rotate(6deg)}
+.gifts.open .gbt{cursor:default}
+.gifts.open .gb{transform:rotate(100deg) translate(6%,4%);transition-delay:.3s}   /* towards the card and past level, so its mouth points down over where the list will be */
+.gifts.poured .gb{transform:none;transition:transform .9s .1s cubic-bezier(.4,0,.2,1)}   /* and then back upright */
 .gbt .cork{position:absolute;left:18.1%;top:-27.7%;width:43.5%;transform-origin:50% 40%}   /* its own photo, its foot in the neck */
 .gbt .mouth{position:absolute;left:40%;top:4%}
 .gifts.open .gbt .cork{animation:cork .6s cubic-bezier(.2,.6,.4,1) forwards}
 @keyframes cork{35%{transform:translate(-6%,-32%) rotate(-30deg)}to{transform:translate(-34%,6%) rotate(-150deg);opacity:0}}
 .gdrop{position:fixed;z-index:6;width:11px;height:14px;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;pointer-events:none;
   background:radial-gradient(circle at 35% 62%,#fff3c4,#e8b52a 40%,#a87a0c);box-shadow:0 2px 3px #6b4a0040}
+.gbloom{position:fixed;z-index:6;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#e8b52acc,#d4a01766 45%,#d4a01700);opacity:0}
 .gring{position:fixed;z-index:5;width:46px;height:18px;margin:-9px 0 0 -23px;border:1.5px solid #d4a017;border-radius:50%;pointer-events:none;opacity:0}
-.gifts.open .gbt.tr{transform-origin:78% 96%;transform:rotate(100deg) translate(6%,4%)}  /* no water to its left (a phone): it tips the other way */
 .gifts .ghint{margin:0;color:var(--soft)}
 .gifts.open .ghint{display:none}
 #glist{display:none}
-.gifts.listed #glist{display:block;animation:gin .9s both}   /* once the last drop is in the water */
-@keyframes gin{from{opacity:0;translate:0 10px}}
+.gifts.listed #glist{display:block;animation:gin 1.5s cubic-bezier(.35,.1,.3,1) both}   /* once the last drop is in, spreading out from where the gold went in */
+@keyframes gin{from{opacity:.4;clip-path:circle(0 at var(--gx,50%) var(--gy,0))}to{clip-path:circle(100% at var(--gx,50%) var(--gy,0))}}
 #glist .gnote{margin:0 0 10px}
 #glist ul{list-style:none;margin:0;padding:0}
 #glist li{display:block;padding:0;border-top:1px solid #d6d0c6}
 #glist a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px;font:400 23px/1.2 "Libre Caslon Display",serif;color:var(--ink);text-decoration:none}
 #glist a::after{content:"→";color:#b8892a}
 #glist a:hover{color:#b8892a}
-@media(prefers-reduced-motion:reduce){.gbt{transition:none}.gifts.listed #glist,.gifts.open .gbt .cork{animation:none}.gifts.open .gbt .cork{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gb,.gifts.poured .gb{transition:none}.gifts.listed #glist,.gifts.open .gbt .cork{animation:none}.gifts.open .gbt .cork{opacity:0}}
 .dl{position:fixed;left:0;top:0;z-index:5;pointer-events:none;background:var(--ink);color:var(--water);font:600 14px Manrope,sans-serif;padding:8px 14px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s}
 .dl.on{opacity:1}
 </style>
@@ -145,7 +148,7 @@ button.no{background:transparent;color:var(--ink)}
   <section class="sec r gifts" id="gifts" hidden><div class="panel">
     <h2>One more colour</h2>
     <p>There's one bottle left on the table, and it's labelled for gifts.</p>
-    <button type="button" class="gbt" id="gbt" aria-controls="glist" aria-label="The last ink bottle, labelled for gifts: tip it into the water"><img src="inks/gold-bottle.webp" width="384" height="423" alt=""><img class="cork" src="inks/cork.webp" width="209" height="252" alt=""><i class="mouth"></i><span>for gifts</span></button>
+    <button type="button" class="gbt" id="gbt" aria-controls="glist" aria-label="The last ink bottle, labelled for gifts: tip it into the water"><span class="gb"><img src="inks/gold-bottle.webp" width="384" height="423" alt=""><img class="cork" src="inks/cork.webp" width="209" height="252" alt=""><i class="mouth"></i><span class="lb">for gifts</span></span></button>
     <p class="ghint">Tip it into the water.</p>
     <div id="glist" inert></div>
   </div></section>
@@ -351,21 +354,25 @@ $('f').addEventListener('submit',async e=>{
 // mouth into the water and bloom there (touch it later: it is the couple's colour); then their note and links appear
 {const gs=$('gifts'),gl=$('glist'),bt=$('gbt');
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;const C=window.COUPLE||{a:'Ana',b:'Leo'},gold='#d4a017';
-  // one drop: it swells at the mouth, falls, and is in the water: below the card if the mouth is over it, where the card would hide it
-  const drop=k=>{const m=bt.querySelector('.mouth').getBoundingClientRect(),p=bt.closest('.panel').getBoundingClientRect(),x=m.left+(k-1)*3,y0=m.top,
-      y1=x>p.left&&x<p.right?Math.max(p.bottom+34,y0+90):y0+96+k*10,uv=[(x-innerWidth/2)/innerHeight,(innerHeight/2-y1)/innerHeight];
+  // one drop: it swells at the mouth and falls to just below the bottle, where the list will be, and dissolves there in a gold bloom
+  let at0=null;
+  const drop=k=>{const m=bt.querySelector('.mouth').getBoundingClientRect(),x=m.left+(k-1)*3,y0=m.top,y1=Math.max(bt.getBoundingClientRect().bottom+34,y0+40),
+      uv=[(x-innerWidth/2)/innerHeight,(innerHeight/2-y1)/innerHeight];at0??=[x,y1];
     const land=()=>{k?window.__blot?.(gold,...uv):window.__addDrop?.(gold,`${C.a} & ${C.b}`,...uv);navigator.vibrate?.(10)};
     if(reduce)return Promise.resolve(land());
+    const fx=(cls,kf,o)=>{const e=document.createElement('i');e.className=cls;e.style.left=x+'px';e.style.top=y1+'px';document.body.append(e);e.animate(kf,o).finished.then(()=>e.remove())};
     const d=document.createElement('i'),at=(dy,sx,sy)=>`translate(-50%,-30%) translateY(${dy}px) scale(${sx},${sy})`;d.className='gdrop';d.style.left=x+'px';d.style.top=y0+'px';document.body.append(d);
     return d.animate([{transform:at(0,.1,.1)},{transform:at(2,1,1.2),offset:.4,easing:'cubic-bezier(.55,0,1,.6)'},{transform:at(y1-y0,.85,1.35),offset:.97},{transform:at(y1-y0,1.6,.3),opacity:0}],{duration:420+Math.sqrt(y1-y0)*26}).finished.then(()=>{d.remove();land();
-      const r=document.createElement('i');r.className='gring';r.style.left=x+'px';r.style.top=y1+'px';document.body.append(r);
-      r.animate([{transform:'scale(.15)',opacity:.9},{transform:'scale(1.4)',opacity:0}],{duration:800,easing:'cubic-bezier(.2,.6,.3,1)'}).finished.then(()=>r.remove())})};
-  const list=()=>{gs.classList.add('listed');setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:900)};
-  bt.addEventListener('click',()=>{if(gs.classList.contains('open'))return;const r=bt.getBoundingClientRect(),right=r.left<200;bt.classList.toggle('tr',right);gs.classList.add('open');gl.inert=false;
+      fx('gbloom',[{transform:'scale(.1)',opacity:.95},{transform:'scale(1)',opacity:.7,offset:.35},{transform:'scale(1.9)',opacity:0}],{duration:1800,easing:'cubic-bezier(.2,.6,.3,1)'});
+      fx('gring',[{transform:'scale(.15)',opacity:.9},{transform:'scale(1.4)',opacity:0}],{duration:800,easing:'cubic-bezier(.2,.6,.3,1)'})})};
+  // the list spreads out from where the first drop went in
+  const list=()=>{gs.classList.add('poured','listed');if(at0){const b=gl.getBoundingClientRect();gl.style.setProperty('--gx',at0[0]-b.left+'px');gl.style.setProperty('--gy',at0[1]-b.top+'px')}
+    setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:900)};
+  bt.addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;
     if(reduce){drop(0);return list()}
     // the drops start once it has tipped (read off the tipped bottle, so they leave its mouth), and the list once the last is in
-    let go=false;const pour=()=>{if(go)return;go=true;Promise.all([0,480,900].map((t,k)=>new Promise(r=>setTimeout(r,t)).then(()=>drop(k)))).then(()=>setTimeout(list,350))};
-    bt.addEventListener('transitionend',e=>{if(e.propertyName==='transform')pour()});setTimeout(pour,1600)})}}
+    let go=false;const pour=()=>{if(go)return;go=true;Promise.all([0,480,900].map((t,k)=>new Promise(r=>setTimeout(r,t)).then(()=>drop(k)))).then(()=>setTimeout(list,250))};
+    bt.querySelector('.gb').addEventListener('transitionend',e=>{if(e.propertyName==='transform')pour()},{once:true});setTimeout(pour,1600)})}}
 }
 </script>
 </body>

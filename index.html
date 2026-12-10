@@ -545,7 +545,7 @@ function warm(i){
     fetch(base).then(r=>r.text()).then(t=>{const seen=new Set();
       for(const m of t.matchAll(/(?:src|href)="([^"#]+)"|url\(([^)'"]+)\)|["'`]([\w\/.-]+\.(?:webp|png|jpe?g|svg|js|css))["'`]/g)){
         const u=new URL(m[1]||m[2]||m[3],base);
-        if(u.origin!==location.origin||seen.has(u.href)||/\.(html|woff2)$|\$/.test(u.pathname))continue;
+        if(u.origin!==location.origin||seen.has(u.href)||/\.(html|woff2)$|\$/.test(u.pathname)||!/\.\w+$/.test(u.pathname))continue;   // a file, not a bit of script that looked like url(...)
         seen.add(u.href);fetch(u,{priority:'low'}).catch(()=>{})}
     }).catch(()=>warmed.delete(f))}
 }
