@@ -97,6 +97,12 @@ fieldset legend{width:100%;margin-bottom:8px;padding:0}
 button{font:500 16px Karla,sans-serif;letter-spacing:.04em;background:var(--red);color:#fff;border:0;border-radius:2px;padding:14px;min-height:50px;cursor:pointer}
 .err{color:var(--red);margin:0}
 .done{font-family:"Instrument Serif",serif;font-size:26px;text-align:center;margin:0}
+/* sent: the card keeps its place, the questions fade from it and the thanks takes their place; while the thread comes down for the
+   name the paper goes (the thread runs under the page, so the card would hide it), and comes back round the thanks once the name hangs */
+form.sent{transition:background .6s,box-shadow .6s}
+form.sent>*{transition:opacity .5s,color .5s}form.sent>[inert]{opacity:0}
+form.sent input{transition:opacity .3s,border-color .5s;border-color:transparent}
+form.let{background:transparent;box-shadow:none}form.let input{opacity:0}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:24px}
 /* gifts: the thread makes the box. At first only the thread hangs; tied, it falls and sews the box's outline in one line, then the ribbon
    crosses it, then the bow loops at the knot (150,105), a pluck at each; then the couple's note and links.
@@ -462,7 +468,7 @@ function loop(t){
     else if(k.l<1&&!k.go&&drag?.k!==k){const y=k.y-scrollY;if(y<H*.75)k.seen??=t;else k.seen=null;if(y<H*.25||k.seen!=null&&t-k.seen>3000)untie(k)}}
   energy=step(A)+step(B);
   draw(t);
-  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2800||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
+  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<5200||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
   lastSY=scrollY;
   if(busy&&!document.hidden)requestAnimationFrame(loop);else running=false;
 }
@@ -491,8 +497,17 @@ f.addEventListener('submit',async e=>{
   const p=document.createElement('p');p.className='done';
   p.textContent=yes?`Thank you, ${name}. Your thread is tied in with ours.`:`We'll miss you, ${name}. Your thread is tied in anyway.`;
   p.setAttribute('role','status');p.tabIndex=-1;f.n.classList.add('written');wake(); // the name is written in red where it was typed...
-  setTimeout(()=>{if(!reduce){p.style.minHeight=f.offsetHeight+'px';setTimeout(()=>{p.style.transition='min-height 1.2s ease';p.style.minHeight='0px'},4200)} // the page keeps its length until the name hangs, or it would jump
-    f.replaceWith(p);p.focus({preventScroll:true});wake(); // ...held a moment, then the page glides (and stops) so the heart and the name are both in view
+  setTimeout(()=>{
+    // the card stays: the thanks takes the question's place, the rest fades from it, and the name stays where it was written for the thread
+    const keep=f.n.parentElement,rest=[...f.children].filter(el=>el!==keep);
+    if(reduce){rest.forEach(el=>el.remove());keep.remove();f.prepend(p)}
+    else{f.style.minHeight=f.offsetHeight+'px';f.classList.add('sent');rest.forEach(el=>el.inert=true);f.querySelector('h2').replaceWith(p);
+      keep.style.color='transparent';f.n.readOnly=true;f.n.value=guest.name;
+      // the thread takes the name from exactly where it is written: the middle of the field, which may have moved as the card changed
+      cx.font='italic 22px "Instrument Serif",Georgia,serif';const r=f.n.getBoundingClientRect();guest.from=[r.left+r.width/2-cx.measureText(guest.name).width/2,r.top+r.height/2+scrollY];
+      setTimeout(()=>f.classList.add('let'),1200);   // 2.2 s: the paper goes as the thread comes down (2.3 s)
+      setTimeout(()=>{keep.remove();rest.forEach(el=>el.remove());f.classList.remove('let');f.style.transition='min-height 1.2s ease,background .6s,box-shadow .6s';f.style.minHeight='0px'},4000)}   // 5 s: the name hangs; the card closes round the thanks
+    p.focus({preventScroll:true});wake();
     const ty=heart(1,1)[1],s0=scrollY,s1=Math.max(0,Math.max(ty-innerHeight*.2,guest.from[1]-innerHeight*.85)),t0=performance.now();let stop=reduce;
     if(reduce)scrollTo(0,s1);for(const ev of ['wheel','touchstart'])addEventListener(ev,()=>stop=true,{once:true,passive:true});
     (function glide(n){if(stop)return;const k=Math.min(1,(n-t0)/1200);scrollTo(0,s0+(s1-s0)*(k<.5?2*k*k:1-(2-2*k)**2/2));if(k<1)requestAnimationFrame(glide)})(t0)},reduce?0:1000);
