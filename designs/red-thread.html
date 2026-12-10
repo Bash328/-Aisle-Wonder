@@ -38,9 +38,10 @@ main a,main button,main input,main textarea,main label,main fieldset{pointer-eve
 h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .hero{min-height:100svh;display:grid;grid-template-rows:auto auto auto 1fr;padding:calc(clamp(20px,4vw,56px) + var(--aw-top,0px)) max(5vw,16px) clamp(20px,4vw,56px)}
 .kicker{margin:0 0 clamp(14px,3vh,32px);text-align:center;color:var(--red);font-size:12px;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
-.names{display:flex;justify-content:space-between;align-items:end;gap:16px}
-.names h1{margin:0;font-size:clamp(56px,13vw,180px);line-height:.9;letter-spacing:-.02em}
-.names h1:last-child{text-align:right;font-style:italic}
+.names{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0}   /* one heading, the two names at either end */
+.names span{font-size:clamp(56px,13vw,180px);line-height:.9;letter-spacing:-.02em}
+#nB{text-align:right;font-style:italic}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* read aloud ("Ana & Leo"), not shown */
 .legend{align-self:start;max-width:34ch;margin:clamp(24px,5vh,64px) auto 0;text-align:center;color:var(--soft)}
 .legend em{color:var(--ink);font-family:"Instrument Serif",serif;font-size:1.3em;font-style:italic}
 .hint{align-self:end;text-align:center;color:var(--soft);font-size:13px}
@@ -150,7 +151,7 @@ form.let{background:transparent;box-shadow:none}form.let input{opacity:0}
 <main>
   <section class="hero">
     <p class="kicker">18 · 09 · 2027 · Sintra</p>
-    <div class="names"><h1 id="nA">Ana</h1><h1 id="nB">Leo</h1></div>
+    <h1 class="names"><span id="nA">Ana</span><span class="vh"> &amp; </span><span id="nB">Leo</span></h1>
     <p class="legend">An old story says an <em>invisible red thread</em> ties together two people who are meant to meet. It may tangle and stretch, but it never breaks.</p>
     <p class="hint">Scroll to follow the thread · pull its knots loose · turn the cards over</p>
   </section>
