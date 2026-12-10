@@ -139,7 +139,7 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
 <div class="tag" id="tag" role="status"></div>
 
 <section class="slice" id="sliceSec" aria-labelledby="sh"><div class="wrap">
-  <img class="pslice" src="cake/slice.webp" width="560" height="467" alt="A slice of the white layer cake, lying on its side to show its layers">
+  <img class="pslice" src="cake/slice.webp" width="700" height="546" alt="A slice of the white ruffled layer cake, lying on its side to show its four layers of sponge">
   <div>
     <h2 id="sh">Every layer is a chapter</h2>
     <ol class="layers">
@@ -187,8 +187,8 @@ let blooms=RSVP.live?[]:SAMPLE.map(([n,c,x,y])=>({n,c,x,y}));
 let mine=null;try{mine=JSON.parse(localStorage.getItem('cake-mine'))}catch(e){}
 if(mine?.n)blooms.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{rs.filter(r=>r.id!==RSVP.mine()?.id).forEach((r,i)=>{const t=TIERS[i%TIERS.length];blooms.push({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'blush',x:t[0]+((i*53)%(t[2]-t[0])),y:t[1]+((i*29)%(t[3]-t[1]))})});draw()}).catch(()=>{});
-let fresh=null;
-function draw(){$('flowers').innerHTML=blooms.map((b,i)=>`<g class="bloom" data-i="${i}">${flower(b.x,b.y,COLS[b.c]?b.c:'blush',b.me?2.5:2)}</g>`).join('');
+let fresh=null,cutSpan=null;   // cutSpan: the stretch of the bottom tier a slice was cut from; its flowers went with the slice
+function draw(){$('flowers').innerHTML=blooms.map((b,i)=>`<g class="bloom" data-i="${i}"${cutSpan&&b.x>cutSpan[0]-14&&b.x<cutSpan[1]+14&&b.y>cutSpan[2]?' display="none"':''}>${flower(b.x,b.y,COLS[b.c]?b.c:'blush',b.me?2.5:2)}</g>`).join('');
   if(fresh&&!reduce){const g=$('flowers').lastElementChild;g.animate([{transform:'translateY(-90px)',opacity:0},{transform:'translateY(8px)',opacity:1,offset:.7},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,1.4,.5,1)'})}fresh=null}
 draw();
 let tagT=0;const tag=(e,html)=>{const t=$('tag');t.innerHTML=html;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';t.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>t.classList.remove('on'),2200)};
@@ -211,11 +211,11 @@ const knifeAt=(x,y,r)=>$('knife').setAttribute('transform',`translate(${x.toFixe
 const hideBelow=y=>$('kcr').setAttribute('height',y==null?7000:y+3000);   // the blade below the icing is inside the cake
 const hint=t=>$('hint').textContent=t;
 // a slice is two cuts, W2 apart: yours, then the knife makes the second by itself; each cut is its own slit
-const W2=58;let second=false;   // second: where the first cut went in, while the knife makes the second
+const W2=160;let second=false;   // second: where the first cut went in, while the knife makes the second
 function slit(x,to){const g=$('slit');let c=g.querySelector(`[data-x="${x}"]`);if(!c){c=document.createElementNS(NS,'g');c.dataset.x=x;g.append(c)}
   c.innerHTML=`<path d="M${x} ${Y0}V${to}" stroke="#6b5640" stroke-opacity=".55" stroke-width="2.6"/><path d="M${x+2} ${Y0+2}V${to}" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>`}
 // a new slice starts clean: the last one's cuts and the slice on the board go
-function begin(x){if(!second){$('slit').innerHTML='';$('out').querySelector('.served')?.remove()}seg={x,tip:Y0,max:Y0};K.clip=true;hideBelow(Y0)}
+function begin(x){if(!second){$('slit').innerHTML='';$('out').querySelector('.served')?.remove();if(cutSpan){cutSpan=null;draw()}}seg={x,tip:Y0,max:Y0};K.clip=true;hideBelow(Y0)}
 let scrapeAt=0;function scrape(){const n=performance.now();if(n-scrapeAt<70)return;scrapeAt=n;
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=ac.sampleRate*.09|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
     const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=900+Math.random()*500;f.Q.value=1.2;g.gain.value=.05;src.connect(f).connect(g).connect(ac.destination);src.start(t)}catch(e){}}
@@ -252,13 +252,18 @@ function kLoop(t){
   if(held||seg||!near||K.q.length||K.then)requestAnimationFrame(kLoop);else kOn=false}
 function served(){const x=seg.x;seg=null;held=false;K.auto=0;tone(160,.2,.12,'triangle');navigator.vibrate?.([12,40,12]);
   // the first cut is yours: the knife lifts out and makes the second a slice's width along
-  if(!second){const x2=x-W2>300?x-W2:x+W2;second=x;
+  if(!second){const x2=x-W2>=200?x-W2:x+W2;second=x;
     if(reduce){slit(x2,YB);second=false;return served2(x,x2)}
     hint('And once more…');goTo([x,Y0-BLADE-40,0],[x2,Y0-BLADE-24,0]);K.then=()=>{begin(x2);K.auto=performance.now();kWake()};return}
   const first=second;second=false;served2(first,x)}
 // then the knife lies back down on the table, and the slice between the cuts slides forward out of the cake onto the board
 function served2(a,b){const m=(a+b)/2;goTo([b,Y0-BLADE-70,0],REST);
-  const im=document.createElementNS(NS,'image');im.setAttribute('class','served');im.setAttribute('href','cake/slice.webp');im.setAttribute('x',m-200);im.setAttribute('y',1102);im.setAttribute('width',160);im.setAttribute('height',133);im.setAttribute('filter','url(#lift)');im.style.transformBox='fill-box';im.style.transformOrigin='50% 100%';$('out').append(im);
+  // where it was, the cake now shows its cut faces (cake/gap.webp, the opening photographed in a cut cake: its sides' top is 50 of its
+  // 340 rows down, so it is stretched to start just under the icing and end on the board)
+  const gp=document.createElementNS(NS,'image');gp.setAttribute('href','cake/gap.webp');gp.setAttribute('preserveAspectRatio','none');
+  gp.setAttribute('x',Math.min(a,b));gp.setAttribute('width',W2);gp.setAttribute('y',Y0-6-318*50/340);gp.setAttribute('height',318);$('slit').prepend(gp);cutSpan=[Math.min(a,b),Math.max(a,b),Y0-20];draw();
+  if(!reduce)gp.animate([{opacity:0},{opacity:1}],{duration:500,delay:150,fill:'backwards'});
+  const im=document.createElementNS(NS,'image');im.setAttribute('class','served');im.setAttribute('href','cake/slice.webp');im.setAttribute('x',m-200);im.setAttribute('y',1110);im.setAttribute('width',160);im.setAttribute('height',125);im.setAttribute('filter','url(#lift)');im.style.transformBox='fill-box';im.style.transformOrigin='50% 100%';$('out').append(im);
   const go=()=>{$('sliceSec').classList.add('on');if(!cutDone)setTimeout(()=>$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'}),reduce?0:900);cutDone=true;hint('There you go. Every layer is a chapter.')};
   // from the gap, small and half inside the cake, forward and down, and aside to rest on the board clear of the knife
   if(reduce)go();else im.animate([{transform:'translate(120px,-150px) scale(.4)',opacity:0},{transform:'translate(115px,-120px) scale(.55)',opacity:1,offset:.25},{transform:'translate(10px,-10px) scale(1.02)',offset:.85},{transform:'none'}],
