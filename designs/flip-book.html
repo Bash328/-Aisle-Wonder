@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Flip Book</title>
+<link rel="icon" href="data:,">
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
 <meta name="claude:search" content="A wedding website design shaped like a printed wedding guide you leaf through like a magazine. Guests drag a page by its corner and it curls over with its shadow, or swipe and tap the arrows; on a phone one page at a time, on a computer the open spread. Pages: the cover, a welcome with a photo or the couple's film, how they met, the proposal, the day's schedule, a live map, travel and stay, snapshots, and a reply form. Editorial look: paper-white pages, deep green serif type, thin rules and dotted grids, real photos, over a blurred photo backdrop.">
@@ -24,7 +25,7 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 .bar{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,10px);padding:calc(8px + var(--aw-top,0px)) 10px 8px;background:#f3f2eee6;box-shadow:0 1px 0 #0000001a;flex-wrap:wrap}
 .bar button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--ink);color:#fdfcf8;cursor:pointer}
 .bar button:disabled{opacity:.3;cursor:default}
-.bar button[aria-pressed=false]{background:#8a938e}
+#snd[aria-pressed=false]{background:#8a938e}
 .bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bar .at{font:600 14px "Albert Sans",sans-serif;color:var(--ink);min-width:5.2em;text-align:center}
 :focus-visible{outline:3px solid #e0b44c;outline-offset:2px}
@@ -40,8 +41,10 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 
 /* a page: everything on it is measured in its own width (cqw) and height (cqh), so it scales as one */
 .pg{position:absolute;top:0;left:0;width:var(--w);height:var(--h);background:var(--paper);container-type:size;overflow:hidden;visibility:hidden;transform-origin:0 0;
-  font:400 3.25cqw/1.5 "Albert Sans",sans-serif;color:var(--text)}
+  font:400 calc(var(--w)*.0325)/1.5 "Albert Sans",sans-serif;color:var(--text)} /* not cqw: a container's own cqw falls back to the viewport */
 .pg.on{visibility:visible}
+/* mid-turn: the page underneath, then the turning page, its shadows (#ush 2, #fsw 4), then its curled-over back on top */
+.pg.front{z-index:1}.pg.back{z-index:5}
 .turning .pg{pointer-events:none}
 /* the paper curves into the spine */
 .pg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8}
@@ -52,7 +55,7 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 .blank{background:linear-gradient(90deg,#eeece6,var(--paper) 30%,#f6f5f0)}
 #ush{position:absolute;top:0;width:var(--w);height:var(--h);pointer-events:none;display:none;z-index:2}
 #fsw{position:absolute;inset:0;pointer-events:none;filter:blur(7px);display:none;z-index:4}
-#fs{position:absolute;inset:0;background:#000}
+#fsh{position:absolute;inset:0;background:#000}
 
 .vl{position:absolute;left:4.3cqw;top:7.5cqh;writing-mode:vertical-rl;font-size:2.3cqw;letter-spacing:.34em;text-transform:uppercase;color:var(--soft)}
 .no{position:absolute;left:4.3cqw;top:40cqh;writing-mode:vertical-rl;font-weight:800;font-size:2.7cqw;color:var(--ink)}
@@ -80,7 +83,7 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 .bleed .vl{color:#fffc;z-index:1}
 .bleed .cap{position:absolute;left:0;right:0;bottom:0;padding:30cqh 7cqw 7cqh 13cqw;background:linear-gradient(#0000,#0b1d18d9 55%);color:#fdfcf8}
 .bleed .cap h2{color:#fff}.bleed .cap h3{color:#e0c98c}
-.media{height:34cqh;flex:none;margin-bottom:3.4cqw;position:relative}
+.media{height:34cqh;flex:none;min-height:0;margin-bottom:3.4cqw;position:relative}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tl{display:grid;gap:2.6cqw}
 .tl div{display:grid;grid-template-columns:15cqw 1fr;gap:3cqw;align-items:baseline}
@@ -271,7 +274,7 @@ dialog form button{font:800 15px "Albert Sans",sans-serif;border:0;border-radius
 
   <div class="pg blank" id="blank" aria-hidden="true"></div>
   <div id="ush"></div>
-  <div id="fsw"><div id="fs"></div></div>
+  <div id="fsw"><div id="fsh"></div></div>
   </div>
   <button class="arr n" id="an" aria-label="Next page"><svg viewBox="0 0 30 46"><path d="M6 2l20 21L6 44z"/></svg></button>
 </main>
@@ -282,7 +285,7 @@ dialog form button{font:800 15px "Albert Sans",sans-serif;border:0;border-radius
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const book=$('book'),stage=$('stage'),blank=$('blank'),ush=$('ush'),fsw=$('fsw'),fs=$('fs');
+const book=$('book'),stage=$('stage'),blank=$('blank'),ush=$('ush'),fsw=$('fsw'),fs=$('fsh');
 const PG=[...book.querySelectorAll('section.pg')],N=PG.length; // an even count: the cover alone on the right, the back cover alone on the left
 for(const p of [...PG,blank])p.insertAdjacentHTML('beforeend','<i class="lit"></i>');
 $('togo').textContent=window.AW_TOGO?.()||'';

@@ -1,4 +1,4 @@
-// The ten works' paintings: one print per design, drawn in SVG so they stay sharp at any size and cost almost nothing to load.
+// The works' paintings: one print per design, drawn in SVG so they stay sharp at any size and cost almost nothing to load.
 // Each fills the whole 100 x 125 canvas and keeps its lower third quiet, where the couple's names are set over it on the page.
 // The 3D gallery paints the same SVG onto its canvases (aisle.js artTex), so system fonts only, and ids unique per work.
 window.awArt = (() => {
@@ -126,22 +126,37 @@ ${fade('a5d', '#eef1f4', 84)}${grain('a5g', .06)}`);
 <path d="M24 68h26M24 72h20M24 76h24" stroke="#8c93a8" stroke-width=".5"/></g>
 ${grain('a6g', .07)}`))();
 
-  // 7 The Pop-up Book: an open book on a teal table, an orchard and a little house standing up from its pages
-  const popup = (() => sv(`<defs><linearGradient id="a7bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6a6a"/><stop offset="1" stop-color="#0f3f3f"/></linearGradient>${glow('a7s', '#ffd36b', .6)}
-<linearGradient id="a7pl" x1="0" x2="1"><stop offset="0" stop-color="#f4f2ea"/><stop offset=".85" stop-color="#fbfbf8"/><stop offset="1" stop-color="#cfcabd"/></linearGradient>
-<linearGradient id="a7pr" x1="0" x2="1"><stop offset="0" stop-color="#cfcabd"/><stop offset=".15" stop-color="#fbfbf8"/><stop offset="1" stop-color="#f4f2ea"/></linearGradient><filter id="a7b"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
+  // 7 The Flip Book: an open magazine on deep green, its right-hand page curling over at the corner to show the back
+  // (18 bokeh lights x 4 r() calls: the same draws the pop-up book made, so every painting after this one stays as it was)
+  const flipbook = (() => sv(`<defs><radialGradient id="a7bg" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#24574a"/><stop offset="1" stop-color="#0b241d"/></radialGradient>
+${glow('a7l', '#f3d9a4', .5)}<filter id="a7b"><feGaussianBlur stdDeviation="1.6"/></filter>
+<linearGradient id="a7pl" x1="0" x2="1"><stop offset="0" stop-color="#f4f2ea"/><stop offset=".88" stop-color="#fdfcf8"/><stop offset="1" stop-color="#d6d2c6"/></linearGradient>
+<linearGradient id="a7pr" x1="0" x2="1"><stop offset="0" stop-color="#d6d2c6"/><stop offset=".12" stop-color="#fdfcf8"/><stop offset="1" stop-color="#f4f2ea"/></linearGradient>
+<linearGradient id="a7ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b880"/><stop offset=".55" stop-color="#d9775a"/><stop offset=".56" stop-color="#3c4f5c"/><stop offset="1" stop-color="#1e2c33"/></linearGradient>
+<linearGradient id="a7or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2b22"/><stop offset="1" stop-color="#3d5a35"/></linearGradient>
+<linearGradient id="a7bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#dcd8cc"/></linearGradient>
+<pattern id="a7d" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".22" fill="#7d8580"/></pattern></defs>
 <rect width="100" height="125" fill="url(#a7bg)"/>
-${Array.from({ length: 18 }, () => `<circle cx="${r(0, 100).toFixed(1)}" cy="${r(0, 40).toFixed(1)}" r="${r(.2, .5).toFixed(2)}" fill="#fff4e6" opacity="${r(.3, .8).toFixed(2)}"/>`).join('')}
-<ellipse cx="50" cy="90" rx="46" ry="6" fill="#000" opacity=".35" filter="url(#a7b)"/>
-<path d="M4 86 L50 92 L96 86 L94 60 L50 66 L6 60Z" fill="#c4441f"/>
-<path d="M7 84 L50 89 L50 64 L8 58.5Z" fill="url(#a7pl)"/><path d="M93 84 L50 89 L50 64 L92 58.5Z" fill="url(#a7pr)"/>
-<path d="M7 84 L50 89 L93 84" fill="none" stroke="#d8d2c2" stroke-width=".5"/><path d="M7 85.2 L50 90.2 L93 85.2" fill="none" stroke="#e6e1d4" stroke-width=".5"/>
-<circle cx="66" cy="30" r="16" fill="url(#a7s)"/><circle cx="66" cy="30" r="6.5" fill="#ffc145"/>
-<g><path d="M10 66 Q24 40 40 56 Q50 46 60 54 Q74 38 90 66 Z" fill="#2d7a3a"/><path d="M10 66 Q24 40 40 56 Q50 46 60 54 Q74 38 90 66" fill="none" stroke="#1f5c2a" stroke-width=".5"/>
-<path d="M14 68 Q32 52 50 62 Q68 50 86 68 Z" fill="#3fa34d"/></g>
-${[[20, 58, 5], [31, 54, 6], [76, 55, 5.5], [86, 60, 4.5]].map(([x, y, s]) => `<rect x="${x - .6}" y="${y}" width="1.2" height="${s * 1.3}" fill="#7a4b2a"/><circle cx="${x}" cy="${y - s * .5}" r="${s}" fill="#3fa34d"/><circle cx="${x}" cy="${y - s * .5}" r="${s}" fill="none" stroke="#2d7a3a" stroke-width=".4"/><circle cx="${x - s * .4}" cy="${y - s * .7}" r=".9" fill="#ff9f1c"/><circle cx="${x + s * .35}" cy="${y - s * .2}" r=".9" fill="#ff6b6b"/>`).join('')}
-<g transform="translate(50 52)"><rect x="-7" y="0" width="14" height="10" fill="#fff4e6"/><path d="M-9 0 L0 -8 L9 0Z" fill="#c8553d"/><rect x="-1.6" y="4" width="3.2" height="6" fill="#7a4b2a"/><rect x="-5.4" y="2" width="2.6" height="2.6" fill="#7cc6fe"/><rect x="2.8" y="2" width="2.6" height="2.6" fill="#7cc6fe"/></g>
-<path d="M50 64 V89" stroke="#bdb6a6" stroke-width=".6"/>
+${Array.from({ length: 18 }, () => `<circle cx="${r(0, 100).toFixed(1)}" cy="${r(0, 70).toFixed(1)}" r="${r(1.5, 4.5).toFixed(2)}" fill="#f3d9a4" opacity="${r(.06, .22).toFixed(2)}"/>`).join('')}
+<ellipse cx="50" cy="44" rx="44" ry="34" fill="url(#a7l)" opacity=".35"/>
+<ellipse cx="50" cy="76" rx="44" ry="4" fill="#000" opacity=".45" filter="url(#a7b)"/>
+<rect x="8" y="16" width="42" height="58" fill="url(#a7pl)"/>
+<rect x="50" y="16" width="42" height="58" fill="#ebe8df"/>
+<path d="M50 16 H92 V58 L80 74 H50Z" fill="url(#a7pr)"/>
+<rect x="14" y="21" width="30" height="21" fill="url(#a7ph)"/><circle cx="29" cy="31.5" r="3" fill="#ffd9a0" opacity=".85"/>
+<rect x="14" y="45" width="20" height="3.2" fill="#103229"/>
+${[50, 52.4, 54.8, 57.2, 59.6, 62].map(y => `<rect x="14" y="${y}" width="${y === 62 ? 18 : 30}" height=".7" fill="#9aa19c"/>`).join('')}
+<rect x="10" y="22" width=".6" height="9" fill="#9aa19c"/>
+<rect x="56" y="21" width="24" height="4" fill="#103229"/><rect x="56" y="27" width="16" height=".9" fill="#103229" opacity=".7"/>
+<rect x="56" y="31" width="30" height="20" fill="url(#a7or)"/>
+${[[60, 35], [65, 34], [70, 35.5], [75, 34.2], [80, 35], [84, 34.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".5" fill="#ffe7a8"/>`).join('')}
+<path d="M56 34.6 Q71 36.4 86 34.2" fill="none" stroke="#ffe7a8" stroke-width=".2" opacity=".7"/>
+<rect x="56" y="54" width="18" height=".7" fill="#9aa19c"/><rect x="56" y="56.4" width="14" height=".7" fill="#9aa19c"/>
+<rect x="78" y="17" width="12" height="7" fill="url(#a7d)"/>
+<path d="M80 74 L92 58 L83.5 62.5 Q79.6 68 80 74Z" fill="#000" opacity=".28" filter="url(#a7b)"/>
+<path d="M80 74 L92 58 Q85 59 80.5 62.2 Q78.8 68 80 74Z" fill="url(#a7bk)"/>
+<path d="M80 74 L92 58" stroke="#b9b4a6" stroke-width=".3"/>
+<path d="M50 16 V74" stroke="#bdb8ab" stroke-width=".5"/>
 ${grain('a7g', .08)}`))();
 
   // 8 The Lovers' Deck: three tarot cards fanned on velvet, The Lovers turned face up
@@ -366,5 +381,5 @@ ${[[16, 30, '#ffb1c8'], [84, 24, '#9fc4ff'], [80, 62, '#ffd98a'], [20, 66, '#a8f
 ${grain('a20n', .05)}`);
   })();
 
-  return [thread, garden, record, candles, marble, airmail, popup, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table, stars];
+  return [thread, garden, record, candles, marble, airmail, flipbook, tarot, train, sparks, envelope, locks, musicbox, cranes, globe, dandelion, polaroids, cake, table, stars];
 })();
