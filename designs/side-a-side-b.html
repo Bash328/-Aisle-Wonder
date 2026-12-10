@@ -44,6 +44,12 @@ header p{margin:0 0 0 auto;font-weight:500;text-align:right;color:var(--ink)}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 /* the playlist, in Spotify's own player, once the sound is on */
 .spot{margin-top:14px}.spot[hidden]{display:none}.spot iframe{display:block;border:0;border-radius:12px}.spot small{display:block;margin-top:6px;font-size:13px;color:var(--soft)}
+/* Safari (iPhone and Mac) lets Spotify's player make sound only once it has been tapped itself: if a track doesn't start, the player asks for that tap */
+.spot .n1,.spot.nudge .n0{display:none}.spot.nudge .n1{display:inline}
+.spot.nudge small{color:var(--ink);font-weight:600}
+.spot.nudge iframe{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}}
+@media(prefers-reduced-motion:reduce){.spot.nudge iframe{animation:none;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}}
 /* pick the record player: each swatch is its photo */
 .players{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .players .pl{padding:4px;border-radius:12px;width:62px;min-height:48px;display:grid;place-items:center}
@@ -125,7 +131,7 @@ ol li.hid button:hover,ol li.hid button[aria-current=true]{opacity:1}
       <button id="flip">Flip to Side B</button>
       <button id="snd" aria-pressed="false">Sound off</button>
     </div>
-    <div class="spot" id="spot" hidden><div id="spotEl"></div><small>Our playlist, playing through Spotify. If nothing starts, press play on it.</small></div>
+    <div class="spot" id="spot" hidden><div id="spotEl"></div><small><span class="n0">Our playlist, playing through Spotify. If nothing starts, press play on it.</span><span class="n1">Tap the Spotify player once to start the music.</span></small></div>
     <div class="players" id="players" role="group" aria-label="Record player"></div>
   </div>
   <section class="side" aria-live="polite">
@@ -213,10 +219,13 @@ let cue=false,pos=0,dur=0,posAt=0,spotOn=false,lastSong=null;
 const prog=()=>seekTo!=null?seekTo:dur?Math.min(1,(pos+(spotOn?performance.now()-posAt:0))/dur):hand;
 function aim(){if(armDrag)return;if(cur<0||!playing&&!cue&&!held){armT=REST;return}const [a,b]=radii()[cur];armT=armFor(a-(a-b)*(.1+.8*(playing||seekTo!=null?prog():0)))}
 const uri=()=>{const s=SIDES[side].tracks[cur]?.[5];return s?'spotify:track:'+s[3]:null};   // the song of the track the needle is on
-function start(){if(PL){setSound(true);if(SONGS&&uri()!==loaded)spotOn=false;playing=spotOn;cue=!spotOn;spotify(true)}else playing=true;aim();sync()}
+function start(){if(PL){setSound(true);if(SONGS&&uri()!==loaded)spotOn=false;playing=spotOn;cue=!spotOn;spotify(true);nudge()}else playing=true;aim();sync()}
+// still waiting on Spotify a moment after a track was picked: the browser wants the player itself pressed, so point to it
+let nudgeT=0;function nudge(off){clearTimeout(nudgeT);const sp=$('spot');if(off)return sp.classList.remove('nudge');
+  nudgeT=setTimeout(()=>{if(!cue||spotOn)return;sp.classList.add('nudge');const r=sp.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)sp.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},2500)}
 function pick(i){cur=i;start();renderList();notes();tone(MEL[(side==='A'?0:4)+i]||MEL[0])}
 function sync(){$('play').textContent=playing||cue?'Pause':'Play';$('play').setAttribute('aria-pressed',playing||cue);$('led').setAttribute('fill',playing?'#ff6a3d':'#5a2a1a');aim();crackle();wake()}
-function stop(){playing=cue=false;sync();if(sound)spotify(false)}
+function stop(){playing=cue=false;nudge(1);sync();if(sound)spotify(false)}
 $('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h)return hidden();hidOn=false;pick(+b.dataset.i)});
 // the hidden track: the liner notes turn into the couple's thank-you notes, their note and gift links (personalize.js)
 function hidden(){const n=$('notes');n.classList.remove('fade');void n.offsetWidth;n.classList.add('fade');
@@ -300,7 +309,7 @@ function spotify(go){if(!PL)return;if(go!==undefined)spotWant=go;
         if(!SONGS&&on&&lastSong&&song!==lastSong&&cur>=0&&cur+1<SIDES[side].tracks.length&&SIDES[side].tracks[cur+1][3]!=='rsvp'&&SIDES[side].tracks[cur][3]!=='rsvp'){cur++;renderList();notes()}
         lastSong=song;if(held&&!on)return;if(cue?!on:on===playing)return; // while cued, a paused report is only Spotify still loading
         if(on&&cur<0){cur=0;renderList();notes()}
-        playing=on;cue=false;sync()})});
+        playing=on;cue=false;if(on)nudge(1);sync()})});
     const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;document.head.append(s);return}
   if(spot==='loading'||go===undefined)return;if(!go)return spot.pause();
   const u=SONGS&&uri();
