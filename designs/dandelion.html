@@ -32,7 +32,7 @@
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:#fbf1df}
 h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#f3f1e4c0 0%,#f3f1e466 22%,#0000 44%),url(dandelion/lake.webp) 50% 100%/cover no-repeat,#2f5a45}  /* a real meadow at golden hour, softened behind the dandelion */
+.meadow{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#f3f1e4c0 0%,#f3f1e466 22%,#0000 44%),url(dandelion/golden.webp) 50% 100%/cover no-repeat,#b49a5c}  /* a meadow at golden hour from down in the grass, all of it soft so the dandelion is the one thing in focus */
 .meadow canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 .inv{position:absolute;z-index:1;left:0;right:0;top:calc(10vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s}
 .inv.on{opacity:1;transform:none}
@@ -183,7 +183,10 @@ function frame(t){
   const sw=reduce?0:Math.sin(t/1600)*.03,order=[...seeds].sort((a,b)=>b.depth-a.depth),back=order.filter(s=>s.z<0);
   // the stem, the seeds on the far side, the head, then the seeds facing you
   const k=RAD*.2/94,bx=CXc-56*k,by=CYc+262*k,head=HEAD.complete&&HEAD.naturalWidth; // head.webp: receptacle 94px wide centred at (97,30); stem ends at (41,292)
-  if(head){cx.strokeStyle='#b6c862';cx.lineWidth=18*k;cx.lineCap='round';cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke()}
+  // olive like the stem in head.webp, darker towards the grass, with the low sun catching its edge
+  if(head){const sg=cx.createLinearGradient(0,by,0,H);sg.addColorStop(0,'#8e9850');sg.addColorStop(1,'#5f6a34');cx.lineCap='round';
+    const stem=()=>{cx.beginPath();cx.moveTo(CXc+8,H+10);cx.quadraticCurveTo(bx-10,(by+H)/2,bx,by);cx.stroke()};
+    cx.strokeStyle=sg;cx.lineWidth=18*k;stem();cx.save();cx.translate(-5*k,0);cx.strokeStyle='#f3dc9a73';cx.lineWidth=5*k;stem();cx.restore()}
   back.forEach(s=>clock(s,t,sw));
   // the body of the fluff: thousands of fine hairs read as a soft solid ball, as on the clocks in the field; it thins as the seeds go
   const fill=Math.min(1,seeds.length/120)*growK,br=RAD*.97*growK,bg=cx.createRadialGradient(CXc,CYc,0,CXc,CYc,br);
