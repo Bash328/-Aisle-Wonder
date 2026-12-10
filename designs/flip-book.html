@@ -124,6 +124,14 @@ body::before{content:"";position:fixed;inset:-60px;background:url(polaroids/orch
 .err{color:#b3261e;font-size:3cqw}
 .thanks{font:400 5.6cqw/1.3 Prata,Georgia,serif;color:var(--ink)}
 /* back cover */
+.gifts .gnote{font:400 5.2cqw/1.3 Prata,Georgia,serif;color:var(--ink);margin:0 0 3.4cqw}
+.glinks{list-style:none;margin:0;padding:0;border-top:max(1px,.2cqw) solid #c9ccc6}
+.glinks li{border-bottom:max(1px,.2cqw) solid #c9ccc6}
+.glinks a{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;padding:2.2cqw 0;font:400 5cqw/1.2 Prata,Georgia,serif;color:var(--ink);text-decoration:none}
+.glinks a::after{content:"↗";font:800 3.6cqw "Albert Sans",sans-serif}
+.glinks a:hover{text-decoration:underline;text-underline-offset:.6cqw}
+.gifts .gp{position:relative;margin:auto 0 0 auto;width:44cqw;height:auto;z-index:1}
+.gifts .gsh{position:absolute;right:4cqw;bottom:8.5cqh;width:40cqw;height:5cqw;border-radius:50%;background:radial-gradient(#0000002e,#0000 70%)}   /* its shadow on the page: a drawn one, as a filter would be cut off mid-turn on iPhones */
 .bc{background:var(--ink);color:#e9efe9;display:grid;place-items:center;text-align:center;padding:10cqw}
 .bc .mono{font:400 22cqw/1 Prata,Georgia,serif;color:#fdfcf8}
 .bc p{margin:4cqw 0 0;font-size:3.6cqw;letter-spacing:.18em;text-transform:uppercase}
@@ -280,6 +288,23 @@ dialog form button{font:800 15px "Albert Sans",sans-serif;border:0;border-radius
     <div class="rule"></div>
   </section>
 
+  <section class="pg bleed" id="gphoto" data-t="A little something" data-img="polaroids/gifts.webp">
+    <img class="ph" src="polaroids/gifts.webp" alt="Presents wrapped in paper and ribbon on a table in the orchard" draggable="false">
+    <span class="vl">The wedding guide</span>
+    <div class="cap"><h3>Gifts</h3><h2>A little something</h2><p>Turn the page for a few ideas, if you'd like them.</p></div>
+  </section>
+
+  <section class="pg gifts" id="gifts" data-t="Gifts" data-img="polaroids/present.webp">
+    <span class="vl">The wedding guide</span><span class="no">10</span>
+    <div class="dots" style="right:0;top:0;width:34cqw;height:15cqh"></div>
+    <div class="in">
+      <h2>Gifts</h2>
+      <div id="glist"></div>
+      <div class="gsh"></div><img class="gp" src="polaroids/present.webp" alt="" draggable="false">
+    </div>
+    <div class="rule"></div>
+  </section>
+
   <section class="pg bc" data-t="Back cover">
     <div class="dots" style="left:8cqw;top:8cqh;width:20cqw;height:12cqh"></div>
     <div><div class="mono" id="mono">A &amp; L</div><p>See you in the orchard</p><p style="margin-top:1.6cqw;letter-spacing:.1em;text-transform:none">18 September 2027</p></div>
@@ -299,6 +324,8 @@ dialog form button{font:800 15px "Albert Sans",sans-serif;border:0;border-radius
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const book=$('book'),stage=$('stage'),blank=$('blank'),ush=$('ush'),fsw=$('fsw'),fs=$('fsh');
+// gifts (personalize.js): a spread after the reply, a photo and the couple's note and links; without a registry both pages come out, so the count stays even
+if(!window.AW_GIFTS?.($('glist')))for(const id of ['gphoto','gifts'])$(id).remove();
 const PG=[...book.querySelectorAll('section.pg')],N=PG.length; // an even count: the cover alone on the right, the back cover alone on the left
 for(const p of [...PG,blank])p.insertAdjacentHTML('beforeend','<i class="lit"></i>');
 $('togo').textContent=window.AW_TOGO?.()||'';
