@@ -78,6 +78,41 @@ li time{font-family:"Young Serif",serif;font-size:22px;white-space:nowrap}
 li span{color:#4b5a4e}
 foot,.foot{display:block;text-align:center;color:var(--soft);font-size:13px;padding:28px 16px}
 @media(max-width:760px){.bench,.day .in{grid-template-columns:minmax(0,1fr)}.pot{max-height:320px;order:-1}}
+/* gifts: a bare bed of soil beside the watering can; tip the can and it pours its way across, one flower comes up per gift,
+   and each gift's name is in the soil beneath it */
+.gifts{border-top:1px solid var(--line)}.gifts[hidden]{display:none}
+.gin{max-width:760px;margin:auto;text-align:center}
+.gin h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
+.gin .lede{color:var(--soft);margin:0 0 6px}
+.gin .gnote{font:clamp(18px,2.2vw,22px)/1.4 "Young Serif",Georgia,serif;margin:10px auto 0;max-width:34ch;opacity:0;transition:opacity .9s}
+.gstage{display:grid;grid-template-columns:clamp(90px,18vw,160px) minmax(0,1fr);gap:clamp(6px,2vw,20px);align-items:end;margin-top:14px}
+.can{all:unset;position:relative;z-index:3;cursor:pointer;transform-origin:45% 60%;-webkit-tap-highlight-color:transparent}
+.can img{display:block;width:100%;height:auto}
+.can:focus-visible{outline:2px solid var(--acc);outline-offset:6px;border-radius:12px}
+.can small{display:block;text-align:center;font-size:13px;color:var(--soft);margin-top:4px}
+.gifts.pour .can{animation:pour 2.6s cubic-bezier(.45,0,.4,1)}.gifts.pour .can small{visibility:hidden}
+@keyframes pour{18%{transform:translate(calc(var(--fx)*.1),var(--fy)) rotate(38deg)}82%{transform:translate(var(--fx),var(--fy)) rotate(42deg)}}
+.rose{position:absolute;left:91%;top:27%;width:0;height:0;opacity:0;pointer-events:none}   /* where the water leaves the can, turned back upright so it falls straight down */
+.gifts.pour .rose{animation:unpour 2.6s cubic-bezier(.45,0,.4,1)}
+@keyframes unpour{14%{opacity:0}18%{transform:rotate(-38deg);opacity:1}80%{opacity:1}82%{transform:rotate(-42deg)}88%{opacity:0}}
+.rose i{position:absolute;top:0;width:2px;height:12px;border-radius:2px;background:linear-gradient(#cfe8ff00,#cfe8ffd9);animation:fall .6s linear infinite}
+@keyframes fall{to{transform:translateY(var(--drop,200px));opacity:.2}}
+.gbed{height:clamp(250px,42vw,380px)}
+#glist{height:100%;display:flex;flex-direction:column}
+.sprouts{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:-18px}
+.sprouts div{position:relative}
+.sprouts div::after{content:"";position:absolute;left:50%;bottom:20px;width:20px;height:11px;translate:-50% 0;transition:opacity .4s;   /* two little leaves where each flower will come up */
+  background:radial-gradient(ellipse at 100% 100%,#7fae5a 64%,#0000 67%) 0 0/50% 100% no-repeat,radial-gradient(ellipse at 0 100%,#8fbf62 64%,#0000 67%) 100% 0/50% 100% no-repeat}
+.gifts.grow .sprouts div::after{opacity:0}
+.sprouts img{position:absolute;bottom:0;left:50%;height:clamp(130px,24vw,220px);width:auto;transform:translateX(calc(var(--ft)*-100%)) scale(.02);transform-origin:calc(var(--ft)*100%) 100%;opacity:0;transition:transform 1.3s cubic-bezier(.2,.9,.25,1.12) var(--d),opacity .3s var(--d)}
+.gifts.grow .sprouts img{transform:translateX(calc(var(--ft)*-100%));opacity:1}
+.glinks{position:relative;z-index:1;list-style:none;margin:0;padding:16px 6px 14px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;min-height:64px;
+  background:radial-gradient(#6b513a 1px,#0000 1.7px) 0 0/9px 9px,linear-gradient(#4a3524,#2a1d12);border-radius:50% 50% 16px 16px/22px 22px 16px 16px;box-shadow:inset 0 3px 6px #0006}
+.glinks li{display:block;padding:0;border:0}
+.glinks a{display:inline-block;padding:6px 4px;color:var(--ink);font:clamp(15px,1.8vw,18px)/1.25 "Young Serif",Georgia,serif;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px;opacity:0;transition:opacity .8s}
+.gifts.open .glinks a,.gifts.open .gnote{opacity:1}
+@media(max-width:560px){.gstage{position:relative;grid-template-columns:minmax(0,1fr)}.can{position:absolute;left:0;top:0;width:clamp(80px,24vw,110px)}.gbed{height:340px}}   /* the soil gets the whole width; the can waits above it */
+@media(prefers-reduced-motion:reduce){.gifts.pour .can,.gifts.pour .rose{animation:none}.sprouts img,.glinks a,.gin .gnote{transition:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -104,6 +139,16 @@ foot,.foot{display:block;text-align:center;color:var(--soft);font-size:13px;padd
       </form>
     </div>
     <div class="pot"><canvas id="p" aria-hidden="true"></canvas><p id="potName">Your flower</p></div>
+  </div>
+</section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden>
+  <div class="gin">
+    <h2 id="gh">Something for the garden</h2>
+    <p class="lede">Tip the watering can, and see what comes up.</p>
+    <div class="gstage" id="gstage">
+      <button class="can" id="gcan" type="button" aria-controls="glist" aria-expanded="false"><img src="flowers/can.webp" alt="" width="326" height="259"><span class="rose" id="rose" aria-hidden="true"></span><small>Water the bed</small></button>
+      <div class="gbed" id="gbed"><div id="glist"></div></div>
+    </div>
   </div>
 </section>
 <section class="band day">
@@ -282,6 +327,24 @@ document.getElementById('togo').textContent=window.AW_TOGO?.('to the garden part
 if(flowers.some(x=>x.me))setTimeout(()=>{butterfly={x0:GW*.9,y0:-20,t0:performance.now()};wake()},2500); // back again: your flower's butterfly drops by
 wake();
 
+// gifts (personalize.js): tip the can and it pours its way across the bed; a flower comes up for each gift, its name in the soil beneath
+{const g=document.getElementById('gifts'),gl=document.getElementById('glist'),can=document.getElementById('gcan'),bed=document.getElementById('gbed');
+if(window.AW_GIFTS?.(gl)){g.hidden=false;gl.inert=true;
+  const note=gl.querySelector('.gnote');if(note)document.getElementById('gstage').before(note);
+  const ul=gl.querySelector('.glinks')||gl.appendChild(Object.assign(document.createElement('ul'),{className:'glinks'})),n=Math.max(1,ul.children.length);
+  g.style.setProperty('--n',n);
+  const sp=document.createElement('div');sp.className='sprouts';sp.setAttribute('aria-hidden','true');   // [photo, foot of its stem across it]
+  sp.innerHTML=[['sunflower',.42],['coral-peony',.60],['white-lily',.45]].slice(0,n).map(([k,ft],i)=>`<div><img src="flowers/${k}.webp" alt="" style="--ft:${ft};--d:${(i*.35).toFixed(2)}s" loading="lazy"></div>`).join('');
+  ul.before(sp);
+  document.getElementById('rose').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(Math.random()*28-14).toFixed(1)}px;animation-delay:-${(i*.043).toFixed(2)}s"></i>`).join('');
+  can.addEventListener('click',()=>{
+    const b=bed.getBoundingClientRect(),c=can.getBoundingClientRect();
+    g.style.setProperty('--fx',(b.right-c.left-c.width*1.15)+'px');g.style.setProperty('--fy',(b.top+b.height*.12-c.top)+'px');g.style.setProperty('--drop',(b.height*.88-60-c.width*.4)+'px');   // high over the bed, falling to the soil
+    g.classList.remove('pour');void g.offsetWidth;g.classList.add('pour');   // again and again, if they like watering
+    if(g.classList.contains('open'))return;can.setAttribute('aria-expanded','true');
+    setTimeout(()=>g.classList.add('grow'),reduce?0:900);
+    setTimeout(()=>{g.classList.add('open');gl.inert=false},reduce?0:2100);
+    setTimeout(()=>ul.querySelector('a')?.focus({preventScroll:true}),reduce?0:2700)});}}
 f.addEventListener('submit',async e=>{
   e.preventDefault();
   const ch=choice(),me={n:f.n.value.trim(),note:f.m.value.trim(),...ch,x:.15+rnd()*.7,z:.7,h:1.1,g:0,ph:0,me:true};
