@@ -5,6 +5,8 @@
 //        node tools/new-site.mjs music-box maya-and-sam "Maya" "Sam" 2027-06-12 "couple=brides, key=swans, song=44AyOl4qVkzS48vBsbNXaC"   (song: their track's id; without it the box plays its waltz)
 //        node tools/new-site.mjs side-a-side-b maya-and-sam "Maya" "Sam" 2027-06-12 "spotify=37i9dQZF1DX3Z99viCDp7Q"   (their playlist's id, from its share link; its first songs name the record's tracks, read once as the site is made)
 //        node tools/new-site.mjs flip-book maya-and-sam "Maya" "Sam" 2027-06-12 "film=<their YouTube video id>"   (their film, on the welcome page)
+// Their gift registry, if they have one, in any design: add --registry="Our wedding list|https://…; Honeymoon fund|https://…"
+// (up to three) and --gift-note="Your being there is the gift." (either alone is fine); without them the site shows no gifts.
 // The choices are the ones an order lists ("Choices: ..."), made in the storefront's Make it yours.
 // Then rewrite the sample story, schedule and venue it lists, push, and send the couple their two links.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
@@ -12,7 +14,9 @@ import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
 const root = new URL('../', import.meta.url), at = p => new URL(p, root);
-const [design, slug, a, b, date, picks = ''] = process.argv.slice(2).map(s => s?.trim());
+// --registry="Our wedding list|https://…; Honeymoon fund|https://…" (up to three) and --gift-note="Your being there is the gift."
+const flags = Object.fromEntries(process.argv.slice(2).filter(s => s.startsWith('--')).map(s => [s.slice(2, s.indexOf('=') > 0 ? s.indexOf('=') : undefined), s.includes('=') ? s.slice(s.indexOf('=') + 1).trim() : '']));
+const [design, slug, a, b, date, picks = ''] = process.argv.slice(2).filter(s => !s.startsWith('--')).map(s => s?.trim());
 const stop = m => { console.error(m); process.exit(1); };
 const designs = readdirSync(at('designs/')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
 const pictures = readdirSync(at('designs/'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);   // candles/, flowers/, train/ ...
@@ -22,6 +26,11 @@ if (existsSync(at(slug)) || existsSync(at(slug + '.html'))) stop(`/${slug} is ta
 if (!a || !b || a.length > 40 || b.length > 40) stop('Give both names, up to 40 characters each.');
 const day = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && new Date(date + 'T12:00');
 if (!day || isNaN(day)) stop('Give the wedding date as YYYY-MM-DD.');
+const reg = (flags.registry || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const i = s.lastIndexOf('|'); return [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
+if (reg.length > 3) stop('Give up to three registry links.');
+for (const [n, u] of reg) if (!n || n.length > 40 || !/^https:\/\/[^\s"'<>]+$/.test(u)) stop(`Each registry link is "Name|https://address", with a name of up to 40 characters: "${n}|${u}" isn't.`);
+if ((flags['gift-note'] || '').length > 200) stop('Keep the gift note to 200 characters.');
+const registry = reg.length || flags['gift-note'] ? JSON.stringify({ note: flags['gift-note'] || '', links: reg }) : '';
 if (picks && !/^[a-z-]+=[A-Za-z0-9_-]+(\s*,\s*[a-z-]+=[A-Za-z0-9_-]+)*$/.test(picks)) stop('Give the choices as the order lists them, like "couple=brides, key=swans".');
 
 // the sample's date in every way the designs write it, mapped to theirs; keep in step with designs/personalize.js
@@ -44,7 +53,7 @@ const swap = (s, esc) => s.replace(re, m => esc(map.get(m)));
 let page = readFileSync(at(`designs/${design}.html`), 'utf8');
 page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(part, i % 2 ? js : html)).join('');
 page = page
-  .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}></script>`)   // personalize.js shows their choices
+  .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}${registry ? ` data-registry="${html(registry)}"` : ''}></script>`)   // personalize.js shows their choices
   .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
   .replace(new RegExp(`(["'\`(])(${pictures.join('|')})/`, 'g'), '$1../designs/$2/')   // the page moves one folder down; url(...) too
   .replace(/<title>[^<]*<\/title>/, `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)

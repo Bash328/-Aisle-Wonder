@@ -30,6 +30,24 @@
     // own site's data-picks "film=<id>"; none in the sample
     { const yt = s => (String(s || '').match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/) || [])[1] || null;
       window.AW_FILM = yt(p.get('yt')) || (real ? yt(baked.film) : null); }
+    // the couple's gift registry: a line in their words and up to three links, written in by tools/new-site.mjs
+    // (data-registry='{"note":"…","links":[["Our wedding list","https://…"]]}'); none on a site without one, the sample's in a preview.
+    // AW_GIFTS(el) fills el with them for a design to style and returns false when there is nothing to show
+    { let r = null;
+      if (real) { try { r = JSON.parse(me.dataset.registry || 'null'); } catch (e) {} }
+      else r = { sample: true, note: "Your being there is the gift. If you'd like to give something more, here are a few ideas.", links: [['Our wedding list', '#'], ['The honeymoon fund', '#'], ['A tree for the orchard', '#']] };
+      const links = (Array.isArray(r?.links) ? r.links : []).filter(l => Array.isArray(l) && String(l[0] || '').trim() && (r.sample || /^https:\/\/[^\s"'<>]+$/.test(l[1]))).slice(0, 3).map(([n, u]) => [String(n).trim().slice(0, 40), u]);
+      const note = String(r?.note || '').trim().slice(0, 200);
+      window.AW_REGISTRY = links.length || note ? { note, links, sample: !!r.sample } : null;
+      window.AW_GIFTS = el => { const g = window.AW_REGISTRY; if (!g || !el) return false; el.replaceChildren();
+        if (g.note) { const p = document.createElement('p'); p.className = 'gnote'; p.textContent = g.note; el.append(p); }
+        if (g.links.length) { const ul = document.createElement('ul'); ul.className = 'glinks';
+          for (const [n, u] of g.links) { const li = document.createElement('li'), a = document.createElement('a'); a.textContent = n; a.href = u;
+            if (g.sample) { a.title = "On a couple's own site, this opens their registry"; a.addEventListener('click', e => e.preventDefault()); }
+            else { a.target = '_blank'; a.rel = 'noopener'; }
+            li.append(a); ul.append(li); }
+          el.append(ul); }
+        return true; }; }
     window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = list };
     window.AW_PICK = (id, v) => {
       const c = window.AW_CHOSEN?.find(c => c.id === id); if (!c || !ok(c, v)) return;

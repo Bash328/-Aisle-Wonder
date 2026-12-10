@@ -86,6 +86,22 @@ input,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:#1b1310;
 .err{color:#ff9d8f;margin:0}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+/* gifts: a brass key on a little shelf beside an unlit candle; lift the key into the light and the candle lights the list */
+.gifts .wrap{max-width:640px;text-align:center}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:clamp(28px,8vw,64px);width:min(100%,420px);margin:0 auto 30px;padding-bottom:4px;border-bottom:3px solid #3b2619}
+.gkey{background:none;border:0;padding:0 0 10px;cursor:pointer;display:grid;justify-items:center;gap:12px;color:var(--soft);font:14px Figtree,sans-serif;min-height:48px;-webkit-tap-highlight-color:transparent}
+.gkey img{width:118px;height:auto;rotate:-10deg;display:block;transition:translate 1s cubic-bezier(.4,0,.2,1),rotate 1s,opacity .5s .8s}
+.gkey span{transition:opacity .3s}
+.gkey.lift span{opacity:0}
+.gifts.open .gkey{pointer-events:none}.gifts.open .gkey img{opacity:0}
+.giftlist{opacity:0;translate:0 12px;transition:opacity 1s .5s,translate 1s .5s}
+.gifts.open .giftlist{opacity:1;translate:0 0}
+.gnote{color:var(--soft);max-width:44ch;margin:0 auto 18px}
+.glinks{list-style:none;margin:0;padding:0;display:grid;gap:6px;justify-items:center}
+.glinks li{display:block;padding:0;border:0}
+.glinks a{display:inline-block;padding:8px 4px;color:var(--ink);font:italic 24px "Bodoni Moda",serif;text-decoration:none;border-bottom:1px solid var(--wine)}
+.glinks a:hover{border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.gkey img,.giftlist{transition:none}}
 @media(prefers-reduced-motion:reduce){.f,.f.new,.f.puff{animation:none}.candle.big .f{transition:none}}
 </style>
 </head>
@@ -124,6 +140,14 @@ input,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:#1b1310;
       <label>Anything we should know (allergies, a song)<textarea name="m" rows="2" maxlength="200"></textarea></label>
       <div class="row"><button name="a" value="y">I'll be there</button><button name="a" value="n" class="no">Sadly, I can't</button></div>
     </form>
+  </div></section>
+  <section class="band gifts" id="gifts" hidden><div class="wrap">
+    <h2>A little shelf</h2>
+    <div class="shelf">
+      <button type="button" class="gkey" id="gkey" aria-controls="giftlist" aria-expanded="false"><img src="locks/key.webp" width="268" height="138" alt=""><span>Lift the key into the light</span></button>
+      <div class="candle" id="gcandle"><svg class="f out" data-r="380"><use href="#fl"/></svg><img class="w" src="candles/crest.webp" width="107" height="240" alt=""></div>
+    </div>
+    <div class="giftlist" id="giftlist" aria-live="polite"></div>
   </div></section>
 </main>
 <p class="foot aw-sample">Sample wedding · names, place and times are examples</p>
@@ -168,7 +192,7 @@ function frame(t){
   const fl=reduce?1:1+Math.sin(t/90)*.03+Math.sin(t/37)*.02;
   hole(mx,my,Math.min(W,H)*.42*fl+60);
   for(const [f,r] of rs){if(r.bottom<-200||r.top>H+200)continue;
-    hole(r.left+r.width/2,r.top+r.height*.6,(r.width>24?320*(1+.5*wishing):150)*fl)}
+    hole(r.left+r.width/2,r.top+r.height*.6,(r.width>24?320*(1+.5*wishing):+f.dataset.r||150)*fl)}   // data-r: a flame meant to light more than itself
   // warm tint where the light falls, and embers drifting up
   cx.globalCompositeOperation='source-over';const g=cx.createRadialGradient(mx,my,0,mx,my,260);g.addColorStop(0,'rgba(255,170,80,.10)');g.addColorStop(1,'rgba(255,170,80,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   if(embers.length){cx.globalCompositeOperation='lighter';
@@ -212,6 +236,14 @@ $('f').addEventListener('submit',async e=>{
   p.setAttribute('role','status');p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true});fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
   if(yes)setTimeout(()=>{const r=fig.querySelector('.f').getBoundingClientRect();sparks(r.left+r.width/2,r.top+4,22);wake()},900);
 });
+
+// gifts (personalize.js): the key rises into the candle's wick, the candle catches, and its light falls on the list
+if(window.AW_GIFTS?.($('giftlist'))){const g=$('gifts'),key=$('gkey'),fl=$('gcandle').querySelector('.f');g.hidden=false;
+  key.addEventListener('click',()=>{if(g.classList.contains('open'))return;
+    const im=key.querySelector('img'),k=im.getBoundingClientRect(),w=fl.getBoundingClientRect();key.classList.add('lift');
+    im.style.translate=`${(w.left+w.width/2-(k.left+k.width/2)).toFixed(0)}px ${(w.bottom-(k.top+k.height/2)).toFixed(0)}px`;im.style.rotate='-35deg';
+    setTimeout(()=>{fl.classList.remove('out');fl.classList.add('lit','new');watch();const r=fl.getBoundingClientRect();sparks(r.left+r.width/2,r.top+6,16);navigator.vibrate?.(10);
+      g.classList.add('open');key.setAttribute('aria-expanded','true');$('giftlist').querySelector('a')?.focus({preventScroll:true});wake()},reduce?0:950)});}
 }
 </script>
 </body>
