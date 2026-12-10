@@ -124,12 +124,11 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 .gifts h2{font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:6px 0 4px;color:#fff;font-weight:600}
 .gifts .sub{margin:0 auto 18px;max-width:34ch;font-size:16px}
 .gw{max-width:440px;margin:auto;container-type:inline-size}
-.case{display:block;position:relative;width:76%;margin:0 auto -4.6cqw;padding:0;background:none;border-radius:8px;z-index:1}
-.case:hover{transform:none}.case img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 8px #0007)}
-.gtag{position:absolute;left:50%;top:60%;transform-origin:53% 2%;width:17cqw;aspect-ratio:282/471;padding:8cqw 5.1cqw 0 0;background:url(train/label.webp) 0 0/100% 100%;color:#4a2a12;font:700 2.8cqw "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;
+.case{display:block;position:relative;width:100%;margin:0 auto;padding:0;background:none;border-radius:8px}  /* one photo: the suitcase in the rack's net, its handle at 48.4% across, 45% down */
+.case:hover{transform:none}.case img{display:block;width:100%;height:auto}
+.gtag{position:absolute;left:41.5%;top:44%;transform-origin:53% 2%;width:13cqw;aspect-ratio:282/471;padding:6.1cqw 3.9cqw 0 0;background:url(train/label.webp) 0 0/100% 100%;color:#4a2a12;font:700 2.2cqw "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;
   animation:swing 3.4s ease-in-out infinite}  /* the same label as below, hanging from the handle by its string */
 @keyframes swing{0%,100%{rotate:-7deg}50%{rotate:7deg}}
-.rail{display:block;width:100%;height:auto}  /* a photographed brass carriage rack */
 .gifts.open .case{animation:jolt .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes jolt{20%{transform:translate(-3%,-4%) rotate(-2deg)}45%{transform:translate(2%,0) rotate(1deg)}}
 .gifts.open .gtag{animation:drop .6s .25s ease-in forwards}
@@ -177,8 +176,7 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
     <h2 id="gh">Something for the journey?</h2>
     <p class="sub">There's a tag on our suitcase.</p>
     <div class="gw">
-      <button class="case" id="gcase" type="button" aria-expanded="false" aria-controls="glabel"><img src="train/suitcase.webp" width="324" height="183" alt=""><span class="gtag" aria-hidden="true">Gifts</span><span class="vh">Read the tag on our suitcase</span></button>
-      <img class="rail" src="train/rack.webp" width="782" height="244" alt="">
+      <button class="case" id="gcase" type="button" aria-expanded="false" aria-controls="glabel"><img src="train/rack-case.webp" width="900" height="381" alt=""><span class="gtag" aria-hidden="true">Gifts</span><span class="vh">Read the tag on our suitcase</span></button>
       <div class="glabel" id="glabel"><p class="gl">Luggage label · Lisboa → Sintra</p><p class="gto" id="gto"></p><div id="glist" inert></div></div>
     </div>
   </section>
