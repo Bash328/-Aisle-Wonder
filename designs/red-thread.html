@@ -353,16 +353,17 @@ function draw(time){
     cx.restore();
   }
   // the guest's own thread: on sending, their name is written in red where they typed it, then the thread
-  // drops from the heart's point, takes it, and carries it up to hang there as their tag
+  // drops from the heart's point, takes it, and carries it up to hang there as their tag; one thing at a time, the page still while the thread moves:
+  // written (0–0.7 s), held, the page glides to frame heart and name (1–2.2 s), the thread drops (2.3 s), takes it and lifts it (2.9–4.9 s)
   if(guest&&kp>=1){
-    const [tx,ty]=heart(1,1),y=ty-scrollY,a=(time-guest.t0)/1000,g=reduce||!guest.from?1:Math.min(1,a/2.6);
+    const [tx,ty]=heart(1,1),y=ty-scrollY,a=(time-guest.t0)/1000,g=reduce||!guest.from?1:Math.min(1,a/4.9);
     cx.save();cx.lineWidth=1.4;cx.globalAlpha=.8;cx.shadowBlur=0;cx.font='italic 22px "Instrument Serif",Georgia,serif';
     if(g<1){
-      const tw=cx.measureText(guest.name).width,fx=guest.from[0]+tw/2,m=ease(Math.max(0,Math.min(1,(a-.9)/1.7))),drop=Math.min(1,Math.max(0,(a-.5)/.5));
+      const tw=cx.measureText(guest.name).width,fx=guest.from[0]+tw/2,m=ease(Math.max(0,Math.min(1,(a-2.9)/2))),drop=Math.min(1,Math.max(0,(a-2.3)/.6));
       const nx=fx+(tx-fx)*m,ny=guest.from[1]-scrollY+(y+53-(guest.from[1]-scrollY))*m; // the name's centre
       if(drop>0){ // the thread comes down to the name, slack at first, and pulls taut as it lifts
         const ex=tx+(nx-tx)*drop,ey=y+10+(ny-17-y-10)*drop;cx.beginPath();cx.moveTo(tx,y+10);cx.quadraticCurveTo((tx+ex)/2-30*(1-m),Math.max(y+10,ey)+40*(1-m),ex,ey);cx.stroke()}
-      if(a>=.9){cx.globalAlpha=1;cx.fillStyle=col;cx.textAlign='center';cx.fillText(guest.name,nx,ny+7)} // the form wrote it; from here the thread carries it
+      if(a>=1){cx.globalAlpha=1;cx.fillStyle=col;cx.textAlign='center';cx.fillText(guest.name,nx,ny+7)} // the form wrote it; from here the thread carries it
     }else{ // the tag swings a little on its string
       const sw=reduce?0:Math.sin(time/900)*.08;cx.translate(tx,y+10);cx.rotate(sw);
       cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,26);cx.stroke();
@@ -440,7 +441,11 @@ f.addEventListener('submit',async e=>{
   const p=document.createElement('p');p.className='done';
   p.textContent=yes?`Thank you, ${name}. Your thread is tied in with ours.`:`We'll miss you, ${name}. Your thread is tied in anyway.`;
   p.setAttribute('role','status');p.tabIndex=-1;f.n.classList.add('written');wake(); // the name is written in red where it was typed...
-  setTimeout(()=>{f.replaceWith(p);p.focus({preventScroll:true});document.getElementById('knot').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});wake()},reduce?0:900); // ...then followed up to the heart
+  setTimeout(()=>{if(!reduce){p.style.minHeight=f.offsetHeight+'px';setTimeout(()=>{p.style.transition='min-height 1.2s ease';p.style.minHeight='0px'},4200)} // the page keeps its length until the name hangs, or it would jump
+    f.replaceWith(p);p.focus({preventScroll:true});wake(); // ...held a moment, then the page glides (and stops) so the heart and the name are both in view
+    const ty=heart(1,1)[1],s0=scrollY,s1=Math.max(0,Math.max(ty-innerHeight*.2,guest.from[1]-innerHeight*.85)),t0=performance.now();let stop=reduce;
+    if(reduce)scrollTo(0,s1);for(const ev of ['wheel','touchstart'])addEventListener(ev,()=>stop=true,{once:true,passive:true});
+    (function glide(n){if(stop)return;const k=Math.min(1,(n-t0)/1200);scrollTo(0,s0+(s1-s0)*(k<.5?2*k*k:1-(2-2*k)**2/2));if(k<1)requestAnimationFrame(glide)})(t0)},reduce?0:1000);
 });
 }
 </script>
