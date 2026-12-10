@@ -210,7 +210,12 @@ const REST=[560,1212,96],Y0=890,YB=1140,BLADE=168,GRIP=100;let cutDone=false,seg
 const knifeAt=(x,y,r)=>$('knife').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(2)})`);
 const hideBelow=y=>$('kcr').setAttribute('height',y==null?7000:y+3000);   // the blade below the icing is inside the cake
 const hint=t=>$('hint').textContent=t;
-function slit(x,to){$('slit').innerHTML=`<path d="M${x} ${Y0}V${to}" stroke="#6b5640" stroke-opacity=".55" stroke-width="2.6"/><path d="M${x+2} ${Y0+2}V${to}" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>`}
+// a slice is two cuts, W2 apart: yours, then the knife makes the second by itself; each cut is its own slit
+const W2=58;let second=false;   // second: where the first cut went in, while the knife makes the second
+function slit(x,to){const g=$('slit');let c=g.querySelector(`[data-x="${x}"]`);if(!c){c=document.createElementNS(NS,'g');c.dataset.x=x;g.append(c)}
+  c.innerHTML=`<path d="M${x} ${Y0}V${to}" stroke="#6b5640" stroke-opacity=".55" stroke-width="2.6"/><path d="M${x+2} ${Y0+2}V${to}" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>`}
+// a new slice starts clean: the last one's cuts and the slice on the board go
+function begin(x){if(!second){$('slit').innerHTML='';$('out').querySelector('.served')?.remove()}seg={x,tip:Y0,max:Y0};K.clip=true;hideBelow(Y0)}
 let scrapeAt=0;function scrape(){const n=performance.now();if(n-scrapeAt<70)return;scrapeAt=n;
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=ac.sampleRate*.09|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
     const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=900+Math.random()*500;f.Q.value=1.2;g.gain.value=.05;src.connect(f).connect(g).connect(ac.destination);src.start(t)}catch(e){}}
@@ -228,9 +233,9 @@ function kLoop(t){
   if(held&&!seg){const vx=K.fx-K.lfx;K.lfx=K.fx;
     K.tx=K.fx;K.ty=K.fy+GRIP;K.tr=Math.max(-16,Math.min(16,-vx*1.1));
     // over the cake the icing stops the blade: it rests on top until it stands upright, then goes in
-    if(K.x>300&&K.x<560&&K.ty+BLADE>Y0){if(Math.abs(K.r)<10&&K.y+BLADE>Y0-8){seg={x:K.x,tip:K.y+BLADE>Y0?Y0:K.y+BLADE,max:Y0};seg.tip=Y0;K.clip=true;hideBelow(Y0);hint('Keep pushing down…')}else{K.ty=Y0-BLADE;K.tr*=.5}}}
+    if(K.x>300&&K.x<560&&K.ty+BLADE>Y0){if(Math.abs(K.r)<10&&K.y+BLADE>Y0-8){begin(K.x);hint('Keep pushing down…')}else{K.ty=Y0-BLADE;K.tr*=.5}}}
   if(seg){
-    const want=K.auto?Y0+(YB-Y0)*Math.min(1,(t-K.auto)/1300):Math.min(YB,K.fy+GRIP+BLADE);
+    const want=K.auto?Y0+(YB-Y0)*Math.min(1,(t-K.auto)/(second?650:1300)):Math.min(YB,K.fy+GRIP+BLADE);
     if(!K.auto&&want<Y0-40){seg=null;hint('Push it right down to the board for a slice.')}   // lifted back out: the slit stays
     else{const d=want-seg.tip,s=d>0?Math.min(d*.22,7):d*.35;seg.tip=Math.max(Y0,seg.tip+s);   // in it gives slowly; out it comes freely
       if(seg.tip>seg.max){seg.max=seg.tip;slit(seg.x,seg.max);if(s>.6){scrape();crumb(seg.x);navigator.vibrate?.(2)}}
@@ -246,17 +251,22 @@ function kLoop(t){
   knifeAt(K.x,K.y,K.r);
   if(held||seg||!near||K.q.length||K.then)requestAnimationFrame(kLoop);else kOn=false}
 function served(){const x=seg.x;seg=null;held=false;K.auto=0;tone(160,.2,.12,'triangle');navigator.vibrate?.([12,40,12]);
-  // the knife comes up out of the cake and lies back down on the table
-  goTo([x,Y0-BLADE-70,0],REST);
-  // and a slice slides out towards you
-  const im=document.createElementNS(NS,'image');im.setAttribute('href','cake/slice.webp');im.setAttribute('x',x-75);im.setAttribute('y',Y0+40);im.setAttribute('width',150);im.setAttribute('height',125);im.setAttribute('filter','url(#lift)');im.style.transformBox='fill-box';im.style.transformOrigin='50% 50%';$('out').append(im);
-  const go=()=>{im.remove();$('sliceSec').classList.add('on');if(!cutDone)$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'});cutDone=true;hint('There you go. Every layer is a chapter.')};
-  if(reduce)go();else im.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate(0,60px) scale(1)',opacity:1,offset:.35},{transform:'translate(-40px,200px) scale(1.5)',opacity:1,offset:.8},{transform:'translate(-50px,230px) scale(1.55)',opacity:0}],
-    {duration:1500,easing:'ease-in-out'}).finished.then(go)}
+  // the first cut is yours: the knife lifts out and makes the second a slice's width along
+  if(!second){const x2=x-W2>300?x-W2:x+W2;second=x;
+    if(reduce){slit(x2,YB);second=false;return served2(x,x2)}
+    hint('And once more…');goTo([x,Y0-BLADE-40,0],[x2,Y0-BLADE-24,0]);K.then=()=>{begin(x2);K.auto=performance.now();kWake()};return}
+  const first=second;second=false;served2(first,x)}
+// then the knife lies back down on the table, and the slice between the cuts slides forward out of the cake onto the board
+function served2(a,b){const m=(a+b)/2;goTo([b,Y0-BLADE-70,0],REST);
+  const im=document.createElementNS(NS,'image');im.setAttribute('class','served');im.setAttribute('href','cake/slice.webp');im.setAttribute('x',m-200);im.setAttribute('y',1102);im.setAttribute('width',160);im.setAttribute('height',133);im.setAttribute('filter','url(#lift)');im.style.transformBox='fill-box';im.style.transformOrigin='50% 100%';$('out').append(im);
+  const go=()=>{$('sliceSec').classList.add('on');if(!cutDone)setTimeout(()=>$('sliceSec').scrollIntoView({behavior:reduce?'auto':'smooth'}),reduce?0:900);cutDone=true;hint('There you go. Every layer is a chapter.')};
+  // from the gap, small and half inside the cake, forward and down, and aside to rest on the board clear of the knife
+  if(reduce)go();else im.animate([{transform:'translate(120px,-150px) scale(.4)',opacity:0},{transform:'translate(115px,-120px) scale(.55)',opacity:1,offset:.25},{transform:'translate(10px,-10px) scale(1.02)',offset:.85},{transform:'none'}],
+    {duration:1100,easing:'cubic-bezier(.4,0,.2,1)'}).finished.then(go)}
 // the button, or Enter on the knife: the knife lifts itself over the cake and makes the same cut
 function cut(){if(seg||held||K.then)return;
-  if(reduce){seg={x:430,tip:YB,max:YB};slit(430,YB);served();K.x=K.tx;K.y=K.ty;K.r=K.tr;knifeAt(...REST);return}
-  goTo([430,Y0-BLADE-24,0]);K.then=()=>{seg={x:430,tip:Y0,max:Y0};K.clip=true;hideBelow(Y0);K.auto=performance.now();kWake()}}
+  if(reduce){begin(430);seg.tip=seg.max=YB;slit(430,YB);served();K.x=K.tx;K.y=K.ty;K.r=K.tr;knifeAt(...REST);return}
+  goTo([430,Y0-BLADE-24,0]);K.then=()=>{begin(430);K.auto=performance.now();kWake()}}
 {const k=$('knife');
  k.addEventListener('pointerdown',e=>{if(seg||K.then)return;e.preventDefault();held=true;k.setPointerCapture(e.pointerId);[K.fx,K.fy]=pt(e);K.lfx=K.fx;K.q=[];kWake();tone(520,.08,.03);hint('Now push it down into the cake.')});
  k.addEventListener('pointermove',e=>{if(held)[K.fx,K.fy]=pt(e)});
