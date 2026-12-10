@@ -6,7 +6,7 @@
 <title>The Red Thread</title>
 <script src="personalize.js"></script>
 <script src="rsvp.js"></script>
-<meta name="claude:search" content="A wedding website design built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tangled at each chapter until a visitor pulls the knot loose and the card slides out, and tie into a heart at the wedding date; visitors can pluck and stretch the threads, and every guest who replies ties a thread of their own into the heart, ending in a small name tag. Two more threads loop down the page edges and, when the gift box is tied, come in to sew a flower round it. Minimal paper-white editorial look with one red accent.">
+<meta name="claude:search" content="A wedding website design built around the legend of the red thread of fate. Two red threads start at the couple's names and weave down the page through their story, tangled at each chapter until a visitor pulls the knot loose and the card slides out, and tie into a heart at the wedding date; visitors can pluck and stretch the threads, and every guest who replies ties a thread of their own into the heart, ending in a small name tag. Minimal paper-white editorial look with one red accent.">
 <style>/* its type, served from here (SIL Open Font License or Apache, see fonts/LICENSES.txt) */
 @font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjgn7MsNo.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -20,7 +20,7 @@
 <style>
 /* VOICE: tender, quiet, sure of itself; lots of air.
    IDEA: the red thread of fate: two threads that wander apart and end in one heart, tied at its point.
-   PICTURE: the thread itself, live on canvas, pluckable, passing under the paper cards; two more loop down the edges and sew a flower round the gift.
+   PICTURE: the thread itself, live on canvas, pluckable, passing under the paper cards.
    COLOUR and TYPE: paper white, ink, one thread red; at night ink paper with a glowing thread. Instrument Serif + Karla.
    LAYOUT: names wide apart at the top, story cards alternating sides, knot and reply card at the end. */
 :root{color-scheme:light dark;--bg:light-dark(#f3ece3,#141113);--ink:light-dark(#1b1718,#efe9e6);--soft:light-dark(#6d6466,#a99fa0);--red:light-dark(#d1253a,#ff4a5c);--card:light-dark(#fdfaf6,#1d181a);--line:light-dark(#e3d8cb,#2c2628)}
@@ -107,7 +107,7 @@ button{font:500 16px Karla,sans-serif;letter-spacing:.04em;background:var(--red)
 .gifts h2{margin:0 0 6px;font-size:clamp(34px,6vw,52px);line-height:1.02}
 .gifts .sub{margin:0;color:var(--soft);max-width:42ch}
 .gifts .gk{margin:0 0 10px}
-.gb{display:block;width:min(300px,64vw);height:auto;margin:20px 0 calc(min(300px,64vw)*.3 + 14px);overflow:visible}  /* room below for the flower's lowest petal */
+.gb{display:block;width:min(300px,74vw);height:auto;margin:20px 0 18px;overflow:visible}
 .gb path{fill:none;stroke:var(--red);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
 .gb .box{stroke-dashoffset:.9}  /* untied: only the thread hanging, the first 11% of the line */
 .gb .face{fill:var(--card);stroke:none;opacity:0}
@@ -121,7 +121,11 @@ button{font:500 16px Karla,sans-serif;letter-spacing:.04em;background:var(--red)
 @keyframes tug{30%{scale:1.04 .96}60%{scale:.98 1.02}}
 .gifts.open #gtie{display:none}
 .gifts #gtie{padding:14px 26px}
-#glist{display:none;width:min(460px,100%);margin-top:8px;background:var(--card);box-shadow:0 1px 0 var(--line),0 30px 50px -34px #5a3a3a99;padding:26px clamp(20px,6vw,34px) 18px}
+#glist{display:none;position:relative;width:min(460px,100%);margin-top:8px;background:var(--card);box-shadow:0 1px 0 var(--line),0 30px 50px -34px #5a3a3a99;padding:50px clamp(36px,10vw,54px) 132px}  /* room inside for the border the threads sew */
+#glist .frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.frame path{fill:none;stroke:var(--red);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset var(--t) linear var(--d)}
+.frame circle{fill:var(--red);opacity:0;transition:opacity .3s var(--d)}
+.frame.on path{stroke-dashoffset:0}.frame.on circle{opacity:1}.frame.done *{transition:none}
 .gifts.open #glist{display:block;animation:gin .9s 2.8s both}
 @keyframes gin{from{opacity:0;translate:0 12px}}
 #glist .gnote{margin:0 0 10px;font:italic 21px/1.35 "Instrument Serif",Georgia,serif;color:var(--ink)}
@@ -222,33 +226,6 @@ function layout(){
   const n=Math.ceil((knotY-startY)/STEP)+1;
   // keep plucks across resizes only if sample count is unchanged
   if(A.length!==n){A=mk(n);B=mk(n)}
-  // the edge threads end just below the gift's flower (its centre is the box's, 266 down the 362-tall drawing), or below the heart on a site without gifts
-  const gs=document.getElementById('gifts'),g=gs.querySelector('.gb').getBoundingClientRect(),s=g.width/300;
-  fl=gs.hidden?null:{x:g.left+150*s,y:g.top+scrollY+266*s,R:Math.min(.62*g.width,W/2-40)};
-  edgeEnd=fl?fl.y+fl.R+30:knotY+22*hr+60;EK=W<600?.7:1;
-}
-// two more threads, one down each edge from the very top, sewing a chain of loops that breathe as the reader goes down;
-// tie the gift's bow and they come in from the sides, each sewing half of an eight-petal flower round the box, meeting at the top (as the heart is made)
-let tiedAt=0,fl=null,edgeEnd=0,EK=1;
-const edge=(s,side)=>{const r=(12+5*Math.sin(s*.21))*EK,x0=side<0?Math.max(24*EK,W*.024):W-Math.max(24*EK,W*.024);
-  return[x0-side*(r*Math.cos(s)+6*EK*Math.sin(s*.13)),-30+8*EK*s+r*Math.sin(s)]};  // a loop wherever the radius beats the 8 px it moves down per turn
-const petal=(f,side)=>{const a=f*Math.PI,p=fl.R*Math.abs(Math.cos(4*a))**.6;return[fl.x+side*Math.sin(a)*p,fl.y+Math.cos(a)*p]};  // f: 0 the bottom tip, 1 the top
-function edges(time){
-  const t=tiedAt&&fl?(reduce?9:(time-tiedAt)/1000):0,e=Math.min(1,t/.7),f=Math.max(0,Math.min(1,(t-.6)/2));
-  const reach=reduce||t?1e9:scrollY+H*.8,sEnd=(edgeEnd+30)/(8*EK),s0=Math.max(0,(scrollY-P-60)/(8*EK)),s1=Math.min(sEnd,(Math.min(reach,scrollY+H+P+60)+30)/(8*EK));  // tied, they run all the way to their end
-  cx.save();cx.lineWidth=1.5;cx.globalAlpha=.75;
-  if(f>=1){cx.beginPath();for(const side of [-1,1])for(let u=0;u<=1.001;u+=.01){const [x,y]=petal(u,side);u?cx.lineTo(x,y-scrollY):cx.moveTo(x,y-scrollY)}
-    cx.fillStyle=col;cx.globalAlpha=.05*Math.min(1,(t-2.6)/.6);cx.fill();cx.globalAlpha=.75}
-  for(const side of [-1,1]){
-    cx.beginPath();let first=true;
-    for(let s=s0;s<=s1+.001;s+=.12){const [x,y]=edge(Math.min(s,s1),side);first?cx.moveTo(x,y-scrollY):cx.lineTo(x,y-scrollY);first=false}
-    if(t>0){const [ex,ey]=edge(sEnd,side),bx=fl.x,by=fl.y+fl.R;cx.moveTo(ex,ey-scrollY);
-      for(let u=.02;u<=e+.001;u+=.02){const v=1-u;cx.lineTo(v**3*ex+3*v*v*u*ex+3*v*u*u*(bx+side*fl.R*.7)+u**3*bx,v**3*ey+3*v*v*u*(ey+50)+3*v*u*u*(by+40)+u**3*by-scrollY)}
-      for(let u=0;u<=f+.001;u+=.006){const [x,y]=petal(Math.min(u,f),side);cx.lineTo(x,y-scrollY)}}
-    cx.stroke();
-  }
-  if(f>=1){cx.fillStyle=col;cx.globalAlpha=1;cx.beginPath();cx.arc(fl.x,fl.y-fl.R-scrollY,2.6,0,7);cx.fill()}  // where the two meet
-  cx.restore();
 }
 const mk=n=>Array.from({length:n},()=>({d:0,v:0}));
 // base path: wander apart, cross near each chapter, converge on the top of the heart
@@ -378,7 +355,6 @@ function draw(time){
   cv.style.transform=`translateY(${scrollY-P}px)`;cx.setTransform(dpr,0,0,dpr,0,P*dpr);cx.clearRect(0,-P,W,H+2*P); // the canvas follows the reader; drawing stays in screen terms
   const reach=reduce?knotY+1e4:scrollY+H*.8;
   cx.lineWidth=2.2;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=col;cx.shadowColor=col;cx.shadowBlur=dark?8:0;
-  edges(time);
   // only the stretch of thread on screen is walked through
   const i0=Math.max(0,Math.floor((scrollY-P-20-startY)/STEP)),i1=Math.min(A.length-1,Math.ceil((Math.min(reach,scrollY+H+P+20)-startY)/STEP));
   for(const [arr,w] of [[A,0],[B,1]]){
@@ -486,7 +462,7 @@ function loop(t){
     else if(k.l<1&&!k.go&&drag?.k!==k){const y=k.y-scrollY;if(y<H*.75)k.seen??=t;else k.seen=null;if(y<H*.25||k.seen!=null&&t-k.seen>3000)untie(k)}}
   energy=step(A)+step(B);
   draw(t);
-  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2800||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600||tiedAt&&t-tiedAt<3300;
+  const busy=energy>.5||scrollY!==lastSY||floaters.length||guest&&t-guest.t0<2800||t-beatAt<900||(kpNow>=1&&!reduce)||!reduce&&scrollY+H>startY||grab||K.some(k=>k.go&&k.l<1)||label&&t-label.t0<2600;
   lastSY=scrollY;
   if(busy&&!document.hidden)requestAnimationFrame(loop);else running=false;
 }
@@ -522,11 +498,62 @@ f.addEventListener('submit',async e=>{
     (function glide(n){if(stop)return;const k=Math.min(1,(n-t0)/1200);scrollTo(0,s0+(s1-s0)*(k<.5?2*k*k:1-(2-2*k)**2/2));if(k<1)requestAnimationFrame(glide)})(t0)},reduce?0:1000);
 });
 // gifts (personalize.js): only on a site with a registry. Tie the bow: the thread sews the box, the ribbon, the bow, a pluck as each
-// is done, and the couple's note and links appear
+// is done, and the couple's note and links appear, and two threads sew a border round them
 {const gs=document.getElementById('gifts'),gl=document.getElementById('glist');
+// then two threads come up from below and sew a border round the list, as a pen would: one at the bottom left, its flourish, up the
+// left side, the corner and along the top; the other at the bottom right, two lilies, the bottom edge and a vine up the right side.
+// Built to the card's size (w x h px); returns each thread's lines in the order it sews them, and the dots (with the line they follow)
+function frame(w,h,drop){
+  const k=Math.min(1,w/460),e=12,A=[],B=[],dots=[];let th=A;
+  const pt=p=>Math.round(p[0]*10)/10+' '+Math.round(p[1]*10)/10,pl=ps=>'M'+ps.map(pt).join('L'),add=d=>th.push(d),dot=(x,y,r=1.6)=>dots.push([x,y,r,th,th.length-1]);
+  const along=(fn,u)=>{const [x,y]=fn(u),a=fn(Math.max(0,u-.01)),b=fn(Math.min(1,u+.01));return[x,y,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+  const curl=(x,y,a,r,turn)=>{const s=Math.sign(turn),nm=a+s*Math.PI/2,cx=x+Math.cos(nm)*r,cy=y+Math.sin(nm)*r,ps=[],n=Math.ceil(Math.abs(turn)*30);  // carries on from (x,y), heading a, and curls in
+    for(let i=1;i<=n;i++){const u=i/n,b=nm+Math.PI+turn*2*Math.PI*u,q=r*(1-.8*u);ps.push([cx+Math.cos(b)*q,cy+Math.sin(b)*q])}return ps};
+  const leafD=(x,y,a,l,wd)=>{const c=Math.cos(a),s=Math.sin(a),mx=x+c*l/2,my=y+s*l/2;return`Q${pt([mx-s*wd*2,my+c*wd*2])} ${pt([x+c*l,y+s*l])}Q${pt([mx+s*wd*2,my-c*wd*2])} ${pt([x,y])}`};
+  const leaf=(x,y,a)=>add(`M${pt([x,y])}`+leafD(x,y,a,11*k,3.6*k));
+  const bud=(x,y,a)=>{const bx=x+Math.cos(a)*9*k,by=y+Math.sin(a)*9*k;add(`M${pt([x,y])}L${pt([bx,by])}`+leafD(bx,by,a,8*k,3.4*k))};
+  const sparkle=(x,y,s)=>add(`M${pt([x,y-s])}Q${pt([x,y])} ${pt([x+s*.7,y])}Q${pt([x,y])} ${pt([x,y+s])}Q${pt([x,y])} ${pt([x-s*.7,y])}Q${pt([x,y])} ${pt([x,y-s])}`);
+  const vine=(fn,leaves=[],buds=[],end)=>{const ps=[];for(let i=0;i<=50;i++)ps.push(fn(i/50));if(end){const [x,y,a]=along(fn,1);ps.push(...curl(x,y,a,end[0]*k,end[1]))}add(pl(ps));
+    leaves.forEach((u,i)=>{const [x,y,a]=along(fn,u);leaf(x,y,a+(i%2?.8:-.8))});buds.forEach((u,i)=>{const [x,y,a]=along(fn,u);bud(x,y,a+(i%2?-.9:.9))})};
+  const lily=(cx,cy,r,rot)=>{
+    for(let i=0;i<5;i++){const a=rot+i*2*Math.PI/5,c=Math.cos(a),s=Math.sin(a),P=(l,n)=>pt([cx+c*l-s*n,cy+s*l+c*n]),W=r*.48;
+      add(`M${P(3,0)}C${P(r*.35,W)} ${P(r*.85,W*.8)} ${P(r,0)}C${P(r*.85,-W*.8)} ${P(r*.35,-W)} ${P(3,0)}`);add(`M${P(r*.2,0)}L${P(r*.6,0)}`)}  // a petal, and its vein
+    for(let i=0;i<6;i++){const a=rot+.3+i*1.05,l=r*(.42+.12*(i%2)),x=cx+Math.cos(a)*l,y=cy+Math.sin(a)*l;add(`M${pt([cx,cy])}L${pt([x,y])}`);dot(x,y,1.4)}};  // the stamens
+  // the first thread, up from the bottom of the page at the left
+  add(`M-24 ${h+drop}C-24 ${h+drop*.4} ${e} ${h+30} ${e} ${h-30*k}`);
+  add(pl([[e,h-30*k],...curl(e,h-30*k,-Math.PI/2,10*k,1.2)]));
+  vine(u=>[e+6*k+52*k*u,h-12*k-42*k*u**1.4],[.35,.6,.82],[],[5,1]);dot(e+24*k,h-8*k);add(pl([[e+44*k,h-e],...curl(e+44*k,h-e,-Math.PI/2,7*k,1.1)]));
+  sparkle(e,h-60*k,5*k);add(`M${e} ${h-66*k}L${e} ${132*k}`);sparkle(e,126*k,5*k);
+  vine(u=>[e+12*k*Math.sin(u*Math.PI*1.5),120*k-(120*k-e-6)*u],[.3,.7],[],[7,1.1]);
+  vine(u=>[e+8*k+44*k*u,e+10*k+50*k*u**1.2],[.3,.55],[.85]);dot(e+40*k,e+30*k);dot(e+6*k,e+64*k);add(pl([[e+34*k,e+4],...curl(e+34*k,e+4,Math.PI/2,7*k,-1.1)]));
+  vine(u=>[e+16*k+(w*.62-e-16*k)*u,e+2+4*k*Math.sin(u*Math.PI*3)],[.15,.4],[],[7,-1.2]);sparkle(w*.62+24*k,e+4*k,6*k);dot(w*.62+38*k,e+12*k);
+  // the second, up from the bottom of the page at the right
+  th=B;
+  add(`M${w+24} ${h+drop}C${w+24} ${h+drop*.4} ${w-40*k} ${h+20} ${w-104*k} ${h-44*k}`);
+  lily(w-104*k,h-44*k,34*k,.4);lily(w-58*k,h-98*k,38*k,-.2);
+  vine(u=>[w-146*k-(w*.7-146*k)*u,h-e-2-5*k*Math.sin(u*Math.PI*2.5)],[.2,.45,.7],[.3,.85],[7,1.1]);dot(w*.5,h-e-12*k);
+  vine(u=>[w-e-4*k-26*k*(1-u)**2+4*k*Math.sin(u*Math.PI*3),h-136*k-(h-200*k)*u],[.15,.35,.55,.75],[.25,.65],[12,-1.3]);
+  sparkle(w-34*k,h*.42,6*k);dot(w-26*k,h*.42+16*k);
+  return{A,B,dots};
+}
+let sewn='';
+function sew(animate){
+  const w=gl.offsetWidth,h=gl.offsetHeight,{A,B,dots}=frame(w,h,document.documentElement.scrollHeight-gl.getBoundingClientRect().bottom-scrollY);sewn=w+'x'+h;
+  let svg=gl.querySelector('.frame');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','frame');svg.setAttribute('aria-hidden','true');gl.append(svg)}
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=[...A,...B].map(d=>`<path pathLength="1" d="${d}"/>`).join('')+dots.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  if(!animate)return svg.classList.add('on','done');
+  // each thread sews its lines one after another at one steady speed, both starting as the list fades in and taking 3.4 s
+  const ps=[...svg.querySelectorAll('path')],ends=[A,B].map((L,j)=>{const mine=ps.splice(0,L.length),len=mine.map(p=>p.getTotalLength()),tot=len.reduce((a,b)=>a+b);let t=3;
+    return mine.map((p,i)=>{const d=3.4*len[i]/tot;p.style.cssText=`--d:${t}s;--t:${d}s`;return t+=d})});
+  svg.querySelectorAll('circle').forEach((c,i)=>c.style.setProperty('--d',ends[dots[i][3]===A?0:1][dots[i][4]]+'s'));
+  svg.getBoundingClientRect();svg.classList.add('on');
+}
+new ResizeObserver(()=>{if(sewn&&gl.offsetWidth+'x'+gl.offsetHeight!==sewn)sew(false)}).observe(gl);  // a new width re-lays it, already sewn
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;
-  document.getElementById('gtie').addEventListener('click',()=>{gs.classList.add('open');gl.inert=false;tiedAt=performance.now();wake();  // the edge threads come in for the flower
+  document.getElementById('gtie').addEventListener('click',()=>{gs.classList.add('open');gl.inert=false;sew(!reduce);
     setTimeout(()=>{note(2,7,.8);setTimeout(()=>note(4,7,.6),reduce?0:600);setTimeout(()=>{note(6,7,.5);navigator.vibrate?.(10)},reduce?0:1100)},reduce?0:1600);  // the box, the ribbon, the bow
+    if(!reduce){setTimeout(()=>note(1,7,.4),3100);setTimeout(()=>note(5,7,.4),6400)}  // the border's threads come in, and finish
     setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:3300)})}}
 }
 </script>
