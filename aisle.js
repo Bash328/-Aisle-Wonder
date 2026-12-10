@@ -823,7 +823,7 @@ async function start(done) {
 
       nav.classList.toggle('on', s > FORM + .3 && s < LAST - .3);
       const back = s > (FORM + LAST) / 2; if (look && look.hidden !== back) look.hidden = back;   // on the red wall after the gallery, "Just look around" would only lead back to its start
-      hint.style.opacity = 1 - ss(.08, .3, s);
+      hint.style.opacity = 1 - ss(.2, .6, s);   // stays while you take the first steps
       more.style.opacity = ss(LAST - .3, LAST - .05, s);
       skip.style.opacity = 1 - ss(3.2, 3.9, s);
       skip.style.visibility = s > 4 ? 'hidden' : '';
