@@ -139,7 +139,30 @@ body.single .slip{font-size:3vw}
 .ribbon{position:absolute;top:-4%;left:calc(50% + var(--pw)*.72);width:5%;height:38%;background:url(popup/ribbon.webp) 50% 0/100% 100%;filter:drop-shadow(1px 2px 2px #0005);transform:translateZ(3px);pointer-events:none;opacity:0;transition:opacity .6s}
 .book.kept .ribbon{opacity:1}
 #resume[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.pop,.book,body.single .book,.page.R::after,.slip{transition:none}.up .pop.wob{animation:none}}
+/* gifts (only on a site with a registry): the pocket inside a library book's back cover; pull the card and it comes up out of it */
+.gifts{max-width:620px;margin:0 auto;padding:clamp(30px,6vw,60px) 16px 10px;text-align:center}
+.gifts[hidden],.full .gifts{display:none}
+.gifts h2{font-size:clamp(24px,3.6vw,34px)}
+.gifts .gsub{margin:8px auto 20px;color:#bfe3df;max-width:32em}
+.gstack{display:grid;justify-items:center}
+.gcard{display:none;position:relative;z-index:0;width:min(400px,100%);margin-bottom:16px;padding:16px 22px 12px;text-align:left;color:var(--ink);border-radius:3px;box-shadow:0 10px 24px -10px #0008;
+  background:linear-gradient(#0000 0 46px,#c4441f 46px 48px,#0000 48px),var(--paper)}
+.gcard::before{content:"Borrowed with love";display:block;height:30px;font:400 15px/30px Chango,sans-serif;color:var(--cloth);letter-spacing:.02em}
+.gifts.open .gcard{display:block;transform-origin:50% 100%;animation:gpull 1s .25s cubic-bezier(.2,.7,.3,1) both}
+@keyframes gpull{from{transform:translateY(95%) scale(.3);opacity:0}25%{opacity:1}60%{transform:translateY(-6%) scale(.92) rotate(-2deg)}}
+.gpocket{position:relative;z-index:1;display:block;padding:0;border-radius:0;min-height:0;background:none;width:clamp(130px,30vw,170px);cursor:pointer;transition:transform .3s;-webkit-tap-highlight-color:transparent}
+.gpocket img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 12px #0006)}
+.gpocket:hover{transform:rotate(-2deg)}
+.gpocket:focus-visible{outline:2px solid var(--sun);outline-offset:6px}
+.gifts.open .gpocket{cursor:default;transform:none}
+.ghint{margin:12px 0 0;color:#bfe3df;font-size:14px}.gifts.open .ghint{visibility:hidden}
+.gcard .gnote{margin:12px 0 4px}
+.gcard ul{list-style:none;margin:0;padding:0}
+.gcard li{border-bottom:1px solid #7cc6fe88}   /* the card's ruled lines */
+.gcard a{display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;font:800 18px/1.2 Nunito,sans-serif;color:var(--ink);text-decoration:none}
+.gcard a::after{content:"→";color:var(--cloth)}
+.gcard a:hover{color:var(--cloth)}
+@media(prefers-reduced-motion:reduce){.pop,.book,body.single .book,.page.R::after,.slip{transition:none}.up .pop.wob{animation:none}.gifts.open .gcard{animation:none}}
 </style>
 </head>
 <body>
@@ -158,6 +181,13 @@ body.single .slip{font-size:3vw}
 </div>
 <div class="under" aria-live="polite"><p id="cap">Every wedding has a story. Ours has cardboard.</p></div>
 <div class="ctl"><button class="ghost" id="prev" disabled>Previous page</button><button id="next">Open the book</button><button class="ghost" id="resume" hidden></button></div>
+<section class="gifts" id="gifts" aria-labelledby="gh" hidden>
+  <h2 id="gh">Tucked in the back</h2>
+  <p class="gsub">Every good library book has a pocket inside its back cover. Ours has a card in it.</p>
+  <div class="gstack"><div class="gcard" id="glist" inert></div>
+    <button type="button" class="gpocket" id="gpocket" aria-controls="glist" aria-expanded="false" aria-label="The pocket inside the back cover: pull the card out"><img src="popup/pocket.webp" width="202" height="275" alt=""></button></div>
+  <p class="ghint">Pull the card out.</p>
+</section>
 <p class="foot">Drag a page by its corner, tap it, or use the arrow keys<span class="aw-sample"> · sample wedding: names, story, place and times are examples</span></p>
 <script>
 {
@@ -344,6 +374,12 @@ document.addEventListener('click',e=>{const sl=e.target.closest('.slip');if(!sl)
  if(k>0&&k<SP.length){const r=$('resume');r.hidden=false;r.textContent=`Back to page ${single?k*2+1:k+1}`;book.classList.add('kept');$('cap').textContent='We kept your place. Open the book, or go straight back to it.';
   r.addEventListener('click',()=>{if(busy)return;i=k;book.classList.remove('closed');cover.hidden=true;if(single)setSide('L');render(i);rise();swish();r.hidden=true})}}
 $('togo').textContent=window.AW_TOGO?.()||'';
+// gifts (personalize.js): only on a site with a registry. The library pocket inside the back cover: pull its card and it slides up out
+// of it, with the couple's note and their gift links written on its lines
+{const gs=$('gifts'),gl=$('glist'),pk=$('gpocket');
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;
+  pk.addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;pk.setAttribute('aria-expanded','true');
+    swish();navigator.vibrate?.(8);setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1250)})}}
 }
 </script>
 </body>
