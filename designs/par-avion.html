@@ -63,7 +63,7 @@ li time{font-family:"Courier Prime",monospace;white-space:nowrap;color:var(--red
 #letter.gone{opacity:0;pointer-events:none}
 #dart{position:absolute;left:50%;width:150px;margin:-29px 0 0 -75px;opacity:0;pointer-events:none;cursor:grab;touch-action:none;filter:drop-shadow(0 10px 8px #14213d33);
   transform:rotate(-90deg) scale(.8) scaleX(-1);transition:opacity .3s,transform .55s cubic-bezier(.3,1.35,.5,1)}
-#dart.on{opacity:1;pointer-events:auto;transform:rotate(-35deg) scaleX(-1)}
+#dart.on{opacity:1;pointer-events:auto;transform:rotate(-90deg) scaleX(-1)}
 #dart.held{transition:none;cursor:grabbing}
 label,.lab{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft);margin-top:14px}
 input,textarea{font:17px "Courier Prime",monospace;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:8px 2px;min-height:44px;resize:vertical}
@@ -267,15 +267,17 @@ L.addEventListener('submit',async e=>{
   catch(err){const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=err.message;L.append(p);return}
   finally{fold.disabled=false}
   sealed=!!note;mine={n:L.n.value.trim(),m:(yes?'':'Can\'t come, sends love. ')+(note?'Sealed for the anniversary ✉':''),me:true,sz:1.3,w:0};
-  // the letter folds in two steps, then the dart it made becomes the plane, aimed up and away, ready to throw
+  // the letter folds in two steps, then the dart it made becomes the plane, nose up into the sky, ready to throw
   L.classList.add('f1');const dart=$('dart');
   setTimeout(()=>L.classList.add('folded'),reduce?0:420);
-  setTimeout(()=>{const y=L.offsetTop+L.offsetHeight/2;dart.style.top=y+'px';$('aim').style.top=y+80+'px';
+  setTimeout(()=>{const y=L.offsetTop+L.offsetHeight/2;dart.style.top=y+'px';$('aim').style.top=y+105+'px';
     dart.classList.add('on');L.classList.add('gone');$('aim').classList.add('on');$('throw').focus({preventScroll:true})},reduce?0:950);
 });
-const dart=$('dart'),AIM=-35*Math.PI/180;let dartA=AIM;
+const dart=$('dart'),AIM=-Math.PI/2;let dartA=AIM;
+// it is thrown forward, away from you: up into the sky, at most 30° either side, never sideways or down
+const aim=(dx,dy)=>Math.min(Math.max(Math.atan2(-Math.abs(dy),dx),AIM-.52),AIM+.52);
 // pulling the plane back aims it: it turns to point the way it will go
-function pose(dx,dy){const l=Math.hypot(dx,dy),k=l>140?140/l:1;dx*=k;dy*=k;dartA=l>12?Math.atan2(-dy,-dx):AIM;
+function pose(dx,dy){const l=Math.hypot(dx,dy),k=l>140?140/l:1;dx*=k;dy*=k;dartA=l>12?aim(-dx,-dy):AIM;
   dart.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${dartA}rad) scaleX(-1)`}
 function launch(vx,vy){
   if(!mine||mine.th!==undefined)return;
@@ -296,9 +298,9 @@ dart.addEventListener('pointerdown',e=>{if(!mine||mine.th!==undefined)return;dra
 dart.addEventListener('pointermove',e=>{if(drag)pose(e.clientX-drag[0],e.clientY-drag[1])});
 const letGo=e=>{if(!drag)return;const dx=drag[0]-e.clientX,dy=drag[1]-e.clientY;drag=null;
   if(Math.hypot(dx,dy)<20||e.type==='pointercancel'){dart.classList.remove('held');dartA=AIM;dart.style.transform='';return}   // not pulled: it settles back
-  launch(dx*.09,dy*.09)};
+  const a=aim(dx,dy),sp=Math.hypot(dx,dy)*.09;launch(Math.cos(a)*sp,Math.sin(a)*sp)};
 dart.addEventListener('pointerup',letGo);dart.addEventListener('pointercancel',letGo);
-$('throw').addEventListener('click',()=>launch(6,-9));
+$('throw').addEventListener('click',()=>launch(0,-10));
 // gifts (personalize.js): only on a site with a registry. Tap the parcel: its label slides out, postmarked, with the couple's note and links
 const gs=$('gifts'),gl=$('glist');
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;const C=window.COUPLE||{a:'Ana',b:'Leo'};$('gto').textContent=`${C.a} & ${C.b}`;
