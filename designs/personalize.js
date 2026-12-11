@@ -73,7 +73,7 @@ if (typeof module == 'object') module.exports = AW_FORMATS; // in Node, for tool
             li.append(a); ul.append(li); }
           el.append(ul); }
         return true; }; }
-    window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = list };
+    window.AW_CHOICES = list => { const k = real ? baked : kept(); for (const c of list) { c.v = ok(c, k[c.id]) ? k[c.id] : c.o[0][0]; c.set(c.v) } window.AW_CHOSEN = (window.AW_CHOSEN || []).concat(list) }; // a design may list its parts in more than one call
     window.AW_PICK = (id, v) => {
       const c = window.AW_CHOSEN?.find(c => c.id === id); if (!c || !ok(c, v)) return;
       c.v = v; c.set(v); if (real) return;

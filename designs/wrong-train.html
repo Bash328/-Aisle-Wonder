@@ -111,15 +111,15 @@ input{font:17px Literata,serif;border:0;border-bottom:2px solid var(--ink);paddi
 .route li:not(:last-child)::after{content:"";width:16px;height:3px;background:var(--car);margin-left:4px}
 .route li:last-child::before{background:var(--yel);border-color:var(--ink)}
 /* a ticket for the guest who says yes */
-.ticket{position:relative;margin:14px 0 4px;background:#fff6d6;border-radius:12px;padding:16px 18px 18px;font:500 14px "Work Sans",sans-serif;color:var(--ink);box-shadow:0 10px 24px -14px #0008;
+.ticket{position:relative;margin:14px 0 4px;border:clamp(26px,8vw,34px) solid #0000;border-image:var(--pass,url(ticket/pass-cream.webp)) 60 fill/clamp(26px,8vw,34px) stretch;padding:0 4px 4px;font:500 14px "Work Sans",sans-serif;color:var(--ink);box-shadow:0 10px 24px -14px #0008;
   -webkit-mask:radial-gradient(circle at 0 50%,#0000 9px,#000 10px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 9px,#000 10px) right/51% 100% no-repeat;
           mask:radial-gradient(circle at 0 50%,#0000 9px,#000 10px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 9px,#000 10px) right/51% 100% no-repeat}
-.ticket .tl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--car)}
+.ticket .tl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tink,var(--car))}
 .ticket .rt{font:600 22px Literata,serif;margin:4px 0 10px}
-.ticket .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;border-top:1.5px dashed #c9b98a;padding-top:10px}
+.ticket .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;border-top:1.5px dashed color-mix(in srgb,var(--tink,var(--car)) 45%,transparent);padding-top:10px}
 .ticket .g span{display:grid;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .ticket .g b{font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink)}
-.ticket button.punch{margin-top:12px;font-size:14px;min-height:44px;padding:10px 16px}
+.ticket button.punch{margin-top:12px;font-size:14px;min-height:44px;padding:10px 16px;background:var(--tink,var(--car));color:#fff8ee}
 .ticket .hole{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--page);box-shadow:inset 0 2px 3px #0004;animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(0)}}
 .togo{font:500 14px "Work Sans",sans-serif;color:var(--yel)}
@@ -198,7 +198,11 @@ let T='railroad',ended=false;
 function ticket(k){T=TICKETS[k]?k:'railroad';const[,ink,x,y]=TICKETS[T],st=$('stub'),C=window.COUPLE||{a:'Ana',b:'Leo'};
   $('stubImg').src=T==='railroad'?(ended?'ticket/love-train-card.webp':'ticket/railroad.webp'):`ticket/${ended?'card':'stub'}-${T}.webp`;
   st.classList.toggle('blank',T!=='railroad');$('stubTxt').textContent=`${C.a} & ${C.b}`;if(ink){st.style.setProperty('--tc',ink);st.style.setProperty('--tx',x+'%');st.style.setProperty('--ty',y+'%')}}
-window.AW_CHOICES?.([{id:'ticket',t:'The ticket',el:'#stub',o:Object.entries(TICKETS).map(([k,[n]])=>[k,n,`ticket/${k==='railroad'?'love-train-card':'card-'+k}.webp`]),set:ticket}]);
+// and the ticket a guest is given when they say yes, a real printed card: [name, its ink]
+const PASSES={cream:['Cream and oxblood','#7a1f2a'],pink:['Blush pink','#a3324f'],sage:['Sage green','#2e5a3a'],blue:['Powder blue','#25467a']};
+function pass(k){k=PASSES[k]?k:'cream';const r=document.documentElement.style;r.setProperty('--pass',`url(ticket/pass-${k}.webp)`);r.setProperty('--tink',PASSES[k][1])}
+window.AW_CHOICES?.([{id:'ticket',t:'The ticket',el:'#stub',o:Object.entries(TICKETS).map(([k,[n]])=>[k,n,`ticket/${k==='railroad'?'love-train-card':'card-'+k}.webp`]),set:ticket},
+  {id:'pass',t:"Your guests' ticket",el:'#ch',o:Object.entries(PASSES).map(([k,[n]])=>[k,n,`ticket/pass-${k}.webp`]),set:pass}]);
 // carriage photos with the glass cut out; numbers are where the glass sits, top and bottom, in % of the photo
 // the couple's choice (or ?car= to look at one): [name, top, bottom]
 const CARS={alps:['Alpine',2.1,73.2],pullman:['Pullman',15.2,81.8],ferry:['Boat train',9.2,59.7],night:['Night train',3,70.9],
