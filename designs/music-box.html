@@ -92,28 +92,6 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 .bars span:active{translate:0 2px}
 .err{color:#a3161f;margin:0}
 .done{font-family:"Gilda Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0;text-align:center}
-/* gifts (only on a site with a registry): the box's little drawer; pull its knob and it slides out, and a card comes up out of the velvet */
-.gifts[hidden]{display:none}
-.gifts .wrap{max-width:620px;text-align:center}
-.gifts .gsub{color:var(--soft);margin:0 auto 22px;max-width:34em}
-.gstack{display:grid;justify-items:center}
-.gcard{display:none;position:relative;z-index:0;width:min(420px,100%);margin-bottom:14px;text-align:left;background:#fffaf6;border-radius:4px;padding:20px 24px 14px;border-top:3px solid var(--brass);box-shadow:0 18px 30px -18px #3a232666}
-.gifts.open .gcard{display:block;transform-origin:50% 100%;animation:grise 1s .35s cubic-bezier(.2,.7,.3,1) both}
-@keyframes grise{from{transform:translateY(100%) scale(.3);opacity:0}25%{opacity:1}60%{transform:translateY(-5%) scale(.94)}}
-.gdrawer{position:relative;z-index:1;display:block;padding:0;border:0;border-radius:0;min-height:0;background:none;width:clamp(190px,46vw,260px);cursor:pointer;transition:transform .3s;-webkit-tap-highlight-color:transparent}
-.gdrawer img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px #3a232640)}
-.gdrawer:hover{transform:translateY(3px)}
-.gdrawer:focus-visible{outline:2px solid var(--deep);outline-offset:6px;border-radius:8px}
-.gifts.open .gdrawer{cursor:default;animation:gslide .5s cubic-bezier(.3,.7,.4,1) both}
-@keyframes gslide{to{transform:translateY(10px) scale(1.05)}}   /* pulled toward you */
-.ghint{margin:22px 0 0;color:var(--soft);font-size:14px}.gifts.open .ghint{visibility:hidden}
-.gcard .gnote{margin:0 0 8px;color:var(--soft)}
-.gcard ul{list-style:none;margin:0;padding:0}
-.gcard li{display:block;padding:0;border-top:1px solid #6b3a3e22}   /* not the schedule's grid rows */
-.gcard a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px;font:400 21px/1.25 "Gilda Display",Georgia,serif;color:var(--ink);text-decoration:none}
-.gcard a::after{content:"→";color:var(--brass)}
-.gcard a:hover{color:var(--deep)}
-@media(prefers-reduced-motion:reduce){.gifts.open .gcard,.gifts.open .gdrawer{animation:none}}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -169,13 +147,6 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
     <div class="lab" id="noteL">Your note (touch one to hear it)<div class="bars" id="bars" role="radiogroup" aria-labelledby="noteL"></div></div>
     <button>Pin my note</button>
   </form>
-</div></section>
-<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
-  <h2 id="gh">Kept in the drawer</h2>
-  <p class="gsub">Every music box has a little drawer for the things worth keeping. Ours has a card in it.</p>
-  <div class="gstack"><div class="gcard" id="glist" inert></div>
-    <button type="button" class="gdrawer" id="gdrawer" aria-controls="glist" aria-expanded="false" aria-label="The music box's drawer: pull its knob to open it"><img src="boxes/drawer.webp" width="281" height="212" alt=""></button></div>
-  <p class="ghint">Pull the knob.</p>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, place and times are examples · the waltz is original to this design</p>
 <script>
@@ -338,12 +309,6 @@ f.addEventListener('submit',async e=>{
   f.replaceWith(d);d.focus({preventScroll:true});
   if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});if(useSong){if(timer)spotify(false);useSong=false;which()}setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, on the comb, so you hear your note
 });
-// gifts (personalize.js): only on a site with a registry. The box's little drawer: pull the knob, it slides out with two notes from
-// the comb, and a card comes up out of the velvet with the couple's note and their gift links
-{const gs=$('gifts'),gl=$('glist'),dr=$('gdrawer');
-if(window.AW_GIFTS?.(gl)){gs.hidden=false;
-  dr.addEventListener('click',()=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.inert=false;dr.setAttribute('aria-expanded','true');
-    if(audio()){const t=ac.currentTime+.05;ping(1568,t,.12);ping(2093,t+.18,.1)}navigator.vibrate?.(10);setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),reduce?0:1350)})}}
 }
 </script>
 <script>
