@@ -69,9 +69,9 @@ body{margin:0;overflow-wrap:anywhere;background:var(--car);color:var(--ink);font
 .sign{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);background:#1d4e89;color:#fff;font:600 clamp(11px,2vw,16px) "Work Sans",sans-serif;padding:6px 14px;border-radius:4px;border:2px solid #fff;display:none;white-space:nowrap}
 .stopped .sign{display:block}
 .page{position:relative;background:var(--page);border-radius:16px;margin-top:34px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 40px -20px #0008}
-.stub{position:absolute;right:clamp(-10px,-1vw,-4px);top:-104px;width:clamp(50px,7vw,64px);rotate:12deg;pointer-events:none;filter:drop-shadow(0 8px 8px #0006);transition:width .6s,rotate .6s}  /* a ticket tucked in the page */
+.stub{position:absolute;right:clamp(-10px,-1vw,-4px);top:-104px;width:clamp(50px,7vw,64px);rotate:12deg;pointer-events:none;transition:width .6s,rotate .6s}  /* a ticket tucked in the page */
 .stub.big{width:clamp(120px,22vw,190px);rotate:6deg;top:-80px}
-.stub{container-type:inline-size}.stub img{display:block;width:100%;height:auto}
+.stub{container-type:inline-size}.stub img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px #0006)}
 /* the blank tickets: at the end, the couple's names are printed in the middle panel */
 .stub b{display:none;position:absolute;left:var(--tx);top:var(--ty);translate:-50% -50%;font:italic 400 9cqw/1 Literata,serif;color:var(--tc);white-space:nowrap}
 .stub.big.blank b{display:block}

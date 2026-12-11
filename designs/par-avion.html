@@ -62,7 +62,7 @@ li time{font-family:"Courier Prime",monospace;white-space:nowrap;color:var(--red
 #letter.f1>*{opacity:0;transition:opacity .2s}
 #letter.folded{clip-path:polygon(50% 0,50% 0,50% 0,100% 100%,50% 82%,0 100%);transform:scale(.2,.3)}
 #letter.gone{opacity:0;pointer-events:none}
-#dart{position:absolute;left:50%;width:150px;margin:-29px 0 0 -75px;opacity:0;pointer-events:none;cursor:grab;touch-action:none;filter:drop-shadow(0 10px 8px #14213d33);
+#dart{position:absolute;left:50%;width:150px;margin:-29px 0 0 -75px;opacity:0;pointer-events:none;cursor:grab;touch-action:none;
   transform:rotate(-90deg) scale(.8) scaleX(-1);transition:opacity .3s,transform .55s cubic-bezier(.3,1.35,.5,1)}
 #dart.on{opacity:1;pointer-events:auto;transform:rotate(-90deg) scaleX(-1)}
 #dart.held{transition:none;cursor:grabbing}
@@ -100,8 +100,8 @@ button{font:600 16px "Instrument Sans",sans-serif;border:0;border-radius:99px;pa
 .gifts h2{font-size:clamp(34px,5vw,52px);color:var(--blue)}
 .gifts .sub{margin:8px auto 22px;max-width:36ch;color:var(--soft)}
 .pk{position:relative;width:min(460px,100%);margin:auto;container-type:inline-size}
-.parcel{position:relative;z-index:2;display:block;width:62cqw;margin:auto;padding:0;border:0;border-radius:0;min-height:0;background:none;cursor:pointer;filter:drop-shadow(0 14px 14px #14213d40);transition:translate .3s}
-.parcel img{display:block;width:100%;height:auto}
+.parcel{position:relative;z-index:2;display:block;width:62cqw;margin:auto;padding:0;border:0;border-radius:0;min-height:0;background:none;cursor:pointer;transition:translate .3s}
+.parcel img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px #14213d40)}
 .parcel:hover{translate:0 -3px}
 .gifts.open .parcel{cursor:default;translate:0 0}
 .glabel{z-index:1;margin:-14cqw auto 0;text-align:left;padding:calc(14cqw + 18px) clamp(18px,5vw,28px) 18px;border:8px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 10px,var(--paper) 10px 17px,var(--blue) 17px 27px,var(--paper) 27px 34px) 8;

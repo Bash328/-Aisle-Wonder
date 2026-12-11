@@ -52,12 +52,12 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .lamp img{display:block;width:100%;height:auto;position:relative}  /* a photographed iron lamp post */
 .lamp::before{content:"";position:absolute;left:50%;top:9%;width:340%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffcf8a77,#ffcf8a00 65%);pointer-events:none;animation:hum 5s ease-in-out infinite}
 @keyframes hum{50%{opacity:.8}}
-.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 8px 10px #0007);
+.rail{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;background:url(locks/railing.webp) 50% 0/auto 100% repeat-x;
   --lw:40px;--bw:60px}  /* set from the railing's height in slots() */
 /* the railing is a photographed cast-iron section, repeated post to post. A lock is drawn twice: its shackle behind the iron
    (#shk, under a second copy of the railing, .front) and its body in front (#locks), so the rail passes through the shackle.
    They clip round the balusters and the uprights; --b: where the body starts, down the lock's picture */
-#shk,#locks{position:absolute;inset:0}#shk{z-index:1}.rail .front{position:absolute;inset:0;z-index:2;background:inherit;pointer-events:none}#locks{z-index:3}
+#shk,#locks{position:absolute;inset:0}#shk{z-index:1}.rail .front{position:absolute;inset:0;z-index:2;background:inherit;pointer-events:none;filter:drop-shadow(0 8px 10px #0007)}#locks{z-index:3}
 .lk{position:absolute;width:var(--lw);aspect-ratio:290/428;transform-origin:50% 10%;rotate:var(--tilt,0deg);animation:sway 4s ease-in-out infinite;animation-delay:var(--d,0s);--b:40%}
 .lk.big{width:var(--bw);aspect-ratio:302/416}
 .shk img{display:block;width:100%;height:100%;clip-path:inset(0 0 calc(97% - var(--b)) 0)}
@@ -80,8 +80,8 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin
 .tag b{display:block;font-weight:600}
 .hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:14px;color:#e8dcef;z-index:4;text-shadow:0 1px 6px #000}
 /* the key you throw, and where it lands */
-.key{position:absolute;z-index:7;width:clamp(56px,9vw,80px);cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px #0009)}
-.key img{display:block;width:100%;height:auto;pointer-events:none}
+.key{position:absolute;z-index:7;width:clamp(56px,9vw,80px);cursor:grab;touch-action:none}
+.key img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 6px #0009)}
 .ripple circle{fill:none;stroke:#ffe1b8;stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
 
 /* the day */

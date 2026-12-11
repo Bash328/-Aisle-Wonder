@@ -65,7 +65,7 @@ h1,h2{font-family:Spectral,Georgia,serif;font-weight:300;line-height:1.08;margin
 @keyframes flap{50%{scale:1 .7;rotate:-6deg}}
 @keyframes sway{from{rotate:calc(var(--a,2deg) * -1)}to{rotate:var(--a,2deg)}}
 .hero h1{font-size:clamp(46px,9vw,110px);position:relative}
-.real{position:absolute;right:max(4vw,12px);bottom:clamp(90px,16vh,170px);width:min(36vw,430px);height:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 26px 22px #1d1b1933);animation:hover 7s ease-in-out infinite}  /* one real folded crane */
+.real{position:absolute;right:max(4vw,12px);bottom:clamp(90px,16vh,170px);width:min(36vw,430px);height:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:hover 7s ease-in-out infinite}  /* one real folded crane */
 @keyframes hover{50%{translate:0 -12px;rotate:-2deg}}
 @media(max-width:700px){.real{width:40vw;bottom:auto;top:calc(70px + var(--aw-top,0px))}}
 @media(prefers-reduced-motion:reduce){.real{animation:none}}
@@ -109,7 +109,7 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 .sheet{display:grid;justify-items:center;gap:12px}
 .paper{width:min(64vw,250px);aspect-ratio:1;background:var(--p,#d8432b);transition:clip-path .9s cubic-bezier(.5,0,.2,1),transform .9s cubic-bezier(.5,0,.2,1);
   clip-path:polygon(0% 0%,33% 0%,66% 0%,100% 0%,100% 50%,100% 100%,66% 100%,33% 100%,0% 100%,0% 50%)}
-.pw{filter:drop-shadow(0 10px 12px #0003)}
+
 .paper::after{content:"";display:block;width:100%;height:100%;background:linear-gradient(135deg,#0000 49.6%,#00000022 50%,#0000 50.4%),linear-gradient(45deg,#0000 49.6%,#ffffff40 50%,#0000 50.4%)}
 .sheet p{margin:0;color:var(--soft);font-size:14px;min-height:1.6em;text-align:center}
 .err{color:#a3161f;margin:0}
@@ -123,7 +123,7 @@ button.go{font:600 16px "Work Sans",sans-serif;border:0;border-radius:99px;paddi
 .gstring{position:relative;display:grid;justify-items:center;width:min(64vw,240px);margin:0 auto;padding-top:56px;transform-origin:50% 0;animation:sway 6s ease-in-out infinite alternate;--a:1.6deg}
 .gstring::before{content:"";position:absolute;top:0;left:50%;width:1px;height:calc(56px + 110px + 24px);background:#1d1b1966}   /* one thread, top to tag, hidden behind the crane */
 .gcrane{position:relative;z-index:1;width:110px;height:auto;margin-bottom:18px;translate:2% 0;filter:drop-shadow(0 6px 5px #1d1b1930)}   /* its body (48% across) on the thread */
-.gcrane.flap{animation:flap .5s ease-in-out 2}
+.gcrane.flap{animation:flap .5s ease-in-out 2;filter:none}
 .gtag{position:relative;z-index:1;width:100%;aspect-ratio:356/699;perspective:1200px;-webkit-mask:linear-gradient(#0000,#000 6%);mask:linear-gradient(#0000,#000 6%)}   /* the twine's cut ends fade into the thread */
 .gflip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,1.25,.5,1)}
 .gifts.open .gflip{transform:rotateY(180deg)}

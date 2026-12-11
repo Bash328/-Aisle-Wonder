@@ -100,8 +100,8 @@ input{font:17px Karla,sans-serif;color:var(--ink);background:#fffdf8;border:1.5p
 /* the dinner: three photographed plates to choose from */
 .plate{position:relative;flex:1 1 0;max-width:150px}.plate input{position:absolute;opacity:0;inset:0;min-height:0}
 .plate span{display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25;cursor:pointer}
-.plate img{width:100%;height:auto;border-radius:50%;filter:drop-shadow(0 6px 8px #0003);transition:scale .25s,box-shadow .25s}
-.plate input:checked+span img{box-shadow:0 0 0 3px #fffdf8,0 0 0 5px var(--ink);scale:1.04}
+.plate img{width:100%;height:auto;border-radius:50%;box-shadow:0 6px 8px #0003;transition:scale .25s,box-shadow .25s}
+.plate input:checked+span img{box-shadow:0 0 0 3px #fffdf8,0 0 0 5px var(--ink),0 6px 8px #0003;scale:1.04}
 .plate input:checked+span{font-weight:700}
 .plate input:focus-visible+span img{outline:2px solid var(--terra);outline-offset:6px}
 .chip input:checked+span{background:var(--ink);color:var(--linen);border-color:var(--ink)}
