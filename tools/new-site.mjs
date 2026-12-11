@@ -51,12 +51,13 @@ const js = s => s.replace(/[\\'"`$]/g, '\\$&').replace(/</g, '\\x3c');
 const swap = (s, esc) => s.replace(re, m => esc(map.get(m)));
 
 let page = readFileSync(at(`designs/${design}.html`), 'utf8');
+// text from outside (names, the gift note, song titles) goes in through () => ..., so a $' or $& in it is pasted as written, not read as a replace pattern
 page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(part, i % 2 ? js : html)).join('');
 page = page
-  .replace('<script src="personalize.js"></script>', `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}${registry ? ` data-registry="${html(registry)}"` : ''}></script>`)   // personalize.js shows their choices
+  .replace('<script src="personalize.js"></script>', () => `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}${registry ? ` data-registry="${html(registry)}"` : ''}></script>`)   // personalize.js shows their choices
   .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
   .replace(new RegExp(`(["'\`(])(${pictures.join('|')})/`, 'g'), '$1../designs/$2/')   // the page moves one folder down; url(...) too
-  .replace(/<title>[^<]*<\/title>/, `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
+  .replace(/<title>[^<]*<\/title>/, () => `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace('</body>', '<p style="margin:0;padding:0 16px 24px;text-align:center;font-size:12px;opacity:.75"><a href="../privacy.html" style="color:inherit">Privacy</a></p>\n</body>');
 if (!page.includes(`data-site="${slug}"`) || !page.includes('data-date=')) stop(`designs/${design}.html no longer has the usual script tags; nothing was made.`);
@@ -68,7 +69,7 @@ if (sp) try {
   const list = JSON.parse(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(h)[1]).props.pageProps.state.data.entity.trackList;
   const len = ms => `${Math.floor(ms / 60000)}:${z(Math.floor(ms / 1000) % 60)}`;
   const songs = JSON.stringify({ [sp]: list.slice(0, 12).map(s => [s.title, s.subtitle, len(s.duration), s.uri.split(':').pop()]) }).replace(/</g, '\\u003c');
-  page = page.replace('<script src="../designs/personalize.js"', `<script>window.AW_SONGS=${songs}</script>\n<script src="../designs/personalize.js"`);
+  page = page.replace('<script src="../designs/personalize.js"', () => `<script>window.AW_SONGS=${songs}</script>\n<script src="../designs/personalize.js"`);
   console.log(`The record's tracks are named after the playlist's first songs: ${list.slice(0, 4).map(s => s.title).join(', ')}...`);
 } catch (e) { console.warn(`Could not read the songs of playlist ${sp} (${e.message}); the record shows the story's track names instead.`); }
 
