@@ -105,7 +105,7 @@ button.go{font:600 16px "Nunito Sans",sans-serif;border:0;border-radius:99px;pad
   <div class="title"><h1 id="t">Ana &amp; Leo</h1><p>It was always written in the stars. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
   <div class="tip" id="tip" role="status"></div>
   <button type="button" class="turn" id="turn">Turn to our day</button>
-  <p class="hint" id="hint" aria-live="polite">Turn the wheel by its rim until the gold heart reaches the top.</p>
+  <p class="hint" id="hint" aria-live="polite">Turn the wheel until the gold heart reaches the top.</p>
 </section>
 
 <section class="band"><div class="wrap two">
@@ -154,8 +154,10 @@ const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=
 const titleBottom=()=>sky.querySelector('.title').getBoundingClientRect().bottom-sky.getBoundingClientRect().top;
 function size(){const r=sky.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
   const tb=TB=titleBottom();   // the wheel fills the sky between the title and the button
-  WR=Math.min(W*.47,(H-tb-184)/2,420);if(W<WR*3.2)WR=Math.min(WR,(H-tb-254)/2);WR=Math.max(90,WR);WX=W/2;WY=tb+34+WR;HS=WR*RN*.86/17;HX=WX;HY=WY-HC*HS;   // narrow: room under it for the guests
-  const q1=WR*.97,q2=WR*RN*.97,w=$('wheel');w.style.cssText=`left:${WX-WR}px;top:${WY-WR}px;width:${2*WR}px;height:${2*WR}px;clip-path:path(evenodd,"M${WR+q1} ${WR}A${q1} ${q1} 0 1 0 ${WR-q1} ${WR}A${q1} ${q1} 0 1 0 ${WR+q1} ${WR}ZM${WR+q2} ${WR}A${q2} ${q2} 0 1 0 ${WR-q2} ${WR}A${q2} ${q2} 0 1 0 ${WR+q2} ${WR}Z")`;
+  WR=Math.min(W*.47,(H-tb-184)/2,420);if(W<WR*3.2)WR=Math.min(WR,(H-tb-254)/2);WR=Math.max(90,WR);
+  if(W<600){WR=Math.min(W*.46,260);const need=Math.ceil(tb+34+2*WR+50+Math.ceil((guests.length+2)/Math.max(1,Math.floor((W-24)/76)))*34+150);if(sky.style.minHeight!==need+'px')requestAnimationFrame(()=>sky.style.minHeight=need+'px')}   /* a phone: as wide as it can be; the page scrolls a little further instead */
+  WX=W/2;WY=tb+34+WR;HS=WR*RN*.86/17;HX=WX;HY=WY-HC*HS;   // narrow: room under it for the guests
+  const q1=WR*.97,w=$('wheel');w.style.cssText=`left:${WX-WR}px;top:${WY-WR}px;width:${2*WR}px;height:${2*WR}px;clip-path:circle(${q1}px)`;
   let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/1300)},()=>{const tw=r2()<.1;return{x:r2()*W,y:r2()*H,r:tw?1.1+r2()*.5:.35+r2()*.55,b:tw?.75+r2()*.25:.15+r2()**2*.55,a:tw?.6:.2,p:r2()*6,s:.4+r2()*1.2}});wake()}   // fine stars over the photo's bright ones: most small and dim and nearly still, one in ten twinkles
 new ResizeObserver(size).observe(sky);new ResizeObserver(size).observe(sky.querySelector('.title'));
 // the star wheel (stars/wheel.webp): its navy disc is RN of its radius, its blank card band ends at RB, where the brass rim starts.
@@ -216,13 +218,16 @@ function check(m){const a=Math.abs(phi()),near=m===1?DAY*5:DAY*.5;
   if(m===2&&a>=DAY*.5&&a<DAY*20&&!spin)return turnTo(th-phi(),Math.min(700,250+a/DAY*25));
   if(a<near){th-=phi();if(!met){met=performance.now();sky.classList.add('met');chime();navigator.vibrate?.([10,40,10]);
     $('hint').textContent='There: our day. Touch a star in the heart: each one is a moment from our story.'}}
-  else if(met&&a>=near){met=0;sky.classList.remove('met');$('hint').textContent='Turn the wheel by its rim until the gold heart reaches the top.'}
+  else if(met&&a>=near){met=0;sky.classList.remove('met');$('hint').textContent='Turn the wheel until the gold heart reaches the top.'}
   const w=$('wheel'),k=((Math.round(-th/DAY)%365)+365)%365;w.setAttribute('aria-valuenow',k+1);w.setAttribute('aria-valuetext',dayAt(th)+(met?', our wedding day: the stars make a heart':''));wake()}
 function turnTo(to,ms){spin=reduce?null:{from:th,to,at:performance.now(),ms};if(reduce){th=to;check(0)}wake()}
-{const w=$('wheel'),at=e=>{const r=cv.getBoundingClientRect();return Math.atan2(e.clientY-r.top-WY,e.clientX-r.left-WX)};
- w.addEventListener('pointerdown',e=>{if(placing||e.button)return;spin=null;grab=at(e);raw=th;w.setPointerCapture(e.pointerId);w.classList.add('drag');e.preventDefault()});
- w.addEventListener('pointermove',e=>{if(grab==null)return;const a=at(e);raw+=wrap(a-grab);grab=a;th=raw;check(1)});
- for(const ev of['pointerup','pointercancel'])w.addEventListener(ev,()=>{if(grab==null)return;grab=null;w.classList.remove('drag');check(2)});
+{const w=$('wheel'),pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let p0=null,moved=0;
+ // drag anywhere on the wheel: it turns by how far your finger goes round its middle; near the middle it is geared down, so it never spins wildly
+ w.addEventListener('pointerdown',e=>{if(e.button)return;p0=pt(e);moved=0;w.setPointerCapture(e.pointerId);e.preventDefault();if(placing)return;spin=null;grab=1;raw=th;w.classList.add('drag')});
+ w.addEventListener('pointermove',e=>{if(!p0)return;const p=pt(e),dx=p[0]-p0[0],dy=p[1]-p0[1];moved+=Math.hypot(dx,dy);
+   if(grab!=null&&moved>6){const rx=p0[0]-WX,ry=p0[1]-WY;raw+=(rx*dy-ry*dx)/Math.max(rx*rx+ry*ry,(WR*.55)**2);th=raw;check(1)}p0=p});
+ for(const ev of['pointerup','pointercancel'])w.addEventListener(ev,e=>{if(!p0)return;const tap=ev==='pointerup'&&moved<=6,p=p0;p0=null;
+   if(grab!=null){grab=null;w.classList.remove('drag');if(!tap)check(2)}if(tap)tapAt(p[0],p[1])});   // a tap, not a turn: the stars under it
  w.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:30,PageDown:-30}[e.key];
    if(e.key==='End'){e.preventDefault();return turnTo(th-phi(),900)}if(!k)return;e.preventDefault();spin=null;th=-Math.round(-th/DAY)*DAY-k*DAY;check(0)});
  w.addEventListener('focus',wake);w.addEventListener('blur',wake);
@@ -231,8 +236,8 @@ check(0);
 // touch a star: a moment of the story, or a guest and their wish
 let tipT=0;function tip(x,y,html){const t=$('tip');t.innerHTML=html;t.style.left=Math.min(Math.max(x,130),W-130)+'px';t.style.top=y+'px';t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),2800)}
 let placing=null;
-cv.addEventListener('click',e=>{
-  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top)});
+function tapAt(x,y){
   if(placing){const me={...placing,x:x/W,y:y/H,me:true};guests=guests.filter(g=>!g.me);guests.push(me);fresh=me;freshAt=performance.now();
     try{localStorage.setItem('stars-mine',JSON.stringify(me))}catch(err){}placing.done(me);placing=null;chime();navigator.vibrate?.([8,50,8]);return}
   let best=null,bd=26*26;
@@ -242,7 +247,7 @@ cv.addEventListener('click',e=>{
   if(best.k==='h')tip(best.x,best.y,`<b>${esc(STORY[best.i][0])}</b>${esc(STORY[best.i][1])}`);
   else tip(best.x,best.y,`<b>${esc(best.g.n)}${best.g.me?' (you)':''}</b>${best.g.w?esc(best.g.w):'A star in their sky'}`);
   chime(.5);
-});
+}
 let ac=null;function chime(v=1){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[1318.5,1760,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.04*v,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+1.2);o.connect(g).connect(ac.destination);o.start(t+i*.07);o.stop(t+i*.07+1.3)})}catch(e){}}
 
 // naming your star
