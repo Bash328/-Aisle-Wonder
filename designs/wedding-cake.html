@@ -99,32 +99,33 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
 /* wide screens: words on the left, the cake standing tall on the right */
 @media(min-width:900px){.hero{grid-template-columns:minmax(0,500px) auto;grid-template-rows:1fr repeat(5,auto) 1fr;grid-template-areas:". s" "h s" "u s" "g s" "n s" "c s" ". s";justify-content:center;justify-items:start;column-gap:clamp(32px,6vw,96px);text-align:left}
   .hero h1{grid-area:h}.hero .sub{grid-area:u}.hero .togo{grid-area:g}.hero .hint{grid-area:n}.hero .ctl{grid-area:c;justify-content:flex-start}.stage{grid-area:s;height:min(86svh,1000px);margin:0}}
-/* gifts (only on a site with a registry): cake pulls, the old custom of charms on ribbons tucked under the cake; each one pulled out brings a gift.
-   Sizes are in the cake photo's own pixels (--u), so the ribbons stay under its board at any width */
+/* gifts (only on a site with a registry): the last slice, saved under a glass dome on a cake stand, with a pink ribbon hanging from the
+   plate for each gift; lift the dome and the gifts are there. Sizes are in the stand photo's own pixels (--u): the dome stands on its plate */
 .gifts .wrap2{max-width:620px;text-align:center}
-.gifts .gsub{color:var(--soft);margin:-4px auto 10px;max-width:34em}
-.pulls{position:relative;container-type:inline-size;width:min(380px,100%);aspect-ratio:688/790;margin:auto}
-.pulls>*{--u:calc(100cqw/688)}
-.cut{position:relative;z-index:1;height:calc(var(--u)*396);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}
-.cut img{display:block;width:100%;height:auto;margin-top:calc(var(--u)*-820)}
-.rib{position:absolute;z-index:0;left:calc(var(--u)*(var(--x) - 40));top:calc(var(--u)*(var(--y) - 125));width:calc(var(--u)*80);padding:0;border:0;background:none;cursor:grab;touch-action:none;
-  translate:0 calc(var(--u)*120*var(--p,0));transition:translate .55s cubic-bezier(.3,1.5,.5,1);-webkit-tap-highlight-color:transparent}
-.rib img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #5a3d2230)}
-.rib.drag{transition:none;cursor:grabbing}.rib.out{cursor:default}
-.rib:focus-visible{outline:0}.rib:focus-visible img{filter:drop-shadow(0 0 2px var(--rasp)) drop-shadow(0 0 2px var(--rasp))}
-.ghint{margin:0;color:var(--soft);font-size:14px}.gifts.done .ghint{visibility:hidden}
-.gcard{width:min(440px,100%);margin:14px auto 0;text-align:left;background:#fffaf3;border-radius:16px;padding:12px 24px 18px;box-shadow:0 18px 30px -18px #5a3d2266}
-.gcard:not(:has(li)){display:none}
+.gifts .gsub{color:var(--soft);margin:-4px auto 14px;max-width:34em}
+.dome{position:relative;container-type:inline-size;width:min(340px,88%);aspect-ratio:493/790;margin:auto}
+.dome>*{--u:calc(100cqw/493)}
+.dome .stand{position:absolute;left:0;top:calc(var(--u)*247);width:100%;height:auto;filter:drop-shadow(0 14px 12px #5a3d2230)}
+.dome .rib{position:absolute;top:calc(var(--u)*572);left:calc(var(--u)*(var(--x) - 17));width:calc(var(--u)*34);height:auto;pointer-events:none}
+.glass{position:absolute;z-index:1;left:0;top:0;width:calc(var(--u)*490);padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;
+  translate:0 calc(var(--u)*-260*var(--p,0));transition:translate .5s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.glass img{display:block;width:100%;height:auto;pointer-events:none}
+.glass.drag{transition:none;cursor:grabbing}
+.glass:focus-visible{outline:0}.glass:focus-visible img{filter:drop-shadow(0 0 3px var(--rasp))}
+.gifts.open .glass{--p:1.5;opacity:0;pointer-events:none;transition:translate .9s cubic-bezier(.3,.7,.4,1),opacity .7s .35s}
+.ghint{margin:6px 0 0;color:var(--soft);font-size:14px}.gifts.open .ghint{visibility:hidden}
+.gcard{display:none;width:min(440px,100%);margin:14px auto 0;text-align:left;background:#fffaf3;border-radius:16px;padding:12px 24px 18px;box-shadow:0 18px 30px -18px #5a3d2266}
+.gifts.open .gcard{display:block;animation:gin .7s .3s both}
 .gcard ul{list-style:none;margin:0;padding:0}
-.gcard li{border-top:1px solid #3b2a2a1f;padding:8px 0;animation:gin .5s both}.gcard li:first-child{border:0}
+.gcard li{border-top:1px solid #3b2a2a1f;padding:8px 0}.gcard li:first-child{border:0}
 @keyframes gin{from{opacity:0;transform:translateY(-8px)}}
 .gch{display:block;font-size:13px;color:var(--soft)}
 .gcard li>span:last-child{font:400 20px/1.25 "Yeseva One",serif}
 .gcard a{display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;font:400 20px/1.25 "Yeseva One",serif;color:var(--ink);text-decoration:none}
 .gcard a::after{content:"→";color:var(--rasp)}
 .gcard a:hover{color:var(--rasp)}
-.gcard .gnote{margin:10px 0 0;color:var(--soft);animation:gin .5s both}
-@media(prefers-reduced-motion:reduce){.layers li{transition:none}.rib,.gcard li,.gcard .gnote{transition:none;animation:none}}
+.gcard .gnote{margin:10px 0 0;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.layers li{transition:none}.glass,.gifts.open .glass{transition:none}.gifts.open .gcard{animation:none}}
 </style>
 </head>
 <body>
@@ -194,10 +195,11 @@ input{font:500 17px Quicksand,sans-serif;color:var(--ink);background:#fffaf3;bor
   </form>
 </div></section>
 <section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap2">
-  <h2 id="gh">Pull a ribbon</h2>
-  <p class="gsub">An old Southern custom: charms on ribbons are tucked under the cake, and each one pulled out brings its luck. Ours bring our wedding list.</p>
-  <div class="pulls" id="pulls"><div class="cut"><img src="cake/cake.webp" width="688" height="1216" alt=""></div></div>
-  <p class="ghint">Pull a ribbon down, or tap it.</p>
+  <h2 id="gh">Saved for you</h2>
+  <p class="gsub">The last slice is under the glass, with a ribbon on the stand for each of our gifts. Lift the dome.</p>
+  <div class="dome" id="dome"><img class="stand" src="cake/stand.webp" width="493" height="522" alt="">
+    <button type="button" class="glass" id="glass" aria-controls="glist" aria-expanded="false" aria-label="The glass dome over the last slice: lift it"><img src="cake/dome.webp" width="490" height="595" alt=""></button></div>
+  <p class="ghint">Lift the dome by its knob, or tap it.</p>
   <div class="gcard" id="glist" aria-live="polite"><ul></ul></div>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, story, place and times are examples · your flower stays in this browser</p>
@@ -347,31 +349,27 @@ f.addEventListener('submit',async e=>{
   document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});$('hint').textContent=`Touch the cake where your flower should go, ${n}.`;
   placing={n,c,done:()=>{d.textContent=yes?`Perfect, ${n}. Your flower's on the cake, and a slice is saved for you.`:`Your flower's on the cake anyway, ${n}. We'll eat a slice for you.`;$('hint').textContent=`There it is, ${n}.`}};
 });
-// gifts (personalize.js): only on a site with a registry. One ribbon per gift link (up to three), each with a charm hidden under the cake:
-// drag it down (back it goes if let go before halfway) or tap it, and its gift joins the card below; the couple's note comes after the last
-{const gs=$('gifts'),pl=$('pulls'),card=$('glist'),pile=card.firstChild,src=document.createElement('div');
+// gifts (personalize.js): only on a site with a registry. A ribbon hangs from the stand's plate for each gift link (up to three, each with
+// its charm); lift the dome (drag it up by its knob; let go before it's clear and it settles back) or tap it, and the gifts are on the card below
+{const gs=$('gifts'),dm=$('dome'),gl=$('glass'),card=$('glist'),pile=card.firstChild,src=document.createElement('div');
 if(window.AW_GIFTS?.(src)){gs.hidden=false;
   const lis=[...src.querySelectorAll('li')],note=src.querySelector('.gnote');
   if(!lis.length){const li=document.createElement('li');li.append(Object.assign(document.createElement('span'),{textContent:'With love'}));lis.push(li)}
-  // charm, and where its ribbon comes out from under the board (x, and the board's bottom edge there, in the photo's pixels from the cut's top)
-  const C=[['heart',232,356],['ring',344,362],['key',456,356]],at=[[1],[0,2],[0,1,2]][lis.length-1];let left=lis.length;
-  lis.forEach((li,i)=>{const [ch,x,y]=C[at[i]],b=document.createElement('button');
-    b.type='button';b.className='rib';b.style.cssText=`--x:${x};--y:${y}`;b.setAttribute('aria-label',`Pull ribbon ${i+1} of ${lis.length}`);
-    b.innerHTML=`<img src="cake/pull-${ch}.webp" alt="" draggable="false">`;pl.prepend(b);
-    li.prepend(Object.assign(document.createElement('span'),{className:'gch',textContent:`The ${ch} charm`}));
-    const out=quiet=>{if(b.classList.contains('out'))return;b.classList.add('out');b.style.setProperty('--p',1);b.setAttribute('aria-disabled','true');
-      b.setAttribute('aria-label',`Ribbon ${i+1}: the ${ch} charm`);pile.append(li);
-      if(!--left){gs.classList.add('done');if(note)card.append(note)}
-      if(quiet)return;tone(784+i*98,.3,.05);navigator.vibrate?.(10);setTimeout(()=>(li.querySelector('a')||b).focus({preventScroll:true}),400)};
-    let moved=false;
-    b.addEventListener('pointerdown',e=>{if(b.classList.contains('out')||e.button)return;const y0=e.clientY,k=pl.offsetWidth/688*120;let p=0;moved=false;
-      b.setPointerCapture(e.pointerId);b.classList.add('drag');
-      const mv=e=>{p=Math.max(0,Math.min(1,(e.clientY-y0)/k));if(Math.abs(e.clientY-y0)>4)moved=true;b.style.setProperty('--p',p)},
-        up=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);b.classList.remove('drag');
-          if(!moved)return b.style.setProperty('--p',0);p>.5?out():b.style.setProperty('--p',0)};
-      b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
-    b.addEventListener('click',()=>{if(moved){moved=false;return}out()});
-    if(reduce)out(true)})}}
+  const C=[['heart',150],['ring',246],['key',342]],at=[[1],[0,2],[0,1,2]][lis.length-1];
+  lis.forEach((li,i)=>{const [ch,x]=C[at[i]];dm.insertBefore(Object.assign(document.createElement('img'),{className:'rib',src:`cake/pull-${ch}.webp`,alt:''}),gl).style.setProperty('--x',x);
+    li.prepend(Object.assign(document.createElement('span'),{className:'gch',textContent:`The ${ch} charm`}));pile.append(li)});
+  if(note)card.append(note);
+  const open=quiet=>{if(gs.classList.contains('open'))return;gs.classList.add('open');gl.style.removeProperty('--p');gl.setAttribute('aria-expanded','true');if(quiet)return;
+    tone(1047,.3,.05);setTimeout(()=>tone(1568,.5,.04),180);navigator.vibrate?.(10);setTimeout(()=>card.querySelector('a')?.focus({preventScroll:true}),reduce?0:900)};
+  let moved=false;
+  gl.addEventListener('pointerdown',e=>{if(gs.classList.contains('open')||e.button)return;const y0=e.clientY,k=dm.offsetWidth/493*260;let p=0;moved=false;
+    gl.setPointerCapture(e.pointerId);gl.classList.add('drag');
+    const mv=e=>{p=Math.max(0,Math.min(1,(y0-e.clientY)/k));if(Math.abs(e.clientY-y0)>4)moved=true;gl.style.setProperty('--p',p)},
+      up=()=>{gl.removeEventListener('pointermove',mv);gl.removeEventListener('pointerup',up);gl.removeEventListener('pointercancel',up);gl.classList.remove('drag');
+        if(moved&&p>.4)open();else gl.style.setProperty('--p',0)};
+    gl.addEventListener('pointermove',mv);gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up)});
+  gl.addEventListener('click',()=>{if(moved){moved=false;return}open()});
+  if(reduce)open(true)}}
 }
 </script>
 <script>
