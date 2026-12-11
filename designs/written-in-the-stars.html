@@ -150,9 +150,10 @@ let mine=null;try{mine=JSON.parse(localStorage.getItem('stars-mine'))}catch(e){}
 if(mine?.n)guests.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{guests=guests.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'white',w:'',u:rnd(),v:rnd()})));wake()}).catch(()=>{});
 
-const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=0,HX=0,HY=0,WR=0,WX=0,WY=0,t0=performance.now();
+const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=0,HX=0,HY=0,WR=0,WX=0,WY=0,TB=0,t0=performance.now();
+const titleBottom=()=>sky.querySelector('.title').getBoundingClientRect().bottom-sky.getBoundingClientRect().top;
 function size(){const r=sky.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
-  const tb=sky.querySelector('.title').getBoundingClientRect().bottom-r.top;   // the wheel fills the sky between the title and the button
+  const tb=TB=titleBottom();   // the wheel fills the sky between the title and the button
   WR=Math.min(W*.47,(H-tb-184)/2,420);if(W<WR*3.2)WR=Math.min(WR,(H-tb-254)/2);WR=Math.max(90,WR);WX=W/2;WY=tb+34+WR;HS=WR*RN*.86/17;HX=WX;HY=WY-HC*HS;   // narrow: room under it for the guests
   const q1=WR*.97,q2=WR*RN*.97,w=$('wheel');w.style.cssText=`left:${WX-WR}px;top:${WY-WR}px;width:${2*WR}px;height:${2*WR}px;clip-path:path(evenodd,"M${WR+q1} ${WR}A${q1} ${q1} 0 1 0 ${WR-q1} ${WR}A${q1} ${q1} 0 1 0 ${WR+q1} ${WR}ZM${WR+q2} ${WR}A${q2} ${q2} 0 1 0 ${WR-q2} ${WR}A${q2} ${q2} 0 1 0 ${WR+q2} ${WR}Z")`;
   let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/2400)},()=>({x:r2()*W,y:r2()*H,r:r2()<.08?1.4:.4+r2()*.7,p:r2()*6,s:.5+r2()*1.5}));wake()}
@@ -166,13 +167,13 @@ const HC=(Math.min(...HU.map(h=>h[1]))+Math.max(...HU.map(h=>h[1])))/2;   // the
 const ang=dt=>(MD[dt.getMonth()]+dt.getDate()-1)/365*TAU,WED=ang(window.AW_DATE||new Date('2027-09-18T12:00')),DAY=TAU/365;
 const dayAt=t=>{const k=((Math.round(-t/DAY)%365)+365)%365,m=MD.findLastIndex(x=>x<=k);return `${k-MD[m]+1} ${MONTHS[m]}`};
 const wrap=a=>a-TAU*Math.round(a/TAU);
-let th=-ang(new Date()),met=0,spin=null,grab=null;const phi=()=>wrap(th+WED);
+let th=-ang(new Date()),met=0,spin=null,grab=null,raw=0;const phi=()=>wrap(th+WED);   // raw: where the finger has turned it to, before the notch catches it
 const wheelImg=new Image();wheelImg.src='stars/wheel.webp';wheelImg.decode().then(()=>wake()).catch(()=>{});
 const heartXY=i=>{const x=HX+HU[i][0]*HS,y=HY+HU[i][1]*HS;if(!(i%2))return[x,y];const a=phi(),c=Math.cos(a),s=Math.sin(a);return[WX+(x-WX)*c-(y-WY)*s,WY+(x-WX)*s+(y-WY)*c]};
 // a guest's star: somewhere in the sky around the heart, kept out of the title and the heart itself
 const guestXY=g=>{if(g.x!=null)return[g.x*W,g.y*H];const a=g.u*TAU,rr=WR*1.16+g.v*WR*.3;let x=WX+Math.cos(a)*rr,y=WY+Math.sin(a)*rr;
-  if(W<WR*3.2||x<40||x>W-40){const i=guests.indexOf(g),lo=WY+WR+46,hi=Math.max(lo,H-150),n=Math.min(3,1+Math.floor((hi-lo)/28));x=40+((i/n|0)*.618034+i%n*.33)%1*(W-80);y=n<2?lo:lo+(hi-lo)*(i%n)/(n-1)}   // a narrow screen: in rows under it
-  return[x,Math.min(H*.86,Math.max(H*.26,y))]};
+  if(W<WR*3.2||x<40||x>W-40){const i=guests.indexOf(g),c=Math.max(1,Math.floor((W-24)/76)),row=i/c|0,k=Math.min(c,guests.length-row*c);x=W/2+(i%c-(k-1)/2)*76;y=WY+WR+50+row*34}   // a narrow screen: in rows under it
+  return[x,Math.min(H-24,Math.max(H*.26,y))]};
 const nearestHeart=([x,y])=>{let b=0,bd=1e9;HU.forEach((_,i)=>{const [hx,hy]=heartXY(i),d=(hx-x)**2+(hy-y)**2;if(d<bd){bd=d;b=i}});return b};
 function star(x,y,r,col,a){const g=cx.createRadialGradient(x,y,0,x,y,r*5);g.addColorStop(0,col);g.addColorStop(.18,col+'cc');g.addColorStop(1,col+'00');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*5,0,7);cx.fill();
   cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r*.9,0,7);cx.fill();cx.strokeStyle=col;cx.lineWidth=.6;cx.beginPath();cx.moveTo(x-r*4,y);cx.lineTo(x+r*4,y);cx.moveTo(x,y-r*4);cx.lineTo(x,y+r*4);cx.stroke();cx.globalAlpha=1}
@@ -180,7 +181,8 @@ let running=false,fresh=null,freshAt=0;
 function wake(){if(!running&&W){running=true;requestAnimationFrame(frame)}}
 function frame(now){
   const t=(now-t0)/1000,draw=met?reduce?1:Math.min(1,(now-met)/2500):0;   // once it has met, the heart draws itself
-  if(spin){const k=Math.min(1,(now-spin.at)/spin.ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;th=spin.from+(spin.to-spin.from)*e;if(k>=1){spin=null;check(true)}}
+  if(spin){const k=Math.min(1,(now-spin.at)/spin.ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;th=spin.from+(spin.to-spin.from)*e;if(k>=1){spin=null;check(0)}}
+  if(Math.abs(titleBottom()-TB)>2)size();   // the title moved (a preview's toolbar pushes it down): fit the wheel under it again
   cx.clearRect(0,0,W,H);
   for(const f of field){cx.globalAlpha=.35+.65*(reduce?.8:Math.abs(Math.sin(t*f.s+f.p)));cx.fillStyle='#fff';cx.fillRect(f.x,f.y,f.r,f.r)}cx.globalAlpha=1;
   // the wheel, turned; its months and days printed on the card band, the wedding day marked with a heart; a pointer fixed at the top
@@ -209,21 +211,23 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',wake);
 // close to the day, the wheel settles on it (as a real one clicks into a notch); then the heart is found. Turned away, it's lost again
-function check(settle){const a=Math.abs(phi());
-  if(a<DAY*(settle?1.5:.6)){th-=phi();if(!met){met=performance.now();sky.classList.add('met');chime();navigator.vibrate?.([10,40,10]);
+// m: 0 a key (exact days), 1 dragging (it catches within 5 days), 2 let go (within 20 days it glides the rest of the way)
+function check(m){const a=Math.abs(phi()),near=m===1?DAY*5:DAY*.5;
+  if(m===2&&a>=DAY*.5&&a<DAY*20&&!spin)return turnTo(th-phi(),Math.min(700,250+a/DAY*25));
+  if(a<near){th-=phi();if(!met){met=performance.now();sky.classList.add('met');chime();navigator.vibrate?.([10,40,10]);
     $('hint').textContent='There: our day. Touch a star in the heart: each one is a moment from our story.'}}
-  else if(met&&a>DAY*.6){met=0;sky.classList.remove('met');$('hint').textContent='Turn the wheel by its rim until the gold heart reaches the top.'}
+  else if(met&&a>=near){met=0;sky.classList.remove('met');$('hint').textContent='Turn the wheel by its rim until the gold heart reaches the top.'}
   const w=$('wheel'),k=((Math.round(-th/DAY)%365)+365)%365;w.setAttribute('aria-valuenow',k+1);w.setAttribute('aria-valuetext',dayAt(th)+(met?', our wedding day: the stars make a heart':''));wake()}
-function turnTo(to,ms){spin=reduce?null:{from:th,to,at:performance.now(),ms};if(reduce){th=to;check(true)}wake()}
+function turnTo(to,ms){spin=reduce?null:{from:th,to,at:performance.now(),ms};if(reduce){th=to;check(0)}wake()}
 {const w=$('wheel'),at=e=>{const r=cv.getBoundingClientRect();return Math.atan2(e.clientY-r.top-WY,e.clientX-r.left-WX)};
- w.addEventListener('pointerdown',e=>{if(placing||e.button)return;spin=null;grab=at(e);w.setPointerCapture(e.pointerId);w.classList.add('drag');e.preventDefault()});
- w.addEventListener('pointermove',e=>{if(grab==null)return;const a=at(e);th+=wrap(a-grab);grab=a;check(false)});
- for(const ev of['pointerup','pointercancel'])w.addEventListener(ev,()=>{if(grab==null)return;grab=null;w.classList.remove('drag');check(true)});
+ w.addEventListener('pointerdown',e=>{if(placing||e.button)return;spin=null;grab=at(e);raw=th;w.setPointerCapture(e.pointerId);w.classList.add('drag');e.preventDefault()});
+ w.addEventListener('pointermove',e=>{if(grab==null)return;const a=at(e);raw+=wrap(a-grab);grab=a;th=raw;check(1)});
+ for(const ev of['pointerup','pointercancel'])w.addEventListener(ev,()=>{if(grab==null)return;grab=null;w.classList.remove('drag');check(2)});
  w.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:30,PageDown:-30}[e.key];
-   if(e.key==='End'){e.preventDefault();return turnTo(th-phi(),900)}if(!k)return;e.preventDefault();spin=null;th=-Math.round(-th/DAY)*DAY-k*DAY;check(false)});
+   if(e.key==='End'){e.preventDefault();return turnTo(th-phi(),900)}if(!k)return;e.preventDefault();spin=null;th=-Math.round(-th/DAY)*DAY-k*DAY;check(0)});
  w.addEventListener('focus',wake);w.addEventListener('blur',wake);
  $('turn').addEventListener('click',()=>{const d=wrap(-phi());turnTo(th+d,Math.min(2600,600+Math.abs(d)*900))});}
-check(true);
+check(0);
 // touch a star: a moment of the story, or a guest and their wish
 let tipT=0;function tip(x,y,html){const t=$('tip');t.innerHTML=html;t.style.left=Math.min(Math.max(x,130),W-130)+'px';t.style.top=y+'px';t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),2800)}
 let placing=null;
