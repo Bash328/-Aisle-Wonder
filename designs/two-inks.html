@@ -283,13 +283,16 @@ window.__blot=(c,x,y)=>{const [tx,ty]=toTex(x,y);splat(tx,ty,(Math.random()-.5)*
 if(!RSVP.live)[['#0f9d76','Marta'],['#ffb000','Kenji'],['#00a3d9','Priya'],['#e83e8c','Tom']].forEach(([c,n],i)=>window.__addDrop(c,n,[-.6,.5,-.2,.7][i],[.25,-.2,-.35,.3][i]));
 else RSVP.list().then(rs=>{if(sent)return;rs.filter(r=>/^#[0-9a-f]{6}$/i.test(r.extra?.c)).slice(-MAXD).forEach((r,i)=>window.__addDrop(r.extra.c,r.name,((i*.618+.3)%1-.5)*1.4,((i*.382+.2)%1-.5)*.7))}).catch(()=>{});
 // your fingers (and on a computer, the pointer): each stirs the water and pours the ink of the side it is on
-let probe=null,moved=0;
+let probe=null,moved=0,mine=null,mineTill=0;
+// just after you drop your colour, your finger pours it for a while, so you can stir it in among the others
+window.__yours=c=>{mine=hex(c);mineTill=performance.now()+25000};
+const inkAt=u=>mine&&performance.now()<mineTill?mine:u<.5?A:B;
 const stir=(p,x,y,amt)=>{const dx=x-p.x,dy=y-p.y;p.x=x;p.y=y;if(!dx&&!dy)return;moved+=Math.abs(dx)+Math.abs(dy);
-  const u=x/W,v=1-y/H;splat(u,v,dx/W*7000*(W/H),-dy/H*7000,u<.5?A:B,amt)};
+  const u=x/W,v=1-y/H;splat(u,v,dx/W*7000*(W/H),-dy/H*7000,inkAt(u),amt)};
 addEventListener('pointerdown',e=>{
   if(e.target.closest('input,button,label,a,textarea,.panel'))return;
   const [x,y]=toUV(e);
-  if(placing){const pl=placing;placing=null;drip(e.clientX,e.clientY,()=>{window.__addDrop(pl.c,pl.n,x,y);show(pl.n+"'s "+nameOf(pl.c).toLowerCase(),e.clientX,e.clientY,3500);pl.done?.();navigator.vibrate?.(14)});return}
+  if(placing){const pl=placing;placing=null;drip(e.clientX,e.clientY,()=>{window.__addDrop(pl.c,pl.n,x,y);window.__yours(pl.c);show(pl.n+"'s "+nameOf(pl.c).toLowerCase(),e.clientX,e.clientY,3500);pl.done?.();navigator.vibrate?.(14)});return}
   probe={cx:e.clientX,cy:e.clientY,m:moved};
 },{passive:true});
 // a mouse stirs as it passes and pours while pressed
@@ -327,7 +330,7 @@ function frame(now){
     const lean=c=>{const v=c.map((x,i)=>x-WATER[i]),l=Math.hypot(...v);return[v.map(x=>x/(l||1)),l]},[sv,sl]=lean([px[0]/255,px[1]/255,px[2]/255]);let best=null,bd=.97;
     if(sl>.12)for(const d of drops){if(!d.n)continue;const [dv]=lean(d.c),k=dv[0]*sv[0]+dv[1]*sv[1]+dv[2]*sv[2];if(k>bd){bd=k;best=d}}
 if(best)show(best.n+"'s "+best.cn.toLowerCase(),pr.cx,pr.cy,2200);
-    else setTimeout(()=>{if(moved-pr.m>12)return;const u=pr.cx/W,v=1-pr.cy/H;splat(u,v,(Math.random()-.5)*300,(Math.random()-.5)*300,u<.5?A:B,.8,.004)},140)}
+    else setTimeout(()=>{if(moved-pr.m>12)return;const u=pr.cx/W,v=1-pr.cy/H;splat(u,v,(Math.random()-.5)*300,(Math.random()-.5)*300,inkAt(u),.8,.004)},140)}
   requestAnimationFrame(frame);
 }
 function wake(){if(!running&&!document.hidden){running=true;last=performance.now();requestAnimationFrame(frame)}}
@@ -346,8 +349,8 @@ $('f').addEventListener('submit',async e=>{
   if(yes&&window.__addDrop){
     // you choose where your ink goes: the next touch on the water drops it there (or it finds its own place)
     const c=f.c.value;p.textContent=`Thank you, ${name}. Now touch the water anywhere to drop your colour in.`;
-    const auto=setTimeout(()=>{if(placing){window.__addDrop(c,name);placing=null;p.textContent=`Thank you, ${name}. Your colour is in the water now.`}},12000);
-    placing={c,n:name,done:()=>{clearTimeout(auto);p.textContent=`There you are, ${name}: your colour is in the water now, with everyone else's.`}};
+    const auto=setTimeout(()=>{if(placing){window.__addDrop(c,name);window.__yours(c);placing=null;p.textContent=`Thank you, ${name}. Your colour is in the water now: stir it in, your finger pours it for a little while.`}},12000);
+    placing={c,n:name,done:()=>{clearTimeout(auto);p.textContent=`There you are, ${name}: your colour is in the water now. Stir it in: for a little while, your finger pours your colour.`}};
   }else p.textContent=`We'll miss you, ${name}. Thank you for letting us know.`;
   p.tabIndex=-1;f.replaceWith(p);p.focus({preventScroll:true}); // the button that had focus is gone
 });
