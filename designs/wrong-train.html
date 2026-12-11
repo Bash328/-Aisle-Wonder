@@ -283,7 +283,7 @@ function end(){
     t.innerHTML=`<div class="tl">The wedding line · single, no return needed</div><div class="rt">Lisboa Rossio → Sintra</div><div class="g"><span>Passenger<b>${escH(n)}</b></span><span>Date<b>${d}</b></span><span>Carriage<b>3</b></span><span>Seat<b>Next to someone you love</b></span></div><button type="button" class="punch">Punch your ticket</button>`;
     p.after(t);t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
     t.querySelector('.punch').addEventListener('click',e=>{const h=document.createElement('span');h.className='hole';const r=t.getBoundingClientRect(),k=t.querySelectorAll('.hole').length;
-      h.style.left=(r.width-40-k*26)+'px';h.style.top=(r.height-34)+'px';t.append(h);e.currentTarget.textContent=k?'Punched. All aboard.':'Punched! Once more for luck';navigator.vibrate?.(12);
+      const bw=parseFloat(getComputedStyle(t).borderTopWidth);h.style.left=(t.clientWidth-34-k*26)+'px';h.style.top=(-bw/2-9)+'px';/* through the printed border along the top, as a conductor's clipper does */t.append(h);e.currentTarget.textContent=k?'Punched. All aboard.':'Punched! Once more for luck';navigator.vibrate?.(12);
       try{const ac=new(window.AudioContext||window.webkitAudioContext)(),tt=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.05|0,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**4;const sN=ac.createBufferSource(),g=ac.createGain();sN.buffer=b;g.gain.value=.5;sN.connect(g).connect(ac.destination);sN.start(tt)}catch(err){}})});
 }
 $('ch').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)go(b.dataset.n)});
