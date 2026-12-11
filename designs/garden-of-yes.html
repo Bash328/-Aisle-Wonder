@@ -239,7 +239,8 @@ function grass(f,x,y,w,h){
   if(!M||!MIMG.complete||!MIMG.naturalWidth)return;
   const d=Math.min(devicePixelRatio||1,2),x0=Math.round((x-w/2)*d)/d,y0=Math.round((y-h)*d)/d,key=`${x0},${y0},${w},${h},${M.x},${M.y},${M.s}`;
   if(f.gk!==key){const c=f.gs||(f.gs=document.createElement('canvas')),k=c.getContext('2d');c.width=Math.round(w*d);c.height=Math.round(h*1.25*d);
-    k.imageSmoothingQuality='high';k.drawImage(MIMG,(x0-M.x)/M.s,(y0-M.y)/M.sy,w/M.s,h*1.25/M.sy,0,0,c.width,c.height);k.globalCompositeOperation='destination-in';
+    const r=MIMG.naturalWidth/MW;   // MW, MH are the layout's units; the photo itself may be sharper than that
+    k.imageSmoothingQuality='high';k.drawImage(MIMG,(x0-M.x)/M.s*r,(y0-M.y)/M.sy*r,w/M.s*r,h*1.25/M.sy*r,0,0,c.width,c.height);k.globalCompositeOperation='destination-in';
     let g=k.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#0000');g.addColorStop(.55,'#000');g.addColorStop(.8,'#000');g.addColorStop(1,'#0000');k.fillStyle=g;k.fillRect(0,0,c.width,c.height);
     g=k.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'#0000');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'#0000');k.fillStyle=g;k.fillRect(0,0,c.width,c.height);f.gk=key}
   gx.drawImage(f.gs,x0,y0,w,h*1.25)}
