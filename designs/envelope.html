@@ -362,6 +362,10 @@ f.addEventListener('submit',async e=>{
     ssh.animate([{opacity:0,scale:1.6},{opacity:.7,scale:.8}],{duration:620,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});
     await stamp.animate([{transform:'translateY(-90px)',opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:620,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished;
     sfx('thud');navigator.vibrate?.(20);drop.querySelector('svg').innerHTML=inside; // pressed: your initial in the wax
+    // the press itself: the soft wax spreads under the stamp and settles, its shadow tightens, the envelope jolts
+    drop.animate([{scale:1},{scale:1.08,offset:.35},{scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});
+    ssh.animate([{opacity:.7,scale:.8},{opacity:.9,scale:.62},{opacity:.7,scale:.8}],{duration:220,fill:'forwards'});
+    post.animate([{transform:'none'},{transform:'translateY(3px)',offset:.3},{transform:'none'}],{duration:200,easing:'ease-out'});
     await stamp.animate([{transform:'scale(1,.95)',opacity:1},{transform:'none',opacity:1}],{duration:180,fill:'forwards'}).finished;
     ssh.animate([{opacity:.7,scale:.8},{opacity:0,scale:1.6}],{duration:500,fill:'forwards'});
     await stamp.animate([{transform:'none',opacity:1},{opacity:1,offset:.6},{transform:'translateY(-110px)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'}).finished;
