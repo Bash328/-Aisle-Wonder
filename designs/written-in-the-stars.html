@@ -27,7 +27,8 @@
 <style>
 /* VOICE: hushed and wondering, a star map in a quiet room.
    IDEA: the couple's constellation is a heart; every guest who replies becomes a star in their sky.
-   PICTURE: a deep night sky drawn live: a field of twinkling stars, a heart drawn star to star in gold, named stars all around.
+   PICTURE: a photographed night sky with the Milky Way, and a photographed antique star wheel on it: turn it to the wedding day and the
+   stars on the wheel meet the stars on the glass in a heart, drawn star to star in gold; named stars all around.
    COLOUR and TYPE: midnight navy, starlight white, map gold; Cinzel for the star-map lettering + Nunito Sans.
    LAYOUT: the sky is the first screen; the day; then the star you name. */
 :root{color-scheme:dark;--night:#0b1026;--ink:#eef1fb;--soft:#aab2cf;--gold:#e3c27a}
@@ -36,15 +37,15 @@ html{overflow-x:clip}  /* clipped on the page too, so the body's own clip holds:
 body{margin:0;overflow-wrap:anywhere;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
 h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.04em}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.sky{position:relative;height:100svh;min-height:580px;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 100%,#1c2550b3,#0b1026d9 60%,#05070ff0),url(stars/nebula.webp) center/cover,var(--night)}  /* a real nebula, dimmed under the drawn sky */
-.chart{position:absolute;left:50%;top:52%;width:min(98vmin,860px);aspect-ratio:1;translate:-50% -50%;background:url(stars/chart.webp) center/contain no-repeat;opacity:.2;mix-blend-mode:screen;animation:turn 480s linear infinite;pointer-events:none}  /* an old star chart, turning slowly */
-@keyframes turn{to{rotate:360deg}}
-@media(prefers-reduced-motion:reduce){.chart{animation:none}}
+.sky{position:relative;height:100svh;min-height:580px;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 100%,#1c255066,#0b102680 60%,#05070fb3),url(stars/sky.webp) center/cover,var(--night)}  /* a real Milky Way, a little dimmed */
 .sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .title{position:absolute;left:0;right:0;top:calc(7vh + var(--aw-top,0px));text-align:center;padding:0 16px;pointer-events:none}
 .title h1{font-size:clamp(30px,5.4vw,56px)}
 .title p{margin:8px auto 0;max-width:40ch;color:var(--soft)}
 .title .togo{display:block;color:var(--gold);font-family:Cinzel,serif;font-size:14px;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
+.wheel{position:absolute;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.wheel.drag{cursor:grabbing}.wheel:focus-visible{outline:0}
+.turn{position:absolute;left:50%;translate:-50% 0;bottom:calc(max(18px,3vh) + 60px);font:600 15px "Nunito Sans",sans-serif;border:1px solid #e3c27a99;border-radius:99px;padding:10px 20px;min-height:44px;background:#0b1026b3;color:var(--gold);cursor:pointer}
+.sky.met .turn{visibility:hidden}
 .hint{position:absolute;left:0;right:0;bottom:max(18px,3vh);margin:0;text-align:center;color:var(--soft);font-size:15px;padding:0 16px;pointer-events:none}
 .tip{position:absolute;z-index:3;pointer-events:none;background:#0b1026ee;border:1px solid #e3c27a66;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:14px;width:max-content;max-width:min(250px,calc(100vw - 24px));translate:-50% calc(-100% - 14px);opacity:0;transition:opacity .25s}
 .tip.on{opacity:1}
@@ -99,11 +100,12 @@ button.go{font:600 16px "Nunito Sans",sans-serif;border:0;border-radius:99px;pad
 </head>
 <body>
 <section class="sky" id="sky" aria-labelledby="t">
-  <div class="chart" aria-hidden="true"></div>
-  <canvas id="c" aria-label="A night sky. The couple's constellation is a heart; touch a star to read about it."></canvas>
+  <canvas id="c" aria-label="A night sky with an old star wheel. Turned to the couple's wedding day, its stars make a heart; touch a star to read about it."></canvas>
+  <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="The star wheel: turn it to a day of the year" aria-valuemin="1" aria-valuemax="365"></div>
   <div class="title"><h1 id="t">Ana &amp; Leo</h1><p>It was always written in the stars. Saturday 18 September 2027, Sintra.<span class="togo" id="togo"></span></p></div>
   <div class="tip" id="tip" role="status"></div>
-  <p class="hint" id="hint" aria-live="polite">Touch a star in the heart: each one is a moment from our story.</p>
+  <button type="button" class="turn" id="turn">Turn to our day</button>
+  <p class="hint" id="hint" aria-live="polite">Turn the wheel by its rim until the gold heart reaches the top.</p>
 </section>
 
 <section class="band"><div class="wrap two">
@@ -129,7 +131,7 @@ button.go{font:600 16px "Nunito Sans",sans-serif;border:0;border-radius:99px;pad
   <button type="button" id="gjoin" aria-controls="glist">Join the stars</button>
   <div id="glist" inert></div>
 </div></section>
-<p class="foot">The sky is drawn, not a real star chart<span class="aw-sample"> · sample wedding: names, wishes, place and times are examples</span></p>
+<p class="foot">The heart is drawn, not a real constellation<span class="aw-sample"> · sample wedding: names, wishes, place and times are examples</span></p>
 <script>
 {
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,38 +150,80 @@ let mine=null;try{mine=JSON.parse(localStorage.getItem('stars-mine'))}catch(e){}
 if(mine?.n)guests.push({...mine,me:true});
 if(RSVP.live)RSVP.list().then(rs=>{guests=guests.concat(rs.filter(r=>r.id!==RSVP.mine()?.id).map(r=>({n:r.name,c:COLS[r.extra?.c]?r.extra.c:'white',w:'',u:rnd(),v:rnd()})));wake()}).catch(()=>{});
 
-const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=0,HX=0,HY=0,t0=performance.now();
+const cv=$('c'),cx=cv.getContext('2d'),sky=$('sky');let W=0,H=0,D=1,field=[],HS=0,HX=0,HY=0,WR=0,WX=0,WY=0,t0=performance.now();
 function size(){const r=sky.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
-  HS=Math.min(W*(W<600?.56:.42),H*.34)/32;HX=W/2;HY=H*.55;
+  const tb=sky.querySelector('.title').getBoundingClientRect().bottom-r.top;   // the wheel fills the sky between the title and the button
+  WR=Math.min(W*.47,(H-tb-184)/2,420);if(W<WR*3.2)WR=Math.min(WR,(H-tb-254)/2);WR=Math.max(90,WR);WX=W/2;WY=tb+34+WR;HS=WR*RN*.86/17;HX=WX;HY=WY-HC*HS;   // narrow: room under it for the guests
+  const q1=WR*.97,q2=WR*RN*.97,w=$('wheel');w.style.cssText=`left:${WX-WR}px;top:${WY-WR}px;width:${2*WR}px;height:${2*WR}px;clip-path:path(evenodd,"M${WR+q1} ${WR}A${q1} ${q1} 0 1 0 ${WR-q1} ${WR}A${q1} ${q1} 0 1 0 ${WR+q1} ${WR}ZM${WR+q2} ${WR}A${q2} ${q2} 0 1 0 ${WR-q2} ${WR}A${q2} ${q2} 0 1 0 ${WR+q2} ${WR}Z")`;
   let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/2400)},()=>({x:r2()*W,y:r2()*H,r:r2()<.08?1.4:.4+r2()*.7,p:r2()*6,s:.5+r2()*1.5}));wake()}
-new ResizeObserver(size).observe(sky);
-const heartXY=i=>[HX+HU[i][0]*HS,HY+HU[i][1]*HS];
+new ResizeObserver(size).observe(sky);new ResizeObserver(size).observe(sky.querySelector('.title'));
+// the star wheel (stars/wheel.webp): its navy disc is RN of its radius, its blank card band ends at RB, where the brass rim starts.
+// Half the heart's stars are printed on the wheel and half on the glass over it: they make the heart only on the wedding day.
+// A day's place on the wheel is its day of the year; th is how far the wheel is turned, so the day at the top is the one at -th
+const RN=.835,RB=.948,TAU=Math.PI*2,MD=[0,31,59,90,120,151,181,212,243,273,304,334],MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],
+  MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const HC=(Math.min(...HU.map(h=>h[1]))+Math.max(...HU.map(h=>h[1])))/2;   // the heart's middle, so it sits in the middle of the wheel
+const ang=dt=>(MD[dt.getMonth()]+dt.getDate()-1)/365*TAU,WED=ang(window.AW_DATE||new Date('2027-09-18T12:00')),DAY=TAU/365;
+const dayAt=t=>{const k=((Math.round(-t/DAY)%365)+365)%365,m=MD.findLastIndex(x=>x<=k);return `${k-MD[m]+1} ${MONTHS[m]}`};
+const wrap=a=>a-TAU*Math.round(a/TAU);
+let th=-ang(new Date()),met=0,spin=null,grab=null;const phi=()=>wrap(th+WED);
+const wheelImg=new Image();wheelImg.src='stars/wheel.webp';wheelImg.decode().then(()=>wake()).catch(()=>{});
+const heartXY=i=>{const x=HX+HU[i][0]*HS,y=HY+HU[i][1]*HS;if(!(i%2))return[x,y];const a=phi(),c=Math.cos(a),s=Math.sin(a);return[WX+(x-WX)*c-(y-WY)*s,WY+(x-WX)*s+(y-WY)*c]};
 // a guest's star: somewhere in the sky around the heart, kept out of the title and the heart itself
-const guestXY=g=>{if(g.x!=null)return[g.x*W,g.y*H];const a=g.u*Math.PI*2,rr=HS*19+g.v*Math.min(W,H)*.22;return[Math.min(W-20,Math.max(20,HX+Math.cos(a)*rr)),Math.min(H*.9,Math.max(H*.32,HY+Math.sin(a)*rr*.7))]};
+const guestXY=g=>{if(g.x!=null)return[g.x*W,g.y*H];const a=g.u*TAU,rr=WR*1.16+g.v*WR*.3;let x=WX+Math.cos(a)*rr,y=WY+Math.sin(a)*rr;
+  if(W<WR*3.2||x<40||x>W-40){const i=guests.indexOf(g),lo=WY+WR+46,hi=Math.max(lo,H-150),n=Math.min(3,1+Math.floor((hi-lo)/28));x=40+((i/n|0)*.618034+i%n*.33)%1*(W-80);y=n<2?lo:lo+(hi-lo)*(i%n)/(n-1)}   // a narrow screen: in rows under it
+  return[x,Math.min(H*.86,Math.max(H*.26,y))]};
 const nearestHeart=([x,y])=>{let b=0,bd=1e9;HU.forEach((_,i)=>{const [hx,hy]=heartXY(i),d=(hx-x)**2+(hy-y)**2;if(d<bd){bd=d;b=i}});return b};
 function star(x,y,r,col,a){const g=cx.createRadialGradient(x,y,0,x,y,r*5);g.addColorStop(0,col);g.addColorStop(.18,col+'cc');g.addColorStop(1,col+'00');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*5,0,7);cx.fill();
   cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r*.9,0,7);cx.fill();cx.strokeStyle=col;cx.lineWidth=.6;cx.beginPath();cx.moveTo(x-r*4,y);cx.lineTo(x+r*4,y);cx.moveTo(x,y-r*4);cx.lineTo(x,y+r*4);cx.stroke();cx.globalAlpha=1}
 let running=false,fresh=null,freshAt=0;
 function wake(){if(!running&&W){running=true;requestAnimationFrame(frame)}}
 function frame(now){
-  const t=(now-t0)/1000,draw=reduce?1:Math.min(1,t/5); // the heart draws itself over five seconds
+  const t=(now-t0)/1000,draw=met?reduce?1:Math.min(1,(now-met)/2500):0;   // once it has met, the heart draws itself
+  if(spin){const k=Math.min(1,(now-spin.at)/spin.ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;th=spin.from+(spin.to-spin.from)*e;if(k>=1){spin=null;check(true)}}
   cx.clearRect(0,0,W,H);
   for(const f of field){cx.globalAlpha=.35+.65*(reduce?.8:Math.abs(Math.sin(t*f.s+f.p)));cx.fillStyle='#fff';cx.fillRect(f.x,f.y,f.r,f.r)}cx.globalAlpha=1;
+  // the wheel, turned; its months and days printed on the card band, the wedding day marked with a heart; a pointer fixed at the top
+  if(wheelImg.complete&&wheelImg.naturalWidth){const b=(RB-RN)*WR;cx.save();cx.translate(WX,WY);cx.rotate(th);cx.globalAlpha=.94;cx.drawImage(wheelImg,-WR,-WR,2*WR,2*WR);cx.globalAlpha=1;
+    cx.strokeStyle='#4a3a22';cx.lineWidth=.6;cx.beginPath();for(let d=0;d<365;d++){const a=d*DAY,l=MD.includes(d)?b*.5:d%5?b*.14:b*.24,s=Math.sin(a),c=-Math.cos(a);cx.moveTo(s*(RB*WR-1),c*(RB*WR-1));cx.lineTo(s*(RB*WR-1-l),c*(RB*WR-1-l))}cx.stroke();
+    cx.fillStyle='#3d3020';cx.font=`600 ${Math.max(8,b*.36).toFixed(1)}px Cinzel,serif`;cx.textAlign='center';cx.textBaseline='middle';
+    MON.forEach((m,i)=>{cx.save();cx.rotate((MD[i]+15)/365*TAU);cx.fillText(m,0,-(RN*WR+b*.36));cx.restore()});
+    cx.save();cx.rotate(WED);cx.translate(0,-(RN*WR-b*.42));const z=b*.04;cx.scale(z,z);cx.fillStyle='#e3c27a';cx.shadowColor='#e3c27a';cx.shadowBlur=8;cx.beginPath();cx.moveTo(0,4);cx.bezierCurveTo(-3,1.6,-6,-.4,-6,-3);cx.bezierCurveTo(-6,-4.8,-4.8,-6,-3.2,-6);cx.bezierCurveTo(-1.9,-6,-.8,-5.2,0,-4);cx.bezierCurveTo(.8,-5.2,1.9,-6,3.2,-6);cx.bezierCurveTo(4.8,-6,6,-4.8,6,-3);cx.bezierCurveTo(6,-.4,3,1.6,0,4);cx.fill();cx.restore();
+    cx.restore();
+    cx.fillStyle=met?'#ffe7b0':'#e3c27a';cx.beginPath();cx.moveTo(WX,WY-WR+b*.55);cx.lineTo(WX-7,WY-WR-8);cx.lineTo(WX+7,WY-WR-8);cx.fill();
+    cx.font='600 12px Cinzel,serif';cx.textBaseline='alphabetic';cx.fillText(dayAt(th).toUpperCase(),WX,WY-WR-14);
+    if(document.activeElement===$('wheel')){cx.strokeStyle='#e3c27a';cx.lineWidth=2;cx.beginPath();cx.arc(WX,WY,WR+5,0,TAU);cx.stroke()}}
   // guests joined to the heart by faint lines
   for(const g of guests){const p=guestXY(g),h=heartXY(nearestHeart(p)),k=g===fresh?Math.min(1,(now-freshAt)/1400):1;
     cx.strokeStyle=g.me?'#e3c27a99':'#aab2cf33';cx.lineWidth=g.me?1:.7;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(p[0]+(h[0]-p[0])*k,p[1]+(h[1]-p[1])*k);cx.stroke();cx.setLineDash([]);
     star(p[0],p[1],g.me?2.2:1.5,COLS[g.c]||'#fff',.75+.25*Math.sin(t*2+g.u*9));
     cx.fillStyle=g.me?'#e3c27a':'#aab2cfcc';cx.font=`${g.me?600:400} 12px "Nunito Sans",sans-serif`;cx.textAlign='center';cx.fillText(g.n,p[0],p[1]+18)}
   // the heart, star to star in gold
-  const n=HU.length,seg=draw*n;cx.strokeStyle='#e3c27a';cx.lineWidth=1.2;cx.beginPath();
+  const n=HU.length,seg=draw*n;cx.strokeStyle='#e3c27a';cx.lineWidth=1.2;cx.beginPath();if(seg>0){
   for(let i=0;i<=Math.floor(seg)&&i<=n;i++){const [x,y]=heartXY(i%n);i?cx.lineTo(x,y):cx.moveTo(x,y)}
   if(seg<n){const i=Math.floor(seg),[x0,y0]=heartXY(i),[x1,y1]=heartXY((i+1)%n),f=seg-i;cx.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f)}
-  cx.stroke();
-  HU.forEach((_,i)=>{if(i<=seg){const [x,y]=heartXY(i);star(x,y,2,'#ffe7b0',.9+.1*Math.sin(t*3+i))}});
-  if(draw>=1){cx.fillStyle='#e3c27a';cx.font='600 12px Cinzel,serif';cx.textAlign='center';cx.fillText(`THE CONSTELLATION OF ${(window.COUPLE?.a||'Ana').toUpperCase()} & ${(window.COUPLE?.b||'Leo').toUpperCase()}`,HX,HY+HS*20)}
+  cx.stroke()}
+  HU.forEach((_,i)=>{const [x,y]=heartXY(i);star(x,y,2,'#ffe7b0',.9+.1*Math.sin(t*3+i))});
+  if(draw>=1){cx.fillStyle='#e3c27a';cx.font='600 12px Cinzel,serif';cx.textAlign='center';cx.fillText(`THE CONSTELLATION OF ${(window.COUPLE?.a||'Ana').toUpperCase()} & ${(window.COUPLE?.b||'Leo').toUpperCase()}`,WX,WY+WR+22)}
   if(!document.hidden)requestAnimationFrame(frame);else running=false;
 }
 document.addEventListener('visibilitychange',wake);
+// close to the day, the wheel settles on it (as a real one clicks into a notch); then the heart is found. Turned away, it's lost again
+function check(settle){const a=Math.abs(phi());
+  if(a<DAY*(settle?1.5:.6)){th-=phi();if(!met){met=performance.now();sky.classList.add('met');chime();navigator.vibrate?.([10,40,10]);
+    $('hint').textContent='There: our day. Touch a star in the heart: each one is a moment from our story.'}}
+  else if(met&&a>DAY*.6){met=0;sky.classList.remove('met');$('hint').textContent='Turn the wheel by its rim until the gold heart reaches the top.'}
+  const w=$('wheel'),k=((Math.round(-th/DAY)%365)+365)%365;w.setAttribute('aria-valuenow',k+1);w.setAttribute('aria-valuetext',dayAt(th)+(met?', our wedding day: the stars make a heart':''));wake()}
+function turnTo(to,ms){spin=reduce?null:{from:th,to,at:performance.now(),ms};if(reduce){th=to;check(true)}wake()}
+{const w=$('wheel'),at=e=>{const r=cv.getBoundingClientRect();return Math.atan2(e.clientY-r.top-WY,e.clientX-r.left-WX)};
+ w.addEventListener('pointerdown',e=>{if(placing||e.button)return;spin=null;grab=at(e);w.setPointerCapture(e.pointerId);w.classList.add('drag');e.preventDefault()});
+ w.addEventListener('pointermove',e=>{if(grab==null)return;const a=at(e);th+=wrap(a-grab);grab=a;check(false)});
+ for(const ev of['pointerup','pointercancel'])w.addEventListener(ev,()=>{if(grab==null)return;grab=null;w.classList.remove('drag');check(true)});
+ w.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:30,PageDown:-30}[e.key];
+   if(e.key==='End'){e.preventDefault();return turnTo(th-phi(),900)}if(!k)return;e.preventDefault();spin=null;th=-Math.round(-th/DAY)*DAY-k*DAY;check(false)});
+ w.addEventListener('focus',wake);w.addEventListener('blur',wake);
+ $('turn').addEventListener('click',()=>{const d=wrap(-phi());turnTo(th+d,Math.min(2600,600+Math.abs(d)*900))});}
+check(true);
 // touch a star: a moment of the story, or a guest and their wish
 let tipT=0;function tip(x,y,html){const t=$('tip');t.innerHTML=html;t.style.left=Math.min(Math.max(x,130),W-130)+'px';t.style.top=y+'px';t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),2800)}
 let placing=null;
