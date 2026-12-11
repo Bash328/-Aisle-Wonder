@@ -41,10 +41,10 @@ h1,h2{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.08
 .hero .sub{margin:0;color:var(--soft);font-size:clamp(16px,2vw,19px)}
 .hero .togo{color:var(--deep);font-family:"Gilda Display",serif;font-size:19px;margin:0}
 .box{width:min(520px,94vw,49svh);position:relative;margin-top:6px}
-.box svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
-/* the key: a flat brass bow on a shaft out of the box's side, turning on the shaft in 3D, so it shows its face, its edge, its back.
+.box svg{position:relative;z-index:1;display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;pointer-events:none}   /* in front of the key, so its shaft comes from behind the box's side; taps go through to it */
+/* the key: a flat brass bow on a shaft out of the box's side (a little back from its front corner, so it comes from behind it), turning on the shaft in 3D, so it shows its face, its edge, its back.
    Each picture is drawn for the two faces, with five darker copies between them for the metal's edge */
-.key{position:absolute;left:86.4%;top:84.6%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none}
+.key{position:absolute;left:85.4%;top:81.8%;width:21%;aspect-ratio:1;translate:0 -50%;perspective:260px;cursor:grab;touch-action:none}
 /* the key's shadow on the table below it, under its bow: a thin line while the bow stands upright, its whole width as it lies flat (--ks) */
 .key .ksh{position:absolute;left:24%;top:110%;width:62%;height:calc(5% + 18% * var(--ks,0));translate:0 -50%;border-radius:50%;background:radial-gradient(closest-side,#3a2326,#3a232600);opacity:calc(.28 + .2 * var(--ks,0));filter:blur(2px);pointer-events:none}
 .key:active{cursor:grabbing}.key:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:8px}
