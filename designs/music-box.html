@@ -98,15 +98,17 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 .gifts[hidden]{display:none}
 .gifts .wrap{max-width:620px;text-align:center}
 .gifts .gsub{color:var(--soft);margin:0 auto 28px;max-width:34em}
-/* placed right of centre, so the strips have room to come out of its left side; positions are measured on the photos */
-.gmach{--w:min(250px,48vw);position:relative;width:var(--w);margin-left:calc(50% - var(--w)*.4)}
-.gbox{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 16px 14px #3a232640)}
-.gfeed{position:absolute;z-index:0;right:81.7%;top:39%;width:129%;aspect-ratio:422/88;overflow:hidden}   /* its right edge is inside the box */
-.gpaper{display:flex;align-items:center;justify-content:center;height:100%;padding:0 6%;box-sizing:border-box;background:url(boxes/strip.webp) 0 0/100% 100%;transform:translateX(100%);font:400 calc(var(--w)*.085)/1.2 "Gilda Display",Georgia,serif;color:var(--ink);text-shadow:0 0 3px #f6efe0,0 0 6px #f6efe0}
-.gcrank{position:absolute;z-index:2;left:64.4%;top:24.2%;width:70.6%;padding:0;border:0;border-radius:0;min-height:0;background:none;transform-origin:24.9% 77.8%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.gmach{position:relative;width:min(440px,100%);margin:0 auto}   /* positions are measured on crank-box.webp, 770x690 */
+.gmach>*{position:absolute;margin:0}
+.gbox{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 18px 16px #3a232633)}
+.gout{inset:0;z-index:1;filter:drop-shadow(0 4px 4px #3a232626)}   /* the strip on the table: shown as far as it has come out */
+.gout img{display:block;width:100%;height:auto}
+.garm{z-index:2;left:82.21%;top:34.64%;height:1.74%;background:url(boxes/crank-arm.webp) 0 0/100% 100%;transform-origin:0 50%}   /* from the hub's tip */
+.gcap{z-index:3;left:81.04%;top:34.2%;width:2.47%;height:auto}
+.gknob{z-index:4;width:9.58%;height:auto;transform:rotate(-15deg);transform-origin:8.9% 16.3%;filter:drop-shadow(0 6px 5px #3a232633)}
+.gcrank{z-index:5;left:72.1%;top:14.5%;width:27.3%;height:42%;padding:0;border:0;border-radius:12px;min-height:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}   /* the handle's whole circle */
 .gcrank:active{cursor:grabbing}
-.gcrank img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 5px #3a232640);pointer-events:none}
-.gcrank:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:8px}
+.gcrank:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .ghint{margin:22px 0 0;color:var(--soft);font-size:14px;min-height:1.5em}
 #glist ul{list-style:none;margin:18px auto 0;padding:0;display:grid;gap:12px;width:min(460px,100%)}
 #glist li{display:block;padding:0;border:0;aspect-ratio:422/88;background:url(boxes/strip.webp) 0 0/100% 100%;filter:drop-shadow(0 8px 8px #3a232630);animation:gdrop .6s cubic-bezier(.2,.7,.3,1) both}
@@ -176,9 +178,10 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 <section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
   <h2 id="gh">One more tune</h2>
   <p class="gsub">Every gift is a few bars of its own. Turn the little box's handle and it plays them out on a paper strip.</p>
-  <div class="gmach"><img class="gbox" src="boxes/crank-box.webp" width="327" height="273" alt="">
-    <div class="gfeed" aria-hidden="true"><div class="gpaper" id="gpaper"></div></div>
-    <button type="button" class="gcrank" id="gcrank" aria-label="Turn the handle: the next strip comes out"><img src="boxes/crank.webp" width="231" height="106" alt=""></button></div>
+  <div class="gmach"><img class="gbox" src="boxes/crank-box.webp" width="770" height="690" alt="">
+    <div class="gout" id="gout"><img src="boxes/crank-strip.webp" width="770" height="690" alt=""></div>
+    <i class="garm" id="garm"></i><img class="gcap" src="boxes/crank-cap.webp" width="19" height="19" alt=""><img class="gknob" id="gknob" src="boxes/crank-knob.webp" width="90" height="86" alt="">
+    <button type="button" class="gcrank" id="gcrank" aria-label="Turn the handle: the next strip comes out"></button></div>
   <p class="ghint" id="ghint">Turn the handle: drag it round, or tap it.</p>
   <div id="glist" aria-live="polite"></div>
 </div></section>
@@ -343,32 +346,43 @@ f.addEventListener('submit',async e=>{
   f.replaceWith(d);d.focus({preventScroll:true});
   if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});if(useSong){if(timer)spotify(false);useSong=false;which()}setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, on the comb, so you hear your note
 });
-// gifts (personalize.js): only on a site with a registry. A crank box: one turn of the handle feeds out one punched strip, its holes
-// playing on the comb as they pass, with a gift written on it; the strips pile up below, then the couple's note
-{const gs=$('gifts'),gl=$('glist'),cr=$('gcrank'),paper=$('gpaper'),hint=$('ghint'),box=cr.previousElementSibling.previousElementSibling;
+// gifts (personalize.js): only on a site with a registry. A crank box: one turn of the handle feeds one punched strip out of its slot
+// onto the table, its holes playing on the comb as they come out; then it joins the pile below with a gift written on it, and after
+// the last, the couple's note
+{const gs=$('gifts'),gl=$('glist'),cr=$('gcrank'),out=$('gout'),arm=$('garm'),knob=$('gknob'),hint=$('ghint'),mach=cr.parentNode;
 if(window.AW_GIFTS?.(gl)){gs.hidden=false;
   const ul=gl.querySelector('ul')||gl.appendChild(document.createElement('ul')),note=gl.querySelector('.gnote');
   if(!ul.children.length)ul.append(Object.assign(document.createElement('li'),{innerHTML:'<span>With love</span>'}));   // a note but no links: one strip
   if(note)gl.append(note);   // after the strips
   const strips=[...ul.children],TAU=2*Math.PI;
-  // the punched holes on boxes/strip.webp (422x88), in the order they pass the comb: along the strip, and across it (higher plays higher)
-  const HOLES=[[39,41],[51,36],[62,47],[73,51],[74,34],[85,58],[108,36],[108,63],[119,22],[131,40],[154,32],[165,25],[176,53],[189,19],[199,28],[211,32],[223,36],[235,17],[246,39],[258,46],[269,52],[291,24],[291,49],[291,69],[304,54]];
-  let k=0,turn=-1.2,from=turn,played=0,busy=false;   // at rest the handle points up, its knob clear of the page's edge
-  const load=()=>{paper.textContent=strips[k].textContent;paper.style.transform='translateX(100%)';played=0};
-  const done=()=>{if(note)note.hidden=false;paper.parentNode.hidden=true;hint.textContent='That’s every gift.';cr.setAttribute('aria-disabled','true')};
-  function set(a){if(k>=strips.length)return;turn=a;cr.style.transform=`rotate(${a}rad)`;const p=Math.min(1,(a-from)/TAU+1e-9);   // + a hair: a full turn by hand then a tap must not stop at 0.9999…
-    paper.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;
-    for(;played<HOLES.length&&HOLES[played][0]/422<=p;played++)if(ac)ping(midi(ROWS[Math.max(0,Math.min(8,Math.round((70-HOLES[played][1])/54*8)))]),ac.currentTime+.01,.13,1.2);
-    if(p>=1){strips[k].hidden=false;k++;from=a;if(k<strips.length){load();hint.textContent='Keep turning: there’s more.'}
+  // measured on boxes/crank-box.webp (770x690): P the hub's tip, where the handle turns; its circle, seen on the box's side, goes C
+  // a quarter turn on (towards the back) and S a quarter turn down. The strip on the table runs from the box's edge (NL-NR) to its end
+  // (FL-FR); its holes, in the order they come out: how far along it (0-1) and how far across (0 left, 1 right: higher plays higher)
+  const W=770,H=690,P=[633,245],C=[45,-51],S=[0,93],NL=[197,362],NR=[408,406],FR=[233,680],FL=[10,618];
+  const HOLES=[[0,.54],[.08,.67],[.11,.55],[.18,.55],[.22,.7],[.26,.46],[.32,.68],[.35,.57],[.49,.46],[.53,.33],[.57,.62],[.64,.56],[.73,.45]];
+  const pc=([x,y])=>`${(x/W*100).toFixed(2)}% ${(y/H*100).toFixed(2)}%`,at=(A,B,p)=>[A[0]+(B[0]-A[0])*p,A[1]+(B[1]-A[1])*p];
+  // the handle: its knob goes round the circle, always the same way up as a real one, and the arm reaches it from the hub
+  function crank(a){const x=C[0]*Math.cos(a)+S[0]*Math.sin(a),y=C[1]*Math.cos(a)+S[1]*Math.sin(a);
+    arm.style.width=(Math.hypot(x,y)/W*100).toFixed(2)+'%';arm.style.transform=`rotate(${Math.atan2(y,x).toFixed(4)}rad)`;
+    knob.style.left=((P[0]+x-6.6)/W*100).toFixed(2)+'%';knob.style.top=((P[1]+y-11.5)/H*100).toFixed(2)+'%'}   // its neck on the arm's end
+  const feed=p=>out.style.clipPath=p>=1?'none':`polygon(${pc(NL)},${pc(NR)},${pc(at(NR,FR,p))},${pc(at(NL,FL,p))})`;
+  let k=0,turn=-Math.PI/2,from=turn,played=0,busy=false;   // at rest the knob is at the top
+  const done=()=>{if(note)note.hidden=false;hint.textContent='That’s every gift.';cr.setAttribute('aria-disabled','true')};
+  function set(a){if(k>=strips.length)return;turn=a;crank(a);const p=Math.min(1,(a-from)/TAU+1e-9);   // + a hair: a full turn by hand then a tap must not stop at 0.9999…
+    feed(p);
+    for(;played<HOLES.length&&HOLES[played][0]<=p;played++)if(ac)ping(midi(ROWS[Math.round(HOLES[played][1]*8)]),ac.currentTime+.01,.13,1.2);
+    if(p>=1){strips[k].hidden=false;k++;from=a;played=0;
+      if(k<strips.length){out.animate([{opacity:1},{opacity:0}],{duration:450});feed(0);hint.textContent='Keep turning: there’s more.'}   // torn off, onto the pile
       else{done();setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),700)}}}
-  // tapped, or Enter: the handle goes round once by itself, finishing the strip that is out
+  // tapped, or Enter: the handle goes round once by itself, finishing the strip that is coming out
   function auto(){if(busy||k>=strips.length)return;busy=true;audio();const a0=turn,a1=from+TAU,ms=(a1-a0)/TAU*1600,t0=performance.now();
     const step=t=>{const q=Math.min(1,(t-t0)/ms);set(a0+(a1-a0)*(1-(1-q)**2));if(q<1)requestAnimationFrame(step);else busy=false};requestAnimationFrame(step)}
-  cr.style.transform=`rotate(${turn}rad)`;
-  if(reduce){strips.forEach(li=>li.hidden=false);k=strips.length;done();hint.textContent=''}
-  else{strips.forEach(li=>li.hidden=true);if(note)note.hidden=true;load()}
-  // dragged round: only forwards (clockwise) turns it, as a real crank's ratchet
-  const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height*.544),e.clientX-(r.left+r.width*.82))};
+  crank(turn);
+  if(reduce){strips.forEach(li=>li.hidden=false);k=strips.length;feed(1);done();hint.textContent=''}
+  else{strips.forEach(li=>li.hidden=true);if(note)note.hidden=true;feed(0)}
+  // dragged round: the finger's place, read back onto the handle's circle; only forwards turns it, as a real crank's ratchet
+  const ang=e=>{const r=mach.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W-P[0],y=(e.clientY-r.top)/r.height*H-P[1],det=C[0]*S[1]-C[1]*S[0];
+    return Math.atan2((C[0]*y-C[1]*x)/det,(S[1]*x-S[0]*y)/det)};
   let last=null,moved=0;
   cr.addEventListener('pointerdown',e=>{if(busy)return;audio();cr.setPointerCapture(e.pointerId);last=ang(e);moved=0});
   cr.addEventListener('pointermove',e=>{if(last==null)return;const a=ang(e);let d=a-last;last=a;d-=TAU*Math.round(d/TAU);if(d>0){moved+=d;set(turn+d)}});
