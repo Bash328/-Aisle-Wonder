@@ -156,7 +156,7 @@ function size(){const r=sky.getBoundingClientRect();W=r.width;H=r.height;D=Math.
   const tb=TB=titleBottom();   // the wheel fills the sky between the title and the button
   WR=Math.min(W*.47,(H-tb-184)/2,420);if(W<WR*3.2)WR=Math.min(WR,(H-tb-254)/2);WR=Math.max(90,WR);WX=W/2;WY=tb+34+WR;HS=WR*RN*.86/17;HX=WX;HY=WY-HC*HS;   // narrow: room under it for the guests
   const q1=WR*.97,q2=WR*RN*.97,w=$('wheel');w.style.cssText=`left:${WX-WR}px;top:${WY-WR}px;width:${2*WR}px;height:${2*WR}px;clip-path:path(evenodd,"M${WR+q1} ${WR}A${q1} ${q1} 0 1 0 ${WR-q1} ${WR}A${q1} ${q1} 0 1 0 ${WR+q1} ${WR}ZM${WR+q2} ${WR}A${q2} ${q2} 0 1 0 ${WR-q2} ${WR}A${q2} ${q2} 0 1 0 ${WR+q2} ${WR}Z")`;
-  let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/2400)},()=>({x:r2()*W,y:r2()*H,r:r2()<.08?1.4:.4+r2()*.7,p:r2()*6,s:.5+r2()*1.5}));wake()}
+  let q=3;const r2=()=>(q=q*16807%2147483647)/2147483647;field=Array.from({length:Math.round(W*H/1300)},()=>{const tw=r2()<.1;return{x:r2()*W,y:r2()*H,r:tw?1.1+r2()*.5:.35+r2()*.55,b:tw?.75+r2()*.25:.15+r2()**2*.55,a:tw?.6:.2,p:r2()*6,s:.4+r2()*1.2}});wake()}   // fine stars over the photo's bright ones: most small and dim and nearly still, one in ten twinkles
 new ResizeObserver(size).observe(sky);new ResizeObserver(size).observe(sky.querySelector('.title'));
 // the star wheel (stars/wheel.webp): its navy disc is RN of its radius, its blank card band ends at RB, where the brass rim starts.
 // Half the heart's stars are printed on the wheel and half on the glass over it: they make the heart only on the wedding day.
@@ -184,7 +184,7 @@ function frame(now){
   if(spin){const k=Math.min(1,(now-spin.at)/spin.ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;th=spin.from+(spin.to-spin.from)*e;if(k>=1){spin=null;check(0)}}
   if(Math.abs(titleBottom()-TB)>2)size();   // the title moved (a preview's toolbar pushes it down): fit the wheel under it again
   cx.clearRect(0,0,W,H);
-  for(const f of field){cx.globalAlpha=.35+.65*(reduce?.8:Math.abs(Math.sin(t*f.s+f.p)));cx.fillStyle='#fff';cx.fillRect(f.x,f.y,f.r,f.r)}cx.globalAlpha=1;
+  cx.fillStyle='#fff';for(const f of field){cx.globalAlpha=f.b*(1-f.a+f.a*(reduce?.8:Math.abs(Math.sin(t*f.s+f.p))));cx.beginPath();cx.arc(f.x,f.y,f.r/2,0,TAU);cx.fill()}cx.globalAlpha=1;
   // the wheel, turned; its months and days printed on the card band, the wedding day marked with a heart; a pointer fixed at the top
   if(wheelImg.complete&&wheelImg.naturalWidth){const b=(RB-RN)*WR;cx.save();cx.translate(WX,WY);cx.rotate(th);cx.globalAlpha=.94;cx.drawImage(wheelImg,-WR,-WR,2*WR,2*WR);cx.globalAlpha=1;
     cx.strokeStyle='#4a3a22';cx.lineWidth=.6;cx.beginPath();for(let d=0;d<365;d++){const a=d*DAY,l=MD.includes(d)?b*.5:d%5?b*.14:b*.24,s=Math.sin(a),c=-Math.cos(a);cx.moveTo(s*(RB*WR-1),c*(RB*WR-1));cx.lineTo(s*(RB*WR-1-l),c*(RB*WR-1-l))}cx.stroke();
