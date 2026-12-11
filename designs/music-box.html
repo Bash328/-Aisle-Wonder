@@ -94,6 +94,31 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
 .done{font-family:"Gilda Display",serif;font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0;text-align:center}
 .foot{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+/* gifts (only on a site with a registry): a little crank box; each turn of its handle feeds out a punched strip, one gift on each */
+.gifts[hidden]{display:none}
+.gifts .wrap{max-width:620px;text-align:center}
+.gifts .gsub{color:var(--soft);margin:0 auto 28px;max-width:34em}
+/* placed right of centre, so the strips have room to come out of its left side; positions are measured on the photos */
+.gmach{--w:min(250px,48vw);position:relative;width:var(--w);margin-left:calc(50% - var(--w)*.4)}
+.gbox{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 16px 14px #3a232640)}
+.gfeed{position:absolute;z-index:0;right:81.7%;top:39%;width:129%;aspect-ratio:422/88;overflow:hidden}   /* its right edge is inside the box */
+.gpaper{display:flex;align-items:center;justify-content:center;height:100%;padding:0 6%;box-sizing:border-box;background:url(boxes/strip.webp) 0 0/100% 100%;transform:translateX(100%);font:400 calc(var(--w)*.085)/1.2 "Gilda Display",Georgia,serif;color:var(--ink);text-shadow:0 0 3px #f6efe0,0 0 6px #f6efe0}
+.gcrank{position:absolute;z-index:2;left:64.4%;top:24.2%;width:70.6%;padding:0;border:0;border-radius:0;min-height:0;background:none;transform-origin:24.9% 77.8%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.gcrank:active{cursor:grabbing}
+.gcrank img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 5px #3a232640);pointer-events:none}
+.gcrank:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:8px}
+.ghint{margin:22px 0 0;color:var(--soft);font-size:14px;min-height:1.5em}
+#glist ul{list-style:none;margin:18px auto 0;padding:0;display:grid;gap:12px;width:min(460px,100%)}
+#glist li{display:block;padding:0;border:0;aspect-ratio:422/88;background:url(boxes/strip.webp) 0 0/100% 100%;filter:drop-shadow(0 8px 8px #3a232630);animation:gdrop .6s cubic-bezier(.2,.7,.3,1) both}
+#glist li[hidden]{display:none}
+#glist a,#glist li>span{display:flex;align-items:center;justify-content:center;gap:10px;height:100%;padding:0 6%;font:400 clamp(18px,4.6vw,23px)/1.2 "Gilda Display",Georgia,serif;color:var(--ink);text-decoration:none;text-shadow:0 0 3px #f6efe0,0 0 6px #f6efe0,0 0 10px #f6efe0}
+#glist a::after{content:"→";color:var(--brass)}
+#glist a:hover{color:var(--deep)}
+#glist .gnote{margin:20px auto 0;color:var(--soft);max-width:34em;animation:gfade .8s both}
+#glist .gnote[hidden]{display:none}
+@keyframes gdrop{from{opacity:0;transform:translate(-8%,-70%) scale(.75)}}   /* from where it came out, onto the pile */
+@keyframes gfade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#glist li,#glist .gnote{animation:none}}
 </style>
 </head>
 <body>
@@ -147,6 +172,15 @@ input{font:17px "Nunito Sans",sans-serif;color:var(--ink);background:#fff;border
     <div class="lab" id="noteL">Your note (touch one to hear it)<div class="bars" id="bars" role="radiogroup" aria-labelledby="noteL"></div></div>
     <button>Pin my note</button>
   </form>
+</div></section>
+<section class="band gifts" id="gifts" aria-labelledby="gh" hidden><div class="wrap">
+  <h2 id="gh">One more tune</h2>
+  <p class="gsub">Every gift is a few bars of its own. Turn the little box's handle and it plays them out on a paper strip.</p>
+  <div class="gmach"><img class="gbox" src="boxes/crank-box.webp" width="327" height="273" alt="">
+    <div class="gfeed" aria-hidden="true"><div class="gpaper" id="gpaper"></div></div>
+    <button type="button" class="gcrank" id="gcrank" aria-label="Turn the handle: the next strip comes out"><img src="boxes/crank.webp" width="231" height="106" alt=""></button></div>
+  <p class="ghint" id="ghint">Turn the handle: drag it round, or tap it.</p>
+  <div id="glist" aria-live="polite"></div>
 </div></section>
 <p class="foot aw-sample">Sample wedding · names, place and times are examples · the waltz is original to this design</p>
 <script>
@@ -309,6 +343,38 @@ f.addEventListener('submit',async e=>{
   f.replaceWith(d);d.focus({preventScroll:true});
   if(yes){document.querySelector('.hero').scrollIntoView({behavior:reduce?'auto':'smooth'});if(useSong){if(timer)spotify(false);useSong=false;which()}setTimeout(()=>{beat=TUNE.length-6;wind(.5)},reduce?0:900)} // straight to the last bars, on the comb, so you hear your note
 });
+// gifts (personalize.js): only on a site with a registry. A crank box: one turn of the handle feeds out one punched strip, its holes
+// playing on the comb as they pass, with a gift written on it; the strips pile up below, then the couple's note
+{const gs=$('gifts'),gl=$('glist'),cr=$('gcrank'),paper=$('gpaper'),hint=$('ghint'),box=cr.previousElementSibling.previousElementSibling;
+if(window.AW_GIFTS?.(gl)){gs.hidden=false;
+  const ul=gl.querySelector('ul')||gl.appendChild(document.createElement('ul')),note=gl.querySelector('.gnote');
+  if(!ul.children.length)ul.append(Object.assign(document.createElement('li'),{innerHTML:'<span>With love</span>'}));   // a note but no links: one strip
+  if(note)gl.append(note);   // after the strips
+  const strips=[...ul.children],TAU=2*Math.PI;
+  // the punched holes on boxes/strip.webp (422x88), in the order they pass the comb: along the strip, and across it (higher plays higher)
+  const HOLES=[[39,41],[51,36],[62,47],[73,51],[74,34],[85,58],[108,36],[108,63],[119,22],[131,40],[154,32],[165,25],[176,53],[189,19],[199,28],[211,32],[223,36],[235,17],[246,39],[258,46],[269,52],[291,24],[291,49],[291,69],[304,54]];
+  let k=0,turn=-1.2,from=turn,played=0,busy=false;   // at rest the handle points up, its knob clear of the page's edge
+  const load=()=>{paper.textContent=strips[k].textContent;paper.style.transform='translateX(100%)';played=0};
+  const done=()=>{if(note)note.hidden=false;paper.parentNode.hidden=true;hint.textContent='That’s every gift.';cr.setAttribute('aria-disabled','true')};
+  function set(a){if(k>=strips.length)return;turn=a;cr.style.transform=`rotate(${a}rad)`;const p=Math.min(1,(a-from)/TAU+1e-9);   // + a hair: a full turn by hand then a tap must not stop at 0.9999…
+    paper.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;
+    for(;played<HOLES.length&&HOLES[played][0]/422<=p;played++)if(ac)ping(midi(ROWS[Math.max(0,Math.min(8,Math.round((70-HOLES[played][1])/54*8)))]),ac.currentTime+.01,.13,1.2);
+    if(p>=1){strips[k].hidden=false;k++;from=a;if(k<strips.length){load();hint.textContent='Keep turning: there’s more.'}
+      else{done();setTimeout(()=>gl.querySelector('a')?.focus({preventScroll:true}),700)}}}
+  // tapped, or Enter: the handle goes round once by itself, finishing the strip that is out
+  function auto(){if(busy||k>=strips.length)return;busy=true;audio();const a0=turn,a1=from+TAU,ms=(a1-a0)/TAU*1600,t0=performance.now();
+    const step=t=>{const q=Math.min(1,(t-t0)/ms);set(a0+(a1-a0)*(1-(1-q)**2));if(q<1)requestAnimationFrame(step);else busy=false};requestAnimationFrame(step)}
+  cr.style.transform=`rotate(${turn}rad)`;
+  if(reduce){strips.forEach(li=>li.hidden=false);k=strips.length;done();hint.textContent=''}
+  else{strips.forEach(li=>li.hidden=true);if(note)note.hidden=true;load()}
+  // dragged round: only forwards (clockwise) turns it, as a real crank's ratchet
+  const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height*.544),e.clientX-(r.left+r.width*.82))};
+  let last=null,moved=0;
+  cr.addEventListener('pointerdown',e=>{if(busy)return;audio();cr.setPointerCapture(e.pointerId);last=ang(e);moved=0});
+  cr.addEventListener('pointermove',e=>{if(last==null)return;const a=ang(e);let d=a-last;last=a;d-=TAU*Math.round(d/TAU);if(d>0){moved+=d;set(turn+d)}});
+  cr.addEventListener('pointerup',()=>{if(last!=null&&moved<.3)auto();last=null});
+  cr.addEventListener('pointercancel',()=>last=null);
+  cr.addEventListener('click',e=>{if(!e.detail)auto()})}}   // Enter or Space (a pointer's tap is handled above)
 }
 </script>
 <script>
