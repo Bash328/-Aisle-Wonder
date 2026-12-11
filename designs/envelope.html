@@ -351,7 +351,7 @@ f.addEventListener('submit',async e=>{
   const post=$('post');
   post.innerHTML=`<img class="mini" src="envelope/embossed-ivory.webp" alt="">
     <div class="drop">${wax(w,ini(name))}</div>
-    <div class="stamp"><img src="envelope/stamp.webp" width="127" height="432" alt=""></div><i class="ssh"></i>`;
+    <div class="stamp"><img src="envelope/stamp.webp" width="254" height="863" alt=""></div><i class="ssh"></i>`;
   f.style.display='none';post.classList.add('on');post.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
   const drop=post.querySelector('.drop'),stamp=post.querySelector('.stamp'),inside=drop.querySelector('svg').innerHTML;
   drop.querySelector('svg').innerHTML=inside.replace(/<g[\s\S]*<\/g>/,'').replace(/wax-(\w+)/,'pool-$1'); // a fresh pool of wax first
