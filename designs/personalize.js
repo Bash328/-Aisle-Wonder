@@ -20,6 +20,11 @@ const AW_FORMATS = (() => {
 if (typeof module == 'object') module.exports = AW_FORMATS; // in Node, for tools/new-site.mjs; a page has no module
 (() => {
   if (typeof document == 'undefined') return; // in Node: only the formats above are wanted
+  // every design is played by touch: a long press or a tap must not select words, flash grey, or offer to save a picture.
+  // Text boxes still select, and links keep their menu so a guest can copy a registry link
+  { const s = document.createElement('style');
+    s.textContent = 'html{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{-webkit-user-drag:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}a,input,textarea{-webkit-touch-callout:default}';
+    (document.head || document.documentElement).prepend(s); }
   addEventListener('hashchange', () => location.reload()); // the storefront re-titles an open preview by changing only the hash
   const p = new URLSearchParams(location.hash.slice(1));
   const a = (p.get('a') || '').trim().slice(0, 40), b = (p.get('b') || '').trim().slice(0, 40), d = p.get('d') || '';
