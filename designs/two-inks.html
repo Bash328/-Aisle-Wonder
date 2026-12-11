@@ -87,7 +87,8 @@ button.no{background:transparent;color:var(--ink)}
 /* gifts: the last ink bottle, labelled for gifts; its cork pops, it tips, three gold drops fall from its mouth into the water and bloom,
    and then the couple's note and links appear */
 .gifts[hidden]{display:none}
-.gbt{display:block;margin:clamp(40px,7vw,50px) 0 16px;padding:0;border:0;background:none;cursor:pointer;position:relative;width:clamp(110px,16vw,140px);filter:drop-shadow(0 10px 10px #15131a2e)}   /* the shadow stays on the table, below the bottle, however it tips */
+.gbt{display:block;margin:clamp(40px,7vw,50px) 0 16px;padding:0;border:0;background:none;cursor:pointer;position:relative;width:clamp(110px,16vw,140px);isolation:isolate}
+.gbt::after{content:"";position:absolute;z-index:-1;left:6%;right:6%;bottom:-8px;height:18px;background:radial-gradient(closest-side,#15131a38,#15131a00)}   /* its shadow on the table, not a filter: Safari cuts off whatever of a filtered element leaves its box, and the tipping bottle does */
 .gb{display:block;position:relative;transform-origin:78% 96%;transition:transform .7s cubic-bezier(.5,0,.3,1.3)}
 .gbt img{display:block;width:100%;height:auto}
 .gbt .lb{position:absolute;left:3.9%;width:41.7%;top:47%;height:32.6%;display:grid;place-items:center;text-align:center;font:400 clamp(13px,1.9vw,16px)/1 "Libre Caslon Display",serif;color:#3a2a14;pointer-events:none}   /* on the blank label */
