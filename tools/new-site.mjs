@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { build } from './site-page.mjs';   // the page itself; this file checks the order, registers the site and saves it
 
 const root = new URL('../', import.meta.url), at = p => new URL(p, root);
 // --registry="Our wedding list|https://…; Honeymoon fund|https://…" (up to three) and --gift-note="Your being there is the gift."
@@ -19,7 +20,6 @@ const flags = Object.fromEntries(process.argv.slice(2).filter(s => s.startsWith(
 const [design, slug, a, b, date, picks = ''] = process.argv.slice(2).filter(s => !s.startsWith('--')).map(s => s?.trim());
 const stop = m => { console.error(m); process.exit(1); };
 const designs = readdirSync(at('designs/')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
-const pictures = readdirSync(at('designs/'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);   // candles/, flowers/, train/ ...
 if (!designs.includes(design)) stop(`Usage: node tools/new-site.mjs <design> <slug> "<name A>" "<name B>" <YYYY-MM-DD> ["couple=brides, key=swans"]\nDesigns: ${designs.join(', ')}`);
 if (!/^[a-z0-9-]{1,60}$/.test(slug || '')) stop('The slug is the web address: lowercase letters, digits and dashes, like maya-and-sam.');
 if (existsSync(at(slug)) || existsSync(at(slug + '.html'))) stop(`/${slug} is taken in this folder. Choose another slug.`);
@@ -33,41 +33,15 @@ if ((flags['gift-note'] || '').length > 200) stop('Keep the gift note to 200 cha
 const registry = reg.length || flags['gift-note'] ? JSON.stringify({ note: flags['gift-note'] || '', links: reg }) : '';
 if (picks && !/^[a-z-]+=[A-Za-z0-9_-]+(\s*,\s*[a-z-]+=[A-Za-z0-9_-]+)*$/.test(picks)) stop('Give the choices as the order lists them, like "couple=brides, key=swans".');
 
-// the sample's date in every way the designs write it, mapped to theirs; keep in step with designs/personalize.js
-const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const Wd = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], R = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-const z = n => String(n).padStart(2, '0');
-const fmts = [t => `${Wd[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`, t => `${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`,
-  t => `${z(t.getDate())} · ${z(t.getMonth() + 1)} · ${t.getFullYear()}`, t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${t.getFullYear()}`,
-  t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${String(t.getFullYear()).slice(2)}`, t => `${z(t.getDate())}·${z(t.getMonth() + 1)}·${String(t.getFullYear()).slice(2)}`,
-  t => `${t.getDate()} ${R[t.getMonth()]} ${t.getFullYear()}`, t => `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`];
-const year = (t, n) => { const c = new Date(t); c.setFullYear(t.getFullYear() + n); return c; };
-const map = new Map([['Ana', a], ['ANA', a.toUpperCase()], ['Leo', b], ['LEO', b.toUpperCase()]]);
-for (const f of fmts) { const s = new Date('2027-09-18T12:00'); map.set(f(s), f(day)); map.set(f(year(s, 1)), f(year(day, 1))); }
-const re = new RegExp(`(?<![\\p{L}\\d])(${[...map.keys()].sort((x, y) => y.length - x.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\d])`, 'gu');
-// a name lands in page text or inside a script's string: escape it for whichever it is (O'Brien must not end a JS string)
-const html = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const js = s => s.replace(/[\\'"`$]/g, '\\$&').replace(/</g, '\\x3c');
-const swap = (s, esc) => s.replace(re, m => esc(map.get(m)));
-
-let page = readFileSync(at(`designs/${design}.html`), 'utf8');
-// text from outside (names, the gift note, song titles) goes in through () => ..., so a $' or $& in it is pasted as written, not read as a replace pattern
-page = page.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => swap(part, i % 2 ? js : html)).join('');
-page = page
-  .replace('<script src="personalize.js"></script>', () => `<script src="../designs/personalize.js" data-date="${date}"${picks ? ` data-picks="${picks.replace(/\s/g, '')}"` : ''}${registry ? ` data-registry="${html(registry)}"` : ''}></script>`)   // personalize.js shows their choices
-  .replace('<script src="rsvp.js"></script>', `<script src="../designs/rsvp.js" data-site="${slug}"></script>`)
-  .replace(new RegExp(`(["'\`(])(${pictures.join('|')})/`, 'g'), '$1../designs/$2/')   // the page moves one folder down; url(...) too
-  .replace(/<title>[^<]*<\/title>/, () => `<title>${html(a)} &amp; ${html(b)}</title>\n<meta name="robots" content="noindex">`)
-  .replace(/<meta name="claude:search"[^>]*>\n?/, '')
-  .replace('</body>', '<p style="margin:0;padding:0 16px 24px;text-align:center;font-size:12px;opacity:.75"><a href="../privacy.html" style="color:inherit">Privacy</a></p>\n</body>');
-if (!page.includes(`data-site="${slug}"`) || !page.includes('data-date=')) stop(`designs/${design}.html no longer has the usual script tags; nothing was made.`);
+let page;
+try { page = build({ design, slug, a, b, date, picks, registry }); } catch (e) { stop(e.message); }
 
 // the record's tracks are named after the playlist's songs, in its order: read from Spotify's public player page (a browser may not)
 const sp = design === 'side-a-side-b' && /(?:^|,)\s*spotify=([A-Za-z0-9]+)/.exec(picks)?.[1];
 if (sp) try {
   const h = await (await fetch(`https://open.spotify.com/embed/playlist/${sp}`, { headers: { 'user-agent': 'Mozilla/5.0' } })).text();
   const list = JSON.parse(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(h)[1]).props.pageProps.state.data.entity.trackList;
-  const len = ms => `${Math.floor(ms / 60000)}:${z(Math.floor(ms / 1000) % 60)}`;
+  const len = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
   const songs = JSON.stringify({ [sp]: list.slice(0, 12).map(s => [s.title, s.subtitle, len(s.duration), s.uri.split(':').pop()]) }).replace(/</g, '\\u003c');
   page = page.replace('<script src="../designs/personalize.js"', () => `<script>window.AW_SONGS=${songs}</script>\n<script src="../designs/personalize.js"`);
   console.log(`The record's tracks are named after the playlist's first songs: ${list.slice(0, 4).map(s => s.title).join(', ')}...`);

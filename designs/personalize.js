@@ -1,5 +1,25 @@
 // Swaps the sample couple (Ana & Leo, 18 September 2027) for the names/date in the page hash: #a=..&b=..&d=YYYY-MM-DD
+// Every way the designs write a date: the sample's is swapped for the couple's, here in a preview and by tools/new-site.mjs
+// (which imports this list) on their own site, so a new way goes here once and reaches both
+const AW_FORMATS = (() => {
+  const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const z = n => String(n).padStart(2, '0');
+  return [
+    t => `${W[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`,
+    t => `${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`,
+    t => `${z(t.getDate())} · ${z(t.getMonth() + 1)} · ${t.getFullYear()}`,
+    t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${t.getFullYear()}`,
+    t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${String(t.getFullYear()).slice(2)}`,
+    t => `${z(t.getDate())}·${z(t.getMonth() + 1)}·${String(t.getFullYear()).slice(2)}`,
+    t => `${t.getDate()} ${R[t.getMonth()]} ${t.getFullYear()}`,
+    t => `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`,
+  ];
+})();
+if (typeof module == 'object') module.exports = AW_FORMATS; // in Node, for tools/new-site.mjs; a page has no module
 (() => {
+  if (typeof document == 'undefined') return; // in Node: only the formats above are wanted
   addEventListener('hashchange', () => location.reload()); // the storefront re-titles an open preview by changing only the hash
   const p = new URLSearchParams(location.hash.slice(1));
   const a = (p.get('a') || '').trim().slice(0, 40), b = (p.get('b') || '').trim().slice(0, 40), d = p.get('d') || '';
@@ -64,21 +84,8 @@
   if (b) { map.set('Leo', b); map.set('LEO', b.toUpperCase()); }
   const nd = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00') : null;
   if (nd && !isNaN(nd)) {
-    const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-    const z = n => String(n).padStart(2, '0');
-    const fmts = [
-      t => `${W[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`,
-      t => `${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()}`,
-      t => `${z(t.getDate())} · ${z(t.getMonth() + 1)} · ${t.getFullYear()}`,
-      t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${t.getFullYear()}`,
-      t => `${z(t.getDate())}.${z(t.getMonth() + 1)}.${String(t.getFullYear()).slice(2)}`,
-      t => `${z(t.getDate())}·${z(t.getMonth() + 1)}·${String(t.getFullYear()).slice(2)}`,
-      t => `${t.getDate()} ${R[t.getMonth()]} ${t.getFullYear()}`,
-    ];
     const od = new Date('2027-09-18T12:00'), oa = new Date('2028-09-18T12:00'), na = new Date(nd); na.setFullYear(nd.getFullYear() + 1);
-    for (const f of fmts) { map.set(f(od), f(nd)); map.set(f(oa), f(na)); }
+    for (const f of AW_FORMATS) { map.set(f(od), f(nd)); map.set(f(oa), f(na)); }
   }
   if (!map.size) return;
   const keys = [...map.keys()].sort((x, y) => y.length - x.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
