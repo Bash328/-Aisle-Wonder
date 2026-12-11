@@ -55,7 +55,8 @@ assert.deepEqual({ ...db.prepare('SELECT design, tier, name_a, wedding_date, ema
 assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Signature', email: 'not-an-email' })).status, 400);
 assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Gold', email: 'a@b.co' })).status, 400);
 assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', d: '12/06/2027' })).status, 400);
-assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', m: 'x'.repeat(801) })).status, 400);
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', m: 'x'.repeat(1201) })).status, 400);
+assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co', m: 'Choices: ' + 'envelope=blue-velvet, '.repeat(12) + '\n\n' + 'x'.repeat(640) })).status, 201, 'a full message with every choice fits');
 assert.equal((await call('GET', '/api/orders')).status, 405, 'orders are never listed');
 assert.equal((await call('POST', '/api/orders', { design: 'X', tier: 'Bespoke', email: 'a@b.co' })).status, 201, 'names, date and message are optional');
 console.log('worker ok');

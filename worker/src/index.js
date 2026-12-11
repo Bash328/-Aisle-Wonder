@@ -32,7 +32,7 @@ export function order(b) {
   if (!o.design || o.design.length > 60) return [null, 'Please choose a design.'];
   if (o.tier !== 'Signature' && o.tier !== 'Bespoke') return [null, 'Please choose Signature or Bespoke.'];
   if (o.d && !/^\d{4}-\d{2}-\d{2}$/.test(o.d)) return [null, 'Please check the wedding date.'];
-  if (o.a.length > 40 || o.b.length > 40 || o.m.length > 800) return [null, 'Part of your request is too long.'];
+  if (o.a.length > 40 || o.b.length > 40 || o.m.length > 1200) return [null, 'Part of your request is too long.'];
   return [o, null];
 }
 
